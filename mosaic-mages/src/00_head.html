@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#150f24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mosaic Mages">
+<meta name="description" content="Send little wizards flying round an enchanted mosaic. A calm puzzle game.">
+<title>Mosaic Mages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23251a3f'/%3E%3Cg fill='%23ff6fb5'%3E%3Crect x='10' y='40' width='8' height='8'/%3E%3Crect x='46' y='40' width='8' height='8'/%3E%3C/g%3E%3Cg fill='%2389e0ff'%3E%3Crect x='18' y='40' width='8' height='8'/%3E%3Crect x='38' y='40' width='8' height='8'/%3E%3C/g%3E%3Crect x='26' y='40' width='12' height='8' fill='%23ffd66b'/%3E%3Cpath d='M14 38 L34 8 L50 38 Z' fill='%238b5cf6' stroke='%23120a22' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='38' rx='22' ry='5' fill='%236d3fd8' stroke='%23120a22' stroke-width='2.5'/%3E%3Cpath d='M20 31 Q32 27 45 31' stroke='%23ffd66b' stroke-width='3' fill='none'/%3E%3Ccircle cx='33' cy='21' r='3.2' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #150f24; --bg2: #221838; --panel: #261c40; --panel2: #31255a; --line: rgba(255,255,255,.14);
+    --ink: #f6f0ff; --dim: #b9aed6; --gold: #ffd66b; --pink: #ff8fc8; --good: #8ee6a8; --bad: #ff7a85;
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --title: "Georgia", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0814; color: var(--ink); font: 15px/1.4 var(--font);
+    overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  #app { position: relative; width: 100%; height: 100%; max-width: 480px; overflow: hidden;
+    background: radial-gradient(120% 70% at 50% 0%, #2c2050 0%, var(--bg) 60%); }
+  @media (min-width: 600px) and (min-height: 700px) {
+    body { background: radial-gradient(80% 80% at 50% 40%, #1d1533, #07050d); }
+    #app { max-width: 430px; max-height: 932px; border-radius: 28px; box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+  }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column;
+    padding: var(--sat) var(--sar) 0 var(--sal); }
+  .screen.on { display: flex; }
+
+  /* ---------- shared bits ---------- */
+  .ibtn { width: 44px; height: 44px; border: 0; border-radius: 14px; background: rgba(255,255,255,.08);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0; position: relative; }
+  .ibtn:active { transform: scale(.94); background: rgba(255,255,255,.16); }
+  .ibtn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ibtn[disabled] { opacity: .35; }
+  .ibtn.txt { font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
+  .ibtn.lit { background: var(--gold); color: #2a1a0a; }
+  .btn { min-height: 48px; border: 0; border-radius: 16px; padding: 0 20px; font-weight: 750; font-size: 16px;
+    background: rgba(255,255,255,.12); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:active { transform: scale(.97); }
+  .btn.pri { background: linear-gradient(180deg, #ffe08a, #f5b942); color: #2b1a05; box-shadow: 0 4px 0 #b9802a, 0 8px 20px rgba(245,185,66,.25); }
+  .btn.pri:active { box-shadow: 0 2px 0 #b9802a; transform: translateY(2px); }
+  .btn.warn { background: rgba(255,122,133,.18); color: #ffc2c8; }
+  .row { display: flex; gap: 10px; }
+  .row > .btn { flex: 1; }
+
+  /* ---------- home ---------- */
+  #home { background: radial-gradient(120% 60% at 50% 0%, #382866 0%, transparent 70%); }
+  .hhead { padding: 14px 16px 8px; display: flex; align-items: center; gap: 10px; }
+  .logo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .logo canvas { width: 62px; height: 54px; flex: none; }
+  .logo h1 { margin: 0; font: 700 29px/1.02 var(--title); letter-spacing: .01em;
+    background: linear-gradient(180deg, #fff3c4 10%, #ffc95e 55%, #ff9fd2 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+  .logo small { display: block; font: 600 12px/1.2 var(--font); color: var(--dim); letter-spacing: .02em; margin-top: 3px; }
+  @media (max-width: 380px) {
+    .logo h1 { font-size: 25px; } .logo canvas { width: 50px; height: 46px; } .hhead { padding: 10px 12px 6px; gap: 6px; }
+    .tile { width: 60px; height: 60px; } .tile canvas { width: 48px; height: 48px; }
+  }
+  .tabs { margin: 4px 16px 10px; display: flex; background: rgba(0,0,0,.28); border-radius: 16px; padding: 4px; gap: 4px; }
+  .tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; font-weight: 800; font-size: 16px; color: var(--dim);
+    display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .tabs button.on { background: linear-gradient(180deg, #43337a, #33265f); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+  .tabs button .cnt { font-size: 12px; font-weight: 700; opacity: .75; }
+  .tabs svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+  .track { flex: 1; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    padding: 2px 14px calc(24px + var(--sab)); overscroll-behavior: contain; }
+  .chap { border-radius: 22px; margin: 0 0 16px; padding: 14px 12px 16px; position: relative; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.25); }
+  .chap h2 { margin: 0; font: 700 21px/1.15 var(--title); color: #fff; letter-spacing: .01em; }
+  .chap p { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,.72); }
+  .chap .prog { position: absolute; right: 14px; top: 16px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: rgba(0,0,0,.28); color: rgba(255,255,255,.85); }
+  .path { position: relative; margin-top: 12px; }
+  .path svg.line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .tiles { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; }
+  .tile { justify-self: center; width: 66px; height: 66px; border-radius: 18px; border: 0; padding: 0; position: relative;
+    display: flex; align-items: center; justify-content: center; font: 800 22px/1 var(--font); color: #fff;
+    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 0 rgba(0,0,0,.3); }
+  .tile canvas { width: 54px; height: 54px; image-rendering: pixelated; border-radius: 6px; object-fit: contain; }
+  .tile.solved { background: rgba(10,6,20,.55); box-shadow: inset 0 0 0 2px rgba(255,214,107,.55), 0 3px 0 rgba(0,0,0,.3); }
+  .tile.solved .chk { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold);
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .tile.solved .chk svg { width: 13px; height: 13px; stroke: #3a2200; stroke-width: 3.2; fill: none; }
+  .tile.next { background: linear-gradient(180deg, #ffe39a, #f2b347); color: #3b2405; box-shadow: 0 0 0 4px rgba(255,214,107,.35), 0 0 26px rgba(255,214,107,.65), 0 3px 0 #a86f1c;
+    animation: pulse 1.6s ease-in-out infinite; }
+  .tile.next::after { content: 'Play'; position: absolute; bottom: -19px; font: 800 11px/1 var(--font); color: var(--gold); letter-spacing: .05em; text-transform: uppercase; }
+  .tile.locked { background: rgba(0,0,0,.25); color: rgba(255,255,255,.35); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1); }
+  .tile.locked svg { position: absolute; right: 5px; top: 5px; width: 12px; height: 12px; stroke: rgba(255,255,255,.4); fill: none; stroke-width: 2.4; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .lockcard { text-align: center; padding: 30px 20px; border-radius: 22px; background: rgba(0,0,0,.25); margin-bottom: 16px; }
+  .lockcard svg { width: 40px; height: 40px; stroke: var(--gold); fill: none; stroke-width: 2; }
+  .lockcard h3 { margin: 10px 0 4px; font: 700 20px var(--title); }
+  .lockcard p { margin: 0; color: var(--dim); }
+  .done-all { text-align: center; color: var(--dim); font-size: 13px; padding: 4px 0 10px; }
+
+  /* ---------- level ---------- */
+  #level { background: #150f24; }
+  .topbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; height: 56px; flex: none; position: relative; z-index: 2; }
+  .ltitle { flex: 1; min-width: 0; padding: 0 4px; }
+  .ltitle b { display: block; font: 700 17px/1.15 var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ltitle span { display: block; font-size: 12px; color: var(--dim); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tip { flex: none; margin: 0 10px 4px; padding: 7px 12px; border-radius: 12px; background: rgba(255,214,107,.14); color: #ffe7b0;
+    font-size: 13px; line-height: 1.3; font-weight: 600; display: none; box-shadow: inset 0 0 0 1px rgba(255,214,107,.25); }
+  .tip.on { display: block; }
+  .stage { position: relative; flex: 1; min-height: 0; padding-bottom: var(--sab); }
+  .stage canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+  .stage-inner { position: absolute; left: 0; right: 0; top: 0; bottom: var(--sab); }
+  #level, #level * { touch-action: none; }
+  .toast { position: absolute; left: 50%; top: 64px; transform: translateX(-50%) translateY(-8px); opacity: 0; transition: opacity .2s, transform .2s;
+    background: rgba(20,14,36,.94); border: 1px solid var(--line); padding: 9px 16px; border-radius: 99px; font-weight: 700; font-size: 14px;
+    pointer-events: none; z-index: 30; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- sheets / panels ---------- */
+  .veil { position: absolute; inset: 0; background: rgba(8,5,16,.5); z-index: 20; display: none; align-items: flex-end; justify-content: center;
+    padding: 0 10px calc(12px + var(--sab)); }
+  .veil.on { display: flex; animation: fadein .2s ease-out; }
+  .veil.center { align-items: center; }
+  .veil.clear { background: transparent; }
+  .sheet { width: 100%; max-width: 420px; background: linear-gradient(180deg, #33265c, #241a42); border-radius: 26px; padding: 18px 18px 18px;
+    box-shadow: 0 -2px 0 rgba(255,255,255,.12) inset, 0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.1); animation: rise .28s cubic-bezier(.2,1.3,.4,1); }
+  .sheet h2 { margin: 0 0 4px; font: 700 26px/1.1 var(--title); text-align: center; }
+  .sheet p { margin: 0 0 14px; text-align: center; color: var(--dim); }
+  .sheet .stack { display: flex; flex-direction: column; gap: 10px; }
+  .sheet .badge { display: block; margin: -48px auto 6px; width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 40% 35%, #fff1b8, #f5b942); box-shadow: 0 0 0 6px rgba(255,214,107,.25), 0 8px 24px rgba(0,0,0,.4); }
+  .sheet .badge.sad { background: radial-gradient(circle at 40% 35%, #ffd0d6, #e86a7a); box-shadow: 0 0 0 6px rgba(255,122,133,.22), 0 8px 24px rgba(0,0,0,.4); }
+  .sheet .badge svg { width: 38px; height: 38px; stroke: #3a2200; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sheet .badge.sad svg { stroke: #4a0d18; }
+  #winSheet h2 { color: var(--gold); }
+  #winVeil { background: rgba(8,5,16,.12); }
+  @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  /* settings */
+  .set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,.07); min-height: 56px; }
+  .set:last-of-type { border-bottom: 0; }
+  .set b { display: block; font-weight: 700; }
+  .set small { display: block; color: var(--dim); font-size: 12.5px; line-height: 1.3; }
+  .sw { width: 56px; height: 34px; border-radius: 99px; border: 0; background: rgba(255,255,255,.16); position: relative; flex: none; }
+  .sw::after { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .sw[aria-pressed="true"] { background: #8b6cf0; }
+  .sw[aria-pressed="true"]::after { transform: translateX(22px); }
+  .seg { display: inline-flex; background: rgba(0,0,0,.3); border-radius: 12px; padding: 3px; flex: none; }
+  .seg button { border: 0; background: transparent; min-width: 44px; min-height: 38px; border-radius: 9px; font-weight: 800; font-size: 13.5px; color: var(--dim); padding: 0 8px; }
+  .seg button.on { background: #8b6cf0; color: #fff; }
+  .sheet .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .sheet .hd h2 { text-align: left; }
+
+  /* gallery */
+  #gallery .ghead { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  #gallery .ghead h1 { margin: 0; flex: 1; font: 700 24px var(--title); }
+  .gal { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 0 14px calc(24px + var(--sab)); }
+  .gchap h2 { font: 700 18px var(--title); margin: 14px 2px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .gchap h2 span { font: 700 12px var(--font); color: var(--dim); }
+  .ggrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .gpic { border: 0; padding: 8px 6px 6px; border-radius: 16px; background: rgba(0,0,0,.28); display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 44px; }
+  .gpic canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; object-fit: contain; border-radius: 6px; }
+  .gpic span { font-size: 11.5px; font-weight: 650; color: var(--dim); text-align: center; line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; }
+  .gpic.empty { color: rgba(255,255,255,.25); }
+  .gpic.empty i { width: 100%; aspect-ratio: 1; border-radius: 10px; background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px);
+    display: flex; align-items: center; justify-content: center; font: 800 26px var(--title); font-style: normal; }
+  .lightbox canvas { width: 100%; height: auto; max-height: 56vh; object-fit: contain; image-rendering: pixelated; border-radius: 10px; background: rgba(0,0,0,.25); }
+  .lightbox .sheet h2 { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <div class="hhead">
+      <div class="logo"><canvas id="logoWiz" width="62" height="54"></canvas><div><h1>Mosaic Mages</h1><small>Little wizards, enchanted pictures</small></div></div>
+      <button class="ibtn" id="btnGallery" aria-label="Gallery"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+      <button class="ibtn" id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabCalm" class="on" role="tab">Calm <span class="cnt" id="cntCalm"></span></button>
+      <button id="tabTricky" role="tab"><svg id="trickyLock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Tricky <span class="cnt" id="cntTricky"></span></button>
+    </div>
+    <div class="track" id="track"></div>
+  </section>
+
+  <section id="level" class="screen">
+    <div class="topbar">
+      <button class="ibtn" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="ltitle"><b id="lvName">Level</b><span id="lvSub"></span></div>
+      <button class="ibtn" id="btnUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="ibtn" id="btnHint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></button>
+      <button class="ibtn txt" id="btnSpeed" aria-label="Double speed">2x</button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="stage" id="stage"><div class="stage-inner" id="stageInner"><canvas id="cv"></canvas></div></div>
+    <div class="toast" id="toast"></div>
+
+    <div class="veil" id="winVeil"><div class="sheet" id="winSheet">
+      <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg></div>
+      <h2>Solved!</h2><p id="winText">The picture is restored.</p>
+      <div class="stack"><button class="btn pri" id="winNext">Next level</button>
+      <div class="row"><button class="btn" id="winReplay">Replay</button><button class="btn" id="winGallery">Gallery</button></div></div>
+    </div></div>
+
+    <div class="veil" id="jamVeil"><div class="sheet">
+      <div class="badge sad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 16c1-1.2 2.2-1.8 3.5-1.8s2.5.6 3.5 1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div>
+      <h2 id="jamTitle">Jammed</h2><p id="jamText">Every alcove is full, so this wizard has nowhere to land.</p>
+      <div class="row"><button class="btn pri" id="jamUndo">Undo</button><button class="btn" id="jamRestart">Restart</button></div>
+    </div></div>
+
+    <div class="veil" id="nowinVeil"><div class="sheet">
+      <h2>No win from here</h2><p>An earlier send made this picture impossible to finish. No harm done!</p>
+      <div class="stack"><button class="btn pri" id="nowinBack">Undo to last winnable position</button>
+      <div class="row"><button class="btn" id="nowinRestart">Restart</button><button class="btn" id="nowinClose">Keep playing</button></div></div>
+    </div></div>
+
+    <div class="veil" id="menuVeil"><div class="sheet">
+      <h2 id="menuTitle">Paused</h2><p id="menuSub"></p>
+      <div class="stack"><button class="btn pri" id="menuResume">Resume</button>
+      <div class="row"><button class="btn" id="menuRestart">Restart</button><button class="btn" id="menuSettings">Settings</button></div>
+      <button class="btn" id="menuHome">All levels</button></div>
+    </div></div>
+  </section>
+
+  <section id="gallery" class="screen">
+    <div class="ghead"><button class="ibtn" id="galBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Gallery</h1><span id="galCount" style="color:var(--dim);font-weight:700;font-size:13px;padding-right:6px"></span></div>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <div class="veil center lightbox" id="lightVeil"><div class="sheet"><canvas id="lightPic"></canvas><h2 id="lightName"></h2><p id="lightSub"></p><div class="stack"><button class="btn" id="lightClose">Close</button></div></div></div>
+
+  <div class="veil" id="setVeil"><div class="sheet">
+    <div class="hd"><h2>Settings</h2><button class="ibtn" id="setClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="set"><div><b>Sound</b><small>Soft pews, chimes and a fanfare</small></div><button class="sw" id="setSound" aria-pressed="true" aria-label="Sound"></button></div>
+    <div class="set"><div><b>Haptics</b><small>Little buzzes, where the phone allows</small></div><button class="sw" id="setHaptics" aria-pressed="true" aria-label="Haptics"></button></div>
+    <div class="set"><div><b>Runes on cells</b><small>Shapes for each colour, as on the hats</small></div><div class="seg" id="setRunes"><button data-v="auto">Auto</button><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+    <div class="set"><div><b>Show targets</b><small>Count each wizard's hits; touch to see them</small></div><button class="sw" id="setTargets" aria-pressed="false" aria-label="Show targets"></button></div>
+    <div class="set"><div><b>Flight speed</b></div><div class="seg" id="setSpeed"><button data-v="1">1x</button><button data-v="2">2x</button></div></div>
+    <div class="set"><div><b>Reset progress</b><small>Forget every solved picture</small></div><button class="btn warn" id="setReset" style="min-height:40px;padding:0 14px;font-size:14px">Reset</button></div>
+  </div></div>
+
+  <div class="veil center" id="confirmVeil"><div class="sheet">
+    <h2>Reset progress?</h2><p>All solved pictures and the Tricky unlock will be forgotten. Settings stay.</p>
+    <div class="row"><button class="btn warn" id="confirmYes">Reset</button><button class="btn pri" id="confirmNo">Keep</button></div>
+  </div></div>
+</div>
+<script>

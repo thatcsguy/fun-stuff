@@ -1,5 +1,11 @@
 # Mosaic Mages: build plan
 
+> **Changes made during the build (these override the plan below):**
+> - **No photo levels and no in-browser generator.** All 60 pictures are hand-drawn, in six chapters (Study, Garden, Feast, Menagerie = Calm 1-40; Night Sky, Castle = Tricky 1-20). Each level carries `track`, `number`, `name`, `chapter` and an optional one-line `tip` (shown on Calm 1-3).
+> - **Backdrops and frames.** From Calm 4 on each picture sits on a filled backdrop colour, and from Calm 21 on also inside a one-cell frame, so grids are full rectangles up to 26x26 with up to 9 colours (nine rune shapes).
+> - **Brooms, no walkway.** Wizards fly the lap on little brooms along a faint dotted flight path one cell outside the mosaic. A lap takes about 1.0 s at 1x and 0.45 s at 2x regardless of grid size; shots are fired in passing and never pause the flight.
+> - The page is built (see README.md); sections 5-8 below describe the intent, README.md describes what shipped.
+
 Written 2026-12-13 (Pacific) for Patrick. Status: plan only, nothing built.
 Background research and the concept comparison: https://claude.ai/artifact/92wBTL4tpGoT17RLSuhcMF
 
