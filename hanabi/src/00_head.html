@@ -183,15 +183,34 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .stat .k { color: var(--faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
 .stat .v { font-size: 1.15rem; font-weight: 700; }
-.rv { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; }
-@media (max-width: 800px) { .rv { grid-template-columns: 1fr; } }
-.turnlist { max-height: 60vh; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+/* review: always fits one screen; only the turn list (and, on short screens, the turn detail) scrolls */
+.modal.review { width: min(1320px, 100%); height: calc(100vh - 28px); height: calc(100dvh - 28px); display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; }
+.rvhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.rvhead h2 { margin: 0 8px 0 0; font-size: 1.2rem; }
+.chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .82rem; color: var(--dim); }
+.chip b { color: var(--ink); }
+.chip.bad { color: #ffb3bb; border-color: #5a2a33; }
+.rv { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; flex: 1; min-height: 0; }
+.rvmain { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.rvnav { display: flex; gap: 6px; }
+.turnlist { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+@media (max-width: 800px) {
+  .modal.review { height: auto; max-height: calc(100vh - 28px); overflow: auto; }
+  .rv { grid-template-columns: 1fr; }
+  .turnlist { max-height: 30vh; }
+}
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
 .tl.on { border-color: var(--cyan); }
 .tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
 .g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
-.snap .seat { padding: 8px; }
 .snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
+.snapseats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .snapseats { grid-template-columns: 1fr; } }
+.snap .seat { padding: 6px 8px; display: grid; grid-template-columns: 64px 1fr; align-items: center; }
+.snap .seat-h { flex-direction: column; align-items: flex-start; margin: 0; gap: 2px; }
+.snap .hand { padding-top: 12px; }
+.snap .board { padding: 8px 10px; }
+.modal.review .gradebox { padding: 8px 12px; }
 .snap .card .rank { font-size: 1.6rem; }
 .gradebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
 .gradebox li { margin: 4px 0; }

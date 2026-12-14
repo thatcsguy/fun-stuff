@@ -124,9 +124,11 @@
     for (var r = 1; r <= 5; r++) if (n.pr & (1 << (r - 1))) ranks.push(r);
     var cls = 'card back ' + (suits.length === 1 ? 'kc s-' + H.SUITS[suits[0]] + ' ' : '') + (extra || '');
     var h = '<div class="' + cls + '">';
-    if (suits.length === 1) h += '<span class="corner">' + H.SUITS[suits[0]].toUpperCase() + '</span><span class="glyph">' + GLYPH[suits[0]] + '</span>';
+    var pips = n.clued && (suits.length > 1 || ranks.length > 1) && (suits.length < 5 || ranks.length < 5);
+    // the corner glyph would sit on top of the pip rows, so it is left out when pips show
+    if (suits.length === 1) h += '<span class="corner">' + H.SUITS[suits[0]].toUpperCase() + '</span>' + (pips ? '' : '<span class="glyph">' + GLYPH[suits[0]] + '</span>');
     h += ranks.length === 1 ? '<span class="rank">' + ranks[0] + '</span>' : '<span class="rank unk">?</span>';
-    if (n.clued && (suits.length > 1 || ranks.length > 1) && (suits.length < 5 || ranks.length < 5)) {
+    if (pips) {
       h += '<div class="pips"><div class="row">';
       for (var s2 = 0; s2 < 5; s2++) h += '<i class="' + (suits.indexOf(s2) < 0 ? 'off' : '') + '" style="--pc:var(--' + H.SUITS[s2] + ')"></i>';
       h += '</div><div class="row">';
@@ -425,7 +427,14 @@
       return;
     }
     if ($('modalroot').innerHTML && e.key === 'Escape') { closeModal(); return; }
-    if ($('modalroot').innerHTML) return;
+    if ($('modalroot').innerHTML) {
+      if (RV.data && document.querySelector('.modal.review') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        var dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+        RV.idx = Math.max(0, Math.min(RV.data.turns.length - 1, RV.idx + dir)); renderReview();
+      }
+      return;
+    }
     var k = e.key.toLowerCase();
     if (k === ' ' && G.waitingNext) { e.preventDefault(); aiStep(); return; }
     if (k === 'escape') { closePop(); G.sel = null; keyState.mate = -1; renderTable(); return; }
@@ -447,8 +456,8 @@
   }
 
   // ------------------------------------------------------------------ modals
-  function openModal(html, small) {
-    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (small ? ' small' : '') + '">' + html + '</div></div>';
+  function openModal(html, kind) {
+    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (kind === 'review' ? ' review' : kind ? ' small' : '') + '">' + html + '</div></div>';
   }
   function closeModal() { $('modalroot').innerHTML = ''; }
 
@@ -484,12 +493,13 @@
   }
   function renderReview() {
     var data = RV.data, s = data.summary, t = data.turns[RV.idx];
-    var h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1">Review · deal #' + RV.meta.seed + '</h2><button class="btn" data-m="close">Close ✕</button></div>';
-    h += '<div class="stats">' + stat('Score', s.score + '/25' + (s.endReason === 'strikes' ? ' (struck out)' : '')) + stat('Strikes', s.strikes.length) +
-      stat('Your clues', s.humanClues + (s.humanClues ? ' · ' + (s.humanCardsGotten / s.humanClues).toFixed(1) + ' cards each' : '')) +
-      stat('Same as the guide', s.matches + ' of ' + s.humanTurns) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
-    if (s.strikes.length) h += '<div class="gradebox" style="margin-bottom:10px"><b>Strikes</b><ul>' + s.strikes.map(function (x) {
-      return '<li>Turn ' + (x.turn + 1) + ': ' + (x.seat === HUMAN ? 'you' : H.NAMES[x.seat]) + ' misplayed the ' + H.idName(x.id) + ' (' + esc(x.cause) + ').</li>'; }).join('') + '</ul></div>';
+    var chip = function (txt, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + txt + '</span>'; };
+    var strikeTxt = s.strikes.length ? s.strikes.length + ' strike' + (s.strikes.length > 1 ? 's' : '') + ' (turn ' + s.strikes.map(function (x) { return x.turn + 1; }).join(', ') + ')' : 'no strikes';
+    var h = '<div class="rvhead"><h2>Review · deal #' + RV.meta.seed + '</h2>' +
+      chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
+      chip('guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
+      (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
+      '<span style="flex:1"></span><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
     h += '<div class="rv"><div class="turnlist">';
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
@@ -497,34 +507,35 @@
       h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
         (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : 'slip') + '</span>' : '') + '</button>';
     });
-    h += '</div><div>';
-    h += '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn" data-m="prev">◂ Prev</button><button class="btn" data-m="nextturn">Next ▸</button>' +
-      '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button><button class="btn" data-m="replay">Replay this deal</button></div>';
+    h += '</div><div class="rvmain">';
+    h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
+      '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button></div>';
     h += reviewTurnHTML(t);
     h += '</div></div>';
-    openModal(h);
+    openModal(h, 'review');
     var on = document.querySelector('.tl.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
   function reviewTurnHTML(t) {
     var st = t.before.st, K = t.before.K;
-    var h = '<div class="gradebox" style="margin-bottom:8px">';
+    var h = '<div class="gradebox">';
+    if (t.grade) h += '<span class="g ' + t.grade + '" style="float:right;padding:1px 8px;border-radius:999px;margin-left:8px">' +
+      (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
       h += ' <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
-      h += '<div style="margin-top:8px"><span class="g ' + t.grade + '" style="padding:1px 8px;border-radius:999px">' +
-        (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + '</span>' + (t.hint ? ' <small>(hint used)</small>' : '') + '</div>';
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
-      if (t.problems.length) h += '<ul>' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
+      if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
     h += '</div><div class="snap">';
     var lc = null;
     var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
     if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
+    h += '<div class="snapseats">';
     for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { review: true, lastClue: lc });
-    h += boardHTML(st, K) + '</div>';
+    h += '</div>' + boardHTML(st, K) + '</div>';
     return h;
   }
   function describeMove(st, m) {
