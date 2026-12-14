@@ -1,0 +1,395 @@
+// ---------------------------------------------------------------------------
+// 40_policy.js: how an AI seat chooses a move, using only what it can see.
+// Order (plan 3.6): blind-play finesse > play prompt > urgent save (chop check)
+// > play a known card > best Play Clue > Save Clue > discard > forced clue.
+// Every choice carries the rule that produced it.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var has = H.has, bits = H.bits, idSuit = H.idSuit, idRank = H.idRank;
+
+  // ---- clue evaluation ------------------------------------------------------
+  // Simulate a clue from `seat` and judge it by the conventions, using only
+  // what `seat` can see. Returns an evaluation record.
+  function evalClue(st, K, seat, target, clue) {
+    var tch = H.touches(st, target, clue);
+    var ev = { move: { type: 'clue', seat: seat, target: target, clue: clue }, touched: tch, problems: [] };
+    if (!tch.length) { ev.legal = false; ev.problems.push('touches nothing'); return ev; }
+    var K2 = H.cloneK(K);
+    var act = { type: 'clue', seat: seat, target: target, clue: clue, turn: st.turn };
+    var info = H.interpretClue(st, K2, act, {});
+    ev.info = info; ev.K2 = K2;
+    var T = info.trueId;
+    ev.focus = info.focus; ev.trueId = T;
+    ev.kind = info.tempo ? 'tempo' : info.trueKind;
+    // --- Good Touch: every new card must be one that will be played
+    var bad = 0;
+    var ownMask = 0;
+    st.hands[seat].forEach(function (o) {
+      if (H.touched(K.notes[o])) ownMask |= H.belief(st, K, seat, o);
+    });
+    info.fresh.forEach(function (o) {
+      var t = st.cards[o].id, why = '';
+      if (H.isTrash(st, t)) why = H.idName(t) + ' is already played or useless';
+      else {
+        for (var p = 0; p < st.nP && !why; p++) {
+          if (p === seat) continue;
+          st.hands[p].forEach(function (o2) {
+            if (o2 !== o && st.cards[o2].id === t && (H.touched(K.notes[o2]) || info.fresh.indexOf(o2) >= 0)) why = H.idName(t) + ' would be clued twice';
+          });
+        }
+        if (!why && has(ownMask, t)) why = 'one of your own clued cards might be ' + H.idName(t);
+        if (!why && info.truePath && info.truePath.some(function (stp) { return stp.id === t && stp.order !== o; }))
+          why = H.idName(t) + ' is about to be played from another hand';
+      }
+      if (why) { bad++; ev.problems.push('Bad Touch: ' + why); }
+    });
+    // a card this clue makes someone play must not be one my own clued cards might be
+    if (info.truePath) info.truePath.forEach(function (stp) {
+      if (stp.type === 'known') return;
+      if (has(ownMask, stp.id)) { bad++; ev.problems.push('Good Touch: one of your own clued cards might be ' + H.idName(stp.id)); return; }
+      for (var p = 0; p < st.nP; p++) {
+        if (p === seat) continue;
+        if (st.hands[p].some(function (o2) { return o2 !== stp.order && H.touched(K.notes[o2]) && st.cards[o2].id === stp.id; })) {
+          bad++; ev.problems.push('Good Touch: ' + H.idName(stp.id) + ' is already clued in ' + H.poss(p) + " hand, so another copy would be wasted"); return;
+        }
+      }
+    });
+    ev.badTouches = bad;
+    ev.newUseful = info.fresh.length - bad;
+    // --- soundness: every note on a card I can see must still hold the truth
+    var sound = true;
+    for (var p2 = 0; p2 < st.nP; p2++) {
+      if (p2 === seat) continue;
+      st.hands[p2].forEach(function (o) {
+        var n = K2.notes[o];
+        if (!H.touched(n) || n.badTouch) return;
+        if (!has(n.cands & H.explicit(n), st.cards[o].id)) { sound = false; }
+      });
+    }
+    ev.notesOk = sound && has(info.cands, T);
+    if (!has(info.cands, T)) { sound = false; ev.problems.push('the receiver would not write ' + H.idName(T) + ' on the focused card'); }
+    else if (!sound) ev.problems.push('it would make someone write a wrong note');
+    // --- reactions must match the real connections
+    var path = info.truePath;
+    if (ev.kind === 'play' || ev.kind === 'tempo') {
+      if (!path) { sound = false; ev.problems.push(H.idName(T) + ' cannot be made playable'); }
+      else {
+        path.forEach(function (stp) {
+          if (stp.type === 'known' || stp.seat === seat) return;
+          var ok = info.reactions.some(function (r) {
+            return r.seat === stp.seat && (r.order === stp.order || (stp.walk && stp.walk[0] === r.order)) && has(r.ids, stp.id);
+          });
+          if (!ok) { sound = false; ev.problems.push(H.Nm(stp.seat) + ' would not see that ' + H.they(stp.seat) + ' must play ' + H.idName(stp.id)); }
+        });
+      }
+    }
+    info.reactions.forEach(function (r) {
+      var ok = path && path.some(function (stp) { return stp.seat === r.seat && (stp.order === r.order || (stp.walk && stp.walk[0] === r.order)); });
+      if (!ok) { sound = false; ev.problems.push(H.Nm(r.seat) + ' would wrongly think ' + H.they(r.seat) + ' ' + H.are(r.seat) + ' ' + (r.type === 'finesse' ? 'finessed' : 'prompted')); }
+    });
+    // finessed player must be able to blind-play in time (end game)
+    if (path && st.finalTurns >= 0) {
+      if (H.turnsLeftFor(st, target) < 1) { sound = false; ev.problems.push('no turns left'); }
+      path.forEach(function (stp) { if (stp.type !== 'known' && H.turnsLeftFor(st, stp.seat) < 1) sound = false; });
+    }
+    ev.sound = sound;
+    // --- what it achieves
+    ev.cardsPlayed = 0;
+    if ((ev.kind === 'play' || ev.kind === 'tempo') && path) {
+      var alreadyPlaying = ev.kind === 'tempo' && H.knownPlayable(st, K, target, info.focus, [target, seat]);
+      ev.cardsPlayed = alreadyPlaying ? 0 : 1;
+      path.forEach(function (stp) { if (stp.type !== 'known') ev.cardsPlayed += 1 + (stp.walk ? stp.walk.length : 0); });
+    }
+    ev.immediate = H.knownPlayable(st, K2, target, info.focus, [target, seat]);
+    ev.colour = clue.kind === 'colour';
+    // --- the verdict
+    if (ev.kind === 'tempo') {
+      ev.mcvp = false;
+      // fixes the receiver's own out-of-order prompt cards (prompt question 3):
+      // the re-clued card waits on a clued card to its right in the same hand
+      var hh = st.hands[target];
+      ev.untangle = !!path && path.some(function (stp) {
+        return stp.seat === target && stp.type === 'prompt' && hh.indexOf(stp.order) > hh.indexOf(info.focus);
+      });
+    } else ev.mcvp = ev.newUseful > 0;
+    ev.name = clueName(ev, st);
+    ev.legal = sound && (ev.kind === 'play' || ev.kind === 'save' || ev.kind === 'tempo') && bad === 0 &&
+      (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
+    if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
+    if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
+    return ev;
+  }
+
+  function clueName(ev, st) {
+    var info = ev.info;
+    if (!info) return '';
+    if (ev.kind === 'tempo') return 'Tempo Clue';
+    if (ev.kind === 'save') {
+      var r = idRank(ev.trueId);
+      if (r === 5) return '5 Save';
+      if (r === 2 && ev.move.clue.kind === 'rank' && !H.isCritical(st, ev.trueId)) return '2 Save';
+      return 'Critical Save';
+    }
+    if (ev.kind === 'play') {
+      var p = info.truePath || [];
+      if (p.some(function (s) { return s.type === 'finesse'; })) return 'Finesse';
+      if (p.some(function (s) { return s.type === 'prompt'; })) return 'Prompt';
+      if (p.length) return 'Delayed Play Clue';
+      return 'Play Clue';
+    }
+    return 'Unclear clue';
+  }
+
+  function allClues(st, seat) {
+    var out = [];
+    for (var d = 1; d < st.nP; d++) {
+      var t = (seat + d) % st.nP;
+      for (var s = 0; s < 5; s++) out.push({ target: t, clue: { kind: 'colour', value: s } });
+      for (var r = 1; r <= 5; r++) out.push({ target: t, clue: { kind: 'rank', value: r } });
+    }
+    return out.filter(function (c) { return H.touches(st, c.target, c.clue).length > 0; });
+  }
+
+  function evalAll(st, K, seat) {
+    return allClues(st, seat).map(function (c) { return evalClue(st, K, seat, c.target, c.clue); });
+  }
+
+  // Play-clue ranking (plan 3.6 step 4).
+  function rankPlay(a, b, st, seat) {
+    return (b.cardsPlayed - a.cardsPlayed) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
+      ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target));
+  }
+
+  // ---- own cards ------------------------------------------------------------
+  function ownPlays(st, K, seat) {
+    var h = st.hands[seat], out = [];
+    h.forEach(function (o, i) { if (H.knownPlayable(st, K, seat, o)) out.push(o); });
+    return out;
+  }
+  // H3: unlocks a teammate's clued card first, then lowest rank, then leftmost.
+  function pickPlay(st, K, seat, plays) {
+    function idOf(o) {
+      var n = K.notes[o];
+      if (n.promise) return bits(n.promise)[0];
+      var b = H.belief(st, K, seat, o);
+      return bits(b)[0];
+    }
+    function unlocks(o) {
+      var b = H.belief(st, K, seat, o);
+      if (H.popcount(b) !== 1 && !K.notes[o].finessed) return 0;
+      var id = idOf(o), nxt = H.ID(idSuit(id), idRank(id) + 1);
+      if (idRank(id) === 5) return 0;
+      for (var p = 0; p < st.nP; p++) {
+        if (p === seat) continue;
+        if (st.hands[p].some(function (o2) { return H.touched(K.notes[o2]) && st.cards[o2].id === nxt; })) return 1;
+      }
+      return 0;
+    }
+    var h = st.hands[seat];
+    var fin = plays.filter(function (o) { return K.notes[o].finessed; });
+    if (fin.length) return { order: fin[0], rule: 'finesse' };
+    var pro = plays.filter(function (o) { return K.notes[o].promise; });
+    if (pro.length) return { order: pro[0], rule: 'prompt' };
+    var sorted = plays.slice().sort(function (a, b) {
+      return (unlocks(b) - unlocks(a)) || (idRank(idOf(a)) - idRank(idOf(b))) || (h.indexOf(a) - h.indexOf(b));
+    });
+    return { order: sorted[0], rule: 'play' };
+  }
+
+  // Does a teammate have a play, as far as `seat` can tell?
+  function hasPlay(st, K, q, seat) {
+    return st.hands[q].some(function (o) { return H.knownPlayable(st, K, q, o, [q, seat]); });
+  }
+
+  // Does this card on a chop need saving (Save Principle), seen by `seat`?
+  function needsSave(st, K, seat, q, o) {
+    var t = st.cards[o].id;
+    if (H.isTrash(st, t)) return '';
+    // already clued elsewhere (or one of mine may be it): not unique
+    for (var p = 0; p < st.nP; p++) {
+      if (p === seat) continue;
+      var dup = st.hands[p].some(function (o2) { return o2 !== o && st.cards[o2].id === t && H.touched(K.notes[o2]); });
+      if (dup) return '';
+    }
+    // one of my own clued cards might be it: not my job (Good Touch question 3)
+    var mine = st.hands[seat].some(function (o2) { return H.touched(K.notes[o2]) && has(H.belief(st, K, seat, o2), t); });
+    if (mine) return '';
+    if (idRank(t) === 5) return '5';
+    if (H.isCritical(st, t)) return 'critical';
+    var visibleOther = false, onChop = true;
+    for (var p2 = 0; p2 < st.nP; p2++) {
+      if (p2 === seat) continue;
+      var ch = H.chopOf(st, K, p2);
+      st.hands[p2].forEach(function (o2) { if (o2 !== o && st.cards[o2].id === t) { visibleOther = true; if (o2 !== ch) onChop = false; } });
+    }
+    if (idRank(t) === 2 && (!visibleOther || onChop)) return '2';
+    if (H.isPlayable(st, t) && !visibleOther) return 'playable';
+    return '';
+  }
+
+  // ---- the decision -----------------------------------------------------------
+  function chooseMove(st, K, seat, opts) {
+    opts = opts || {};
+    var out = decide(st, K, seat, opts);
+    out.move.seat = seat;
+    return out;
+  }
+
+  function decide(st, K, seat, opts) {
+    var nP = st.nP;
+    var plays = ownPlays(st, K, seat);
+    var evs = null;
+    function getEvs() { if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat) : []; return evs; }
+    function playMove(p, rule, text) { return { move: { type: 'play', order: p }, rule: rule, text: text }; }
+
+    // 1-2. blind-play a finesse / play a prompted card
+    if (plays.length) {
+      var pk = pickPlay(st, K, seat, plays);
+      if (pk.rule === 'finesse') return playMove(pk.order, 'finesse', 'Blind-play the finessed card right away (Finesse).');
+      if (pk.rule === 'prompt') return playMove(pk.order, 'prompt', 'Play the prompted card (Prompt).');
+    }
+    // 3. chop check
+    if (st.clues > 0) {
+      var urgent = chopCheck(st, K, seat, plays.length > 0, getEvs);
+      if (urgent) return urgent;
+    }
+    // 4. play a known playable card
+    if (plays.length) {
+      var pk2 = pickPlay(st, K, seat, plays);
+      return playMove(pk2.order, 'play', 'Play a card known to be playable.');
+    }
+    var deckEmpty = st.finalTurns >= 0;
+    // 5. best play clue
+    if (st.clues > 0) {
+      var pc = getEvs().filter(function (e) { return e.legal && e.kind === 'play'; });
+      if (deckEmpty) pc = pc.filter(function (e) { return H.turnsLeftFor(st, e.move.target) > 0; });
+      if (pc.length) {
+        pc.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        return clueMove(pc[0], 'playclue', 'Give the best Play Clue: ' + describe(st, pc[0]) + '.');
+      }
+      var unt = getEvs().filter(function (e) { return e.legal && e.kind === 'tempo'; });
+      if (unt.length) {
+        unt.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        return clueMove(unt[0], 'untangle', 'Re-clue to untangle out-of-order prompt cards: ' + describe(st, unt[0]) + '.');
+      }
+      // 6. save clues
+      var sc = getEvs().filter(function (e) { return e.legal && e.kind === 'save'; });
+      if (deckEmpty) sc = [];
+      if (sc.length) {
+        sc.sort(function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); });
+        return clueMove(sc[0], 'saveclue', 'Give a Save Clue: ' + describe(st, sc[0]) + '.');
+      }
+    }
+    // 7. discard
+    var trash = st.hands[seat].filter(function (o) { return H.knownTrash(st, K, seat, o); });
+    var chop = H.chopOf(st, K, seat);
+    if (st.clues < 8) {
+      if (trash.length) return { move: { type: 'discard', order: trash[0] }, rule: 'discardtrash', text: 'Discard a card known to be trash.' };
+      if (chop >= 0) return { move: { type: 'discard', order: chop }, rule: 'discard', text: st.clues > 0 ? 'No legal Play or Save Clue, so discard the chop.' : 'No clue tokens, so discard the chop.' };
+    }
+    // 8. forced: cannot discard
+    if (st.clues > 0) {
+      var forced = forcedClue(st, K, seat, getEvs());
+      if (forced) return forced;
+    }
+    // H4: no chop, nothing playable, zero clues: discard the clued card most likely to be trash
+    var h = st.hands[seat];
+    var best = h[h.length - 1], bestScore = -1;
+    h.forEach(function (o) {
+      var b = H.belief(st, K, seat, o), tm = H.trashMask(st);
+      var sc2 = H.popcount(b & tm) / Math.max(1, H.popcount(b));
+      if (sc2 > bestScore) { bestScore = sc2; best = o; }
+    });
+    if (st.clues < 8) return { move: { type: 'discard', order: best }, rule: 'H4', text: 'House rule H4: no chop and no clues, so discard the clued card most likely to be trash.', house: true };
+    return { move: { type: 'play', order: best }, rule: 'H4', text: 'House rule: nothing else is possible.', house: true };
+  }
+
+  function clueMove(ev, rule, text) {
+    return { move: { type: 'clue', target: ev.move.target, clue: ev.move.clue }, rule: rule, text: text, ev: ev };
+  }
+
+  function describe(st, ev) {
+    return H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + ' (' + ev.name + ' on ' + H.idName(ev.trueId) + ')';
+  }
+
+  // Chop check (plan 3.6 step 2 / guide "Other General Strategy").
+  function chopCheck(st, K, seat, iHavePlay, getEvs) {
+    var nP = st.nP;
+    for (var d = 1; d < nP; d++) {
+      var q = (seat + d) % nP;
+      if (st.finalTurns >= 0 && H.turnsLeftFor(st, q) < 1) continue;
+      var c = H.chopOf(st, K, q);
+      if (c < 0) continue;
+      var need = needsSave(st, K, seat, q, c);
+      if (!need) continue;
+      if (hasPlay(st, K, q, seat)) continue;           // they will play, not discard
+      if (st.hands[q].some(function (o) { return K.notes[o].finessed || K.notes[o].promise; })) continue;
+      // can someone between us deal with it?
+      var helper = -1;
+      for (var e = 1; e < d; e++) {
+        var b = (seat + e) % nP;
+        if (st.hands[b].some(function (o) { return K.notes[o].finessed; })) continue;
+        helper = b; break;
+      }
+      if (helper >= 0) {
+        var hp = hasPlay(st, K, helper, seat);
+        if (iHavePlay && !hp) return null;   // I play, they save (Other General Strategy Q1)
+        if (iHavePlay && hp) return null;
+        // neither has a play, or only they do: I save
+      }
+      // options: an immediate Play Clue to them, or a clue on the chop itself
+      var evs = getEvs().filter(function (e) { return e.legal && e.move.target === q; });
+      var direct = evs.filter(function (e) { return e.focus === c && (e.kind === 'save' || e.kind === 'play'); });
+      var playNow = evs.filter(function (e) { return e.kind === 'play' && e.immediate; });
+      var why = need === '5' ? 'a 5' : need === '2' ? 'a unique 2' : need === 'critical' ? 'a critical ' + H.idName(st.cards[c].id) : 'the only ' + H.idName(st.cards[c].id) + ', which is playable';
+      var who = H.Poss(q) + " chop is " + why;
+      var opts2 = playNow.concat(direct.filter(function (e) { return playNow.indexOf(e) < 0; }));
+      if (opts2.length) {
+        opts2.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        var pick = opts2[0];
+        var onChop = pick.focus === c || pick.touched.indexOf(c) >= 0;
+        return clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.');
+      }
+      // Save Principle beats Good Touch: allow the least bad touch
+      var lesser = getEvs().filter(function (e) {
+        return e.move.target === q && e.focus === c && e.sound && (e.kind === 'save' || e.kind === 'play') && e.badTouches > 0;
+      });
+      if (lesser.length) {
+        lesser.sort(function (a, b) { return (a.badTouches - b.badTouches) || (b.newUseful - a.newUseful); });
+        var ev = lesser[0];
+        return clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.');
+      }
+    }
+    return null;
+  }
+
+  // Forced to clue (8 clues or no chop): Tempo Clue, else the least harmful clue (H2).
+  function forcedClue(st, K, seat, evs) {
+    var tempo = evs.filter(function (e) { return e.sound && e.kind === 'tempo' && e.badTouches === 0 && e.cardsPlayed > 0; });
+    if (tempo.length) {
+      tempo.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+      return clueMove(tempo[0], 'tempo', 'Cannot discard, so give a Tempo Clue: ' + describe(st, tempo[0]) + '.');
+    }
+    var calm = function (e) { return e.info.reactions.length === 0; };
+    var tiers = [
+      evs.filter(function (e) { return e.sound && e.badTouches === 0 && calm(e); }),
+      evs.filter(function (e) { return e.notesOk && e.badTouches === 0 && calm(e); }),
+      evs.filter(function (e) { return e.notesOk && calm(e); }),
+      evs.filter(function (e) { return e.sound && calm(e); }),
+      evs.filter(function (e) { return e.sound && e.badTouches === 0; }),
+      evs.filter(function (e) { return e.sound; }),
+      evs.slice()
+    ];
+    var pool = tiers.filter(function (t) { return t.length; })[0] || [];
+    pool.sort(function (a, b) {
+      return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches) || ((a.immediate ? 1 : 0) - (b.immediate ? 1 : 0));
+    });
+    var ev = pool[0];
+    if (!ev) return null;
+    return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + '.');
+  }
+
+  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.needsSave = needsSave;
+  H.hasPlay = hasPlay; H.ownPlays = ownPlays; H.rankPlay = rankPlay; H.clueName = clueName; H.describeClue = describe;
+})(globalThis.H);

@@ -1,0 +1,2459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Hanabi · practise the beginner's guide</title>
+<style>
+:root {
+  --bg: #0b1020; --panel: #131a30; --panel2: #18213d; --line: #26304f; --ink: #eef1fa; --dim: #98a2c3; --faint: #5d6890;
+  --gold: #f5c518; --cyan: #38d9f5; --danger: #ff5d6c; --ok: #4ade80;
+  --r: #e5484d; --y: #f2c200; --g: #2fae68; --b: #3d7cf5; --p: #9b5de5;
+  --cw: 62px; --ch: 88px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 70% -10%, #1d2650 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #2a1840 0%, transparent 55%), var(--bg);
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--cyan); }
+header.top {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px;
+  border-bottom: 1px solid var(--line); background: rgba(11,16,32,.75); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 20;
+}
+.brand { font-weight: 750; letter-spacing: .02em; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+.brand .spark { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--r), var(--y), var(--g), var(--b), var(--p), var(--r)); box-shadow: 0 0 14px rgba(245,197,24,.45); }
+.brand small { color: var(--dim); font-weight: 500; font-size: .8rem; }
+.tb { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px; font-size: .88rem; }
+.btn:hover { border-color: #3a4775; background: #1e2847; }
+.btn.primary { background: linear-gradient(180deg, #f5c518, #d9a800); color: #1b1300; border-color: #f5c518; font-weight: 650; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .4; cursor: default; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { background: var(--panel2); border: 0; padding: 6px 10px; font-size: .85rem; color: var(--dim); }
+.seg button.on { background: #2b375f; color: var(--ink); }
+.seedlbl { color: var(--faint); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.spacer { flex: 1; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 14px 16px 24px; max-width: 1320px; margin: 0 auto; }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+.table { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 820px) { .mates { grid-template-columns: 1fr; } }
+.seat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 8px; position: relative; transition: border-color .2s, box-shadow .2s; }
+.seat.turn { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245,197,24,.35), 0 0 26px rgba(245,197,24,.12); }
+.seat-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 26px; }
+.seat-h .nm { font-weight: 700; }
+.seat-h .st { color: var(--dim); font-size: .8rem; }
+.seat-h .eye { margin-left: auto; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; font-size: .78rem; color: var(--dim); }
+.seat-h .eye.on { color: var(--ink); border-color: var(--cyan); }
+.turnpip { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.seat.turn .turnpip { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.hand { display: flex; gap: 7px; justify-content: center; padding-top: 10px; }
+.slotw { display: flex; flex-direction: column; align-items: center; gap: 3px; width: var(--cw); }
+.cardbox { position: relative; }
+.tags { min-height: 15px; display: flex; gap: 3px; }
+.tag { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; padding: 0 4px; border-radius: 4px; font-weight: 700; line-height: 15px; }
+.tag.chop { background: rgba(255,93,108,.16); color: #ff9aa4; }
+.tag.focus { background: rgba(56,217,245,.15); color: var(--cyan); }
+.note { font-size: .72rem; color: #cdd5f0; text-align: center; min-height: 1.1em; max-width: calc(var(--cw) + 14px); line-height: 1.15; word-break: break-word; font-variant-numeric: tabular-nums; }
+.note.mine { color: #ffd98a; }
+.note.trash { color: var(--faint); text-decoration: line-through; }
+
+/* cards */
+.card {
+  width: var(--cw); height: var(--ch); border-radius: 9px; position: relative; flex: none;
+  box-shadow: 0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  user-select: none; -webkit-user-select: none; transition: transform .15s, box-shadow .2s, outline-color .2s;
+  outline: 3px solid transparent; outline-offset: 0;
+}
+.card.face { color: #fff; background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%), var(--sc); }
+.card.face.s-y { color: #2b2000; }
+.card .rank { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.1rem; font-weight: 800; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.card .corner { position: absolute; top: 4px; left: 6px; font-size: .72rem; font-weight: 800; line-height: 1; }
+.card .glyph { position: absolute; bottom: 4px; right: 6px; font-size: .9rem; opacity: .9; line-height: 1; }
+.s-r { --sc: var(--r); } .s-y { --sc: var(--y); } .s-g { --sc: var(--g); } .s-b { --sc: var(--b); } .s-p { --sc: var(--p); }
+.card.back { background: repeating-linear-gradient(45deg, #1b2442 0 6px, #19213c 6px 12px); border: 1px solid #2d3963; color: var(--ink); }
+.card.back.kc { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%), var(--sc); border: 0; }
+.card.back.kc.s-y { color: #2b2000; }
+.card.back .rank.unk { color: rgba(255,255,255,.22); font-size: 1.6rem; }
+.pips { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-direction: column; gap: 2px; }
+.pips .row { display: flex; justify-content: space-between; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc); display: block; }
+.pips i.off { opacity: .15; }
+.pips b { font-size: .55rem; font-weight: 800; width: 8px; text-align: center; line-height: 9px; }
+.pips b.off { opacity: .2; }
+.card.clued { outline-color: var(--gold); box-shadow: 0 0 14px rgba(245,197,24,.35), 0 3px 10px rgba(0,0,0,.35); }
+.card.finessed { outline: 3px dashed var(--cyan); }
+.card.sel { transform: translateY(-6px); box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0,0,0,.5); }
+.card.hit { transform: translateY(-4px); box-shadow: 0 0 0 3px #7fe3ff, 0 0 18px rgba(127,227,255,.55); }
+.card.suggest { animation: sug 1.1s ease-in-out infinite; }
+@keyframes sug { 50% { box-shadow: 0 0 0 3px var(--cyan), 0 0 22px var(--cyan); } }
+.card.act { animation: act .5s ease-out; }
+@keyframes act { 0% { transform: scale(1); } 40% { transform: scale(1.12) translateY(-8px); box-shadow: 0 0 0 3px #fff, 0 0 30px rgba(255,255,255,.4); } 100% { transform: scale(1); } }
+.arrow { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: .9rem; line-height: 1; color: #fff; text-shadow: 0 0 6px rgba(255,255,255,.7); animation: bob 1.2s ease-in-out infinite; }
+.arrow.re { color: #9aa3bd; text-shadow: none; }
+@keyframes bob { 50% { transform: translate(-50%, -3px); } }
+.clickable .card { cursor: pointer; }
+.clickable .card:hover { transform: translateY(-3px); }
+
+/* board */
+.board { background: linear-gradient(180deg, #121a33, #0f1529); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 14px 22px; align-items: center; }
+@media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+.stacks { display: flex; gap: 8px; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pile .empty { width: var(--cw); height: var(--ch); border-radius: 9px; border: 2px dashed color-mix(in srgb, var(--sc) 55%, transparent); display: grid; place-items: center; color: var(--sc); font-weight: 800; opacity: .8; }
+.pile .ht { display: flex; gap: 2px; }
+.pile .ht i { width: 8px; height: 4px; border-radius: 2px; background: var(--sc); opacity: .2; }
+.pile .ht i.on { opacity: 1; }
+.info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.counters { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; }
+.cnt { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: .82rem; }
+.cnt b { color: var(--ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.tokens { display: flex; gap: 4px; }
+.tokens i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #3d6ad6; background: transparent; }
+.tokens i.on { background: radial-gradient(circle at 35% 30%, #9cc0ff, #3b6fe0); border-color: #6c98ff; box-shadow: 0 0 8px rgba(108,152,255,.5); }
+.strikes { display: flex; gap: 4px; }
+.strikes i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid #5b2a33; display: grid; place-items: center; font-style: normal; font-size: .7rem; color: transparent; }
+.strikes i.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.deckc { width: 22px; height: 30px; border-radius: 4px; background: repeating-linear-gradient(45deg, #26305a 0 4px, #1d2547 4px 8px); border: 1px solid #36447a; }
+.phase { font-size: .78rem; color: var(--dim); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.phase.mid { color: #ffcf7a; border-color: #5a4720; }
+.discards { display: flex; gap: 10px; flex-wrap: wrap; min-height: 34px; }
+.dcol { display: flex; gap: 2px; }
+.mini { width: 22px; height: 30px; border-radius: 4px; display: grid; place-items: center; font-size: .78rem; font-weight: 800; color: #fff; background: var(--sc); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.mini.s-y { color: #2b2000; }
+.mini.crit { outline: 2px solid var(--danger); }
+.lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); }
+
+/* my area */
+.me .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; }
+.status { text-align: center; color: var(--dim); font-size: .9rem; min-height: 1.4em; }
+.status b { color: var(--gold); }
+.suggestion { background: rgba(56,217,245,.08); border: 1px solid rgba(56,217,245,.35); border-radius: 10px; padding: 8px 10px; font-size: .86rem; margin-top: 8px; }
+.me { --cw: 70px; --ch: 98px; }
+
+/* log */
+aside.log { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; min-height: 300px; max-height: calc(100vh - 90px); position: sticky; top: 70px; }
+@media (max-width: 1000px) { aside.log { position: static; max-height: 420px; } }
+.log-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.log-h .lbl { flex: 1; }
+.entries { overflow-y: auto; padding: 8px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.ent { padding: 7px 9px; border-radius: 9px; background: var(--panel2); border: 1px solid transparent; font-size: .86rem; }
+.ent.me-ent { border-color: rgba(245,197,24,.25); }
+.ent.inv { border-color: rgba(56,217,245,.45); }
+.ent .t { color: var(--faint); font-size: .72rem; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.ent .ctag { display: inline-block; margin-left: 4px; font-size: .72rem; padding: 0 6px; border-radius: 999px; background: #2a3560; color: #c8d3ff; }
+.ent .ctag.save { background: #3d2b52; color: #e2c8ff; }
+.ent .ctag.fin { background: #11414a; color: #9cf0ff; }
+.ent .ctag.bad { background: #4a1d24; color: #ffb3bb; }
+.ent .why { color: var(--dim); font-size: .8rem; margin-top: 4px; }
+.ent .why div { margin-top: 2px; }
+.ent .house { color: #ffcf7a; }
+.ent.miss { background: #2a1520; }
+.ent.good5 { background: #1a2a20; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--sc); margin: 0 2px; vertical-align: middle; }
+
+/* popover + modal */
+.pop { position: fixed; z-index: 50; background: #141c36; border: 1px solid #34406c; border-radius: 12px; padding: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.55); width: min(340px, calc(100vw - 20px)); }
+.pop h4 { margin: 0 0 8px; font-size: .9rem; }
+.pop .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pop .bigbtn { flex: 1; min-width: 90px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); font-weight: 650; }
+.pop .bigbtn.primary { background: linear-gradient(180deg, #f5c518, #d9a800); color: #1b1300; border-color: #f5c518; }
+.pop .bigbtn.s { background: var(--sc); color: #fff; border: 0; }
+.pop .bigbtn.s.s-y { color: #2b2000; }
+.pop input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: #0e1427; color: var(--ink); font: inherit; font-size: .85rem; }
+.preview { font-size: .84rem; color: var(--dim); display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+.preview b { color: var(--ink); }
+.verdict { padding: 6px 8px; border-radius: 8px; font-size: .84rem; }
+.verdict.ok { background: rgba(74,222,128,.12); color: #a9f5c4; }
+.verdict.bad { background: rgba(255,93,108,.12); color: #ffb3bb; }
+.modal-bg { position: fixed; inset: 0; background: rgba(5,8,18,.72); z-index: 60; display: grid; place-items: center; padding: 14px; }
+.modal { background: #121a31; border: 1px solid #2f3a64; border-radius: 16px; width: min(1100px, 100%); max-height: calc(100vh - 28px); overflow: auto; padding: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.modal.small { width: min(520px, 100%); }
+.modal h2 { margin: 0 0 6px; }
+.modal .sub { color: var(--dim); margin: 0 0 14px; }
+.bigscore { font-size: 3.4rem; font-weight: 850; letter-spacing: -.03em; background: linear-gradient(90deg, var(--r), var(--y), var(--g), var(--b), var(--p)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.stat .k { color: var(--faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.stat .v { font-size: 1.15rem; font-weight: 700; }
+.rv { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; }
+@media (max-width: 800px) { .rv { grid-template-columns: 1fr; } }
+.turnlist { max-height: 60vh; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+.tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
+.tl.on { border-color: var(--cyan); }
+.tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
+.g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
+.snap .seat { padding: 8px; }
+.snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
+.snap .card .rank { font-size: 1.6rem; }
+.gradebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
+.gradebox li { margin: 4px 0; }
+.hist { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.hist td, .hist th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.helpgrid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .86rem; }
+kbd { background: #222b4a; border: 1px solid #36426e; border-radius: 5px; padding: 0 5px; font: .8rem ui-monospace, monospace; }
+canvas.fx { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
+footer.foot { text-align: center; color: var(--faint); font-size: .76rem; padding: 0 16px 20px; }
+
+@media (max-width: 560px) {
+  :root { --cw: 50px; --ch: 72px; }
+  .me { --cw: 60px; --ch: 84px; }
+  .card .rank { font-size: 1.6rem; }
+  .layout { padding: 10px 8px 20px; }
+  .hand { gap: 5px; }
+  .stacks { gap: 5px; }
+  .stacks .card, .pile .empty { --cw: 46px; --ch: 64px; }
+  header.top { padding: 8px 10px; }
+  .brand small { display: none; }
+  .tb .lbl { display: none; }
+  .mates { gap: 8px; }
+  .mates .seat { display: grid; grid-template-columns: 70px 1fr; align-items: center; padding: 6px 6px 4px; }
+  .mates .seat-h { flex-direction: column; align-items: flex-start; margin: 0; gap: 4px; }
+  .mates .seat-h .eye { margin-left: 0; padding: 2px 6px; }
+  .mates .seat-h .turnpip { display: none; }
+  .mates .hand { padding-top: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="spark"></span>Hanabi <small>with three beginner's-guide teammates</small></div>
+  <span class="seedlbl" id="seedlbl"></span>
+  <div class="spacer"></div>
+  <div class="tb">
+    <span class="lbl">Coach</span>
+    <div class="seg" id="coachseg"><button data-c="0">Off</button><button data-c="1">Hints</button><button data-c="2">Full</button></div>
+    <div class="seg" id="speedseg" title="AI speed"><button data-s="0">Slow</button><button data-s="1">Normal</button><button data-s="2">Fast</button><button data-s="3" title="Wait for Next before each AI move">Step</button></div>
+    <button class="btn" id="b-new">New game</button>
+    <button class="btn" id="b-menu">More ▾</button>
+  </div>
+</header>
+<div class="layout">
+  <section class="table" id="table"></section>
+  <aside class="log"><div class="log-h"><span class="lbl">Game log</span><button class="btn" id="b-next" style="display:none">Next ▸</button></div><div class="entries" id="entries"></div></aside>
+</div>
+<footer class="foot">Conventions from the <a href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">H-Group beginner's guide</a> (CC BY-SA 4.0). Rules for situations the guide does not cover are marked as house rules.</footer>
+<div id="pop" class="pop" style="display:none"></div>
+<div id="modalroot"></div>
+<script>
+// ---------------------------------------------------------------------------
+// 10_rules.js: Hanabi rules engine. Pure logic, no DOM. Loads in Node unchanged.
+// Identities are integers 0..24: id = suit*5 + (rank-1).
+// Hands are arrays of card orders, index 0 = slot 1 = newest (the guide's layout).
+// ---------------------------------------------------------------------------
+globalThis.H = globalThis.H || {};
+
+(function (H) {
+  'use strict';
+
+  var SUITS = ['r', 'y', 'g', 'b', 'p'];
+  var SUIT_NAMES = ['red', 'yellow', 'green', 'blue', 'purple'];
+  var COPIES = [0, 3, 2, 2, 2, 1]; // by rank
+  var NAMES = ['Alice', 'Bob', 'Cathy', 'Donald', 'Emily'];
+
+  function ID(s, r) { return s * 5 + r - 1; }
+  function idSuit(i) { return (i / 5) | 0; }
+  function idRank(i) { return (i % 5) + 1; }
+  function idStr(i) { return SUITS[idSuit(i)] + idRank(i); }
+  function idName(i) { return SUIT_NAMES[idSuit(i)] + ' ' + idRank(i); }
+  function parseId(s) { return ID(SUITS.indexOf(s[0]), +s[1]); }
+
+  // Small seeded PRNG (mulberry32).
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function handSizeFor(n) { return n <= 3 ? 5 : 4; }
+
+  // Build a new game. opts: {seed, players, handSize, start}
+  function newGame(opts) {
+    opts = opts || {};
+    var nP = opts.players || 4;
+    var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 4294967296) >>> 0);
+    var rand = rng(seed);
+    var cards = [];
+    for (var s = 0; s < 5; s++) for (var r = 1; r <= 5; r++)
+      for (var c = 0; c < COPIES[r]; c++) cards.push({ suit: s, rank: r, id: ID(s, r) });
+    // Fisher-Yates
+    for (var i = cards.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var t = cards[i]; cards[i] = cards[j]; cards[j] = t;
+    }
+    cards.forEach(function (c, k) { c.order = k; });
+    var st = {
+      nP: nP,
+      handSize: opts.handSize || handSizeFor(nP),
+      seed: seed,
+      cards: cards,              // by order
+      deck: [],                  // orders, draw from the end
+      hands: [],
+      stacks: [0, 0, 0, 0, 0],
+      discard: [],
+      clues: 8,
+      strikes: 0,
+      turn: 0,
+      cur: opts.start != null ? opts.start : Math.floor(rand() * nP),
+      finalTurns: -1,           // >=0 once the deck is empty: turns left
+      over: false,
+      endReason: '',
+      earlyGame: true,
+      history: []               // applied actions with results
+    };
+    st.startSeat = st.cur;
+    for (var k = cards.length - 1; k >= 0; k--) st.deck.push(k);
+    // deal: like real Hanabi, one card at a time; newest goes to slot 1
+    for (var p = 0; p < nP; p++) st.hands.push([]);
+    for (var n = 0; n < st.handSize; n++)
+      for (var q = 0; q < nP; q++) st.hands[q].unshift(st.deck.pop());
+    return st;
+  }
+
+  function clone(st) {
+    return {
+      nP: st.nP, handSize: st.handSize, seed: st.seed, cards: st.cards,
+      deck: st.deck.slice(), hands: st.hands.map(function (h) { return h.slice(); }),
+      stacks: st.stacks.slice(), discard: st.discard.slice(), clues: st.clues,
+      strikes: st.strikes, turn: st.turn, cur: st.cur, finalTurns: st.finalTurns,
+      over: st.over, endReason: st.endReason, earlyGame: st.earlyGame,
+      history: st.history.slice(), startSeat: st.startSeat
+    };
+  }
+
+  function score(st) { return st.stacks.reduce(function (a, b) { return a + b; }, 0); }
+  function cardId(st, order) { return st.cards[order].id; }
+  function isPlayable(st, id) { return st.stacks[idSuit(id)] === idRank(id) - 1; }
+  function holderOf(st, order) {
+    for (var p = 0; p < st.nP; p++) if (st.hands[p].indexOf(order) >= 0) return p;
+    return -1;
+  }
+
+  // Which cards of a hand a clue touches. clue = {kind:'colour'|'rank', value}
+  function touches(st, seat, clue) {
+    return st.hands[seat].filter(function (o) {
+      var c = st.cards[o];
+      return clue.kind === 'colour' ? c.suit === clue.value : c.rank === clue.value;
+    });
+  }
+
+  function clueStr(clue) {
+    return clue.kind === 'colour' ? SUIT_NAMES[clue.value] : String(clue.value);
+  }
+
+  // All legal moves for the seat to move (rules only, no conventions).
+  function legalMoves(st) {
+    var seat = st.cur, out = [];
+    st.hands[seat].forEach(function (o) {
+      out.push({ type: 'play', seat: seat, order: o });
+      if (st.clues < 8) out.push({ type: 'discard', seat: seat, order: o });
+    });
+    if (st.clues > 0) {
+      for (var t = 0; t < st.nP; t++) {
+        if (t === seat) continue;
+        for (var s = 0; s < 5; s++) if (touches(st, t, { kind: 'colour', value: s }).length)
+          out.push({ type: 'clue', seat: seat, target: t, clue: { kind: 'colour', value: s } });
+        for (var r = 1; r <= 5; r++) if (touches(st, t, { kind: 'rank', value: r }).length)
+          out.push({ type: 'clue', seat: seat, target: t, clue: { kind: 'rank', value: r } });
+      }
+    }
+    return out;
+  }
+
+  function isLegal(st, mv) {
+    if (st.over || mv.seat !== st.cur) return false;
+    if (mv.type === 'play') return st.hands[mv.seat].indexOf(mv.order) >= 0;
+    if (mv.type === 'discard') return st.clues < 8 && st.hands[mv.seat].indexOf(mv.order) >= 0;
+    if (mv.type === 'clue') return st.clues > 0 && mv.target !== mv.seat && mv.target >= 0 &&
+      mv.target < st.nP && touches(st, mv.target, mv.clue).length > 0;
+    return false;
+  }
+
+  // Apply a move. Mutates st. Returns the action record (also pushed to history).
+  function apply(st, mv) {
+    if (!isLegal(st, mv)) throw new Error('illegal move ' + JSON.stringify(mv));
+    var seat = mv.seat;
+    var act = { type: mv.type, seat: seat, turn: st.turn, clueCount: st.clues, earlyGame: st.earlyGame };
+    if (mv.type === 'clue') {
+      act.target = mv.target; act.clue = { kind: mv.clue.kind, value: mv.clue.value };
+      act.touched = touches(st, mv.target, mv.clue);
+      st.clues--;
+    } else {
+      var hand = st.hands[seat];
+      var slot = hand.indexOf(mv.order);
+      act.order = mv.order; act.slot = slot; act.id = st.cards[mv.order].id;
+      hand.splice(slot, 1);
+      if (mv.type === 'play') {
+        if (isPlayable(st, act.id)) {
+          st.stacks[idSuit(act.id)]++;
+          act.success = true;
+          if (idRank(act.id) === 5 && st.clues < 8) { st.clues++; act.gainedClue = true; }
+        } else {
+          act.success = false;
+          st.strikes++;
+          st.discard.push(mv.order);
+        }
+      } else {
+        st.discard.push(mv.order);
+        st.clues++;
+        st.earlyGame = false;
+      }
+      if (st.deck.length) { act.drawn = st.deck.pop(); hand.unshift(act.drawn); if (!st.deck.length) act.lastCard = true; }
+    }
+    st.history.push(act);
+    st.turn++;
+    // end conditions
+    if (st.strikes >= 3) { st.over = true; st.endReason = 'strikes'; }
+    else if (score(st) === 25) { st.over = true; st.endReason = 'perfect'; }
+    else if (st.finalTurns >= 0) {
+      st.finalTurns--;
+      if (st.finalTurns <= 0) { st.over = true; st.endReason = 'deck'; }
+    } else if (act.lastCard) st.finalTurns = st.nP;
+    if (!st.over) st.cur = (st.cur + 1) % st.nP;
+    return act;
+  }
+
+  // Does this seat still get a turn after the current one? (end game)
+  function turnsLeftFor(st, seat) {
+    if (st.over) return 0;
+    var dist = (seat - st.cur + st.nP) % st.nP; // 0 = current mover
+    if (st.finalTurns < 0) {
+      // deck not empty: the current mover might draw the last card
+      return Infinity;
+    }
+    return dist < st.finalTurns ? 1 : 0;
+  }
+
+  // Names as shown to the player: the human seat is "you".
+  H.humanSeat = -1;
+  H.nm = function (s) { return s === H.humanSeat ? 'you' : NAMES[s]; };
+  H.Nm = function (s) { return s === H.humanSeat ? 'You' : NAMES[s]; };
+  H.poss = function (s) { return s === H.humanSeat ? 'your' : NAMES[s] + "'s"; };
+  H.Poss = function (s) { return s === H.humanSeat ? 'Your' : NAMES[s] + "'s"; };
+  H.they = function (s) { return s === H.humanSeat ? 'you' : 'they'; };
+  H.are = function (s) { return 'are'; };
+  H.SUITS = SUITS; H.SUIT_NAMES = SUIT_NAMES; H.COPIES = COPIES; H.NAMES = NAMES;
+  H.ID = ID; H.idSuit = idSuit; H.idRank = idRank; H.idStr = idStr; H.idName = idName; H.parseId = parseId;
+  H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.cardId = cardId;
+  H.isPlayable = isPlayable; H.holderOf = holderOf; H.touches = touches; H.clueStr = clueStr;
+  H.legalMoves = legalMoves; H.isLegal = isLegal; H.apply = apply; H.turnsLeftFor = turnsLeftFor;
+  H.handSizeFor = handSizeFor;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 20_knowledge.js: card notes, explicit clue information, card counting.
+// Pure logic. A "note" is what the card's holder writes on it, the way the
+// beginner's guide tells every player to write notes. Masks are 25-bit sets
+// of identities.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var ID = H.ID, idSuit = H.idSuit, idRank = H.idRank, COPIES = H.COPIES;
+  var ALL = (1 << 25) - 1;
+
+  var SUIT_MASK = [], RANK_MASK = [0];
+  for (var s = 0; s < 5; s++) { var m = 0; for (var r = 1; r <= 5; r++) m |= 1 << ID(s, r); SUIT_MASK.push(m); }
+  for (var r2 = 1; r2 <= 5; r2++) { var m2 = 0; for (var s2 = 0; s2 < 5; s2++) m2 |= 1 << ID(s2, r2); RANK_MASK.push(m2); }
+
+  function bits(mask) { var out = []; for (var i = 0; i < 25; i++) if (mask & (1 << i)) out.push(i); return out; }
+  function popcount(mask) { var n = 0; while (mask) { mask &= mask - 1; n++; } return n; }
+  function single(mask) { return mask && !(mask & (mask - 1)) ? bits(mask)[0] : -1; }
+  function has(mask, id) { return (mask & (1 << id)) !== 0; }
+  function maskStr(mask) { return bits(mask).map(H.idStr).join(', '); }
+
+  function newNote(order, holder) {
+    return {
+      order: order, holder: holder,
+      clued: false,          // has a real clue on it
+      finessed: false,       // marked for a blind play (counts as touched)
+      ps: 31, pr: 31,        // possible suits / ranks from explicit clues
+      cands: ALL,            // the convention note (identities)
+      why: {},               // id -> reason tag for the note (play, delayed, 5save, ...)
+      paths: {},             // id -> connecting steps the identity waits on
+      promise: 0,            // prompt promise: play when these are playable
+      saveMask: 0,           // identities on the note that are there as a Save Clue
+      kind: '',              // 'play' | 'save' | 'either' | 'touch' (non-focus)
+      clueTurns: [],
+      badTouch: false,       // engine-only test flag: giver knowingly touched trash/dupe
+      trash: false
+    };
+  }
+
+  // Knowledge = notes for every card order plus bookkeeping.
+  function newKnowledge(st) {
+    var K = { notes: [], nP: st.nP };
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) { K.notes[o] = newNote(o, p); });
+    return K;
+  }
+  function cloneNote(n) {
+    var c = {};
+    for (var k in n) c[k] = n[k];
+    c.why = Object.assign({}, n.why); c.paths = Object.assign({}, n.paths); c.clueTurns = n.clueTurns.slice();
+    return c;
+  }
+  function cloneK(K) { return { notes: K.notes.map(function (n) { return n ? cloneNote(n) : n; }), nP: K.nP }; }
+
+  function explicit(n) {
+    var m = 0;
+    for (var s = 0; s < 5; s++) if (n.ps & (1 << s)) for (var r = 1; r <= 5; r++) if (n.pr & (1 << (r - 1))) m |= 1 << ID(s, r);
+    return m;
+  }
+  function touched(n) { return n.clued || n.finessed; }
+
+  // Chop: rightmost card with no clue (finessed cards count as clued). -1 if none.
+  function chopOf(st, K, seat) {
+    var h = st.hands[seat];
+    for (var i = h.length - 1; i >= 0; i--) if (!touched(K.notes[h[i]])) return h[i];
+    return -1;
+  }
+  // Finesse position: leftmost unclued card.
+  function finessePos(st, K, seat) {
+    var h = st.hands[seat];
+    for (var i = 0; i < h.length; i++) if (!touched(K.notes[h[i]])) return h[i];
+    return -1;
+  }
+
+  // --- counting -------------------------------------------------------------
+  function discardCount(st, id) {
+    var n = 0;
+    for (var i = 0; i < st.discard.length; i++) if (st.cards[st.discard[i]].id === id) n++;
+    return n;
+  }
+  // trash: already played, or can never be played because a lower card is gone.
+  function isTrash(st, id) {
+    var s = idSuit(id), r = idRank(id);
+    if (r <= st.stacks[s]) return true;
+    for (var k = st.stacks[s] + 1; k < r; k++) if (discardCount(st, ID(s, k)) >= COPIES[k]) return true;
+    return false;
+  }
+  function trashMask(st) { var m = 0; for (var i = 0; i < 25; i++) if (isTrash(st, i)) m |= 1 << i; return m; }
+  function playableMask(st) { var m = 0; for (var s = 0; s < 5; s++) if (st.stacks[s] < 5) m |= 1 << ID(s, st.stacks[s] + 1); return m; }
+  function isCritical(st, id) {
+    return !isTrash(st, id) && discardCount(st, id) >= COPIES[idRank(id)] - 1;
+  }
+
+  // What a viewer "knows" about a card. hidden = seats whose own cards are
+  // unknown in this view. Returns the identity, or -1 if unknown.
+  function knownId(st, K, order, holder, hidden) {
+    if (hidden.indexOf(holder) < 0) return st.cards[order].id;
+    var n = K.notes[order];
+    if (touched(n)) { var one = single(n.cands & explicit(n)); if (one >= 0) return one; }
+    return -1;
+  }
+
+  // Count copies of each identity that a view can account for (played,
+  // discarded, or seen). skip = an order to leave out (the card being asked about).
+  function accounted(st, K, hidden, skip) {
+    var cnt = new Array(25).fill(0);
+    for (var s = 0; s < 5; s++) for (var r = 1; r <= st.stacks[s]; r++) cnt[ID(s, r)]++;
+    st.discard.forEach(function (o) { cnt[st.cards[o].id]++; });
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      if (o === skip) return;
+      var k = knownId(st, K, o, p, hidden);
+      if (k >= 0) cnt[k]++;
+    });
+    return cnt;
+  }
+  // Identities that cannot be this card because every copy is accounted for.
+  function countedOut(st, K, hidden, skip) {
+    var cnt = accounted(st, K, hidden, skip), m = 0;
+    for (var i = 0; i < 25; i++) if (cnt[i] >= COPIES[idRank(i)]) m |= 1 << i;
+    return m;
+  }
+  // Identities already clued (touched) in a hand the view can see, or known
+  // in a hidden hand. Good Touch says a clue never duplicates these.
+  function cluedElsewhere(st, K, hidden, skipOrders) {
+    var m = 0;
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      if (skipOrders && skipOrders.indexOf(o) >= 0) return;
+      var n = K.notes[o];
+      if (!touched(n) || n.trash) return;
+      var k = knownId(st, K, o, p, hidden);
+      if (k >= 0) m |= 1 << k;
+    });
+    return m;
+  }
+
+  // A seat's belief about one of its own cards: the note, minus identities the
+  // seat can count out or that Good Touch rules out (clued elsewhere).
+  function belief(st, K, seat, order, hidden) {
+    hidden = hidden || [seat];
+    var n = K.notes[order];
+    var base = n.cands & explicit(n);
+    if (!base) base = explicit(n) & ~trashMask(st);
+    if (!base) base = explicit(n);
+    var m = base & ~countedOut(st, K, hidden, order);
+    if (touched(n)) {
+      var gt = m & ~cluedElsewhere(st, K, hidden, [order]);
+      if (gt) m = gt;
+    }
+    return m || base;
+  }
+
+  // Is the card certainly playable / trash for its holder?
+  function knownPlayable(st, K, seat, order, hidden) {
+    var n = K.notes[order];
+    var pm = playableMask(st);
+    if (n.finessed) return (n.cands & ~pm) === 0;
+    if (n.promise && (n.promise & ~pm) === 0) return true;
+    if (!touched(n)) return false;
+    var b = belief(st, K, seat, order, hidden);
+    return b !== 0 && (b & ~pm) === 0;
+  }
+  function knownTrash(st, K, seat, order, hidden) {
+    var n = K.notes[order];
+    if (!touched(n)) return false;
+    if (n.trash) return true;
+    var b = belief(st, K, seat, order, hidden);
+    var tm = trashMask(st);
+    return b !== 0 && (b & ~tm) === 0;
+  }
+
+  // Update explicit info for a clue. Returns {touched, newCards}.
+  function applyExplicit(st, K, target, clue, turn) {
+    var tch = [], fresh = [];
+    st.hands[target].forEach(function (o) {
+      var n = K.notes[o], c = st.cards[o];
+      var hit = clue.kind === 'colour' ? c.suit === clue.value : c.rank === clue.value;
+      if (clue.kind === 'colour') n.ps = hit ? (1 << clue.value) : (n.ps & ~(1 << clue.value));
+      else n.pr = hit ? (1 << (clue.value - 1)) : (n.pr & ~(1 << (clue.value - 1)));
+      if (hit) {
+        tch.push(o);
+        if (!touched(n)) fresh.push(o);
+        n.clueTurns.push(turn);
+      }
+      n.cands &= explicit(n);
+    });
+    return { touched: tch, fresh: fresh };
+  }
+
+  H.ALL = ALL; H.SUIT_MASK = SUIT_MASK; H.RANK_MASK = RANK_MASK;
+  H.bits = bits; H.popcount = popcount; H.single = single; H.has = has; H.maskStr = maskStr;
+  H.newNote = newNote; H.newKnowledge = newKnowledge; H.cloneK = cloneK; H.cloneNote = cloneNote;
+  H.explicit = explicit; H.touched = touched; H.chopOf = chopOf; H.finessePos = finessePos;
+  H.discardCount = discardCount; H.isTrash = isTrash; H.trashMask = trashMask; H.playableMask = playableMask;
+  H.isCritical = isCritical; H.knownId = knownId; H.accounted = accounted; H.countedOut = countedOut;
+  H.cluedElsewhere = cluedElsewhere; H.belief = belief; H.knownPlayable = knownPlayable; H.knownTrash = knownTrash;
+  H.applyExplicit = applyExplicit;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 30_conventions.js: the H-Group beginner's guide as code.
+// Focus, Play/Save reading, Delayed Play, Prompt, Finesse, Good Touch.
+// interpret(st, K, act) updates every card note after an action, exactly the
+// way the guide tells players to write notes. The AIs choose clues by running
+// this same function on a copy first, so clue meaning is shared by construction.
+//
+// Views: a clue's meaning may only depend on what both the giver and the
+// reader can see. So when a seat reads a clue, its own hand and the giver's
+// hand are "hidden" (only their notes count) and every other hand is visible.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var ID = H.ID, idSuit = H.idSuit, idRank = H.idRank, has = H.has, bits = H.bits;
+
+  function dist(nP, a, b) { return (b - a + nP) % nP; }
+  // F sits strictly between giver G and receiver R in turn order.
+  function between(nP, G, R, F) { var d = dist(nP, G, F); return d > 0 && d < dist(nP, G, R); }
+
+  function couldBe(K, o, id) {
+    var n = K.notes[o];
+    return has(n.cands & H.explicit(n), id) || has(n.promise, id);
+  }
+
+  // Focus of a clue. chop = the receiver's chop before the clue.
+  function focusOf(st, K, target, tch, fresh, chop) {
+    if (!fresh.length) {
+      var h = st.hands[target];
+      for (var i = 0; i < h.length; i++) if (tch.indexOf(h[i]) >= 0) return { order: h[i], chop: false, tempo: true };
+    }
+    if (chop >= 0 && fresh.indexOf(chop) >= 0) return { order: chop, chop: true, tempo: false };
+    var hh = st.hands[target];
+    for (var j = 0; j < hh.length; j++) if (fresh.indexOf(hh[j]) >= 0) return { order: hh[j], chop: false, tempo: false };
+    return null;
+  }
+
+  // Find how identity X could become playable. ctx:
+  //  giver, receiver, hidden (seats whose cards are unseen), exclude (orders),
+  //  assume: {seat: {prompt, finesse}} seats whose own unseen cards may be the
+  //  connecting card (the reader's own hand), maxFinesse (default 1).
+  // Returns an array of steps [{type:'known'|'prompt'|'finesse', seat, order, id, walk}] or null.
+  function findPath(st, K, X, ctx) {
+    var s = idSuit(X), r = idRank(X);
+    if (r <= st.stacks[s]) return null;
+    var stacks = st.stacks.slice();
+    var used = ctx.exclude ? ctx.exclude.slice() : [];
+    var steps = [], fin = 0, maxFin = ctx.maxFinesse == null ? 1 : ctx.maxFinesse;
+    var nP = st.nP, G = ctx.giver, R = ctx.receiver;
+    var assume = ctx.assume || {};
+    for (var k = stacks[s] + 1; k < r; k++) {
+      var need = ID(s, k), step = null;
+      // a) cards already clued: known in hidden hands, or seen in visible hands
+      for (var d = 1; d <= nP && !step; d++) {
+        var Q = (G + d) % nP;
+        var h = st.hands[Q];
+        if (ctx.hidden.indexOf(Q) >= 0) {
+          for (var i = 0; i < h.length; i++) {
+            var o = h[i];
+            if (used.indexOf(o) >= 0 || !H.touched(K.notes[o])) continue;
+            if (H.knownId(st, K, o, Q, ctx.hidden) === need) { step = { type: 'known', seat: Q, order: o, id: need }; break; }
+          }
+        } else {
+          var walk = [], vst = stacks.slice();
+          for (var j = 0; j < h.length; j++) {
+            var o2 = h[j];
+            if (used.indexOf(o2) >= 0 || !H.touched(K.notes[o2]) || !couldBe(K, o2, need)) continue;
+            var t = st.cards[o2].id;
+            if (t === need) {
+              var n2 = K.notes[o2];
+              var single = H.single(n2.cands & H.explicit(n2)) === need;
+              step = { type: single || n2.finessed ? 'known' : 'prompt', seat: Q, order: o2, id: need, walk: walk };
+              break;
+            }
+            // a different card would be played first: it must succeed
+            if (vst[idSuit(t)] === idRank(t) - 1) { walk.push(o2); vst[idSuit(t)]++; }
+            else break;
+          }
+          if (step) {
+            // walked cards really get played
+            step.walk.forEach(function (wo) { used.push(wo); var wt = st.cards[wo].id; if (idSuit(wt) !== s) stacks[idSuit(wt)] = Math.max(stacks[idSuit(wt)], idRank(wt)); });
+          }
+        }
+      }
+      // b) a prompt on a seat that cannot see its own cards (the reader)
+      if (!step) {
+        for (var a in assume) {
+          if (!assume[a].prompt) continue;
+          var A = +a, ha = st.hands[A];
+          for (var x = 0; x < ha.length; x++) {
+            var o3 = ha[x];
+            if (used.indexOf(o3) >= 0 || !H.touched(K.notes[o3]) || !couldBe(K, o3, need)) continue;
+            step = { type: 'prompt', seat: A, order: o3, id: need, assumed: true }; break;
+          }
+          if (step) break;
+        }
+      }
+      // c) a finesse on a seat between giver and receiver
+      if (!step && fin < maxFin) {
+        for (var e = 1; e < nP && !step; e++) {
+          var F = (G + e) % nP;
+          if (!between(nP, G, R, F)) continue;
+          // prompts beat finesses: a clued card that could be it would be played instead
+          var hf = st.hands[F], blocked = false, fp = -1;
+          for (var y = 0; y < hf.length; y++) {
+            var o4 = hf[y];
+            if (used.indexOf(o4) >= 0) continue;
+            if (H.touched(K.notes[o4])) { if (couldBe(K, o4, need) && !K.notes[o4].finessed) blocked = true; }
+            else if (fp < 0) fp = o4;
+          }
+          if (blocked || fp < 0) continue;
+          if (ctx.hidden.indexOf(F) < 0) {
+            if (st.cards[fp].id === need) step = { type: 'finesse', seat: F, order: fp, id: need };
+          } else if (assume[F] && assume[F].finesse) {
+            step = { type: 'finesse', seat: F, order: fp, id: need, assumed: true };
+          }
+        }
+        if (step) fin++;
+      }
+      if (!step) return null;
+      used.push(step.order);
+      steps.push(step);
+      stacks[s] = k;
+    }
+    return steps;
+  }
+
+  // Could X on the chop be a Save Clue with this clue?
+  function saveable(st, K, X, clue, hidden, self) {
+    if (H.isTrash(st, X)) return false;
+    var r = idRank(X);
+    if (r === 5) return clue.kind === 'rank' && clue.value === 5;
+    if (H.isCritical(st, X)) return true;
+    if (r === 2 && clue.kind === 'rank' && clue.value === 2) {
+      // 2 Save only if no other copy is visible in another hand (unless on that hand's chop)
+      for (var p = 0; p < st.nP; p++) {
+        if (hidden.indexOf(p) >= 0) continue;
+        var chop = H.chopOf(st, K, p);
+        var h = st.hands[p];
+        for (var i = 0; i < h.length; i++) if (h[i] !== self && st.cards[h[i]].id === X && h[i] !== chop) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // The receiver's reading of the focused card. Returns {play, save, paths}.
+  function readFocus(st, K, info, hidden, assume) {
+    var R = info.target, G = info.giver, f = info.focus, n = K.notes[f];
+    var base = H.explicit(n) & ~H.trashMask(st);
+    base &= ~H.cluedElsewhere(st, K, hidden, [f]);
+    base &= ~H.countedOut(st, K, hidden, f);
+    if (info.tempo) base &= n.cands;
+    var play = 0, save = 0, paths = {};
+    var exclude = info.fresh.slice(); if (exclude.indexOf(f) < 0) exclude.push(f);
+    bits(base).forEach(function (X) {
+      var p = findPath(st, K, X, { giver: G, receiver: R, hidden: hidden, exclude: exclude, assume: assume });
+      if (p) { play |= 1 << X; paths[X] = p; }
+    });
+    if (info.chop) bits(base).forEach(function (X) { if (saveable(st, K, X, info.clue, hidden, f)) save |= 1 << X; });
+    return { play: play, save: save, paths: paths };
+  }
+
+  function whyOf(X, rd) {
+    if (has(rd.play, X)) {
+      var p = rd.paths[X];
+      if (!p.length) return 'play';
+      if (p.some(function (s) { return s.type === 'finesse'; })) return 'finesse';
+      if (p.some(function (s) { return s.type === 'prompt'; })) return 'prompt';
+      return 'delayed';
+    }
+    if (idRank(X) === 5) return '5save';
+    if (idRank(X) === 2 && rd.clue && rd.clue.kind === 'rank') return '2save';
+    return 'critical';
+  }
+
+  // ---------------------------------------------------------------------------
+  // interpret a clue. Mutates K. Returns an info record for explanations.
+  // opts.human: seat whose display notes should be computed without peeking
+  // at that seat's own cards.
+  function interpretClue(st, K, act, opts) {
+    opts = opts || {};
+    var G = act.seat, R = act.target, nP = st.nP;
+    var chopBefore = H.chopOf(st, K, R);
+    var ex = H.applyExplicit(st, K, R, act.clue, act.turn);
+    var fo = focusOf(st, K, R, ex.touched, ex.fresh, chopBefore);
+    var info = {
+      giver: G, target: R, clue: act.clue, touched: ex.touched, fresh: ex.fresh,
+      focus: fo.order, chop: fo.chop, tempo: fo.tempo, focusSlot: st.hands[R].indexOf(fo.order) + 1,
+      reactions: [], trueId: st.cards[fo.order].id
+    };
+    // engine-only test flag: knowingly touched trash or a duplicate
+    ex.fresh.forEach(function (o) {
+      var t = st.cards[o].id;
+      var dupe = false;
+      for (var p = 0; p < nP; p++) st.hands[p].forEach(function (o2) {
+        if (o2 !== o && st.cards[o2].id === t && (H.touched(K.notes[o2]) || ex.fresh.indexOf(o2) >= 0)) { dupe = true; K.notes[o2].badTouch = true; }
+      });
+      if (H.isTrash(st, t) || dupe) K.notes[o].badTouch = true;
+    });
+    // mark clued
+    ex.touched.forEach(function (o) { K.notes[o].clued = true; });
+
+    var nf = K.notes[fo.order];
+    var prior = nf.cands;
+    var hidden = [R, G];
+    var assumeR = {}; assumeR[R] = { prompt: true, finesse: false };
+    var rd = readFocus(st, K, info, hidden, assumeR);
+    rd.clue = act.clue;
+    var cands = rd.play | rd.save;
+    info.play = rd.play; info.save = rd.save; info.paths = rd.paths;
+    info.legalReading = cands !== 0;
+    if (!cands) {
+      // a clue the conventions can't explain: keep what is explicitly possible
+      cands = info.tempo ? (prior & H.explicit(nf)) : (H.explicit(nf) & ~H.trashMask(st));
+      if (!cands) cands = H.explicit(nf);
+    }
+    var hadMeaning = !(info.tempo && H.single(prior & H.explicit(nf)) >= 0 && !H.isPlayable(st, H.single(prior)));
+    nf.cands = cands;
+    nf.saveMask = info.legalReading ? rd.save : 0;
+    nf.why = {}; bits(cands).forEach(function (X) { nf.why[X] = info.legalReading ? whyOf(X, rd) : 'unclear'; });
+    nf.paths = {}; for (var X in rd.paths) if (has(cands, +X)) nf.paths[X] = rd.paths[X];
+    nf.kind = !info.legalReading ? 'unclear' : !rd.play ? 'save' : (!info.chop || !rd.save || (cands & ~H.playableMask(st)) === 0) ? 'play' : 'either';
+    info.kind = nf.kind; info.cands = cands;
+    info.hadMeaning = hadMeaning;
+
+    // display note for a human third party (no peeking at their own hand)
+    if (opts.human != null && opts.human !== R && opts.human !== G) {
+      var hid2 = [R, G, opts.human];
+      var as2 = {}; as2[R] = { prompt: true, finesse: false };
+      as2[opts.human] = { prompt: true, finesse: between(nP, G, R, opts.human) };
+      // rebuild from the prior note for a tempo clue
+      var saveC = nf.cands; nf.cands = prior;
+      var rd2 = readFocus(st, K, info, hid2, as2);
+      nf.cands = saveC;
+      nf.dcands = (rd2.play | rd2.save) || nf.cands;
+    } else nf.dcands = 0;
+
+    info.whyMap = nf.why; info.dcands = nf.dcands;
+    // non-focused new cards: Good Touch only
+    ex.fresh.forEach(function (o) {
+      if (o === fo.order) return;
+      var n = K.notes[o];
+      var m = H.explicit(n) & ~H.trashMask(st) & ~H.cluedElsewhere(st, K, hidden, [o]) & ~H.countedOut(st, K, hidden, o);
+      n.cands = m || (H.explicit(n) & ~H.trashMask(st)) || H.explicit(n);
+      n.kind = 'touch'; n.why = {}; bits(n.cands).forEach(function (X) { n.why[X] = 'goodtouch'; });
+      n.dcands = 0;
+    });
+
+    // the receiver's own other cards that every reading needs (self-prompt)
+    if (info.legalReading) {
+      st.hands[R].forEach(function (o) {
+        if (o === fo.order) return;
+        var need = 0, all = true;
+        bits(cands).forEach(function (X) {
+          var p = nf.paths[X], hit = null;
+          if (p) p.forEach(function (s) { if (s.order === o && s.type === 'prompt') hit = s; });
+          if (hit) need |= 1 << hit.id; else all = false;
+        });
+        if (all && need) {
+          K.notes[o].promise = need;
+          info.reactions.push({ seat: R, type: 'prompt', order: o, ids: need, self: true });
+        }
+      });
+    }
+
+    // what the clue really means (the focused card is visible to everyone else)
+    var T = info.trueId;
+    info.trueKind = 'none';
+    if (info.legalReading && has(rd.play | rd.save, T)) info.trueKind = has(rd.play, T) && !(info.chop && saveable(st, K, T, act.clue, [G], fo.order) && !H.isPlayable(st, T)) ? 'play' : 'save';
+    // the giver's own intended connections
+    info.truePath = findPath(st, K, T, { giver: G, receiver: R, hidden: [G], exclude: info.fresh.concat([fo.order]), assume: {} });
+
+    // third parties react to prompts and finesses on their own hands
+    for (var S = 0; S < nP; S++) {
+      if (S === R || S === G) continue;
+      if (info.chop && saveable(st, K, T, act.clue, [S, G], fo.order)) continue; // a save: nothing to do
+      var as = {}; as[S] = { prompt: true, finesse: between(nP, G, R, S) };
+      var path = findPath(st, K, T, { giver: G, receiver: R, hidden: [S, G], exclude: info.fresh.concat([fo.order]), assume: as });
+      if (!path) continue;
+      path.forEach(function (stp) {
+        if (stp.seat !== S || !stp.assumed) return;
+        var n = K.notes[stp.order];
+        if (stp.type === 'finesse') {
+          n.finessed = true; n.cands = 1 << stp.id; n.why = {}; n.why[stp.id] = 'finessed';
+          n.kind = 'finessed'; n.finesseTurn = act.turn;
+          info.reactions.push({ seat: S, type: 'finesse', order: stp.order, ids: 1 << stp.id });
+        } else {
+          n.promise = 1 << stp.id; n.promiseTurn = act.turn;
+          info.reactions.push({ seat: S, type: 'prompt', order: stp.order, ids: 1 << stp.id });
+        }
+      });
+    }
+    tidy(st, K);
+    return info;
+  }
+
+  // Did the holder have a reason to play this card now (a finesse or prompt they knew of)?
+  function couldKnow(K, o, playable) {
+    var m = K.notes[o];
+    if (m.finessed) return (m.cands & ~playable) === 0;
+    if (m.promise) return (m.promise & ~playable) === 0;
+    return false;
+  }
+
+  // Remove identities that became trash, drop satisfied waiting steps.
+  function tidy(st, K) {
+    // Good Touch: a clued card is never a copy of a card already played.
+    // (Cards that became useless through discards stay in the note: the
+    // holder cannot tell, and keeping them blocks a misplay.)
+    var tm = 0;
+    for (var s0 = 0; s0 < 5; s0++) for (var r0 = 1; r0 <= st.stacks[s0]; r0++) tm |= 1 << ID(s0, r0);
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      var n = K.notes[o];
+      if (!H.touched(n)) return;
+      var left = n.cands & ~tm;
+      if (left) { n.cands = left; n.trash = false; }
+      else n.trash = true;
+      if (n.dcands) { var dl = n.dcands & ~tm; n.dcands = dl || n.dcands; }
+      if (n.promise) { n.promise &= ~tm; }
+      for (var X in n.paths) {
+        if (!has(n.cands, +X)) { delete n.paths[X]; continue; }
+        n.paths[X] = n.paths[X].filter(function (s) { return idRank(s.id) > st.stacks[idSuit(s.id)]; });
+      }
+    });
+  }
+
+  function strike(n, X) {
+    if (!has(n.cands, X)) return;
+    if (has(n.saveMask, X)) { delete n.paths[X]; return; } // still possible as a Save Clue
+    var left = n.cands & ~(1 << X);
+    if (!left) return;
+    n.cands = left; delete n.paths[X];
+    if (n.dcands) n.dcands = (n.dcands & ~(1 << X)) || n.dcands;
+  }
+
+  // Reset a hand's notes after a contradiction (house rule H6).
+  function playedMask(st) {
+    var m = 0;
+    for (var s = 0; s < 5; s++) for (var r = 1; r <= st.stacks[s]; r++) m |= 1 << ID(s, r);
+    return m;
+  }
+  function repairHand(st, K, seat) {
+    var tm = playedMask(st);
+    st.hands[seat].forEach(function (o) {
+      var n = K.notes[o];
+      if (!n.clued) return;
+      n.cands = (H.explicit(n) & ~tm) || H.explicit(n);
+      n.paths = {}; n.promise = 0; n.why = {}; n.kind = 'repaired'; n.dcands = 0; n.saveMask = 0;
+    });
+  }
+
+  // interpret a play or discard (st already updated by H.apply).
+  function interpretReveal(st, K, act) {
+    var info = { reveal: true, contradiction: false };
+    if (act.drawn != null) K.notes[act.drawn] = H.newNote(act.drawn, act.seat);
+    var n = K.notes[act.order];
+    var X = act.id;
+    var prev = st.stacks.slice();
+    if (act.type === 'play' && act.success) prev[idSuit(X)]--;
+    var prevPlayable = 0;
+    for (var s = 0; s < 5; s++) if (prev[s] < 5) prevPlayable |= 1 << ID(s, prev[s] + 1);
+    var playedPromised = act.type === 'play' && (n.finessed || n.promise);
+    // contradiction: the card was not what its note said
+    if (H.touched(n) && !has(n.cands, X) && !n.trash) {
+      info.contradiction = true;
+      if (n.promise && act.type === 'play' && act.success) info.contradiction = false; // prompt walk
+    }
+    // a prompt walk: the promise moves right
+    if (n.promise && !has(n.promise, X)) {
+      var h = st.hands[act.seat];
+      var oldSlot = act.slot; // slot index before removal; hand has shifted (drawn card at 0)
+      var start = act.drawn != null ? oldSlot + 1 : oldSlot;
+      for (var i = start; i < h.length; i++) {
+        var o = h[i], m = K.notes[o];
+        if (m.clued && (m.cands & n.promise)) { m.promise |= n.promise; break; }
+      }
+    }
+    // other notes: steps waiting on this card
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        m.paths[Y].forEach(function (stp) {
+          if (stp.order === act.order && stp.type === 'finesse' && stp.id !== X) strike(m, +Y);
+        });
+      }
+    });
+    // seats that ignored their finesse/prompt: strike readings that needed it
+    for (var q = 0; q < st.nP; q++) st.hands[q].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        var bad = m.paths[Y].some(function (stp) {
+          return stp.seat === act.seat && (stp.type === 'finesse' || stp.type === 'prompt') &&
+            has(prevPlayable, stp.id) && stp.order !== act.order && !playedPromised &&
+            st.hands[act.seat].indexOf(stp.order) >= 0 && couldKnow(K, stp.order, prevPlayable);
+        });
+        if (bad) strike(m, +Y);
+      }
+    });
+    // own finessed/promised cards that were ignored this turn lose the mark
+    st.hands[act.seat].forEach(function (o) {
+      var m = K.notes[o];
+      if (playedPromised) return;
+      if (m.finessed && (m.cands & prevPlayable)) {
+        m.finessed = false; m.cands = H.explicit(m); m.why = {}; m.kind = ''; info.ignoredFinesse = true;
+      }
+      if (m.promise && !(m.promise & ~prevPlayable) && !m.finessed) { m.promise = 0; info.ignoredPrompt = true; }
+    });
+    if (info.contradiction || (act.type === 'play' && !act.success)) repairHand(st, K, act.seat);
+    tidy(st, K);
+    return info;
+  }
+
+  // A clue action: someone else's turn passes too (strike ignored finesses).
+  function interpretTurnPass(st, K, act) {
+    var prevPlayable = H.playableMask(st);
+    var info = {};
+    for (var q = 0; q < st.nP; q++) st.hands[q].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        var bad = m.paths[Y].some(function (stp) {
+          return stp.seat === act.seat && (stp.type === 'finesse' || stp.type === 'prompt') &&
+            has(prevPlayable, stp.id) && (stp.turn == null || stp.turn < act.turn) &&
+            st.hands[act.seat].indexOf(stp.order) >= 0 && couldKnow(K, stp.order, prevPlayable);
+        });
+        if (bad) strike(m, +Y);
+      }
+    });
+    st.hands[act.seat].forEach(function (o) {
+      var m = K.notes[o];
+      if (m.finessed && (m.cands & prevPlayable) && m.finesseTurn < act.turn) {
+        m.finessed = false; m.cands = H.explicit(m); m.why = {}; m.kind = ''; info.ignoredFinesse = true;
+      }
+      if (m.promise && !(m.promise & ~prevPlayable) && !m.finessed && m.promiseTurn < act.turn) { m.promise = 0; info.ignoredPrompt = true; }
+    });
+    return info;
+  }
+
+  function interpret(st, K, act, opts) {
+    if (act.type === 'clue') {
+      var pass = interpretTurnPass(st, K, act);
+      var info = interpretClue(st, K, act, opts);
+      // tag new waiting steps with the clue turn so this same turn never strikes them
+      st.hands.forEach(function (h) {
+        h.forEach(function (o) {
+          var m = K.notes[o];
+          for (var Y in m.paths) m.paths[Y].forEach(function (s) { if (s.turn == null) s.turn = act.turn; });
+        });
+      });
+      info.ignoredFinesse = pass.ignoredFinesse; info.ignoredPrompt = pass.ignoredPrompt;
+      return info;
+    }
+    return interpretReveal(st, K, act);
+  }
+
+  H.dist = dist; H.between = between; H.focusOf = focusOf; H.findPath = findPath; H.saveable = saveable;
+  H.readFocus = readFocus; H.interpret = interpret; H.interpretClue = interpretClue; H.tidy = tidy;
+  H.couldBe = couldBe;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 40_policy.js: how an AI seat chooses a move, using only what it can see.
+// Order (plan 3.6): blind-play finesse > play prompt > urgent save (chop check)
+// > play a known card > best Play Clue > Save Clue > discard > forced clue.
+// Every choice carries the rule that produced it.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var has = H.has, bits = H.bits, idSuit = H.idSuit, idRank = H.idRank;
+
+  // ---- clue evaluation ------------------------------------------------------
+  // Simulate a clue from `seat` and judge it by the conventions, using only
+  // what `seat` can see. Returns an evaluation record.
+  function evalClue(st, K, seat, target, clue) {
+    var tch = H.touches(st, target, clue);
+    var ev = { move: { type: 'clue', seat: seat, target: target, clue: clue }, touched: tch, problems: [] };
+    if (!tch.length) { ev.legal = false; ev.problems.push('touches nothing'); return ev; }
+    var K2 = H.cloneK(K);
+    var act = { type: 'clue', seat: seat, target: target, clue: clue, turn: st.turn };
+    var info = H.interpretClue(st, K2, act, {});
+    ev.info = info; ev.K2 = K2;
+    var T = info.trueId;
+    ev.focus = info.focus; ev.trueId = T;
+    ev.kind = info.tempo ? 'tempo' : info.trueKind;
+    // --- Good Touch: every new card must be one that will be played
+    var bad = 0;
+    var ownMask = 0;
+    st.hands[seat].forEach(function (o) {
+      if (H.touched(K.notes[o])) ownMask |= H.belief(st, K, seat, o);
+    });
+    info.fresh.forEach(function (o) {
+      var t = st.cards[o].id, why = '';
+      if (H.isTrash(st, t)) why = H.idName(t) + ' is already played or useless';
+      else {
+        for (var p = 0; p < st.nP && !why; p++) {
+          if (p === seat) continue;
+          st.hands[p].forEach(function (o2) {
+            if (o2 !== o && st.cards[o2].id === t && (H.touched(K.notes[o2]) || info.fresh.indexOf(o2) >= 0)) why = H.idName(t) + ' would be clued twice';
+          });
+        }
+        if (!why && has(ownMask, t)) why = 'one of your own clued cards might be ' + H.idName(t);
+        if (!why && info.truePath && info.truePath.some(function (stp) { return stp.id === t && stp.order !== o; }))
+          why = H.idName(t) + ' is about to be played from another hand';
+      }
+      if (why) { bad++; ev.problems.push('Bad Touch: ' + why); }
+    });
+    // a card this clue makes someone play must not be one my own clued cards might be
+    if (info.truePath) info.truePath.forEach(function (stp) {
+      if (stp.type === 'known') return;
+      if (has(ownMask, stp.id)) { bad++; ev.problems.push('Good Touch: one of your own clued cards might be ' + H.idName(stp.id)); return; }
+      for (var p = 0; p < st.nP; p++) {
+        if (p === seat) continue;
+        if (st.hands[p].some(function (o2) { return o2 !== stp.order && H.touched(K.notes[o2]) && st.cards[o2].id === stp.id; })) {
+          bad++; ev.problems.push('Good Touch: ' + H.idName(stp.id) + ' is already clued in ' + H.poss(p) + " hand, so another copy would be wasted"); return;
+        }
+      }
+    });
+    ev.badTouches = bad;
+    ev.newUseful = info.fresh.length - bad;
+    // --- soundness: every note on a card I can see must still hold the truth
+    var sound = true;
+    for (var p2 = 0; p2 < st.nP; p2++) {
+      if (p2 === seat) continue;
+      st.hands[p2].forEach(function (o) {
+        var n = K2.notes[o];
+        if (!H.touched(n) || n.badTouch) return;
+        if (!has(n.cands & H.explicit(n), st.cards[o].id)) { sound = false; }
+      });
+    }
+    ev.notesOk = sound && has(info.cands, T);
+    if (!has(info.cands, T)) { sound = false; ev.problems.push('the receiver would not write ' + H.idName(T) + ' on the focused card'); }
+    else if (!sound) ev.problems.push('it would make someone write a wrong note');
+    // --- reactions must match the real connections
+    var path = info.truePath;
+    if (ev.kind === 'play' || ev.kind === 'tempo') {
+      if (!path) { sound = false; ev.problems.push(H.idName(T) + ' cannot be made playable'); }
+      else {
+        path.forEach(function (stp) {
+          if (stp.type === 'known' || stp.seat === seat) return;
+          var ok = info.reactions.some(function (r) {
+            return r.seat === stp.seat && (r.order === stp.order || (stp.walk && stp.walk[0] === r.order)) && has(r.ids, stp.id);
+          });
+          if (!ok) { sound = false; ev.problems.push(H.Nm(stp.seat) + ' would not see that ' + H.they(stp.seat) + ' must play ' + H.idName(stp.id)); }
+        });
+      }
+    }
+    info.reactions.forEach(function (r) {
+      var ok = path && path.some(function (stp) { return stp.seat === r.seat && (stp.order === r.order || (stp.walk && stp.walk[0] === r.order)); });
+      if (!ok) { sound = false; ev.problems.push(H.Nm(r.seat) + ' would wrongly think ' + H.they(r.seat) + ' ' + H.are(r.seat) + ' ' + (r.type === 'finesse' ? 'finessed' : 'prompted')); }
+    });
+    // finessed player must be able to blind-play in time (end game)
+    if (path && st.finalTurns >= 0) {
+      if (H.turnsLeftFor(st, target) < 1) { sound = false; ev.problems.push('no turns left'); }
+      path.forEach(function (stp) { if (stp.type !== 'known' && H.turnsLeftFor(st, stp.seat) < 1) sound = false; });
+    }
+    ev.sound = sound;
+    // --- what it achieves
+    ev.cardsPlayed = 0;
+    if ((ev.kind === 'play' || ev.kind === 'tempo') && path) {
+      var alreadyPlaying = ev.kind === 'tempo' && H.knownPlayable(st, K, target, info.focus, [target, seat]);
+      ev.cardsPlayed = alreadyPlaying ? 0 : 1;
+      path.forEach(function (stp) { if (stp.type !== 'known') ev.cardsPlayed += 1 + (stp.walk ? stp.walk.length : 0); });
+    }
+    ev.immediate = H.knownPlayable(st, K2, target, info.focus, [target, seat]);
+    ev.colour = clue.kind === 'colour';
+    // --- the verdict
+    if (ev.kind === 'tempo') {
+      ev.mcvp = false;
+      // fixes the receiver's own out-of-order prompt cards (prompt question 3):
+      // the re-clued card waits on a clued card to its right in the same hand
+      var hh = st.hands[target];
+      ev.untangle = !!path && path.some(function (stp) {
+        return stp.seat === target && stp.type === 'prompt' && hh.indexOf(stp.order) > hh.indexOf(info.focus);
+      });
+    } else ev.mcvp = ev.newUseful > 0;
+    ev.name = clueName(ev, st);
+    ev.legal = sound && (ev.kind === 'play' || ev.kind === 'save' || ev.kind === 'tempo') && bad === 0 &&
+      (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
+    if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
+    if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
+    return ev;
+  }
+
+  function clueName(ev, st) {
+    var info = ev.info;
+    if (!info) return '';
+    if (ev.kind === 'tempo') return 'Tempo Clue';
+    if (ev.kind === 'save') {
+      var r = idRank(ev.trueId);
+      if (r === 5) return '5 Save';
+      if (r === 2 && ev.move.clue.kind === 'rank' && !H.isCritical(st, ev.trueId)) return '2 Save';
+      return 'Critical Save';
+    }
+    if (ev.kind === 'play') {
+      var p = info.truePath || [];
+      if (p.some(function (s) { return s.type === 'finesse'; })) return 'Finesse';
+      if (p.some(function (s) { return s.type === 'prompt'; })) return 'Prompt';
+      if (p.length) return 'Delayed Play Clue';
+      return 'Play Clue';
+    }
+    return 'Unclear clue';
+  }
+
+  function allClues(st, seat) {
+    var out = [];
+    for (var d = 1; d < st.nP; d++) {
+      var t = (seat + d) % st.nP;
+      for (var s = 0; s < 5; s++) out.push({ target: t, clue: { kind: 'colour', value: s } });
+      for (var r = 1; r <= 5; r++) out.push({ target: t, clue: { kind: 'rank', value: r } });
+    }
+    return out.filter(function (c) { return H.touches(st, c.target, c.clue).length > 0; });
+  }
+
+  function evalAll(st, K, seat) {
+    return allClues(st, seat).map(function (c) { return evalClue(st, K, seat, c.target, c.clue); });
+  }
+
+  // Play-clue ranking (plan 3.6 step 4).
+  function rankPlay(a, b, st, seat) {
+    return (b.cardsPlayed - a.cardsPlayed) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
+      ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target));
+  }
+
+  // ---- own cards ------------------------------------------------------------
+  function ownPlays(st, K, seat) {
+    var h = st.hands[seat], out = [];
+    h.forEach(function (o, i) { if (H.knownPlayable(st, K, seat, o)) out.push(o); });
+    return out;
+  }
+  // H3: unlocks a teammate's clued card first, then lowest rank, then leftmost.
+  function pickPlay(st, K, seat, plays) {
+    function idOf(o) {
+      var n = K.notes[o];
+      if (n.promise) return bits(n.promise)[0];
+      var b = H.belief(st, K, seat, o);
+      return bits(b)[0];
+    }
+    function unlocks(o) {
+      var b = H.belief(st, K, seat, o);
+      if (H.popcount(b) !== 1 && !K.notes[o].finessed) return 0;
+      var id = idOf(o), nxt = H.ID(idSuit(id), idRank(id) + 1);
+      if (idRank(id) === 5) return 0;
+      for (var p = 0; p < st.nP; p++) {
+        if (p === seat) continue;
+        if (st.hands[p].some(function (o2) { return H.touched(K.notes[o2]) && st.cards[o2].id === nxt; })) return 1;
+      }
+      return 0;
+    }
+    var h = st.hands[seat];
+    var fin = plays.filter(function (o) { return K.notes[o].finessed; });
+    if (fin.length) return { order: fin[0], rule: 'finesse' };
+    var pro = plays.filter(function (o) { return K.notes[o].promise; });
+    if (pro.length) return { order: pro[0], rule: 'prompt' };
+    var sorted = plays.slice().sort(function (a, b) {
+      return (unlocks(b) - unlocks(a)) || (idRank(idOf(a)) - idRank(idOf(b))) || (h.indexOf(a) - h.indexOf(b));
+    });
+    return { order: sorted[0], rule: 'play' };
+  }
+
+  // Does a teammate have a play, as far as `seat` can tell?
+  function hasPlay(st, K, q, seat) {
+    return st.hands[q].some(function (o) { return H.knownPlayable(st, K, q, o, [q, seat]); });
+  }
+
+  // Does this card on a chop need saving (Save Principle), seen by `seat`?
+  function needsSave(st, K, seat, q, o) {
+    var t = st.cards[o].id;
+    if (H.isTrash(st, t)) return '';
+    // already clued elsewhere (or one of mine may be it): not unique
+    for (var p = 0; p < st.nP; p++) {
+      if (p === seat) continue;
+      var dup = st.hands[p].some(function (o2) { return o2 !== o && st.cards[o2].id === t && H.touched(K.notes[o2]); });
+      if (dup) return '';
+    }
+    // one of my own clued cards might be it: not my job (Good Touch question 3)
+    var mine = st.hands[seat].some(function (o2) { return H.touched(K.notes[o2]) && has(H.belief(st, K, seat, o2), t); });
+    if (mine) return '';
+    if (idRank(t) === 5) return '5';
+    if (H.isCritical(st, t)) return 'critical';
+    var visibleOther = false, onChop = true;
+    for (var p2 = 0; p2 < st.nP; p2++) {
+      if (p2 === seat) continue;
+      var ch = H.chopOf(st, K, p2);
+      st.hands[p2].forEach(function (o2) { if (o2 !== o && st.cards[o2].id === t) { visibleOther = true; if (o2 !== ch) onChop = false; } });
+    }
+    if (idRank(t) === 2 && (!visibleOther || onChop)) return '2';
+    if (H.isPlayable(st, t) && !visibleOther) return 'playable';
+    return '';
+  }
+
+  // ---- the decision -----------------------------------------------------------
+  function chooseMove(st, K, seat, opts) {
+    opts = opts || {};
+    var out = decide(st, K, seat, opts);
+    out.move.seat = seat;
+    return out;
+  }
+
+  function decide(st, K, seat, opts) {
+    var nP = st.nP;
+    var plays = ownPlays(st, K, seat);
+    var evs = null;
+    function getEvs() { if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat) : []; return evs; }
+    function playMove(p, rule, text) { return { move: { type: 'play', order: p }, rule: rule, text: text }; }
+
+    // 1-2. blind-play a finesse / play a prompted card
+    if (plays.length) {
+      var pk = pickPlay(st, K, seat, plays);
+      if (pk.rule === 'finesse') return playMove(pk.order, 'finesse', 'Blind-play the finessed card right away (Finesse).');
+      if (pk.rule === 'prompt') return playMove(pk.order, 'prompt', 'Play the prompted card (Prompt).');
+    }
+    // 3. chop check
+    if (st.clues > 0) {
+      var urgent = chopCheck(st, K, seat, plays.length > 0, getEvs);
+      if (urgent) return urgent;
+    }
+    // 4. play a known playable card
+    if (plays.length) {
+      var pk2 = pickPlay(st, K, seat, plays);
+      return playMove(pk2.order, 'play', 'Play a card known to be playable.');
+    }
+    var deckEmpty = st.finalTurns >= 0;
+    // 5. best play clue
+    if (st.clues > 0) {
+      var pc = getEvs().filter(function (e) { return e.legal && e.kind === 'play'; });
+      if (deckEmpty) pc = pc.filter(function (e) { return H.turnsLeftFor(st, e.move.target) > 0; });
+      if (pc.length) {
+        pc.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        return clueMove(pc[0], 'playclue', 'Give the best Play Clue: ' + describe(st, pc[0]) + '.');
+      }
+      var unt = getEvs().filter(function (e) { return e.legal && e.kind === 'tempo'; });
+      if (unt.length) {
+        unt.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        return clueMove(unt[0], 'untangle', 'Re-clue to untangle out-of-order prompt cards: ' + describe(st, unt[0]) + '.');
+      }
+      // 6. save clues
+      var sc = getEvs().filter(function (e) { return e.legal && e.kind === 'save'; });
+      if (deckEmpty) sc = [];
+      if (sc.length) {
+        sc.sort(function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); });
+        return clueMove(sc[0], 'saveclue', 'Give a Save Clue: ' + describe(st, sc[0]) + '.');
+      }
+    }
+    // 7. discard
+    var trash = st.hands[seat].filter(function (o) { return H.knownTrash(st, K, seat, o); });
+    var chop = H.chopOf(st, K, seat);
+    if (st.clues < 8) {
+      if (trash.length) return { move: { type: 'discard', order: trash[0] }, rule: 'discardtrash', text: 'Discard a card known to be trash.' };
+      if (chop >= 0) return { move: { type: 'discard', order: chop }, rule: 'discard', text: st.clues > 0 ? 'No legal Play or Save Clue, so discard the chop.' : 'No clue tokens, so discard the chop.' };
+    }
+    // 8. forced: cannot discard
+    if (st.clues > 0) {
+      var forced = forcedClue(st, K, seat, getEvs());
+      if (forced) return forced;
+    }
+    // H4: no chop, nothing playable, zero clues: discard the clued card most likely to be trash
+    var h = st.hands[seat];
+    var best = h[h.length - 1], bestScore = -1;
+    h.forEach(function (o) {
+      var b = H.belief(st, K, seat, o), tm = H.trashMask(st);
+      var sc2 = H.popcount(b & tm) / Math.max(1, H.popcount(b));
+      if (sc2 > bestScore) { bestScore = sc2; best = o; }
+    });
+    if (st.clues < 8) return { move: { type: 'discard', order: best }, rule: 'H4', text: 'House rule H4: no chop and no clues, so discard the clued card most likely to be trash.', house: true };
+    return { move: { type: 'play', order: best }, rule: 'H4', text: 'House rule: nothing else is possible.', house: true };
+  }
+
+  function clueMove(ev, rule, text) {
+    return { move: { type: 'clue', target: ev.move.target, clue: ev.move.clue }, rule: rule, text: text, ev: ev };
+  }
+
+  function describe(st, ev) {
+    return H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + ' (' + ev.name + ' on ' + H.idName(ev.trueId) + ')';
+  }
+
+  // Chop check (plan 3.6 step 2 / guide "Other General Strategy").
+  function chopCheck(st, K, seat, iHavePlay, getEvs) {
+    var nP = st.nP;
+    for (var d = 1; d < nP; d++) {
+      var q = (seat + d) % nP;
+      if (st.finalTurns >= 0 && H.turnsLeftFor(st, q) < 1) continue;
+      var c = H.chopOf(st, K, q);
+      if (c < 0) continue;
+      var need = needsSave(st, K, seat, q, c);
+      if (!need) continue;
+      if (hasPlay(st, K, q, seat)) continue;           // they will play, not discard
+      if (st.hands[q].some(function (o) { return K.notes[o].finessed || K.notes[o].promise; })) continue;
+      // can someone between us deal with it?
+      var helper = -1;
+      for (var e = 1; e < d; e++) {
+        var b = (seat + e) % nP;
+        if (st.hands[b].some(function (o) { return K.notes[o].finessed; })) continue;
+        helper = b; break;
+      }
+      if (helper >= 0) {
+        var hp = hasPlay(st, K, helper, seat);
+        if (iHavePlay && !hp) return null;   // I play, they save (Other General Strategy Q1)
+        if (iHavePlay && hp) return null;
+        // neither has a play, or only they do: I save
+      }
+      // options: an immediate Play Clue to them, or a clue on the chop itself
+      var evs = getEvs().filter(function (e) { return e.legal && e.move.target === q; });
+      var direct = evs.filter(function (e) { return e.focus === c && (e.kind === 'save' || e.kind === 'play'); });
+      var playNow = evs.filter(function (e) { return e.kind === 'play' && e.immediate; });
+      var why = need === '5' ? 'a 5' : need === '2' ? 'a unique 2' : need === 'critical' ? 'a critical ' + H.idName(st.cards[c].id) : 'the only ' + H.idName(st.cards[c].id) + ', which is playable';
+      var who = H.Poss(q) + " chop is " + why;
+      var opts2 = playNow.concat(direct.filter(function (e) { return playNow.indexOf(e) < 0; }));
+      if (opts2.length) {
+        opts2.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+        var pick = opts2[0];
+        var onChop = pick.focus === c || pick.touched.indexOf(c) >= 0;
+        return clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.');
+      }
+      // Save Principle beats Good Touch: allow the least bad touch
+      var lesser = getEvs().filter(function (e) {
+        return e.move.target === q && e.focus === c && e.sound && (e.kind === 'save' || e.kind === 'play') && e.badTouches > 0;
+      });
+      if (lesser.length) {
+        lesser.sort(function (a, b) { return (a.badTouches - b.badTouches) || (b.newUseful - a.newUseful); });
+        var ev = lesser[0];
+        return clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.');
+      }
+    }
+    return null;
+  }
+
+  // Forced to clue (8 clues or no chop): Tempo Clue, else the least harmful clue (H2).
+  function forcedClue(st, K, seat, evs) {
+    var tempo = evs.filter(function (e) { return e.sound && e.kind === 'tempo' && e.badTouches === 0 && e.cardsPlayed > 0; });
+    if (tempo.length) {
+      tempo.sort(function (a, b) { return rankPlay(a, b, st, seat); });
+      return clueMove(tempo[0], 'tempo', 'Cannot discard, so give a Tempo Clue: ' + describe(st, tempo[0]) + '.');
+    }
+    var calm = function (e) { return e.info.reactions.length === 0; };
+    var tiers = [
+      evs.filter(function (e) { return e.sound && e.badTouches === 0 && calm(e); }),
+      evs.filter(function (e) { return e.notesOk && e.badTouches === 0 && calm(e); }),
+      evs.filter(function (e) { return e.notesOk && calm(e); }),
+      evs.filter(function (e) { return e.sound && calm(e); }),
+      evs.filter(function (e) { return e.sound && e.badTouches === 0; }),
+      evs.filter(function (e) { return e.sound; }),
+      evs.slice()
+    ];
+    var pool = tiers.filter(function (t) { return t.length; })[0] || [];
+    pool.sort(function (a, b) {
+      return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches) || ((a.immediate ? 1 : 0) - (b.immediate ? 1 : 0));
+    });
+    var ev = pool[0];
+    if (!ev) return null;
+    return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + '.');
+  }
+
+  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.needsSave = needsSave;
+  H.hasPlay = hasPlay; H.ownPlays = ownPlays; H.rankPlay = rankPlay; H.clueName = clueName; H.describeClue = describe;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 50_explain.js: plain-language explanations, built only from what the viewer
+// can see. Pure logic (returns strings / small objects).
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var has = H.has, bits = H.bits, idName = H.idName, idStr = H.idStr;
+
+  var GUIDE = 'https://hanabi.github.io/beginner/';
+  var PAGES = {
+    chop: 'chop', play: 'play-clues', delayed: 'delayed-play-clues', '5save': '5-save', '2save': '2-save',
+    critical: 'critical-save', focus: 'single-card-focus', interpret: 'clue-interpretation', goodtouch: 'good-touch-principle',
+    save: 'save-principle', mcvp: 'minimum-clue-value-principle', early: 'early-game', strategy: 'other-general-strategy',
+    prompt: 'prompt', finesse: 'finesse', notes: 'card-notes', twoTypes: 'two-types-of-clues'
+  };
+  function link(key) { return GUIDE + (PAGES[key] || key); }
+
+  function list(arr) {
+    if (arr.length <= 1) return arr.join('');
+    return arr.slice(0, -1).join(', ') + ' or ' + arr[arr.length - 1];
+  }
+  function noteText(mask) { return bits(mask).map(idStr).join(', '); }
+
+  // The name of a clue as the viewer can tell it.
+  function trueName(info, st) {
+    if (info.tempo && info.trueKind === 'play') return 'Tempo Clue';
+    if (info.trueKind === 'save') {
+      var r = H.idRank(info.trueId);
+      if (r === 5) return '5 Save';
+      if (r === 2 && info.clue.kind === 'rank' && !H.isCritical(st, info.trueId)) return '2 Save';
+      return 'Critical Save';
+    }
+    if (info.trueKind === 'play') {
+      var p = info.truePath || [];
+      if (p.some(function (s) { return s.type === 'finesse'; })) return 'Finesse';
+      if (p.some(function (s) { return s.type === 'prompt'; })) return 'Prompt';
+      if (p.length) return 'Delayed Play Clue';
+      return 'Play Clue';
+    }
+    return 'Unconventional clue';
+  }
+  function kindLabel(kind) {
+    return kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
+  }
+
+  function stepText(stp, viewer) {
+    var who = H.poss(stp.seat);
+    if (stp.type === 'finesse') return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' finesse position (Finesse)';
+    if (stp.type === 'prompt') return 'the ' + idName(stp.id) + ' from ' + who + ' clued card (Prompt)';
+    return 'the ' + idName(stp.id) + ' already clued in ' + who + ' hand';
+  }
+  function reasonText(tag, X, paths, viewer) {
+    var p = paths && paths[X];
+    switch (tag) {
+      case 'play': return 'playable now';
+      case 'delayed': case 'prompt': case 'finesse':
+        return 'a Delayed Play Clue, waiting on ' + (p ? p.map(function (s) { return stepText(s, viewer); }).join(' and ') : 'other cards');
+      case '5save': return 'a 5 Save';
+      case '2save': return 'a 2 Save';
+      case 'critical': return 'a Critical Save (the other copy is discarded)';
+      case 'goodtouch': return 'useful later (Good Touch)';
+      case 'finessed': return 'promised by a Finesse';
+      default: return 'possible';
+    }
+  }
+
+  // A clue's headline and explanation for a viewer at a coach level (0 off, 1 hints, 2 full).
+  function explainClue(st, info, viewer, level) {
+    var G = info.giver, R = info.target;
+    var involves = info.reactions.filter(function (r) { return r.seat === viewer; });
+    var head = H.Nm(G) + ' clued ' + H.clueStr(info.clue) + ' to ' + H.nm(R);
+    var out = { head: head, tag: '', lines: [], involves: involves.length > 0 || viewer === R, links: [] };
+    if (level <= 0) return out;
+    if (viewer === R) out.tag = kindLabel(info.kind);
+    else if (involves.length && level < 2) out.tag = 'Play Clue · involves your hand';
+    else out.tag = trueName(info, st);
+    if (viewer !== R && viewer !== G && involves.length && level < 2) out.tag = 'this clue involves your hand';
+    if (level < 2) return out;
+    // Full: the guide's three questions
+    var L = out.lines;
+    var nNew = info.fresh.length;
+    L.push('1. Focus: slot ' + info.focusSlot + (info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
+      info.chop ? ', the chop (a clue that touches the chop focuses it).' :
+      nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
+    L.push('2. ' + (info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
+      info.chop ? 'It touched the chop, so it could be a Play Clue or a Save Clue.' : 'Not on the chop, so it is a Play Clue.'));
+    var why = info.why || {};
+    if (viewer === R) {
+      var c = info.cands;
+      var parts = bits(c).map(function (X) { return idStr(X) + ' (' + reasonText(info.whyMap[X], X, info.paths, viewer) + ')'; });
+      L.push('3. ' + (info.legalReading ? 'It can be ' + list(parts) + '.' : 'No Play or Save reading fits, so only the clue itself is known: ' + noteText(c) + '.'));
+      var allPlayable = (c & ~H.playableMask(st)) === 0;
+      L.push(allPlayable ? 'Every possibility is playable: play it.' : 'Not every possibility is playable yet, so hold it and watch what your teammates do.');
+      out.links.push(link('interpret'));
+    } else {
+      var T = info.trueId;
+      if (info.trueKind === 'none') {
+        L.push('3. You can see it is the ' + idName(T) + '. That is not a legal Play or Save Clue, so ' + H.nm(R) + ' may read it wrongly.');
+      } else {
+        var desc = 'You can see it is the ' + idName(T) + ': a ' + trueName(info, st);
+        if (info.trueKind === 'play' && info.truePath && info.truePath.length)
+          desc += ', waiting on ' + info.truePath.map(function (s) { return stepText(s, viewer); }).join(' and ');
+        L.push('3. ' + desc + '.');
+        var dn = info.dcands || info.cands;
+        if (H.popcount(dn) > 1) L.push(H.Nm(R) + ' cannot see it and writes: ' + noteText(dn) + '.');
+      }
+      info.reactions.forEach(function (r) {
+        var slot = st.hands[r.seat].indexOf(r.order) + 1;
+        if (r.self) return;
+        var who = r.seat === viewer ? 'You' : H.Nm(r.seat);
+        if (r.type === 'finesse') L.push(who + (r.seat === viewer ? ' are' : ' is') + ' finessed: blind-play slot ' + slot + ' right away (it should be the ' + list(bits(r.ids).map(idName)) + ').');
+        else L.push(who + (r.seat === viewer ? ' are' : ' is') + ' prompted: play the clued card in slot ' + slot + ' as the ' + list(bits(r.ids).map(idName)) + '.');
+      });
+      if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
+      else if (info.trueKind === 'save') out.links.push(link('save'));
+    }
+    if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
+    return out;
+  }
+
+  // Short descriptions of card notes for display.
+  function noteLabel(st, K, order, viewer) {
+    var n = K.notes[order];
+    if (!H.touched(n)) return '';
+    if (n.trash) return 'trash';
+    var mask = (viewer !== n.holder && n.dcands) ? n.dcands : n.cands;
+    mask &= H.explicit(n);
+    var ids = bits(mask);
+    if (ids.length > 6) return '';
+    return compact(ids);
+  }
+  // r3, y3 -> "r3 y3"; same suit group -> "r34"
+  function compact(ids) {
+    if (!ids.length) return '';
+    var bySuit = {};
+    ids.forEach(function (i) { var s = H.SUITS[H.idSuit(i)]; (bySuit[s] = bySuit[s] || []).push(H.idRank(i)); });
+    var byRank = {};
+    ids.forEach(function (i) { var r = H.idRank(i); (byRank[r] = byRank[r] || []).push(H.SUITS[H.idSuit(i)]); });
+    var suits = Object.keys(bySuit), ranks = Object.keys(byRank);
+    if (ranks.length === 1 && suits.length > 1) return suits.join('') + ranks[0];
+    return suits.map(function (s) { return s + bySuit[s].join(''); }).join(' ');
+  }
+
+  function moveText(st, act) {
+    if (act.type === 'clue') return H.Nm(act.seat) + ' clued ' + H.clueStr(act.clue) + ' to ' + H.nm(act.target);
+    if (act.type === 'play') return H.Nm(act.seat) + ' played ' + idName(act.id) + (act.success ? '' : ' (misplay: strike)') + ' from slot ' + (act.slot + 1);
+    return H.Nm(act.seat) + ' discarded ' + idName(act.id) + ' from slot ' + (act.slot + 1);
+  }
+
+  H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
+  H.compactIds = compact; H.moveText = moveText; H.guideLink = link; H.reasonText = reasonText;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 60_review.js: post-game review. Replays a game from its seed and moves,
+// grades each of the human's turns against the conventions. Pure logic.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var link = function (k) { return H.guideLink(k); };
+
+  function sameMove(a, b) {
+    if (a.type !== b.type) return false;
+    if (a.type === 'clue') return a.target === b.target && a.clue.kind === b.clue.kind && a.clue.value === b.clue.value;
+    return a.order === b.order;
+  }
+
+  function problemLink(text) {
+    if (/Bad Touch|Good Touch/.test(text)) return link('goodtouch');
+    if (/Minimum Clue Value|Tempo/.test(text)) return link('mcvp');
+    if (/finesse/i.test(text)) return link('finesse');
+    if (/prompt/i.test(text)) return link('prompt');
+    return link('interpret');
+  }
+
+  // Grade one move. Returns {grade:'match'|'ok'|'violation', problems:[{text, link}], guide, ev}
+  function gradeMove(st, K, seat, mv, guide) {
+    var probs = [];
+    function add(text, l) { probs.push({ text: text, link: l || problemLink(text) }); }
+    var same = sameMove(mv, guide.move);
+    var ev = null;
+    if (guide.rule === 'finesse' && !(mv.type === 'play' && K.notes[mv.order].finessed))
+      add('Missed a Finesse: your finesse position was promised to be playable, and a finessed player blind-plays right away.', link('finesse'));
+    if (guide.rule === 'prompt' && !(mv.type === 'play' && K.notes[mv.order].promise))
+      add('Missed a Prompt: one of your clued cards was promised to be playable.', link('prompt'));
+    if (mv.type === 'play' && !H.knownPlayable(st, K, seat, mv.order))
+      add('Played a card that was not known to be playable' + (H.touched(K.notes[mv.order]) ? ' (its note still had unplayable possibilities).' : ' (a blind play without a Finesse).'), link('notes'));
+    if (mv.type === 'discard') {
+      var chop = H.chopOf(st, K, seat);
+      if (!H.knownTrash(st, K, seat, mv.order) && mv.order !== chop)
+        add(chop < 0 ? 'Discarded a clued card: with no chop you are not allowed to discard.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
+      if (st.earlyGame && st.clues > 0 && H.evalAll(st, K, seat).some(function (e) { return e.legal; }))
+        add('Early-game discard: a legal Play or Save Clue was still available.', link('early'));
+    }
+    if (mv.type === 'clue') {
+      ev = H.evalClue(st, K, seat, mv.target, mv.clue);
+      if (!ev.legal && !(guide.rule === 'savebad' && ev.sound) && !(guide.rule === 'tempo' && ev.kind === 'tempo' && ev.sound))
+        ev.problems.forEach(function (p) { add(p + '.'); });
+    }
+    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad') && !same) {
+      var q = guide.move.target;
+      var handled = mv.type === 'clue' && mv.target === q && ev && ev.sound;
+      if (!handled) add('Skipped a needed save: ' + guide.text.split('.')[0] + '.', link('save'));
+    }
+    if (same) probs = []; // the guide's own pick is never a slip (e.g. a forced clue on the last turn)
+    var grade = same ? 'match' : probs.length ? 'violation' : 'ok';
+    return { grade: grade, problems: probs, guide: guide, ev: ev };
+  }
+
+  // Replay a whole game. moves: [{type, order|target+clue, hint?}] in turn order.
+  function review(seed, start, moves, humanSeat, players) {
+    var st = H.newGame({ seed: seed, start: start, players: players || 4 });
+    var K = H.newKnowledge(st);
+    var turns = [];
+    var sum = { strikes: [], humanClues: 0, humanCardsGotten: 0, violations: [], matches: 0, ok: 0, hints: 0, humanTurns: 0 };
+    for (var i = 0; i < moves.length && !st.over; i++) {
+      var m = moves[i], seat = st.cur;
+      var mv = { type: m.type, seat: seat, order: m.order, target: m.target, clue: m.clue };
+      var rec = { turn: st.turn, seat: seat, before: { st: H.clone(st), K: H.cloneK(K) } };
+      if (seat === humanSeat) {
+        var guide = H.chooseMove(st, K, seat);
+        var g = gradeMove(st, K, seat, mv, guide);
+        rec.grade = g.grade; rec.problems = g.problems; rec.guide = guide; rec.hint = !!m.hint;
+        sum.humanTurns++;
+        if (m.hint) sum.hints++;
+        if (g.grade === 'match') sum.matches++; else if (g.grade === 'ok') sum.ok++;
+        g.problems.forEach(function (p) { sum.violations.push({ turn: st.turn, text: p.text, link: p.link }); });
+        if (mv.type === 'clue') { sum.humanClues++; if (g.ev) sum.humanCardsGotten += g.ev.cardsPlayed + (g.ev.kind === 'save' ? 1 : 0); }
+      } else {
+        rec.decision = H.chooseMove(st, K, seat);
+      }
+      var preNote = mv.type !== 'clue' ? H.cloneNote(K.notes[mv.order]) : null;
+      var act = H.apply(st, mv);
+      var info = H.interpret(st, K, act, { human: humanSeat });
+      rec.act = act; rec.info = info;
+      if (act.type === 'play' && !act.success) {
+        var cause = preNote.finessed ? 'blind-played as a Finesse' : preNote.promise ? 'played as a Prompt' : H.touched(preNote) ? 'its note read ' + H.compactIds(H.bits(preNote.cands)) : 'played without a clue';
+        sum.strikes.push({ turn: act.turn, seat: seat, id: act.id, cause: cause });
+      }
+      turns.push(rec);
+    }
+    sum.score = H.score(st); sum.endReason = st.endReason; sum.over = st.over;
+    return { turns: turns, summary: sum, final: { st: st, K: K } };
+  }
+
+  H.gradeMove = gradeMove; H.review = review; H.sameMove = sameMove;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 80_storage.js: settings, the game in progress, and history (localStorage hanabi_v1).
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var KEY = 'hanabi_v1';
+  var mem = null;
+  function load() {
+    if (mem) return mem;
+    try { mem = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { mem = null; }
+    if (!mem || typeof mem !== 'object') mem = {};
+    mem.settings = Object.assign({ coach: 1, speed: 1 }, mem.settings || {});
+    mem.history = mem.history || [];
+    return mem;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* private mode */ } }
+  H.Store = {
+    settings: function () { return load().settings; },
+    setSetting: function (k, v) { load().settings[k] = v; save(); },
+    current: function () { return load().current || null; },
+    setCurrent: function (c) { load().current = c; save(); },
+    history: function () { return load().history; },
+    addHistory: function (h) {
+      var list = load().history;
+      list.unshift(h);
+      if (list.length > 40) list.length = 40;
+      save();
+    }
+  };
+})(globalThis.H);
+// ---------------------------------------------------------------------------
+// 70_ui.js: the table, input, log, coach aids, review and history screens.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var HUMAN = 0;
+  var GLYPH = ['♥', '★', '♣', '♠', '♦'];
+  var SPEEDS = [1700, 950, 380];
+  var $ = function (id) { return document.getElementById(id); };
+  var G = null;           // the game in progress
+  var S = H.Store.settings();
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function sl(i) { return H.SUITS[H.idSuit(i)]; }
+
+  // ------------------------------------------------------------------ game flow
+  function startGame(opts) {
+    opts = opts || {};
+    clearTimeout(G && G.timer);
+    var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 1e9) >>> 0);
+    var st = H.newGame({ seed: seed, start: opts.start, players: 4 });
+    H.humanSeat = HUMAN;
+    G = {
+      st: st, K: H.newKnowledge(st), seed: seed, start: st.startSeat, moves: [], log: [], userNotes: opts.userNotes || {},
+      lastClue: null, sel: null, usedHint: false, suggestion: null, auto: !!opts.auto, timer: 0, empathy: {}, waitingNext: false,
+      ended: false, actFlash: null
+    };
+    (opts.moves || []).forEach(function (m) { applyMove(m, { replay: true, hint: m.hint }); });
+    closePop();
+    renderAll();
+    persist();
+    schedule();
+  }
+
+  function applyMove(m, meta) {
+    var st = G.st, seat = st.cur;
+    var mv = { type: m.type, seat: seat, order: m.order, target: m.target, clue: m.clue };
+    var d = meta.d || null;
+    var act = H.apply(st, mv);
+    var info = H.interpret(st, G.K, act, { human: HUMAN });
+    var rec = { type: m.type, order: m.order, target: m.target, clue: m.clue };
+    if (meta.hint) rec.hint = true;
+    G.moves.push(rec);
+    G.log.push({ act: act, info: info, d: d, seat: seat });
+    G.lastClue = act.type === 'clue' ? { touched: act.touched, fresh: info.fresh, focus: info.focus, target: act.target } : null;
+    if (!meta.replay) {
+      if (act.type === 'play' && act.success && H.idRank(act.id) === 5) FX.burst(sl(act.id), 1);
+      if (act.type === 'play' && !act.success) flashStrike();
+    }
+    return act;
+  }
+
+  function doMove(m, meta) {
+    meta = meta || {};
+    closePop();
+    G.sel = null; G.suggestion = null;
+    if (G.st.cur === HUMAN) { meta.hint = G.usedHint; G.usedHint = false; }
+    applyMove(m, meta);
+    persist();
+    renderAll();
+    schedule();
+  }
+
+  function schedule() {
+    clearTimeout(G.timer);
+    if (G.st.over) { endGame(); return; }
+    var human = G.st.cur === HUMAN && !G.auto;
+    $('b-next').style.display = (!human && S.speed === 3) ? '' : 'none';
+    if (human) { renderStatus(); return; }
+    if (S.speed === 3 && !G.auto) { G.waitingNext = true; renderStatus(); return; }
+    var delay = G.auto && /fast=1/.test(location.search) ? 30 : SPEEDS[Math.min(S.speed, 2)];
+    G.timer = setTimeout(aiStep, delay * 0.55);
+  }
+  function aiStep() {
+    if (!G || G.st.over) return;
+    G.waitingNext = false;
+    var seat = G.st.cur;
+    var d = H.chooseMove(G.st, G.K, seat);
+    // show what is about to happen
+    var fast = G.auto && /fast=1/.test(location.search);
+    var delay = fast ? 20 : SPEEDS[Math.min(S.speed, 2)] * 0.45;
+    if (d.move.type === 'clue') G.actFlash = { orders: H.touches(G.st, d.move.target, d.move.clue), cls: 'hit' };
+    else G.actFlash = { orders: [d.move.order], cls: 'act' };
+    renderTable();
+    G.timer = setTimeout(function () { G.actFlash = null; doMove(d.move, { d: d }); }, delay);
+  }
+
+  function persist() {
+    H.Store.setCurrent(G.st.over ? null : { seed: G.seed, start: G.start, moves: G.moves, userNotes: G.userNotes });
+  }
+
+  function endGame() {
+    if (G.ended) return;
+    G.ended = true;
+    renderAll();
+    var rv = null;
+    try { rv = H.review(G.seed, G.start, G.moves, HUMAN, 4); } catch (e) { console.error(e); }
+    var sc = H.score(G.st);
+    if (!G.auto) H.Store.addHistory({
+      date: new Date().toISOString(), seed: G.seed, start: G.start, moves: G.moves, score: sc, strikes: G.st.strikes,
+      endReason: G.st.endReason, violations: rv ? rv.summary.violations.length : 0, hints: rv ? rv.summary.hints : 0
+    });
+    G.review = rv;
+    if (sc >= 20 && G.st.endReason !== 'strikes') FX.show(sc === 25 ? 3 : 2);
+    showEnd();
+  }
+
+  // ------------------------------------------------------------------ rendering
+  function renderAll() { renderHeader(); renderTable(); renderLog(); }
+
+  function renderHeader() {
+    $('seedlbl').textContent = 'deal #' + G.seed;
+    [].forEach.call($('coachseg').children, function (b) { b.classList.toggle('on', +b.dataset.c === S.coach); });
+    [].forEach.call($('speedseg').children, function (b) { b.classList.toggle('on', +b.dataset.s === S.speed); });
+  }
+
+  function cardFace(id, extra) {
+    var s = sl(id);
+    return '<div class="card face s-' + s + ' ' + (extra || '') + '"><span class="corner">' + s.toUpperCase() + '</span><span class="rank">' + H.idRank(id) + '</span><span class="glyph">' + GLYPH[H.idSuit(id)] + '</span></div>';
+  }
+  // what the holder knows from clues: tint if colour known, number if rank known, pips otherwise
+  function cardBack(n, extra) {
+    var ps = H.bits(n.ps << 0), suits = [], ranks = [];
+    for (var s = 0; s < 5; s++) if (n.ps & (1 << s)) suits.push(s);
+    for (var r = 1; r <= 5; r++) if (n.pr & (1 << (r - 1))) ranks.push(r);
+    var cls = 'card back ' + (suits.length === 1 ? 'kc s-' + H.SUITS[suits[0]] + ' ' : '') + (extra || '');
+    var h = '<div class="' + cls + '">';
+    if (suits.length === 1) h += '<span class="corner">' + H.SUITS[suits[0]].toUpperCase() + '</span><span class="glyph">' + GLYPH[suits[0]] + '</span>';
+    h += ranks.length === 1 ? '<span class="rank">' + ranks[0] + '</span>' : '<span class="rank unk">?</span>';
+    if (n.clued && (suits.length > 1 || ranks.length > 1) && (suits.length < 5 || ranks.length < 5)) {
+      h += '<div class="pips"><div class="row">';
+      for (var s2 = 0; s2 < 5; s2++) h += '<i class="' + (suits.indexOf(s2) < 0 ? 'off' : '') + '" style="--pc:var(--' + H.SUITS[s2] + ')"></i>';
+      h += '</div><div class="row">';
+      for (var r2 = 1; r2 <= 5; r2++) h += '<b class="' + (ranks.indexOf(r2) < 0 ? 'off' : '') + '">' + r2 + '</b>';
+      h += '</div></div>';
+    }
+    return h + '</div>';
+  }
+
+  // One card slot. ctx: {st, K, seat, i, faceUp, coach, review}
+  function slotHTML(ctx) {
+    var st = ctx.st, K = ctx.K, o = st.hands[ctx.seat][ctx.i], n = K.notes[o];
+    var cls = [];
+    if (n.clued) cls.push('clued');
+    var showFin = n.finessed && (ctx.seat !== HUMAN || ctx.coach >= 2 || ctx.review);
+    if (showFin) cls.push('finessed');
+    if (G && G.sel === o) cls.push('sel');
+    if (G && G.suggestion && G.suggestion.orders.indexOf(o) >= 0) cls.push('suggest');
+    if (!ctx.review && G && G.actFlash && G.actFlash.orders.indexOf(o) >= 0) cls.push(G.actFlash.cls);
+    if (!ctx.review && G && G.previewTouch && G.previewTouch.indexOf(o) >= 0) cls.push('hit');
+    var h = '<div class="slotw" data-o="' + o + '" data-seat="' + ctx.seat + '"><div class="cardbox">';
+    var lc = ctx.review ? ctx.lastClue : G && G.lastClue;
+    var arrow = lc && lc.touched.indexOf(o) >= 0 ? '<span class="arrow' + (lc.fresh.indexOf(o) >= 0 ? '' : ' re') + '">▼</span>' : '';
+    h += ctx.faceUp ? cardFace(st.cards[o].id, cls.join(' ')) : cardBack(n, cls.join(' '));
+    h += arrow + '</div>';
+    var tags = '';
+    var chop = H.chopOf(st, K, ctx.seat);
+    if (o === chop && ctx.coach >= 1) tags += '<span class="tag chop">chop</span>';
+    if (lc && lc.focus === o && ctx.coach >= 1) tags += '<span class="tag focus">focus</span>';
+    h += '<div class="tags">' + tags + '</div>';
+    var note = '', ncls = 'note';
+    if (ctx.coach >= 1 || ctx.review) {
+      if (ctx.seat === HUMAN && !ctx.review) {
+        if (H.touched(n) && !(n.finessed && ctx.coach < 2)) {
+          note = n.trash ? 'trash' : H.compactIds(H.bits(H.belief(st, K, HUMAN, o)));
+          if (n.trash) ncls += ' trash';
+          if (ctx.coach >= 2 && n.promise) note += ' → ' + H.compactIds(H.bits(n.promise));
+          if (ctx.coach >= 2 && n.finessed) note = 'blind-play ' + note;
+        }
+      } else {
+        note = H.noteLabel(st, K, o, ctx.review ? -1 : HUMAN);
+        if (n.trash) ncls += ' trash';
+        if (n.promise && (ctx.coach >= 2 || ctx.review)) note += ' → ' + H.compactIds(H.bits(n.promise));
+      }
+    }
+    var mine = !ctx.review && G && G.userNotes[o];
+    if (mine) h += '<div class="note mine">' + esc(mine) + '</div>';
+    h += '<div class="' + ncls + '">' + esc(note) + '</div>';
+    return h + '</div>';
+  }
+
+  function handHTML(ctx) {
+    var out = '';
+    for (var i = 0; i < ctx.st.hands[ctx.seat].length; i++) out += slotHTML(Object.assign({}, ctx, { i: i }));
+    return '<div class="hand">' + out + '</div>';
+  }
+
+  function seatHTML(st, K, seat, opts) {
+    opts = opts || {};
+    var turn = st.cur === seat && !st.over;
+    var emp = !opts.review && G.empathy[seat];
+    var status = '';
+    if (!opts.review) {
+      var nF = st.hands[seat].filter(function (o) { return K.notes[o].finessed; }).length;
+      if (turn) status = 'thinking…';
+      if (S.coach >= 1 && nF && seat !== HUMAN) status = (status ? status + ' · ' : '') + 'finessed';
+    }
+    var h = '<div class="seat' + (turn ? ' turn' : '') + '" data-seatbox="' + seat + '">';
+    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">' + (seat === HUMAN ? 'You' : H.NAMES[seat]) + '</span><span class="st">' + status + '</span>';
+    if (!opts.review && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'their view' : 'empathy') + '</button>';
+    h += '</div>';
+    h += handHTML({ st: st, K: K, seat: seat, faceUp: opts.review ? true : (seat !== HUMAN && !emp), coach: opts.review ? 2 : S.coach, review: !!opts.review, lastClue: opts.lastClue });
+    h += '</div>';
+    return h;
+  }
+
+  function boardHTML(st, K) {
+    var h = '<div class="board"><div class="stacks">';
+    for (var s = 0; s < 5; s++) {
+      var top = st.stacks[s];
+      h += '<div class="pile s-' + H.SUITS[s] + '">';
+      h += top ? cardFace(H.ID(s, top), '') : '<div class="empty">' + H.SUITS[s].toUpperCase() + '</div>';
+      h += '<div class="ht">';
+      for (var r = 1; r <= 5; r++) h += '<i class="' + (r <= top ? 'on' : '') + '"></i>';
+      h += '</div></div>';
+    }
+    h += '</div><div class="info"><div class="counters">';
+    h += '<div class="cnt">Clues <div class="tokens">';
+    for (var c = 0; c < 8; c++) h += '<i class="' + (c < st.clues ? 'on' : '') + '"></i>';
+    h += '</div><b>' + st.clues + '</b></div>';
+    h += '<div class="cnt">Strikes <div class="strikes">';
+    for (var k = 0; k < 3; k++) h += '<i class="' + (k < st.strikes ? 'on' : '') + '">✕</i>';
+    h += '</div></div>';
+    h += '<div class="cnt"><span class="deckc"></span><b>' + st.deck.length + '</b>' + (st.finalTurns >= 0 ? ' final round: ' + st.finalTurns + (st.finalTurns === 1 ? ' turn' : ' turns') + ' left' : ' in deck') + '</div>';
+    h += '<div class="cnt">Score <b>' + H.score(st) + '</b>/25</div>';
+    h += '<span class="phase' + (st.earlyGame ? '' : ' mid') + '" title="The Early Game lasts until someone discards">' + (st.earlyGame ? 'Early Game' : 'Mid-Game') + '</span>';
+    h += '</div><div><div class="lbl" style="margin-bottom:4px">Discards</div><div class="discards">';
+    var bySuit = [[], [], [], [], []];
+    st.discard.forEach(function (o) { var id = st.cards[o].id; bySuit[H.idSuit(id)].push(id); });
+    var any = false;
+    bySuit.forEach(function (arr, s) {
+      if (!arr.length) return;
+      any = true;
+      arr.sort(function (a, b) { return a - b; });
+      h += '<div class="dcol">' + arr.map(function (id) {
+        var crit = !H.isTrash(st, id) && H.discardCount(st, id) >= H.COPIES[H.idRank(id)] - 1 && H.idRank(id) < 5;
+        return '<span class="mini s-' + H.SUITS[s] + (crit ? ' crit' : '') + '" title="' + H.idName(id) + (crit ? ' (the other copy is now critical)' : '') + '">' + H.idRank(id) + '</span>';
+      }).join('') + '</div>';
+    });
+    if (!any) h += '<span style="color:var(--faint);font-size:.8rem">none yet</span>';
+    h += '</div></div></div></div>';
+    return h;
+  }
+
+  function renderTable() {
+    var st = G.st, K = G.K;
+    var h = '<div class="mates">';
+    for (var d = 1; d < st.nP; d++) h += seatHTML(st, K, (HUMAN + d) % st.nP);
+    h += '</div>' + boardHTML(st, K);
+    h += '<div class="seat me' + (st.cur === HUMAN && !st.over ? ' turn' : '') + (st.cur === HUMAN && !G.auto && !st.over ? ' clickable' : '') + '" data-seatbox="0">';
+    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">You</span><span class="st">' + (S.coach >= 1 ? 'notes show what the conventions say each card can be' : '') + '</span></div>';
+    h += handHTML({ st: st, K: K, seat: HUMAN, faceUp: false, coach: S.coach });
+    h += '<div class="status" id="status"></div>';
+    h += '<div class="actions"><button class="btn" id="b-hint" title="Shortcut: H">What would the guide do?</button></div>';
+    if (G.suggestion) h += '<div class="suggestion">' + G.suggestion.html + '</div>';
+    h += '</div>';
+    $('table').innerHTML = h;
+    // teammates are clickable on your turn
+    if (st.cur === HUMAN && !G.auto && !st.over) [].forEach.call(document.querySelectorAll('.mates .seat'), function (e) { e.classList.add('clickable'); });
+    renderStatus();
+  }
+
+  function renderStatus() {
+    var el = $('status'); if (!el) return;
+    var st = G.st;
+    var hb = $('b-hint'); if (hb) hb.disabled = !(st.cur === HUMAN && !st.over && !G.auto);
+    if (st.over) { el.innerHTML = 'Game over: <b>' + H.score(st) + '</b> points.'; return; }
+    if (st.cur === HUMAN && !G.auto) {
+      el.innerHTML = '<b>Your turn.</b> Click one of your cards to play or discard it, or a teammate\'s card to give a clue.';
+      return;
+    }
+    el.innerHTML = G.waitingNext ? H.NAMES[st.cur] + ' is ready. Press <b>Next</b> (or Space).' : H.NAMES[st.cur] + ' is thinking…';
+  }
+
+  // ------------------------------------------------------------------ log
+  function renderLog() {
+    var box = $('entries');
+    var html = '';
+    G.log.forEach(function (e) { html += logEntry(e); });
+    if (!G.log.length) html = '<div class="ent">' + (G.st.startSeat === HUMAN ? 'You go first.' : H.NAMES[G.st.startSeat] + ' goes first.') + ' Deal #' + G.seed + '.</div>';
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function logEntry(e) {
+    var a = e.act, coach = S.coach;
+    var me = e.seat === HUMAN;
+    var cls = 'ent' + (me ? ' me-ent' : '');
+    var h = '<span class="t">' + (a.turn + 1) + '</span>';
+    if (a.type === 'clue') {
+      var ex = H.explainClue(stateAt(e), e.info, HUMAN, coach);
+      if (ex.involves && coach >= 1 && e.seat !== HUMAN) cls += ' inv';
+      h += esc(ex.head);
+      if (ex.tag) {
+        var tc = /Save/.test(ex.tag) ? ' save' : /Finesse|Prompt|involves/.test(ex.tag) ? ' fin' : /Unclear|Unconventional/.test(ex.tag) ? ' bad' : '';
+        h += '<span class="ctag' + tc + '">' + esc(ex.tag) + '</span>';
+      }
+      if (coach >= 2) {
+        h += '<div class="why">' + ex.lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
+        ex.links.forEach(function (l) { h += '<div><a href="' + l + '" target="_blank" rel="noopener">guide page ↗</a></div>'; });
+        if (e.d && e.d.house) h += '<div class="house">House rule (not from the guide): ' + esc(e.d.text) + '</div>';
+        h += '</div>';
+      }
+    } else {
+      if (a.type === 'play' && !a.success) cls += ' miss';
+      h += esc(H.moveText(stateAt(e), a));
+      h += ' <span class="dot s-' + sl(a.id) + '"></span>';
+      if (a.gainedClue) h += ' <span class="ctag">+1 clue</span>';
+      if (e.info.ignoredFinesse && coach >= 1) h += '<div class="why">' + esc(H.Nm(e.seat)) + ' did not blind-play a finessed card, so the team drops that reading.</div>';
+      if (e.d && coach >= 2 && e.seat !== HUMAN) h += '<div class="why' + (e.d.house ? ' house' : '') + '">' + (e.d.house ? 'House rule (not from the guide): ' : '') + esc(e.d.text) + '</div>';
+      if (e.info.contradiction && coach >= 1) h += '<div class="why">That card was not what its note said, so ' + esc(H.poss(e.seat)) + ' notes are reset to the clues alone.</div>';
+    }
+    return '<div class="' + cls + '">' + h + '</div>';
+  }
+  // the state at the time of a log entry is only needed for names; the live state is close enough
+  function stateAt() { return G.st; }
+
+  // ------------------------------------------------------------------ input
+  function myTurn() { return G && G.st.cur === HUMAN && !G.st.over && !G.auto; }
+
+  function closePop() { var p = $('pop'); p.style.display = 'none'; p.innerHTML = ''; if (G) { G.previewTouch = null; } }
+  function openPop(anchor, html) {
+    var p = $('pop');
+    p.innerHTML = html; p.style.display = 'block';
+    var r = anchor.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), window.innerWidth - pw - 8);
+    var y = r.bottom + 10;
+    if (y + ph > window.innerHeight - 8) y = Math.max(8, r.top - ph - 10);
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+  }
+
+  function ownCardPop(o) {
+    G.sel = o; renderTable();
+    var el = document.querySelector('.slotw[data-o="' + o + '"]');
+    var slot = G.st.hands[HUMAN].indexOf(o) + 1;
+    var canDiscard = G.st.clues < 8;
+    var html = '<h4>Your slot ' + slot + '</h4><div class="row">' +
+      '<button class="bigbtn" data-act="play" data-o="' + o + '">Play <kbd>P</kbd></button>' +
+      '<button class="bigbtn" data-act="discard" data-o="' + o + '"' + (canDiscard ? '' : ' disabled title="8 clue tokens: you cannot discard"') + '>Discard <kbd>D</kbd></button></div>' +
+      '<input id="unote" placeholder="Your own note on this card…" value="' + esc(G.userNotes[o] || '') + '">';
+    openPop(el, html);
+  }
+
+  function matePop(o, seat) {
+    G.sel = o; renderTable();
+    var c = G.st.cards[o];
+    var el = document.querySelector('.slotw[data-o="' + o + '"]');
+    var html = '<h4>Clue ' + H.NAMES[seat] + '</h4><div class="row">' +
+      '<button class="bigbtn s s-' + H.SUITS[c.suit] + '" data-act="clue" data-t="' + seat + '" data-k="colour" data-v="' + c.suit + '">' + H.SUIT_NAMES[c.suit] + '</button>' +
+      '<button class="bigbtn" data-act="clue" data-t="' + seat + '" data-k="rank" data-v="' + c.rank + '">' + c.rank + '</button></div>' +
+      (G.st.clues === 0 ? '<div class="verdict bad">No clue tokens left.</div>' : '');
+    openPop(el, html);
+  }
+
+  function cluePreview(target, clue) {
+    var st = G.st;
+    if (st.clues === 0) return;
+    var ev = H.evalClue(st, G.K, HUMAN, target, clue);
+    G.previewTouch = ev.touched;
+    renderTable();
+    var slots = ev.touched.map(function (o) { return st.hands[target].indexOf(o) + 1; });
+    var h = '<h4>' + H.clueStr(clue) + ' to ' + H.NAMES[target] + '</h4><div class="preview">';
+    h += '<div>Touches slot' + (slots.length > 1 ? 's ' : ' ') + '<b>' + slots.join(', ') + '</b>' + (S.coach >= 1 ? '; focus <b>slot ' + ev.info.focusSlot + '</b>' + (ev.info.chop ? ' (chop)' : '') : '') + '.</div>';
+    if (S.coach >= 1) {
+      var info = ev.info;
+      h += '<div>' + H.NAMES[target] + ' will read it as a <b>' + H.kindLabel(info.kind) + '</b>: ' + (info.legalReading ? '<b>' + esc(H.compactIds(H.bits(info.cands))) + '</b>' : 'no reading fits') + '.</div>';
+      info.reactions.forEach(function (r) {
+        if (r.self) return;
+        var sl2 = st.hands[r.seat].indexOf(r.order) + 1;
+        h += '<div>' + H.NAMES[r.seat] + ' will ' + (r.type === 'finesse' ? 'blind-play slot ' + sl2 + ' (Finesse)' : 'play the clued card in slot ' + sl2 + ' (Prompt)') + '.</div>';
+      });
+      h += '</div>';
+      if (ev.legal) h += '<div class="verdict ok">Legal: <b>' + esc(ev.name) + '</b> on the ' + H.idName(ev.trueId) + (ev.cardsPlayed > 1 ? ', gets ' + ev.cardsPlayed + ' cards played' : '') + '.</div>';
+      else {
+        var probs = ev.problems.length ? ev.problems : ['Not a Play Clue or Save Clue by the guide'];
+        if (ev.kind === 'tempo' && st.clues === 8 && ev.sound) probs = ['A Tempo Clue: allowed only because you cannot discard (8 clues).'];
+        h += '<div class="verdict bad">' + probs.map(esc).join('<br>') + '<br><small>The AIs will still read it by the book.</small></div>';
+      }
+    } else h += '</div>';
+    h += '<div class="row" style="margin-top:10px"><button class="bigbtn" data-act="back">Back</button><button class="btn primary bigbtn" data-act="confirm" data-t="' + target + '" data-k="' + clue.kind + '" data-v="' + clue.value + '">Give clue <kbd>⏎</kbd></button></div>';
+    var el = document.querySelector('.slotw[data-o="' + ev.touched[0] + '"]');
+    G.pendingClue = { target: target, clue: clue };
+    openPop(el || $('table'), h);
+  }
+
+  function showHint() {
+    if (!myTurn()) return;
+    var d = H.chooseMove(G.st, G.K, HUMAN);
+    G.usedHint = true;
+    var orders = d.move.type === 'clue' ? H.touches(G.st, d.move.target, d.move.clue) : [d.move.order];
+    var what = d.move.type === 'clue' ? 'clue <b>' + H.clueStr(d.move.clue) + '</b> to ' + H.NAMES[d.move.target] :
+      '<b>' + d.move.type + '</b> your slot ' + (G.st.hands[HUMAN].indexOf(d.move.order) + 1);
+    G.suggestion = { orders: orders, html: 'The guide would ' + what + '. <span style="color:var(--dim)">' + esc(d.text) + (d.house ? ' (house rule, not from the guide)' : '') + '</span>' };
+    renderTable();
+  }
+
+  function onTableClick(ev) {
+    var t = ev.target;
+    var emp = t.closest('[data-emp]');
+    if (emp) { var s = +emp.dataset.emp; G.empathy[s] = !G.empathy[s]; renderTable(); return; }
+    if (t.closest('#b-hint')) { showHint(); return; }
+    var sw = t.closest('.slotw');
+    if (!sw || !myTurn()) return;
+    var o = +sw.dataset.o, seat = +sw.dataset.seat;
+    if (seat === HUMAN) ownCardPop(o); else matePop(o, seat);
+  }
+
+  function onPopClick(ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    var act = b.dataset.act;
+    if (act === 'play' || act === 'discard') { saveUserNote(); doMove({ type: act, order: +b.dataset.o }); }
+    else if (act === 'clue') cluePreview(+b.dataset.t, { kind: b.dataset.k, value: +b.dataset.v });
+    else if (act === 'confirm') doMove({ type: 'clue', target: +b.dataset.t, clue: { kind: b.dataset.k, value: +b.dataset.v } });
+    else if (act === 'back') { closePop(); G.sel = null; renderTable(); }
+  }
+  function saveUserNote() {
+    var inp = $('unote');
+    if (inp && G.sel != null) { var v = inp.value.trim(); if (v) G.userNotes[G.sel] = v; else delete G.userNotes[G.sel]; persist(); }
+  }
+
+  var keyState = { mate: -1 };
+  function onKey(e) {
+    if (e.target.tagName === 'INPUT') {
+      if (e.key === 'Enter') { saveUserNote(); closePop(); G.sel = null; renderTable(); }
+      return;
+    }
+    if ($('modalroot').innerHTML && e.key === 'Escape') { closeModal(); return; }
+    if ($('modalroot').innerHTML) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ' && G.waitingNext) { e.preventDefault(); aiStep(); return; }
+    if (k === 'escape') { closePop(); G.sel = null; keyState.mate = -1; renderTable(); return; }
+    if (!myTurn()) return;
+    if (k === 'h') { showHint(); return; }
+    if (k === 'enter' && G.pendingClue && $('pop').style.display !== 'none') { doMove({ type: 'clue', target: G.pendingClue.target, clue: G.pendingClue.clue }); return; }
+    var hand = G.st.hands[HUMAN];
+    if (/^[1-5]$/.test(k) && keyState.mate < 0 && +k <= hand.length) { ownCardPop(hand[+k - 1]); return; }
+    if ((k === 'p' || k === 'd') && G.sel != null && hand.indexOf(G.sel) >= 0) {
+      if (k === 'd' && G.st.clues >= 8) return;
+      doMove({ type: k === 'p' ? 'play' : 'discard', order: G.sel }); return;
+    }
+    if (k === 'b' || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
+    if (keyState.mate > 0) {
+      var m = keyState.mate; keyState.mate = -1;
+      var clue = /^[1-5]$/.test(k) ? { kind: 'rank', value: +k } : H.SUITS.indexOf(k) >= 0 ? { kind: 'colour', value: H.SUITS.indexOf(k) } : null;
+      if (clue && H.touches(G.st, m, clue).length) cluePreview(m, clue);
+    }
+  }
+
+  // ------------------------------------------------------------------ modals
+  function openModal(html, small) {
+    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (small ? ' small' : '') + '">' + html + '</div></div>';
+  }
+  function closeModal() { $('modalroot').innerHTML = ''; }
+
+  function verdictLine(sc, st) {
+    if (st.endReason === 'strikes') return 'Three strikes: the fireworks went off early.';
+    if (sc === 25) return 'A perfect display!';
+    if (sc >= 22) return 'A wonderful show.';
+    if (sc >= 18) return 'A good show.';
+    if (sc >= 12) return 'Some fireworks, some smoke.';
+    return 'A quiet night.';
+  }
+
+  function showEnd() {
+    var st = G.st, sc = H.score(st), rv = G.review;
+    var s = rv ? rv.summary : null;
+    var h = '<div style="text-align:center"><div class="bigscore">' + sc + ' / 25</div><p class="sub">' + verdictLine(sc, st) + '</p></div>';
+    if (s) {
+      h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
+        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+    }
+    h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
+    openModal(h, true);
+  }
+  function stat(k, v) { return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+
+  var RV = { idx: 0, data: null, meta: null };
+  function showReview(data, meta) {
+    RV.data = data; RV.meta = meta;
+    var first = data.turns.findIndex(function (t) { return t.grade === 'violation'; });
+    RV.idx = first >= 0 ? first : 0;
+    renderReview();
+  }
+  function renderReview() {
+    var data = RV.data, s = data.summary, t = data.turns[RV.idx];
+    var h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1">Review · deal #' + RV.meta.seed + '</h2><button class="btn" data-m="close">Close ✕</button></div>';
+    h += '<div class="stats">' + stat('Score', s.score + '/25' + (s.endReason === 'strikes' ? ' (struck out)' : '')) + stat('Strikes', s.strikes.length) +
+      stat('Your clues', s.humanClues + (s.humanClues ? ' · ' + (s.humanCardsGotten / s.humanClues).toFixed(1) + ' cards each' : '')) +
+      stat('Same as the guide', s.matches + ' of ' + s.humanTurns) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+    if (s.strikes.length) h += '<div class="gradebox" style="margin-bottom:10px"><b>Strikes</b><ul>' + s.strikes.map(function (x) {
+      return '<li>Turn ' + (x.turn + 1) + ': ' + (x.seat === HUMAN ? 'you' : H.NAMES[x.seat]) + ' misplayed the ' + H.idName(x.id) + ' (' + esc(x.cause) + ').</li>'; }).join('') + '</ul></div>';
+    h += '<div class="rv"><div class="turnlist">';
+    data.turns.forEach(function (tt, i) {
+      var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
+      var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
+      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : 'slip') + '</span>' : '') + '</button>';
+    });
+    h += '</div><div>';
+    h += '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn" data-m="prev">◂ Prev</button><button class="btn" data-m="nextturn">Next ▸</button>' +
+      '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button><button class="btn" data-m="replay">Replay this deal</button></div>';
+    h += reviewTurnHTML(t);
+    h += '</div></div>';
+    openModal(h);
+    var on = document.querySelector('.tl.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  function reviewTurnHTML(t) {
+    var st = t.before.st, K = t.before.K;
+    var h = '<div class="gradebox" style="margin-bottom:8px">';
+    h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
+    if (t.act.type === 'clue') {
+      var ex = H.explainClue(st, t.info, HUMAN, 2);
+      h += ' <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
+    } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
+    if (t.grade) {
+      h += '<div style="margin-top:8px"><span class="g ' + t.grade + '" style="padding:1px 8px;border-radius:999px">' +
+        (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + '</span>' + (t.hint ? ' <small>(hint used)</small>' : '') + '</div>';
+      if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
+      if (t.problems.length) h += '<ul>' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
+    }
+    h += '</div><div class="snap">';
+    var lc = null;
+    var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
+    if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
+    for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { review: true, lastClue: lc });
+    h += boardHTML(st, K) + '</div>';
+    return h;
+  }
+  function describeMove(st, m) {
+    if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
+    return m.type + ' slot ' + (st.hands[st.cur].indexOf(m.order) + 1);
+  }
+
+  function showHistory() {
+    var list = H.Store.history();
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">History</h2><button class="btn" data-m="close">Close ✕</button></div>';
+    if (!list.length) h += '<p class="sub">No finished games yet.</p>';
+    else {
+      var avg = list.reduce(function (a, g) { return a + g.score; }, 0) / list.length;
+      h += '<p class="sub">' + list.length + ' games · average ' + avg.toFixed(1) + '</p><table class="hist"><tr><th>Date</th><th>Deal</th><th>Score</th><th>Strikes</th><th>Slips</th><th>Hints</th><th></th></tr>';
+      list.forEach(function (g, i) {
+        h += '<tr><td>' + new Date(g.date).toLocaleString() + '</td><td>#' + g.seed + '</td><td><b>' + g.score + '</b>' + (g.endReason === 'strikes' ? ' ✕' : '') + '</td><td>' + g.strikes + '</td><td>' + g.violations + '</td><td>' + (g.hints || 0) + '</td>' +
+          '<td><button class="btn" data-m="hrev" data-i="' + i + '">Review</button> <button class="btn" data-m="hplay" data-i="' + i + '">Replay</button></td></tr>';
+      });
+      h += '</table>';
+    }
+    openModal(h);
+  }
+
+  function showMenu() {
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">Menu</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<button class="btn" data-m="history">History and past reviews</button>' +
+      (G.st.over ? '<button class="btn" data-m="review">Review this game</button>' : '') +
+      '<div style="display:flex;gap:6px"><input id="seedin" placeholder="Deal number" inputmode="numeric" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0e1427;color:var(--ink)"><button class="btn" data-m="seed">Play this deal</button></div>' +
+      '<button class="btn" data-m="help">How to play and shortcuts</button>' +
+      '<a class="btn" style="text-decoration:none;text-align:center" href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Open the beginner\'s guide ↗</a></div>';
+    openModal(h, true);
+  }
+
+  function showHelp() {
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">How to play</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+      '<p class="sub">You play with Bob, Cathy and Donald. They follow the H-Group beginner\'s guide exactly and read your clues the same way, so this is a place to practise those conventions.</p>' +
+      '<ul style="font-size:.9rem;line-height:1.5"><li>Your cards are face down. The clues on them show as a colour tint, a number, and small pips for what is still possible.</li>' +
+      '<li>Newest cards are on the left (slot 1). Your <b>chop</b> is your rightmost unclued card.</li>' +
+      '<li><b>Coach</b>: Off is a plain table. Hints writes the convention notes on every card and names each clue, but only says when a clue involves your hand. Full explains every clue with the guide\'s three questions.</li>' +
+      '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
+      '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
+      '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
+      '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
+      '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
+      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
+    openModal(h, true);
+  }
+
+  function onModalClick(ev) {
+    var b = ev.target.closest('[data-m]');
+    if (ev.target.classList.contains('modal-bg')) { closeModal(); return; }
+    var tl = ev.target.closest('[data-turn]');
+    if (tl) { RV.idx = +tl.dataset.turn; renderReview(); return; }
+    if (!b) return;
+    var m = b.dataset.m;
+    if (m === 'close') closeModal();
+    else if (m === 'new') { closeModal(); startGame({}); }
+    else if (m === 'replay') { var meta = RV.meta || G; closeModal(); startGame({ seed: meta.seed, start: meta.start }); }
+    else if (m === 'review') { if (!G.review) G.review = H.review(G.seed, G.start, G.moves, HUMAN, 4); showReview(G.review, { seed: G.seed, start: G.start, moves: G.moves }); }
+    else if (m === 'prev') { RV.idx = Math.max(0, RV.idx - 1); renderReview(); }
+    else if (m === 'nextturn') { RV.idx = Math.min(RV.data.turns.length - 1, RV.idx + 1); renderReview(); }
+    else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
+    else if (m === 'history') showHistory();
+    else if (m === 'help') showHelp();
+    else if (m === 'seed') { var v = parseInt(($('seedin').value || '').replace(/\D/g, ''), 10); if (!isNaN(v)) { closeModal(); startGame({ seed: v }); } }
+    else if (m === 'hrev' || m === 'hplay') {
+      var g = H.Store.history()[+b.dataset.i];
+      if (m === 'hplay') { closeModal(); startGame({ seed: g.seed, start: g.start }); }
+      else showReview(H.review(g.seed, g.start, g.moves, HUMAN, 4), { seed: g.seed, start: g.start, moves: g.moves });
+    }
+  }
+
+  function flashStrike() {
+    var t = $('table'); t.animate && t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  }
+
+  // ------------------------------------------------------------------ fireworks
+  var FX = (function () {
+    var cv = null, ctx = null, parts = [], running = false;
+    var COLORS = { r: '#ff5a5f', y: '#ffd400', g: '#3ddc84', b: '#4f8bff', p: '#b47cff' };
+    var reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ensure() {
+      if (cv) return;
+      cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv); ctx = cv.getContext('2d');
+      var rs = function () { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }; rs(); addEventListener('resize', rs);
+    }
+    function burst(s, scale, x, y) {
+      if (reduce) return;
+      ensure();
+      x = x != null ? x : innerWidth * (0.25 + Math.random() * 0.5); y = y != null ? y : innerHeight * (0.2 + Math.random() * 0.25);
+      var n = 70 * (scale || 1);
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, sp = (1.5 + Math.random() * 4) * (scale || 1) * 0.8;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 60 + Math.random() * 40, c: COLORS[s] || '#fff' });
+      }
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    }
+    function tick() {
+      var d = devicePixelRatio;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts = parts.filter(function (p) { return p.life > 0; });
+      parts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life--;
+        ctx.globalAlpha = Math.min(1, p.life / 40); ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x * d, p.y * d, 2.2 * d, 0, 7); ctx.fill();
+      });
+      if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+    }
+    function show(level) {
+      var k = 0, n = level * 4;
+      (function next() { if (k++ >= n) return; burst(H.SUITS[k % 5], 1.1); setTimeout(next, 260); })();
+    }
+    return { burst: burst, show: show };
+  })();
+
+  // ------------------------------------------------------------------ boot
+  function init() {
+    var q = new URLSearchParams(location.search);
+    if (q.has('coach')) S.coach = Math.max(0, Math.min(2, +q.get('coach') || 0));
+    if (q.has('fast')) S.speed = 2;
+    $('coachseg').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; S.coach = +b.dataset.c; H.Store.setSetting('coach', S.coach); closePop(); renderAll(); });
+    $('speedseg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; H.Store.setSetting('speed', S.speed); renderHeader(); schedule(); });
+    $('b-new').addEventListener('click', function () { startGame({}); });
+    $('b-menu').addEventListener('click', showMenu);
+    $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });
+    $('table').addEventListener('click', onTableClick);
+    $('pop').addEventListener('click', onPopClick);
+    $('modalroot').addEventListener('click', onModalClick);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', function (e) {
+      if ($('pop').style.display === 'none' || !e.target.isConnected) return;
+      if (!e.target.closest('#pop') && !e.target.closest('.slotw')) { saveUserNote(); closePop(); if (G) { G.sel = null; renderTable(); } }
+    });
+    var auto = q.get('auto') === '1';
+    var cur = H.Store.current();
+    if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
+    else if (cur && !auto) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes });
+    else startGame({ auto: auto });
+    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame };
+  }
+
+  H.UI = { init: init, startGame: startGame };
+})(globalThis.H);
+// 99_main.js: start the page.
+(function (H) {
+  'use strict';
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', H.UI.init);
+    else H.UI.init();
+  }
+})(globalThis.H);
+</script>
+</body></html>

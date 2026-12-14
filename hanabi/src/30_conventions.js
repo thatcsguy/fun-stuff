@@ -1,0 +1,458 @@
+// ---------------------------------------------------------------------------
+// 30_conventions.js: the H-Group beginner's guide as code.
+// Focus, Play/Save reading, Delayed Play, Prompt, Finesse, Good Touch.
+// interpret(st, K, act) updates every card note after an action, exactly the
+// way the guide tells players to write notes. The AIs choose clues by running
+// this same function on a copy first, so clue meaning is shared by construction.
+//
+// Views: a clue's meaning may only depend on what both the giver and the
+// reader can see. So when a seat reads a clue, its own hand and the giver's
+// hand are "hidden" (only their notes count) and every other hand is visible.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var ID = H.ID, idSuit = H.idSuit, idRank = H.idRank, has = H.has, bits = H.bits;
+
+  function dist(nP, a, b) { return (b - a + nP) % nP; }
+  // F sits strictly between giver G and receiver R in turn order.
+  function between(nP, G, R, F) { var d = dist(nP, G, F); return d > 0 && d < dist(nP, G, R); }
+
+  function couldBe(K, o, id) {
+    var n = K.notes[o];
+    return has(n.cands & H.explicit(n), id) || has(n.promise, id);
+  }
+
+  // Focus of a clue. chop = the receiver's chop before the clue.
+  function focusOf(st, K, target, tch, fresh, chop) {
+    if (!fresh.length) {
+      var h = st.hands[target];
+      for (var i = 0; i < h.length; i++) if (tch.indexOf(h[i]) >= 0) return { order: h[i], chop: false, tempo: true };
+    }
+    if (chop >= 0 && fresh.indexOf(chop) >= 0) return { order: chop, chop: true, tempo: false };
+    var hh = st.hands[target];
+    for (var j = 0; j < hh.length; j++) if (fresh.indexOf(hh[j]) >= 0) return { order: hh[j], chop: false, tempo: false };
+    return null;
+  }
+
+  // Find how identity X could become playable. ctx:
+  //  giver, receiver, hidden (seats whose cards are unseen), exclude (orders),
+  //  assume: {seat: {prompt, finesse}} seats whose own unseen cards may be the
+  //  connecting card (the reader's own hand), maxFinesse (default 1).
+  // Returns an array of steps [{type:'known'|'prompt'|'finesse', seat, order, id, walk}] or null.
+  function findPath(st, K, X, ctx) {
+    var s = idSuit(X), r = idRank(X);
+    if (r <= st.stacks[s]) return null;
+    var stacks = st.stacks.slice();
+    var used = ctx.exclude ? ctx.exclude.slice() : [];
+    var steps = [], fin = 0, maxFin = ctx.maxFinesse == null ? 1 : ctx.maxFinesse;
+    var nP = st.nP, G = ctx.giver, R = ctx.receiver;
+    var assume = ctx.assume || {};
+    for (var k = stacks[s] + 1; k < r; k++) {
+      var need = ID(s, k), step = null;
+      // a) cards already clued: known in hidden hands, or seen in visible hands
+      for (var d = 1; d <= nP && !step; d++) {
+        var Q = (G + d) % nP;
+        var h = st.hands[Q];
+        if (ctx.hidden.indexOf(Q) >= 0) {
+          for (var i = 0; i < h.length; i++) {
+            var o = h[i];
+            if (used.indexOf(o) >= 0 || !H.touched(K.notes[o])) continue;
+            if (H.knownId(st, K, o, Q, ctx.hidden) === need) { step = { type: 'known', seat: Q, order: o, id: need }; break; }
+          }
+        } else {
+          var walk = [], vst = stacks.slice();
+          for (var j = 0; j < h.length; j++) {
+            var o2 = h[j];
+            if (used.indexOf(o2) >= 0 || !H.touched(K.notes[o2]) || !couldBe(K, o2, need)) continue;
+            var t = st.cards[o2].id;
+            if (t === need) {
+              var n2 = K.notes[o2];
+              var single = H.single(n2.cands & H.explicit(n2)) === need;
+              step = { type: single || n2.finessed ? 'known' : 'prompt', seat: Q, order: o2, id: need, walk: walk };
+              break;
+            }
+            // a different card would be played first: it must succeed
+            if (vst[idSuit(t)] === idRank(t) - 1) { walk.push(o2); vst[idSuit(t)]++; }
+            else break;
+          }
+          if (step) {
+            // walked cards really get played
+            step.walk.forEach(function (wo) { used.push(wo); var wt = st.cards[wo].id; if (idSuit(wt) !== s) stacks[idSuit(wt)] = Math.max(stacks[idSuit(wt)], idRank(wt)); });
+          }
+        }
+      }
+      // b) a prompt on a seat that cannot see its own cards (the reader)
+      if (!step) {
+        for (var a in assume) {
+          if (!assume[a].prompt) continue;
+          var A = +a, ha = st.hands[A];
+          for (var x = 0; x < ha.length; x++) {
+            var o3 = ha[x];
+            if (used.indexOf(o3) >= 0 || !H.touched(K.notes[o3]) || !couldBe(K, o3, need)) continue;
+            step = { type: 'prompt', seat: A, order: o3, id: need, assumed: true }; break;
+          }
+          if (step) break;
+        }
+      }
+      // c) a finesse on a seat between giver and receiver
+      if (!step && fin < maxFin) {
+        for (var e = 1; e < nP && !step; e++) {
+          var F = (G + e) % nP;
+          if (!between(nP, G, R, F)) continue;
+          // prompts beat finesses: a clued card that could be it would be played instead
+          var hf = st.hands[F], blocked = false, fp = -1;
+          for (var y = 0; y < hf.length; y++) {
+            var o4 = hf[y];
+            if (used.indexOf(o4) >= 0) continue;
+            if (H.touched(K.notes[o4])) { if (couldBe(K, o4, need) && !K.notes[o4].finessed) blocked = true; }
+            else if (fp < 0) fp = o4;
+          }
+          if (blocked || fp < 0) continue;
+          if (ctx.hidden.indexOf(F) < 0) {
+            if (st.cards[fp].id === need) step = { type: 'finesse', seat: F, order: fp, id: need };
+          } else if (assume[F] && assume[F].finesse) {
+            step = { type: 'finesse', seat: F, order: fp, id: need, assumed: true };
+          }
+        }
+        if (step) fin++;
+      }
+      if (!step) return null;
+      used.push(step.order);
+      steps.push(step);
+      stacks[s] = k;
+    }
+    return steps;
+  }
+
+  // Could X on the chop be a Save Clue with this clue?
+  function saveable(st, K, X, clue, hidden, self) {
+    if (H.isTrash(st, X)) return false;
+    var r = idRank(X);
+    if (r === 5) return clue.kind === 'rank' && clue.value === 5;
+    if (H.isCritical(st, X)) return true;
+    if (r === 2 && clue.kind === 'rank' && clue.value === 2) {
+      // 2 Save only if no other copy is visible in another hand (unless on that hand's chop)
+      for (var p = 0; p < st.nP; p++) {
+        if (hidden.indexOf(p) >= 0) continue;
+        var chop = H.chopOf(st, K, p);
+        var h = st.hands[p];
+        for (var i = 0; i < h.length; i++) if (h[i] !== self && st.cards[h[i]].id === X && h[i] !== chop) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // The receiver's reading of the focused card. Returns {play, save, paths}.
+  function readFocus(st, K, info, hidden, assume) {
+    var R = info.target, G = info.giver, f = info.focus, n = K.notes[f];
+    var base = H.explicit(n) & ~H.trashMask(st);
+    base &= ~H.cluedElsewhere(st, K, hidden, [f]);
+    base &= ~H.countedOut(st, K, hidden, f);
+    if (info.tempo) base &= n.cands;
+    var play = 0, save = 0, paths = {};
+    var exclude = info.fresh.slice(); if (exclude.indexOf(f) < 0) exclude.push(f);
+    bits(base).forEach(function (X) {
+      var p = findPath(st, K, X, { giver: G, receiver: R, hidden: hidden, exclude: exclude, assume: assume });
+      if (p) { play |= 1 << X; paths[X] = p; }
+    });
+    if (info.chop) bits(base).forEach(function (X) { if (saveable(st, K, X, info.clue, hidden, f)) save |= 1 << X; });
+    return { play: play, save: save, paths: paths };
+  }
+
+  function whyOf(X, rd) {
+    if (has(rd.play, X)) {
+      var p = rd.paths[X];
+      if (!p.length) return 'play';
+      if (p.some(function (s) { return s.type === 'finesse'; })) return 'finesse';
+      if (p.some(function (s) { return s.type === 'prompt'; })) return 'prompt';
+      return 'delayed';
+    }
+    if (idRank(X) === 5) return '5save';
+    if (idRank(X) === 2 && rd.clue && rd.clue.kind === 'rank') return '2save';
+    return 'critical';
+  }
+
+  // ---------------------------------------------------------------------------
+  // interpret a clue. Mutates K. Returns an info record for explanations.
+  // opts.human: seat whose display notes should be computed without peeking
+  // at that seat's own cards.
+  function interpretClue(st, K, act, opts) {
+    opts = opts || {};
+    var G = act.seat, R = act.target, nP = st.nP;
+    var chopBefore = H.chopOf(st, K, R);
+    var ex = H.applyExplicit(st, K, R, act.clue, act.turn);
+    var fo = focusOf(st, K, R, ex.touched, ex.fresh, chopBefore);
+    var info = {
+      giver: G, target: R, clue: act.clue, touched: ex.touched, fresh: ex.fresh,
+      focus: fo.order, chop: fo.chop, tempo: fo.tempo, focusSlot: st.hands[R].indexOf(fo.order) + 1,
+      reactions: [], trueId: st.cards[fo.order].id
+    };
+    // engine-only test flag: knowingly touched trash or a duplicate
+    ex.fresh.forEach(function (o) {
+      var t = st.cards[o].id;
+      var dupe = false;
+      for (var p = 0; p < nP; p++) st.hands[p].forEach(function (o2) {
+        if (o2 !== o && st.cards[o2].id === t && (H.touched(K.notes[o2]) || ex.fresh.indexOf(o2) >= 0)) { dupe = true; K.notes[o2].badTouch = true; }
+      });
+      if (H.isTrash(st, t) || dupe) K.notes[o].badTouch = true;
+    });
+    // mark clued
+    ex.touched.forEach(function (o) { K.notes[o].clued = true; });
+
+    var nf = K.notes[fo.order];
+    var prior = nf.cands;
+    var hidden = [R, G];
+    var assumeR = {}; assumeR[R] = { prompt: true, finesse: false };
+    var rd = readFocus(st, K, info, hidden, assumeR);
+    rd.clue = act.clue;
+    var cands = rd.play | rd.save;
+    info.play = rd.play; info.save = rd.save; info.paths = rd.paths;
+    info.legalReading = cands !== 0;
+    if (!cands) {
+      // a clue the conventions can't explain: keep what is explicitly possible
+      cands = info.tempo ? (prior & H.explicit(nf)) : (H.explicit(nf) & ~H.trashMask(st));
+      if (!cands) cands = H.explicit(nf);
+    }
+    var hadMeaning = !(info.tempo && H.single(prior & H.explicit(nf)) >= 0 && !H.isPlayable(st, H.single(prior)));
+    nf.cands = cands;
+    nf.saveMask = info.legalReading ? rd.save : 0;
+    nf.why = {}; bits(cands).forEach(function (X) { nf.why[X] = info.legalReading ? whyOf(X, rd) : 'unclear'; });
+    nf.paths = {}; for (var X in rd.paths) if (has(cands, +X)) nf.paths[X] = rd.paths[X];
+    nf.kind = !info.legalReading ? 'unclear' : !rd.play ? 'save' : (!info.chop || !rd.save || (cands & ~H.playableMask(st)) === 0) ? 'play' : 'either';
+    info.kind = nf.kind; info.cands = cands;
+    info.hadMeaning = hadMeaning;
+
+    // display note for a human third party (no peeking at their own hand)
+    if (opts.human != null && opts.human !== R && opts.human !== G) {
+      var hid2 = [R, G, opts.human];
+      var as2 = {}; as2[R] = { prompt: true, finesse: false };
+      as2[opts.human] = { prompt: true, finesse: between(nP, G, R, opts.human) };
+      // rebuild from the prior note for a tempo clue
+      var saveC = nf.cands; nf.cands = prior;
+      var rd2 = readFocus(st, K, info, hid2, as2);
+      nf.cands = saveC;
+      nf.dcands = (rd2.play | rd2.save) || nf.cands;
+    } else nf.dcands = 0;
+
+    info.whyMap = nf.why; info.dcands = nf.dcands;
+    // non-focused new cards: Good Touch only
+    ex.fresh.forEach(function (o) {
+      if (o === fo.order) return;
+      var n = K.notes[o];
+      var m = H.explicit(n) & ~H.trashMask(st) & ~H.cluedElsewhere(st, K, hidden, [o]) & ~H.countedOut(st, K, hidden, o);
+      n.cands = m || (H.explicit(n) & ~H.trashMask(st)) || H.explicit(n);
+      n.kind = 'touch'; n.why = {}; bits(n.cands).forEach(function (X) { n.why[X] = 'goodtouch'; });
+      n.dcands = 0;
+    });
+
+    // the receiver's own other cards that every reading needs (self-prompt)
+    if (info.legalReading) {
+      st.hands[R].forEach(function (o) {
+        if (o === fo.order) return;
+        var need = 0, all = true;
+        bits(cands).forEach(function (X) {
+          var p = nf.paths[X], hit = null;
+          if (p) p.forEach(function (s) { if (s.order === o && s.type === 'prompt') hit = s; });
+          if (hit) need |= 1 << hit.id; else all = false;
+        });
+        if (all && need) {
+          K.notes[o].promise = need;
+          info.reactions.push({ seat: R, type: 'prompt', order: o, ids: need, self: true });
+        }
+      });
+    }
+
+    // what the clue really means (the focused card is visible to everyone else)
+    var T = info.trueId;
+    info.trueKind = 'none';
+    if (info.legalReading && has(rd.play | rd.save, T)) info.trueKind = has(rd.play, T) && !(info.chop && saveable(st, K, T, act.clue, [G], fo.order) && !H.isPlayable(st, T)) ? 'play' : 'save';
+    // the giver's own intended connections
+    info.truePath = findPath(st, K, T, { giver: G, receiver: R, hidden: [G], exclude: info.fresh.concat([fo.order]), assume: {} });
+
+    // third parties react to prompts and finesses on their own hands
+    for (var S = 0; S < nP; S++) {
+      if (S === R || S === G) continue;
+      if (info.chop && saveable(st, K, T, act.clue, [S, G], fo.order)) continue; // a save: nothing to do
+      var as = {}; as[S] = { prompt: true, finesse: between(nP, G, R, S) };
+      var path = findPath(st, K, T, { giver: G, receiver: R, hidden: [S, G], exclude: info.fresh.concat([fo.order]), assume: as });
+      if (!path) continue;
+      path.forEach(function (stp) {
+        if (stp.seat !== S || !stp.assumed) return;
+        var n = K.notes[stp.order];
+        if (stp.type === 'finesse') {
+          n.finessed = true; n.cands = 1 << stp.id; n.why = {}; n.why[stp.id] = 'finessed';
+          n.kind = 'finessed'; n.finesseTurn = act.turn;
+          info.reactions.push({ seat: S, type: 'finesse', order: stp.order, ids: 1 << stp.id });
+        } else {
+          n.promise = 1 << stp.id; n.promiseTurn = act.turn;
+          info.reactions.push({ seat: S, type: 'prompt', order: stp.order, ids: 1 << stp.id });
+        }
+      });
+    }
+    tidy(st, K);
+    return info;
+  }
+
+  // Did the holder have a reason to play this card now (a finesse or prompt they knew of)?
+  function couldKnow(K, o, playable) {
+    var m = K.notes[o];
+    if (m.finessed) return (m.cands & ~playable) === 0;
+    if (m.promise) return (m.promise & ~playable) === 0;
+    return false;
+  }
+
+  // Remove identities that became trash, drop satisfied waiting steps.
+  function tidy(st, K) {
+    // Good Touch: a clued card is never a copy of a card already played.
+    // (Cards that became useless through discards stay in the note: the
+    // holder cannot tell, and keeping them blocks a misplay.)
+    var tm = 0;
+    for (var s0 = 0; s0 < 5; s0++) for (var r0 = 1; r0 <= st.stacks[s0]; r0++) tm |= 1 << ID(s0, r0);
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      var n = K.notes[o];
+      if (!H.touched(n)) return;
+      var left = n.cands & ~tm;
+      if (left) { n.cands = left; n.trash = false; }
+      else n.trash = true;
+      if (n.dcands) { var dl = n.dcands & ~tm; n.dcands = dl || n.dcands; }
+      if (n.promise) { n.promise &= ~tm; }
+      for (var X in n.paths) {
+        if (!has(n.cands, +X)) { delete n.paths[X]; continue; }
+        n.paths[X] = n.paths[X].filter(function (s) { return idRank(s.id) > st.stacks[idSuit(s.id)]; });
+      }
+    });
+  }
+
+  function strike(n, X) {
+    if (!has(n.cands, X)) return;
+    if (has(n.saveMask, X)) { delete n.paths[X]; return; } // still possible as a Save Clue
+    var left = n.cands & ~(1 << X);
+    if (!left) return;
+    n.cands = left; delete n.paths[X];
+    if (n.dcands) n.dcands = (n.dcands & ~(1 << X)) || n.dcands;
+  }
+
+  // Reset a hand's notes after a contradiction (house rule H6).
+  function playedMask(st) {
+    var m = 0;
+    for (var s = 0; s < 5; s++) for (var r = 1; r <= st.stacks[s]; r++) m |= 1 << ID(s, r);
+    return m;
+  }
+  function repairHand(st, K, seat) {
+    var tm = playedMask(st);
+    st.hands[seat].forEach(function (o) {
+      var n = K.notes[o];
+      if (!n.clued) return;
+      n.cands = (H.explicit(n) & ~tm) || H.explicit(n);
+      n.paths = {}; n.promise = 0; n.why = {}; n.kind = 'repaired'; n.dcands = 0; n.saveMask = 0;
+    });
+  }
+
+  // interpret a play or discard (st already updated by H.apply).
+  function interpretReveal(st, K, act) {
+    var info = { reveal: true, contradiction: false };
+    if (act.drawn != null) K.notes[act.drawn] = H.newNote(act.drawn, act.seat);
+    var n = K.notes[act.order];
+    var X = act.id;
+    var prev = st.stacks.slice();
+    if (act.type === 'play' && act.success) prev[idSuit(X)]--;
+    var prevPlayable = 0;
+    for (var s = 0; s < 5; s++) if (prev[s] < 5) prevPlayable |= 1 << ID(s, prev[s] + 1);
+    var playedPromised = act.type === 'play' && (n.finessed || n.promise);
+    // contradiction: the card was not what its note said
+    if (H.touched(n) && !has(n.cands, X) && !n.trash) {
+      info.contradiction = true;
+      if (n.promise && act.type === 'play' && act.success) info.contradiction = false; // prompt walk
+    }
+    // a prompt walk: the promise moves right
+    if (n.promise && !has(n.promise, X)) {
+      var h = st.hands[act.seat];
+      var oldSlot = act.slot; // slot index before removal; hand has shifted (drawn card at 0)
+      var start = act.drawn != null ? oldSlot + 1 : oldSlot;
+      for (var i = start; i < h.length; i++) {
+        var o = h[i], m = K.notes[o];
+        if (m.clued && (m.cands & n.promise)) { m.promise |= n.promise; break; }
+      }
+    }
+    // other notes: steps waiting on this card
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        m.paths[Y].forEach(function (stp) {
+          if (stp.order === act.order && stp.type === 'finesse' && stp.id !== X) strike(m, +Y);
+        });
+      }
+    });
+    // seats that ignored their finesse/prompt: strike readings that needed it
+    for (var q = 0; q < st.nP; q++) st.hands[q].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        var bad = m.paths[Y].some(function (stp) {
+          return stp.seat === act.seat && (stp.type === 'finesse' || stp.type === 'prompt') &&
+            has(prevPlayable, stp.id) && stp.order !== act.order && !playedPromised &&
+            st.hands[act.seat].indexOf(stp.order) >= 0 && couldKnow(K, stp.order, prevPlayable);
+        });
+        if (bad) strike(m, +Y);
+      }
+    });
+    // own finessed/promised cards that were ignored this turn lose the mark
+    st.hands[act.seat].forEach(function (o) {
+      var m = K.notes[o];
+      if (playedPromised) return;
+      if (m.finessed && (m.cands & prevPlayable)) {
+        m.finessed = false; m.cands = H.explicit(m); m.why = {}; m.kind = ''; info.ignoredFinesse = true;
+      }
+      if (m.promise && !(m.promise & ~prevPlayable) && !m.finessed) { m.promise = 0; info.ignoredPrompt = true; }
+    });
+    if (info.contradiction || (act.type === 'play' && !act.success)) repairHand(st, K, act.seat);
+    tidy(st, K);
+    return info;
+  }
+
+  // A clue action: someone else's turn passes too (strike ignored finesses).
+  function interpretTurnPass(st, K, act) {
+    var prevPlayable = H.playableMask(st);
+    var info = {};
+    for (var q = 0; q < st.nP; q++) st.hands[q].forEach(function (o) {
+      var m = K.notes[o];
+      for (var Y in m.paths) {
+        var bad = m.paths[Y].some(function (stp) {
+          return stp.seat === act.seat && (stp.type === 'finesse' || stp.type === 'prompt') &&
+            has(prevPlayable, stp.id) && (stp.turn == null || stp.turn < act.turn) &&
+            st.hands[act.seat].indexOf(stp.order) >= 0 && couldKnow(K, stp.order, prevPlayable);
+        });
+        if (bad) strike(m, +Y);
+      }
+    });
+    st.hands[act.seat].forEach(function (o) {
+      var m = K.notes[o];
+      if (m.finessed && (m.cands & prevPlayable) && m.finesseTurn < act.turn) {
+        m.finessed = false; m.cands = H.explicit(m); m.why = {}; m.kind = ''; info.ignoredFinesse = true;
+      }
+      if (m.promise && !(m.promise & ~prevPlayable) && !m.finessed && m.promiseTurn < act.turn) { m.promise = 0; info.ignoredPrompt = true; }
+    });
+    return info;
+  }
+
+  function interpret(st, K, act, opts) {
+    if (act.type === 'clue') {
+      var pass = interpretTurnPass(st, K, act);
+      var info = interpretClue(st, K, act, opts);
+      // tag new waiting steps with the clue turn so this same turn never strikes them
+      st.hands.forEach(function (h) {
+        h.forEach(function (o) {
+          var m = K.notes[o];
+          for (var Y in m.paths) m.paths[Y].forEach(function (s) { if (s.turn == null) s.turn = act.turn; });
+        });
+      });
+      info.ignoredFinesse = pass.ignoredFinesse; info.ignoredPrompt = pass.ignoredPrompt;
+      return info;
+    }
+    return interpretReveal(st, K, act);
+  }
+
+  H.dist = dist; H.between = between; H.focusOf = focusOf; H.findPath = findPath; H.saveable = saveable;
+  H.readFocus = readFocus; H.interpret = interpret; H.interpretClue = interpretClue; H.tidy = tidy;
+  H.couldBe = couldBe;
+})(globalThis.H);
