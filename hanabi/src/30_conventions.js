@@ -235,6 +235,7 @@
       nf.dcands = (rd2.play | rd2.save) || nf.cands;
     } else nf.dcands = 0;
 
+    info.whyMap = nf.why; info.dcands = nf.dcands;
     // non-focused new cards: Good Touch only
     ex.fresh.forEach(function (o) {
       if (o === fo.order) return;

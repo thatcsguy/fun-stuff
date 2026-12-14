@@ -51,7 +51,7 @@
       for (var p = 0; p < st.nP; p++) {
         if (p === seat) continue;
         if (st.hands[p].some(function (o2) { return o2 !== stp.order && H.touched(K.notes[o2]) && st.cards[o2].id === stp.id; })) {
-          bad++; ev.problems.push('Good Touch: ' + H.idName(stp.id) + ' is already clued in ' + H.NAMES[p] + "'s hand, so another copy would be wasted"); return;
+          bad++; ev.problems.push('Good Touch: ' + H.idName(stp.id) + ' is already clued in ' + H.poss(p) + " hand, so another copy would be wasted"); return;
         }
       }
     });
@@ -80,13 +80,13 @@
           var ok = info.reactions.some(function (r) {
             return r.seat === stp.seat && (r.order === stp.order || (stp.walk && stp.walk[0] === r.order)) && has(r.ids, stp.id);
           });
-          if (!ok) { sound = false; ev.problems.push((H.NAMES[stp.seat]) + ' would not see that they must play ' + H.idName(stp.id)); }
+          if (!ok) { sound = false; ev.problems.push(H.Nm(stp.seat) + ' would not see that ' + H.they(stp.seat) + ' must play ' + H.idName(stp.id)); }
         });
       }
     }
     info.reactions.forEach(function (r) {
       var ok = path && path.some(function (stp) { return stp.seat === r.seat && (stp.order === r.order || (stp.walk && stp.walk[0] === r.order)); });
-      if (!ok) { sound = false; ev.problems.push(H.NAMES[r.seat] + ' would wrongly think they are ' + (r.type === 'finesse' ? 'finessed' : 'prompted')); }
+      if (!ok) { sound = false; ev.problems.push(H.Nm(r.seat) + ' would wrongly think ' + H.they(r.seat) + ' ' + H.are(r.seat) + ' ' + (r.type === 'finesse' ? 'finessed' : 'prompted')); }
     });
     // finessed player must be able to blind-play in time (end game)
     if (path && st.finalTurns >= 0) {
@@ -310,7 +310,7 @@
   }
 
   function describe(st, ev) {
-    return H.clueStr(ev.move.clue) + ' to ' + H.NAMES[ev.move.target] + ' (' + ev.name + ' on ' + H.idName(ev.trueId) + ')';
+    return H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + ' (' + ev.name + ' on ' + H.idName(ev.trueId) + ')';
   }
 
   // Chop check (plan 3.6 step 2 / guide "Other General Strategy").
@@ -343,7 +343,7 @@
       var direct = evs.filter(function (e) { return e.focus === c && (e.kind === 'save' || e.kind === 'play'); });
       var playNow = evs.filter(function (e) { return e.kind === 'play' && e.immediate; });
       var why = need === '5' ? 'a 5' : need === '2' ? 'a unique 2' : need === 'critical' ? 'a critical ' + H.idName(st.cards[c].id) : 'the only ' + H.idName(st.cards[c].id) + ', which is playable';
-      var who = H.NAMES[q] + "'s chop is " + why;
+      var who = H.Poss(q) + " chop is " + why;
       var opts2 = playNow.concat(direct.filter(function (e) { return playNow.indexOf(e) < 0; }));
       if (opts2.length) {
         opts2.sort(function (a, b) { return rankPlay(a, b, st, seat); });
@@ -387,7 +387,7 @@
     });
     var ev = pool[0];
     if (!ev) return null;
-    return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.NAMES[ev.move.target] + '.');
+    return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + '.');
   }
 
   H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.needsSave = needsSave;

@@ -191,6 +191,14 @@ globalThis.H = globalThis.H || {};
     return dist < st.finalTurns ? 1 : 0;
   }
 
+  // Names as shown to the player: the human seat is "you".
+  H.humanSeat = -1;
+  H.nm = function (s) { return s === H.humanSeat ? 'you' : NAMES[s]; };
+  H.Nm = function (s) { return s === H.humanSeat ? 'You' : NAMES[s]; };
+  H.poss = function (s) { return s === H.humanSeat ? 'your' : NAMES[s] + "'s"; };
+  H.Poss = function (s) { return s === H.humanSeat ? 'Your' : NAMES[s] + "'s"; };
+  H.they = function (s) { return s === H.humanSeat ? 'you' : 'they'; };
+  H.are = function (s) { return 'are'; };
   H.SUITS = SUITS; H.SUIT_NAMES = SUIT_NAMES; H.COPIES = COPIES; H.NAMES = NAMES;
   H.ID = ID; H.idSuit = idSuit; H.idRank = idRank; H.idStr = idStr; H.idName = idName; H.parseId = parseId;
   H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.cardId = cardId;

@@ -1,0 +1,671 @@
+// ---------------------------------------------------------------------------
+// 70_ui.js: the table, input, log, coach aids, review and history screens.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var HUMAN = 0;
+  var GLYPH = ['♥', '★', '♣', '♠', '♦'];
+  var SPEEDS = [1700, 950, 380];
+  var $ = function (id) { return document.getElementById(id); };
+  var G = null;           // the game in progress
+  var S = H.Store.settings();
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function sl(i) { return H.SUITS[H.idSuit(i)]; }
+
+  // ------------------------------------------------------------------ game flow
+  function startGame(opts) {
+    opts = opts || {};
+    clearTimeout(G && G.timer);
+    var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 1e9) >>> 0);
+    var st = H.newGame({ seed: seed, start: opts.start, players: 4 });
+    H.humanSeat = HUMAN;
+    G = {
+      st: st, K: H.newKnowledge(st), seed: seed, start: st.startSeat, moves: [], log: [], userNotes: opts.userNotes || {},
+      lastClue: null, sel: null, usedHint: false, suggestion: null, auto: !!opts.auto, timer: 0, empathy: {}, waitingNext: false,
+      ended: false, actFlash: null
+    };
+    (opts.moves || []).forEach(function (m) { applyMove(m, { replay: true, hint: m.hint }); });
+    closePop();
+    renderAll();
+    persist();
+    schedule();
+  }
+
+  function applyMove(m, meta) {
+    var st = G.st, seat = st.cur;
+    var mv = { type: m.type, seat: seat, order: m.order, target: m.target, clue: m.clue };
+    var d = meta.d || null;
+    var act = H.apply(st, mv);
+    var info = H.interpret(st, G.K, act, { human: HUMAN });
+    var rec = { type: m.type, order: m.order, target: m.target, clue: m.clue };
+    if (meta.hint) rec.hint = true;
+    G.moves.push(rec);
+    G.log.push({ act: act, info: info, d: d, seat: seat });
+    G.lastClue = act.type === 'clue' ? { touched: act.touched, fresh: info.fresh, focus: info.focus, target: act.target } : null;
+    if (!meta.replay) {
+      if (act.type === 'play' && act.success && H.idRank(act.id) === 5) FX.burst(sl(act.id), 1);
+      if (act.type === 'play' && !act.success) flashStrike();
+    }
+    return act;
+  }
+
+  function doMove(m, meta) {
+    meta = meta || {};
+    closePop();
+    G.sel = null; G.suggestion = null;
+    if (G.st.cur === HUMAN) { meta.hint = G.usedHint; G.usedHint = false; }
+    applyMove(m, meta);
+    persist();
+    renderAll();
+    schedule();
+  }
+
+  function schedule() {
+    clearTimeout(G.timer);
+    if (G.st.over) { endGame(); return; }
+    var human = G.st.cur === HUMAN && !G.auto;
+    $('b-next').style.display = (!human && S.speed === 3) ? '' : 'none';
+    if (human) { renderStatus(); return; }
+    if (S.speed === 3 && !G.auto) { G.waitingNext = true; renderStatus(); return; }
+    var delay = G.auto && /fast=1/.test(location.search) ? 30 : SPEEDS[Math.min(S.speed, 2)];
+    G.timer = setTimeout(aiStep, delay * 0.55);
+  }
+  function aiStep() {
+    if (!G || G.st.over) return;
+    G.waitingNext = false;
+    var seat = G.st.cur;
+    var d = H.chooseMove(G.st, G.K, seat);
+    // show what is about to happen
+    var fast = G.auto && /fast=1/.test(location.search);
+    var delay = fast ? 20 : SPEEDS[Math.min(S.speed, 2)] * 0.45;
+    if (d.move.type === 'clue') G.actFlash = { orders: H.touches(G.st, d.move.target, d.move.clue), cls: 'hit' };
+    else G.actFlash = { orders: [d.move.order], cls: 'act' };
+    renderTable();
+    G.timer = setTimeout(function () { G.actFlash = null; doMove(d.move, { d: d }); }, delay);
+  }
+
+  function persist() {
+    H.Store.setCurrent(G.st.over ? null : { seed: G.seed, start: G.start, moves: G.moves, userNotes: G.userNotes });
+  }
+
+  function endGame() {
+    if (G.ended) return;
+    G.ended = true;
+    renderAll();
+    var rv = null;
+    try { rv = H.review(G.seed, G.start, G.moves, HUMAN, 4); } catch (e) { console.error(e); }
+    var sc = H.score(G.st);
+    if (!G.auto) H.Store.addHistory({
+      date: new Date().toISOString(), seed: G.seed, start: G.start, moves: G.moves, score: sc, strikes: G.st.strikes,
+      endReason: G.st.endReason, violations: rv ? rv.summary.violations.length : 0, hints: rv ? rv.summary.hints : 0
+    });
+    G.review = rv;
+    if (sc >= 20 && G.st.endReason !== 'strikes') FX.show(sc === 25 ? 3 : 2);
+    showEnd();
+  }
+
+  // ------------------------------------------------------------------ rendering
+  function renderAll() { renderHeader(); renderTable(); renderLog(); }
+
+  function renderHeader() {
+    $('seedlbl').textContent = 'deal #' + G.seed;
+    [].forEach.call($('coachseg').children, function (b) { b.classList.toggle('on', +b.dataset.c === S.coach); });
+    [].forEach.call($('speedseg').children, function (b) { b.classList.toggle('on', +b.dataset.s === S.speed); });
+  }
+
+  function cardFace(id, extra) {
+    var s = sl(id);
+    return '<div class="card face s-' + s + ' ' + (extra || '') + '"><span class="corner">' + s.toUpperCase() + '</span><span class="rank">' + H.idRank(id) + '</span><span class="glyph">' + GLYPH[H.idSuit(id)] + '</span></div>';
+  }
+  // what the holder knows from clues: tint if colour known, number if rank known, pips otherwise
+  function cardBack(n, extra) {
+    var ps = H.bits(n.ps << 0), suits = [], ranks = [];
+    for (var s = 0; s < 5; s++) if (n.ps & (1 << s)) suits.push(s);
+    for (var r = 1; r <= 5; r++) if (n.pr & (1 << (r - 1))) ranks.push(r);
+    var cls = 'card back ' + (suits.length === 1 ? 'kc s-' + H.SUITS[suits[0]] + ' ' : '') + (extra || '');
+    var h = '<div class="' + cls + '">';
+    if (suits.length === 1) h += '<span class="corner">' + H.SUITS[suits[0]].toUpperCase() + '</span><span class="glyph">' + GLYPH[suits[0]] + '</span>';
+    h += ranks.length === 1 ? '<span class="rank">' + ranks[0] + '</span>' : '<span class="rank unk">?</span>';
+    if (n.clued && (suits.length > 1 || ranks.length > 1) && (suits.length < 5 || ranks.length < 5)) {
+      h += '<div class="pips"><div class="row">';
+      for (var s2 = 0; s2 < 5; s2++) h += '<i class="' + (suits.indexOf(s2) < 0 ? 'off' : '') + '" style="--pc:var(--' + H.SUITS[s2] + ')"></i>';
+      h += '</div><div class="row">';
+      for (var r2 = 1; r2 <= 5; r2++) h += '<b class="' + (ranks.indexOf(r2) < 0 ? 'off' : '') + '">' + r2 + '</b>';
+      h += '</div></div>';
+    }
+    return h + '</div>';
+  }
+
+  // One card slot. ctx: {st, K, seat, i, faceUp, coach, review}
+  function slotHTML(ctx) {
+    var st = ctx.st, K = ctx.K, o = st.hands[ctx.seat][ctx.i], n = K.notes[o];
+    var cls = [];
+    if (n.clued) cls.push('clued');
+    var showFin = n.finessed && (ctx.seat !== HUMAN || ctx.coach >= 2 || ctx.review);
+    if (showFin) cls.push('finessed');
+    if (G && G.sel === o) cls.push('sel');
+    if (G && G.suggestion && G.suggestion.orders.indexOf(o) >= 0) cls.push('suggest');
+    if (!ctx.review && G && G.actFlash && G.actFlash.orders.indexOf(o) >= 0) cls.push(G.actFlash.cls);
+    if (!ctx.review && G && G.previewTouch && G.previewTouch.indexOf(o) >= 0) cls.push('hit');
+    var h = '<div class="slotw" data-o="' + o + '" data-seat="' + ctx.seat + '"><div class="cardbox">';
+    var lc = ctx.review ? ctx.lastClue : G && G.lastClue;
+    var arrow = lc && lc.touched.indexOf(o) >= 0 ? '<span class="arrow' + (lc.fresh.indexOf(o) >= 0 ? '' : ' re') + '">▼</span>' : '';
+    h += ctx.faceUp ? cardFace(st.cards[o].id, cls.join(' ')) : cardBack(n, cls.join(' '));
+    h += arrow + '</div>';
+    var tags = '';
+    var chop = H.chopOf(st, K, ctx.seat);
+    if (o === chop && ctx.coach >= 1) tags += '<span class="tag chop">chop</span>';
+    if (lc && lc.focus === o && ctx.coach >= 1) tags += '<span class="tag focus">focus</span>';
+    h += '<div class="tags">' + tags + '</div>';
+    var note = '', ncls = 'note';
+    if (ctx.coach >= 1 || ctx.review) {
+      if (ctx.seat === HUMAN && !ctx.review) {
+        if (H.touched(n) && !(n.finessed && ctx.coach < 2)) {
+          note = n.trash ? 'trash' : H.compactIds(H.bits(H.belief(st, K, HUMAN, o)));
+          if (n.trash) ncls += ' trash';
+          if (ctx.coach >= 2 && n.promise) note += ' → ' + H.compactIds(H.bits(n.promise));
+          if (ctx.coach >= 2 && n.finessed) note = 'blind-play ' + note;
+        }
+      } else {
+        note = H.noteLabel(st, K, o, ctx.review ? -1 : HUMAN);
+        if (n.trash) ncls += ' trash';
+        if (n.promise && (ctx.coach >= 2 || ctx.review)) note += ' → ' + H.compactIds(H.bits(n.promise));
+      }
+    }
+    var mine = !ctx.review && G && G.userNotes[o];
+    if (mine) h += '<div class="note mine">' + esc(mine) + '</div>';
+    h += '<div class="' + ncls + '">' + esc(note) + '</div>';
+    return h + '</div>';
+  }
+
+  function handHTML(ctx) {
+    var out = '';
+    for (var i = 0; i < ctx.st.hands[ctx.seat].length; i++) out += slotHTML(Object.assign({}, ctx, { i: i }));
+    return '<div class="hand">' + out + '</div>';
+  }
+
+  function seatHTML(st, K, seat, opts) {
+    opts = opts || {};
+    var turn = st.cur === seat && !st.over;
+    var emp = !opts.review && G.empathy[seat];
+    var status = '';
+    if (!opts.review) {
+      var nF = st.hands[seat].filter(function (o) { return K.notes[o].finessed; }).length;
+      if (turn) status = 'thinking…';
+      if (S.coach >= 1 && nF && seat !== HUMAN) status = (status ? status + ' · ' : '') + 'finessed';
+    }
+    var h = '<div class="seat' + (turn ? ' turn' : '') + '" data-seatbox="' + seat + '">';
+    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">' + (seat === HUMAN ? 'You' : H.NAMES[seat]) + '</span><span class="st">' + status + '</span>';
+    if (!opts.review && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'their view' : 'empathy') + '</button>';
+    h += '</div>';
+    h += handHTML({ st: st, K: K, seat: seat, faceUp: opts.review ? true : (seat !== HUMAN && !emp), coach: opts.review ? 2 : S.coach, review: !!opts.review, lastClue: opts.lastClue });
+    h += '</div>';
+    return h;
+  }
+
+  function boardHTML(st, K) {
+    var h = '<div class="board"><div class="stacks">';
+    for (var s = 0; s < 5; s++) {
+      var top = st.stacks[s];
+      h += '<div class="pile s-' + H.SUITS[s] + '">';
+      h += top ? cardFace(H.ID(s, top), '') : '<div class="empty">' + H.SUITS[s].toUpperCase() + '</div>';
+      h += '<div class="ht">';
+      for (var r = 1; r <= 5; r++) h += '<i class="' + (r <= top ? 'on' : '') + '"></i>';
+      h += '</div></div>';
+    }
+    h += '</div><div class="info"><div class="counters">';
+    h += '<div class="cnt">Clues <div class="tokens">';
+    for (var c = 0; c < 8; c++) h += '<i class="' + (c < st.clues ? 'on' : '') + '"></i>';
+    h += '</div><b>' + st.clues + '</b></div>';
+    h += '<div class="cnt">Strikes <div class="strikes">';
+    for (var k = 0; k < 3; k++) h += '<i class="' + (k < st.strikes ? 'on' : '') + '">✕</i>';
+    h += '</div></div>';
+    h += '<div class="cnt"><span class="deckc"></span><b>' + st.deck.length + '</b>' + (st.finalTurns >= 0 ? ' final round: ' + st.finalTurns + (st.finalTurns === 1 ? ' turn' : ' turns') + ' left' : ' in deck') + '</div>';
+    h += '<div class="cnt">Score <b>' + H.score(st) + '</b>/25</div>';
+    h += '<span class="phase' + (st.earlyGame ? '' : ' mid') + '" title="The Early Game lasts until someone discards">' + (st.earlyGame ? 'Early Game' : 'Mid-Game') + '</span>';
+    h += '</div><div><div class="lbl" style="margin-bottom:4px">Discards</div><div class="discards">';
+    var bySuit = [[], [], [], [], []];
+    st.discard.forEach(function (o) { var id = st.cards[o].id; bySuit[H.idSuit(id)].push(id); });
+    var any = false;
+    bySuit.forEach(function (arr, s) {
+      if (!arr.length) return;
+      any = true;
+      arr.sort(function (a, b) { return a - b; });
+      h += '<div class="dcol">' + arr.map(function (id) {
+        var crit = !H.isTrash(st, id) && H.discardCount(st, id) >= H.COPIES[H.idRank(id)] - 1 && H.idRank(id) < 5;
+        return '<span class="mini s-' + H.SUITS[s] + (crit ? ' crit' : '') + '" title="' + H.idName(id) + (crit ? ' (the other copy is now critical)' : '') + '">' + H.idRank(id) + '</span>';
+      }).join('') + '</div>';
+    });
+    if (!any) h += '<span style="color:var(--faint);font-size:.8rem">none yet</span>';
+    h += '</div></div></div></div>';
+    return h;
+  }
+
+  function renderTable() {
+    var st = G.st, K = G.K;
+    var h = '<div class="mates">';
+    for (var d = 1; d < st.nP; d++) h += seatHTML(st, K, (HUMAN + d) % st.nP);
+    h += '</div>' + boardHTML(st, K);
+    h += '<div class="seat me' + (st.cur === HUMAN && !st.over ? ' turn' : '') + (st.cur === HUMAN && !G.auto && !st.over ? ' clickable' : '') + '" data-seatbox="0">';
+    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">You</span><span class="st">' + (S.coach >= 1 ? 'notes show what the conventions say each card can be' : '') + '</span></div>';
+    h += handHTML({ st: st, K: K, seat: HUMAN, faceUp: false, coach: S.coach });
+    h += '<div class="status" id="status"></div>';
+    h += '<div class="actions"><button class="btn" id="b-hint" title="Shortcut: H">What would the guide do?</button></div>';
+    if (G.suggestion) h += '<div class="suggestion">' + G.suggestion.html + '</div>';
+    h += '</div>';
+    $('table').innerHTML = h;
+    // teammates are clickable on your turn
+    if (st.cur === HUMAN && !G.auto && !st.over) [].forEach.call(document.querySelectorAll('.mates .seat'), function (e) { e.classList.add('clickable'); });
+    renderStatus();
+  }
+
+  function renderStatus() {
+    var el = $('status'); if (!el) return;
+    var st = G.st;
+    var hb = $('b-hint'); if (hb) hb.disabled = !(st.cur === HUMAN && !st.over && !G.auto);
+    if (st.over) { el.innerHTML = 'Game over: <b>' + H.score(st) + '</b> points.'; return; }
+    if (st.cur === HUMAN && !G.auto) {
+      el.innerHTML = '<b>Your turn.</b> Click one of your cards to play or discard it, or a teammate\'s card to give a clue.';
+      return;
+    }
+    el.innerHTML = G.waitingNext ? H.NAMES[st.cur] + ' is ready. Press <b>Next</b> (or Space).' : H.NAMES[st.cur] + ' is thinking…';
+  }
+
+  // ------------------------------------------------------------------ log
+  function renderLog() {
+    var box = $('entries');
+    var html = '';
+    G.log.forEach(function (e) { html += logEntry(e); });
+    if (!G.log.length) html = '<div class="ent">' + (G.st.startSeat === HUMAN ? 'You go first.' : H.NAMES[G.st.startSeat] + ' goes first.') + ' Deal #' + G.seed + '.</div>';
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function logEntry(e) {
+    var a = e.act, coach = S.coach;
+    var me = e.seat === HUMAN;
+    var cls = 'ent' + (me ? ' me-ent' : '');
+    var h = '<span class="t">' + (a.turn + 1) + '</span>';
+    if (a.type === 'clue') {
+      var ex = H.explainClue(stateAt(e), e.info, HUMAN, coach);
+      if (ex.involves && coach >= 1 && e.seat !== HUMAN) cls += ' inv';
+      h += esc(ex.head);
+      if (ex.tag) {
+        var tc = /Save/.test(ex.tag) ? ' save' : /Finesse|Prompt|involves/.test(ex.tag) ? ' fin' : /Unclear|Unconventional/.test(ex.tag) ? ' bad' : '';
+        h += '<span class="ctag' + tc + '">' + esc(ex.tag) + '</span>';
+      }
+      if (coach >= 2) {
+        h += '<div class="why">' + ex.lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
+        ex.links.forEach(function (l) { h += '<div><a href="' + l + '" target="_blank" rel="noopener">guide page ↗</a></div>'; });
+        if (e.d && e.d.house) h += '<div class="house">House rule (not from the guide): ' + esc(e.d.text) + '</div>';
+        h += '</div>';
+      }
+    } else {
+      if (a.type === 'play' && !a.success) cls += ' miss';
+      h += esc(H.moveText(stateAt(e), a));
+      h += ' <span class="dot s-' + sl(a.id) + '"></span>';
+      if (a.gainedClue) h += ' <span class="ctag">+1 clue</span>';
+      if (e.info.ignoredFinesse && coach >= 1) h += '<div class="why">' + esc(H.Nm(e.seat)) + ' did not blind-play a finessed card, so the team drops that reading.</div>';
+      if (e.d && coach >= 2 && e.seat !== HUMAN) h += '<div class="why' + (e.d.house ? ' house' : '') + '">' + (e.d.house ? 'House rule (not from the guide): ' : '') + esc(e.d.text) + '</div>';
+      if (e.info.contradiction && coach >= 1) h += '<div class="why">That card was not what its note said, so ' + esc(H.poss(e.seat)) + ' notes are reset to the clues alone.</div>';
+    }
+    return '<div class="' + cls + '">' + h + '</div>';
+  }
+  // the state at the time of a log entry is only needed for names; the live state is close enough
+  function stateAt() { return G.st; }
+
+  // ------------------------------------------------------------------ input
+  function myTurn() { return G && G.st.cur === HUMAN && !G.st.over && !G.auto; }
+
+  function closePop() { var p = $('pop'); p.style.display = 'none'; p.innerHTML = ''; if (G) { G.previewTouch = null; } }
+  function openPop(anchor, html) {
+    var p = $('pop');
+    p.innerHTML = html; p.style.display = 'block';
+    var r = anchor.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), window.innerWidth - pw - 8);
+    var y = r.bottom + 10;
+    if (y + ph > window.innerHeight - 8) y = Math.max(8, r.top - ph - 10);
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+  }
+
+  function ownCardPop(o) {
+    G.sel = o; renderTable();
+    var el = document.querySelector('.slotw[data-o="' + o + '"]');
+    var slot = G.st.hands[HUMAN].indexOf(o) + 1;
+    var canDiscard = G.st.clues < 8;
+    var html = '<h4>Your slot ' + slot + '</h4><div class="row">' +
+      '<button class="bigbtn" data-act="play" data-o="' + o + '">Play <kbd>P</kbd></button>' +
+      '<button class="bigbtn" data-act="discard" data-o="' + o + '"' + (canDiscard ? '' : ' disabled title="8 clue tokens: you cannot discard"') + '>Discard <kbd>D</kbd></button></div>' +
+      '<input id="unote" placeholder="Your own note on this card…" value="' + esc(G.userNotes[o] || '') + '">';
+    openPop(el, html);
+  }
+
+  function matePop(o, seat) {
+    G.sel = o; renderTable();
+    var c = G.st.cards[o];
+    var el = document.querySelector('.slotw[data-o="' + o + '"]');
+    var html = '<h4>Clue ' + H.NAMES[seat] + '</h4><div class="row">' +
+      '<button class="bigbtn s s-' + H.SUITS[c.suit] + '" data-act="clue" data-t="' + seat + '" data-k="colour" data-v="' + c.suit + '">' + H.SUIT_NAMES[c.suit] + '</button>' +
+      '<button class="bigbtn" data-act="clue" data-t="' + seat + '" data-k="rank" data-v="' + c.rank + '">' + c.rank + '</button></div>' +
+      (G.st.clues === 0 ? '<div class="verdict bad">No clue tokens left.</div>' : '');
+    openPop(el, html);
+  }
+
+  function cluePreview(target, clue) {
+    var st = G.st;
+    if (st.clues === 0) return;
+    var ev = H.evalClue(st, G.K, HUMAN, target, clue);
+    G.previewTouch = ev.touched;
+    renderTable();
+    var slots = ev.touched.map(function (o) { return st.hands[target].indexOf(o) + 1; });
+    var h = '<h4>' + H.clueStr(clue) + ' to ' + H.NAMES[target] + '</h4><div class="preview">';
+    h += '<div>Touches slot' + (slots.length > 1 ? 's ' : ' ') + '<b>' + slots.join(', ') + '</b>' + (S.coach >= 1 ? '; focus <b>slot ' + ev.info.focusSlot + '</b>' + (ev.info.chop ? ' (chop)' : '') : '') + '.</div>';
+    if (S.coach >= 1) {
+      var info = ev.info;
+      h += '<div>' + H.NAMES[target] + ' will read it as a <b>' + H.kindLabel(info.kind) + '</b>: ' + (info.legalReading ? '<b>' + esc(H.compactIds(H.bits(info.cands))) + '</b>' : 'no reading fits') + '.</div>';
+      info.reactions.forEach(function (r) {
+        if (r.self) return;
+        var sl2 = st.hands[r.seat].indexOf(r.order) + 1;
+        h += '<div>' + H.NAMES[r.seat] + ' will ' + (r.type === 'finesse' ? 'blind-play slot ' + sl2 + ' (Finesse)' : 'play the clued card in slot ' + sl2 + ' (Prompt)') + '.</div>';
+      });
+      h += '</div>';
+      if (ev.legal) h += '<div class="verdict ok">Legal: <b>' + esc(ev.name) + '</b> on the ' + H.idName(ev.trueId) + (ev.cardsPlayed > 1 ? ', gets ' + ev.cardsPlayed + ' cards played' : '') + '.</div>';
+      else {
+        var probs = ev.problems.length ? ev.problems : ['Not a Play Clue or Save Clue by the guide'];
+        if (ev.kind === 'tempo' && st.clues === 8 && ev.sound) probs = ['A Tempo Clue: allowed only because you cannot discard (8 clues).'];
+        h += '<div class="verdict bad">' + probs.map(esc).join('<br>') + '<br><small>The AIs will still read it by the book.</small></div>';
+      }
+    } else h += '</div>';
+    h += '<div class="row" style="margin-top:10px"><button class="bigbtn" data-act="back">Back</button><button class="btn primary bigbtn" data-act="confirm" data-t="' + target + '" data-k="' + clue.kind + '" data-v="' + clue.value + '">Give clue <kbd>⏎</kbd></button></div>';
+    var el = document.querySelector('.slotw[data-o="' + ev.touched[0] + '"]');
+    G.pendingClue = { target: target, clue: clue };
+    openPop(el || $('table'), h);
+  }
+
+  function showHint() {
+    if (!myTurn()) return;
+    var d = H.chooseMove(G.st, G.K, HUMAN);
+    G.usedHint = true;
+    var orders = d.move.type === 'clue' ? H.touches(G.st, d.move.target, d.move.clue) : [d.move.order];
+    var what = d.move.type === 'clue' ? 'clue <b>' + H.clueStr(d.move.clue) + '</b> to ' + H.NAMES[d.move.target] :
+      '<b>' + d.move.type + '</b> your slot ' + (G.st.hands[HUMAN].indexOf(d.move.order) + 1);
+    G.suggestion = { orders: orders, html: 'The guide would ' + what + '. <span style="color:var(--dim)">' + esc(d.text) + (d.house ? ' (house rule, not from the guide)' : '') + '</span>' };
+    renderTable();
+  }
+
+  function onTableClick(ev) {
+    var t = ev.target;
+    var emp = t.closest('[data-emp]');
+    if (emp) { var s = +emp.dataset.emp; G.empathy[s] = !G.empathy[s]; renderTable(); return; }
+    if (t.closest('#b-hint')) { showHint(); return; }
+    var sw = t.closest('.slotw');
+    if (!sw || !myTurn()) return;
+    var o = +sw.dataset.o, seat = +sw.dataset.seat;
+    if (seat === HUMAN) ownCardPop(o); else matePop(o, seat);
+  }
+
+  function onPopClick(ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    var act = b.dataset.act;
+    if (act === 'play' || act === 'discard') { saveUserNote(); doMove({ type: act, order: +b.dataset.o }); }
+    else if (act === 'clue') cluePreview(+b.dataset.t, { kind: b.dataset.k, value: +b.dataset.v });
+    else if (act === 'confirm') doMove({ type: 'clue', target: +b.dataset.t, clue: { kind: b.dataset.k, value: +b.dataset.v } });
+    else if (act === 'back') { closePop(); G.sel = null; renderTable(); }
+  }
+  function saveUserNote() {
+    var inp = $('unote');
+    if (inp && G.sel != null) { var v = inp.value.trim(); if (v) G.userNotes[G.sel] = v; else delete G.userNotes[G.sel]; persist(); }
+  }
+
+  var keyState = { mate: -1 };
+  function onKey(e) {
+    if (e.target.tagName === 'INPUT') {
+      if (e.key === 'Enter') { saveUserNote(); closePop(); G.sel = null; renderTable(); }
+      return;
+    }
+    if ($('modalroot').innerHTML && e.key === 'Escape') { closeModal(); return; }
+    if ($('modalroot').innerHTML) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ' && G.waitingNext) { e.preventDefault(); aiStep(); return; }
+    if (k === 'escape') { closePop(); G.sel = null; keyState.mate = -1; renderTable(); return; }
+    if (!myTurn()) return;
+    if (k === 'h') { showHint(); return; }
+    if (k === 'enter' && G.pendingClue && $('pop').style.display !== 'none') { doMove({ type: 'clue', target: G.pendingClue.target, clue: G.pendingClue.clue }); return; }
+    var hand = G.st.hands[HUMAN];
+    if (/^[1-5]$/.test(k) && keyState.mate < 0 && +k <= hand.length) { ownCardPop(hand[+k - 1]); return; }
+    if ((k === 'p' || k === 'd') && G.sel != null && hand.indexOf(G.sel) >= 0) {
+      if (k === 'd' && G.st.clues >= 8) return;
+      doMove({ type: k === 'p' ? 'play' : 'discard', order: G.sel }); return;
+    }
+    if (k === 'b' || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
+    if (keyState.mate > 0) {
+      var m = keyState.mate; keyState.mate = -1;
+      var clue = /^[1-5]$/.test(k) ? { kind: 'rank', value: +k } : H.SUITS.indexOf(k) >= 0 ? { kind: 'colour', value: H.SUITS.indexOf(k) } : null;
+      if (clue && H.touches(G.st, m, clue).length) cluePreview(m, clue);
+    }
+  }
+
+  // ------------------------------------------------------------------ modals
+  function openModal(html, small) {
+    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (small ? ' small' : '') + '">' + html + '</div></div>';
+  }
+  function closeModal() { $('modalroot').innerHTML = ''; }
+
+  function verdictLine(sc, st) {
+    if (st.endReason === 'strikes') return 'Three strikes: the fireworks went off early.';
+    if (sc === 25) return 'A perfect display!';
+    if (sc >= 22) return 'A wonderful show.';
+    if (sc >= 18) return 'A good show.';
+    if (sc >= 12) return 'Some fireworks, some smoke.';
+    return 'A quiet night.';
+  }
+
+  function showEnd() {
+    var st = G.st, sc = H.score(st), rv = G.review;
+    var s = rv ? rv.summary : null;
+    var h = '<div style="text-align:center"><div class="bigscore">' + sc + ' / 25</div><p class="sub">' + verdictLine(sc, st) + '</p></div>';
+    if (s) {
+      h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
+        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+    }
+    h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
+    openModal(h, true);
+  }
+  function stat(k, v) { return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+
+  var RV = { idx: 0, data: null, meta: null };
+  function showReview(data, meta) {
+    RV.data = data; RV.meta = meta;
+    var first = data.turns.findIndex(function (t) { return t.grade === 'violation'; });
+    RV.idx = first >= 0 ? first : 0;
+    renderReview();
+  }
+  function renderReview() {
+    var data = RV.data, s = data.summary, t = data.turns[RV.idx];
+    var h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1">Review · deal #' + RV.meta.seed + '</h2><button class="btn" data-m="close">Close ✕</button></div>';
+    h += '<div class="stats">' + stat('Score', s.score + '/25' + (s.endReason === 'strikes' ? ' (struck out)' : '')) + stat('Strikes', s.strikes.length) +
+      stat('Your clues', s.humanClues + (s.humanClues ? ' · ' + (s.humanCardsGotten / s.humanClues).toFixed(1) + ' cards each' : '')) +
+      stat('Same as the guide', s.matches + ' of ' + s.humanTurns) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+    if (s.strikes.length) h += '<div class="gradebox" style="margin-bottom:10px"><b>Strikes</b><ul>' + s.strikes.map(function (x) {
+      return '<li>Turn ' + (x.turn + 1) + ': ' + (x.seat === HUMAN ? 'you' : H.NAMES[x.seat]) + ' misplayed the ' + H.idName(x.id) + ' (' + esc(x.cause) + ').</li>'; }).join('') + '</ul></div>';
+    h += '<div class="rv"><div class="turnlist">';
+    data.turns.forEach(function (tt, i) {
+      var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
+      var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
+      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : 'slip') + '</span>' : '') + '</button>';
+    });
+    h += '</div><div>';
+    h += '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="btn" data-m="prev">◂ Prev</button><button class="btn" data-m="nextturn">Next ▸</button>' +
+      '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button><button class="btn" data-m="replay">Replay this deal</button></div>';
+    h += reviewTurnHTML(t);
+    h += '</div></div>';
+    openModal(h);
+    var on = document.querySelector('.tl.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  function reviewTurnHTML(t) {
+    var st = t.before.st, K = t.before.K;
+    var h = '<div class="gradebox" style="margin-bottom:8px">';
+    h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
+    if (t.act.type === 'clue') {
+      var ex = H.explainClue(st, t.info, HUMAN, 2);
+      h += ' <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
+    } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
+    if (t.grade) {
+      h += '<div style="margin-top:8px"><span class="g ' + t.grade + '" style="padding:1px 8px;border-radius:999px">' +
+        (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + '</span>' + (t.hint ? ' <small>(hint used)</small>' : '') + '</div>';
+      if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
+      if (t.problems.length) h += '<ul>' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
+    }
+    h += '</div><div class="snap">';
+    var lc = null;
+    var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
+    if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
+    for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { review: true, lastClue: lc });
+    h += boardHTML(st, K) + '</div>';
+    return h;
+  }
+  function describeMove(st, m) {
+    if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
+    return m.type + ' slot ' + (st.hands[st.cur].indexOf(m.order) + 1);
+  }
+
+  function showHistory() {
+    var list = H.Store.history();
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">History</h2><button class="btn" data-m="close">Close ✕</button></div>';
+    if (!list.length) h += '<p class="sub">No finished games yet.</p>';
+    else {
+      var avg = list.reduce(function (a, g) { return a + g.score; }, 0) / list.length;
+      h += '<p class="sub">' + list.length + ' games · average ' + avg.toFixed(1) + '</p><table class="hist"><tr><th>Date</th><th>Deal</th><th>Score</th><th>Strikes</th><th>Slips</th><th>Hints</th><th></th></tr>';
+      list.forEach(function (g, i) {
+        h += '<tr><td>' + new Date(g.date).toLocaleString() + '</td><td>#' + g.seed + '</td><td><b>' + g.score + '</b>' + (g.endReason === 'strikes' ? ' ✕' : '') + '</td><td>' + g.strikes + '</td><td>' + g.violations + '</td><td>' + (g.hints || 0) + '</td>' +
+          '<td><button class="btn" data-m="hrev" data-i="' + i + '">Review</button> <button class="btn" data-m="hplay" data-i="' + i + '">Replay</button></td></tr>';
+      });
+      h += '</table>';
+    }
+    openModal(h);
+  }
+
+  function showMenu() {
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">Menu</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<button class="btn" data-m="history">History and past reviews</button>' +
+      (G.st.over ? '<button class="btn" data-m="review">Review this game</button>' : '') +
+      '<div style="display:flex;gap:6px"><input id="seedin" placeholder="Deal number" inputmode="numeric" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0e1427;color:var(--ink)"><button class="btn" data-m="seed">Play this deal</button></div>' +
+      '<button class="btn" data-m="help">How to play and shortcuts</button>' +
+      '<a class="btn" style="text-decoration:none;text-align:center" href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Open the beginner\'s guide ↗</a></div>';
+    openModal(h, true);
+  }
+
+  function showHelp() {
+    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">How to play</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+      '<p class="sub">You play with Bob, Cathy and Donald. They follow the H-Group beginner\'s guide exactly and read your clues the same way, so this is a place to practise those conventions.</p>' +
+      '<ul style="font-size:.9rem;line-height:1.5"><li>Your cards are face down. The clues on them show as a colour tint, a number, and small pips for what is still possible.</li>' +
+      '<li>Newest cards are on the left (slot 1). Your <b>chop</b> is your rightmost unclued card.</li>' +
+      '<li><b>Coach</b>: Off is a plain table. Hints writes the convention notes on every card and names each clue, but only says when a clue involves your hand. Full explains every clue with the guide\'s three questions.</li>' +
+      '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
+      '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
+      '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
+      '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
+      '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
+      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
+    openModal(h, true);
+  }
+
+  function onModalClick(ev) {
+    var b = ev.target.closest('[data-m]');
+    if (ev.target.classList.contains('modal-bg')) { closeModal(); return; }
+    var tl = ev.target.closest('[data-turn]');
+    if (tl) { RV.idx = +tl.dataset.turn; renderReview(); return; }
+    if (!b) return;
+    var m = b.dataset.m;
+    if (m === 'close') closeModal();
+    else if (m === 'new') { closeModal(); startGame({}); }
+    else if (m === 'replay') { var meta = RV.meta || G; closeModal(); startGame({ seed: meta.seed, start: meta.start }); }
+    else if (m === 'review') { if (!G.review) G.review = H.review(G.seed, G.start, G.moves, HUMAN, 4); showReview(G.review, { seed: G.seed, start: G.start, moves: G.moves }); }
+    else if (m === 'prev') { RV.idx = Math.max(0, RV.idx - 1); renderReview(); }
+    else if (m === 'nextturn') { RV.idx = Math.min(RV.data.turns.length - 1, RV.idx + 1); renderReview(); }
+    else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
+    else if (m === 'history') showHistory();
+    else if (m === 'help') showHelp();
+    else if (m === 'seed') { var v = parseInt(($('seedin').value || '').replace(/\D/g, ''), 10); if (!isNaN(v)) { closeModal(); startGame({ seed: v }); } }
+    else if (m === 'hrev' || m === 'hplay') {
+      var g = H.Store.history()[+b.dataset.i];
+      if (m === 'hplay') { closeModal(); startGame({ seed: g.seed, start: g.start }); }
+      else showReview(H.review(g.seed, g.start, g.moves, HUMAN, 4), { seed: g.seed, start: g.start, moves: g.moves });
+    }
+  }
+
+  function flashStrike() {
+    var t = $('table'); t.animate && t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  }
+
+  // ------------------------------------------------------------------ fireworks
+  var FX = (function () {
+    var cv = null, ctx = null, parts = [], running = false;
+    var COLORS = { r: '#ff5a5f', y: '#ffd400', g: '#3ddc84', b: '#4f8bff', p: '#b47cff' };
+    var reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ensure() {
+      if (cv) return;
+      cv = document.createElement('canvas'); cv.className = 'fx'; document.body.appendChild(cv); ctx = cv.getContext('2d');
+      var rs = function () { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }; rs(); addEventListener('resize', rs);
+    }
+    function burst(s, scale, x, y) {
+      if (reduce) return;
+      ensure();
+      x = x != null ? x : innerWidth * (0.25 + Math.random() * 0.5); y = y != null ? y : innerHeight * (0.2 + Math.random() * 0.25);
+      var n = 70 * (scale || 1);
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, sp = (1.5 + Math.random() * 4) * (scale || 1) * 0.8;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 60 + Math.random() * 40, c: COLORS[s] || '#fff' });
+      }
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    }
+    function tick() {
+      var d = devicePixelRatio;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts = parts.filter(function (p) { return p.life > 0; });
+      parts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life--;
+        ctx.globalAlpha = Math.min(1, p.life / 40); ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x * d, p.y * d, 2.2 * d, 0, 7); ctx.fill();
+      });
+      if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+    }
+    function show(level) {
+      var k = 0, n = level * 4;
+      (function next() { if (k++ >= n) return; burst(H.SUITS[k % 5], 1.1); setTimeout(next, 260); })();
+    }
+    return { burst: burst, show: show };
+  })();
+
+  // ------------------------------------------------------------------ boot
+  function init() {
+    var q = new URLSearchParams(location.search);
+    if (q.has('coach')) S.coach = Math.max(0, Math.min(2, +q.get('coach') || 0));
+    if (q.has('fast')) S.speed = 2;
+    $('coachseg').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; S.coach = +b.dataset.c; H.Store.setSetting('coach', S.coach); closePop(); renderAll(); });
+    $('speedseg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; H.Store.setSetting('speed', S.speed); renderHeader(); schedule(); });
+    $('b-new').addEventListener('click', function () { startGame({}); });
+    $('b-menu').addEventListener('click', showMenu);
+    $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });
+    $('table').addEventListener('click', onTableClick);
+    $('pop').addEventListener('click', onPopClick);
+    $('modalroot').addEventListener('click', onModalClick);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', function (e) {
+      if ($('pop').style.display === 'none' || !e.target.isConnected) return;
+      if (!e.target.closest('#pop') && !e.target.closest('.slotw')) { saveUserNote(); closePop(); if (G) { G.sel = null; renderTable(); } }
+    });
+    var auto = q.get('auto') === '1';
+    var cur = H.Store.current();
+    if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
+    else if (cur && !auto) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes });
+    else startGame({ auto: auto });
+    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame };
+  }
+
+  H.UI = { init: init, startGame: startGame };
+})(globalThis.H);
