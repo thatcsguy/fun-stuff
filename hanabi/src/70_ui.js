@@ -491,7 +491,7 @@
     RV.idx = first >= 0 ? first : 0;
     renderReview();
   }
-  function renderReview() {
+  function renderReview(fromClick) {
     var data = RV.data, s = data.summary, t = data.turns[RV.idx];
     var chip = function (txt, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + txt + '</span>'; };
     var strikeTxt = s.strikes.length ? s.strikes.length + ' strike' + (s.strikes.length > 1 ? 's' : '') + ' (turn ' + s.strikes.map(function (x) { return x.turn + 1; }).join(', ') + ')' : 'no strikes';
@@ -512,8 +512,21 @@
       '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button></div>';
     h += reviewTurnHTML(t);
     h += '</div></div>';
+    // keep the turn list where it was: re-rendering would reset it to the top
+    var oldList = document.querySelector('.modal.review .turnlist');
+    var keepTop = oldList ? oldList.scrollTop : null;
+    var oldMain = document.querySelector('.modal.review .rvmain');
+    var keepMain = oldMain ? oldMain.scrollTop : 0;
     openModal(h, 'review');
-    var on = document.querySelector('.tl.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    var list = document.querySelector('.turnlist'), on = document.querySelector('.tl.on');
+    if (list && keepTop != null) list.scrollTop = keepTop;
+    var main = document.querySelector('.rvmain'); if (main) main.scrollTop = keepMain;
+    // a click never moves the list; arrow keys, Prev/Next and first open scroll only if the turn is out of view
+    if (list && on && !fromClick) {
+      var lr = list.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (r.top < lr.top) list.scrollTop -= lr.top - r.top + 4;
+      else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom + 4;
+    }
   }
   function reviewTurnHTML(t) {
     var st = t.before.st, K = t.before.K;
@@ -589,7 +602,7 @@
     var b = ev.target.closest('[data-m]');
     if (ev.target.classList.contains('modal-bg')) { closeModal(); return; }
     var tl = ev.target.closest('[data-turn]');
-    if (tl) { RV.idx = +tl.dataset.turn; renderReview(); return; }
+    if (tl) { RV.idx = +tl.dataset.turn; renderReview(true); return; }
     if (!b) return;
     var m = b.dataset.m;
     if (m === 'close') closeModal();
