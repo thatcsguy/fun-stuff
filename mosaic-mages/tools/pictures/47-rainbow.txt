@@ -1,0 +1,20 @@
+name: Rainbow
+chapter: nightsky
+palette: a=#ff3b4f b=#ff9a2a c=#ffe14d d=#4fd65a e=#3fa8ff f=#a86bff g=#ffffff
+rows:
+....................
+........aaaa........
+......aaaaaaaa......
+.....aaabbbbaaa.....
+....aabbbbbbbbaa....
+...aabbccccccbbaa...
+..aabbccccccccbbaa..
+..abbccddddddccbba..
+.aabccdddeedddccbaa.
+.abbcddeeeeeeddcbba.
+.abccdeeeffeeedccba.
+aagggdeeffffeedgggaa
+ggggggeff..ffegggggg
+gggggggf....fggggggg
+gggggggf....fggggggg
+.gggggf......fggggg.

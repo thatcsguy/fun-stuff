@@ -1,0 +1,16 @@
+name: Hourglass
+chapter: study
+palette: a=#c07a3a b=#ffcf3c c=#a8e6ff
+rows:
+aaaaaaaaaa
+aaaaaaaaaa
+a.cccccc.a
+a.cbbbbc.a
+a..cbbc..a
+a...bb...a
+a...bb...a
+a..cbbc..a
+a.ccbbcc.a
+a.cbbbbc.a
+aaaaaaaaaa
+aaaaaaaaaa

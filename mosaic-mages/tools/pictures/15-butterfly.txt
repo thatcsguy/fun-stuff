@@ -1,0 +1,16 @@
+name: Butterfly
+chapter: garden
+palette: a=#ff8a2a b=#7a3db8 c=#ffffff d=#ff6fb5
+rows:
+.bbb.b..b.bbb.
+baaab.bb.baaab
+baaaabbbbaaaab
+bacaaabbaaacab
+baaaaabbaaaaab
+.baaaabbaaaab.
+..bbbbbbbbbb..
+.bddddbbddddb.
+bdcdddbbdddcdb
+bdddddbbdddddb
+.bdddbbbbdddb.
+..bbb.bb.bbb..

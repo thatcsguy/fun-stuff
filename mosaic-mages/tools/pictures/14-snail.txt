@@ -1,0 +1,16 @@
+name: Snail
+chapter: garden
+palette: a=#ff9f43 b=#b0502a c=#b8f07a d=#ffd23f
+rows:
+..........c..c
+..bbbbb...c..c
+.baaaaab..cccc
+baabbbaab.cccc
+babaaabab.cccc
+babaddbab.cccc
+babaddaab.ccc.
+baabbbbab.ccc.
+.baaaaab.cccc.
+ccbbbbbcccccc.
+cccccccccccc..
+.cccccccccc...

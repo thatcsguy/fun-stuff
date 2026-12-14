@@ -1,0 +1,16 @@
+name: Crystal Ball
+chapter: study
+palette: a=#c07a3a b=#7fd1ff c=#ffffff d=#d46bff
+rows:
+...bbbbb...
+.bbbbbbbbb.
+.bccbbbbbb.
+bcbbbbdbbbb
+bcbbbdddbbb
+bbbbbbdbbbb
+bbbbbbbbbbb
+.bbbbbbbbb.
+.bbbbbbbbb.
+...bbbbb...
+..aaaaaaa..
+.aaaaaaaaa.

@@ -1,0 +1,20 @@
+name: Bat
+chapter: menagerie
+palette: a=#7a4ad8 b=#c79cff c=#ffd23f d=#ffffff
+rows:
+.....a......a.....
+.....a......a.....
+.....aa....aa.....
+a....aaaaaaaa....a
+aa...aaaaaaaa...aa
+aba..accaacca..aba
+abba.accaacca.abba
+abbbaaaaaaaaaabbba
+abbbbaadaadaabbbba
+abbbbaadaadaabbbba
+abbbbaaaaaaaabbbba
+abbbbbaaaaaabbbbba
+abbabbaaaaaabbabba
+ab..abaaaaaaba..ba
+a....a.aaaa.a....a
+.......aaaa.......

@@ -1,0 +1,18 @@
+name: Cheese Wedge
+chapter: feast
+palette: a=#ffd23f b=#ff9a2a c=#fff2a0 d=#a8582a
+rows:
+............ddd.
+.........dddcccd
+......dddccccccd
+...dddcccccccccd
+dddccccccccccccd
+dddddddddddddddd
+daaaaaaaaaaaaaad
+daabbaaaaaaabbad
+daabbaaabbaabbad
+daaaaaaabbaaaaad
+dabbaaaaaaaaaaad
+dabbaaaaaaabbaad
+daaaaaaaaaabbaad
+dddddddddddddddd

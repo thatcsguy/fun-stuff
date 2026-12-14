@@ -1,0 +1,16 @@
+name: Frog
+chapter: garden
+palette: a=#5bd45b b=#d8ff8a c=#ffffff d=#3d4aa8 e=#ff8fb0
+rows:
+.aaaa....aaaa.
+acccca..acccca
+accdda..addcca
+accddaaaaddcca
+.aaaaaaaaaaaa.
+aaaaaaaaaaaaaa
+aeedaaaaaadeea
+aaaddddddddaaa
+.abbbbbbbbbba.
+.abbbbbbbbbba.
+aaabbbbbbbbaaa
+aaa.aaaaaa.aaa

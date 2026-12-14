@@ -1,0 +1,12 @@
+name: Two Tone
+chapter: test
+palette: a=#2b1b3d b=#7fd1ff
+rows:
+..aaaa..
+.abbbba.
+abbbbbba
+abbaabba
+abbaabba
+abbbbbba
+.abbbba.
+..aaaa..

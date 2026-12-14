@@ -1,0 +1,18 @@
+name: Honey Pot
+chapter: feast
+palette: a=#c07a3a b=#ffc23c c=#fff0c9 d=#ff4f5e
+rows:
+.....bbbbb.....
+...bbbbbbbbb...
+..aaaaaaaaaaa..
+...dddddddddd..
+..abbaaaabaaa..
+.aabbaaaabaaaa.
+aaaabaaaaaaaaaa
+aaacccccccccaaa
+aaaccccbccccaaa
+aaacccbbbcccaaa
+aaacccbbbcccaaa
+aaacccccccccaaa
+.aaaaaaaaaaaaa.
+..aaaaaaaaaaa..

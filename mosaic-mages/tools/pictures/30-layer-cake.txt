@@ -1,0 +1,20 @@
+name: Layer Cake
+chapter: feast
+palette: a=#f0a85a b=#fff4e0 c=#ff8fc8 d=#ff3b4f e=#4fa8ff
+rows:
+.......dd.......
+......dddd......
+......dddd......
+..cccccccccccc..
+.cccccccccccccc.
+.accaacaaccaaca.
+.accaaaaaccaaaa.
+.aaaaaaaaaaaaaa.
+.bbbbbbbbbbbbbb.
+.aaaaaaaaaaaaaa.
+.aaaaaaaaaaaaaa.
+.bbbbbbbbbbbbbb.
+.aaaaaaaaaaaaaa.
+.aaaaaaaaaaaaaa.
+eeeeeeeeeeeeeeee
+.eeeeeeeeeeeeee.

@@ -1,0 +1,16 @@
+name: Scroll
+chapter: study
+palette: a=#c07a3a b=#ffe9b0 c=#6a4ad8 d=#ff4f5e
+rows:
+.aaaaaaaaaa.
+aaaaaaaaaaaa
+.aaaaaaaaaa.
+..bbbbbbbb..
+..bccccccb..
+..bbbbbbbb..
+..bccccbbb..
+..bbbbbbbb..
+..bcccbddb..
+..bbbbbddb..
+.aaaaaaaaaa.
+aaaaaaaaaaaa

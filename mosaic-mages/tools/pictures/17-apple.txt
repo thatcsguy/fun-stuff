@@ -1,0 +1,17 @@
+name: Apple
+chapter: garden
+palette: a=#ff3b4f b=#ffb3b3 c=#8a4b1f d=#4fd65a
+rows:
+.....c......
+.....c.ddd..
+.....cdddd..
+..aaaacaaa..
+.aaaaaaaaaa.
+aabbaaaaaaaa
+abbaaaaaaaaa
+abaaaaaaaaaa
+aaaaaaaaaaaa
+aaaaaaaaaaaa
+.aaaaaaaaaa.
+..aaaaaaaa..
+...aa..aa...

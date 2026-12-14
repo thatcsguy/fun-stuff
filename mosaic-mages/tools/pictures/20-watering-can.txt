@@ -1,0 +1,16 @@
+name: Watering Can
+chapter: garden
+palette: a=#3fb0ff b=#ffd23f c=#c8f0ff d=#2f6fd0
+rows:
+...dddd.......
+..d....d....bb
+..d....d...bbb
+.aaaaaaaa.aabb
+.abbbbbba.aa..
+.aaaaaaaaaa...
+.aaaaaaaaa....
+.aaaaaaaa.c..c
+.aaaaaaaa.c..c
+.aaaaaaaa...c.
+.aaaaaaaa...c.
+..dddddd......

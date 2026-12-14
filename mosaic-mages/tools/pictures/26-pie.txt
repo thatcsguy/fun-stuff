@@ -1,0 +1,18 @@
+name: Pie
+chapter: feast
+palette: a=#ffcf6a b=#ff3b6b c=#9fb4ff d=#c8782a e=#ffffff
+rows:
+......e....e....
+.....e....e.....
+....e....e......
+.....e....e.....
+...dddddddddd...
+.ddbaabaabaabdd.
+dbbbaabaabaabbbd
+daaaaaaaaaaaaaad
+dbbbaabaabaabbbd
+daaaaaaaaaaaaaad
+dbbbaabaabaabbbd
+.dddddddddddddd.
+.cccccccccccccc.
+..cccccccccccc..

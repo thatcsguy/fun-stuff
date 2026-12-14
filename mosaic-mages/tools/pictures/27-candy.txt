@@ -1,0 +1,18 @@
+name: Candy
+chapter: feast
+palette: a=#ff3b4f b=#ffffff c=#ffd23f d=#ff9f1a
+rows:
+................
+c..............c
+cc............cc
+cd....aabb....dc
+cdc..aabbaa..cdc
+cdd.aabbaaab.ddc
+cddcabbaaabbcddc
+cddcbbaaabbacddc
+cdd.aaaabbaa.ddc
+cdc..aabbaa..cdc
+cd....bbaa....dc
+cc............cc
+c..............c
+................

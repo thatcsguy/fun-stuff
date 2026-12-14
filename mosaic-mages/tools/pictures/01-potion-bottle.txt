@@ -1,0 +1,16 @@
+name: Potion Bottle
+chapter: study
+palette: a=#4b55c9 b=#ff4fa3 c=#c8f0ff
+rows:
+....aaa....
+....aaa....
+....aca....
+....aca....
+...aacaa...
+.aacccccaa.
+.abbbbbbba.
+abcbbbbbbba
+abccbbbbbba
+abcbbbbbbba
+.abbbbbbba.
+..aaaaaaa..

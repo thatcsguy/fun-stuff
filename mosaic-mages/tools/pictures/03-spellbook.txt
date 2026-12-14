@@ -1,0 +1,16 @@
+name: Spellbook
+chapter: study
+palette: a=#4b55c9 b=#e0457b c=#fff0c9 d=#ffcf3c
+rows:
+.aaaaaaaaaa.
+adbbbbbbbbba
+adbbbbdbbbba
+adbbbdddbbba
+adbdddddddba
+adbbdddddbba
+adbbddbddbba
+adbbbbbbbbba
+adbbbbbbbbba
+aaaaaaaaaaaa
+acccccccccca
+.aaaaaaaaaa.

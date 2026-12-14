@@ -1,0 +1,18 @@
+name: Sunflower
+chapter: garden
+palette: a=#ffd23f b=#8a4b1f c=#ff9f1a d=#3fc25a
+rows:
+....aa.aa....
+..aaaaaaaaa..
+.aabbbbbbbaa.
+.abbcccccbba.
+aabbcccccbbaa
+.abbcccccbba.
+.aabbbbbbbaa.
+..aaaaaaaaa..
+....aa.aa....
+......d......
+.dd...d...dd.
+.ddd..d..ddd.
+..ddd.d.ddd..
+....ddddd....

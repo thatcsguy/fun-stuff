@@ -1,0 +1,16 @@
+name: Bee
+chapter: garden
+palette: a=#ffd23f b=#7a4a2a c=#bfeaff d=#ff8fb0
+rows:
+..ccc...ccc...
+.ccccc.ccccc..
+.cccccccccccc.
+..cccccccccc..
+....abbaabba..
+...aabbaabbaa.
+.baaabbaabbaba
+bbaaabbaabbaaa
+.baaabbaabbdda
+...aabbaabbdd.
+....abbaabba..
+.....b...b....

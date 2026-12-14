@@ -1,0 +1,22 @@
+name: Black Cat
+chapter: menagerie
+palette: a=#4b4fb0 b=#c8ff4f c=#ff8fb0 d=#ff4f5e e=#ffd23f
+rows:
+.a............a...
+.aa..........aa...
+.aca........aca...
+.acca......acca...
+.aaaaaaaaaaaaaa...
+aaaaaaaaaaaaaaaa..
+aababaaaaaababaa..
+aababaaaaaababaa..
+aaaaaaaccaaaaaaa..
+.aaaaaaaaaaaaaa.aa
+..dddddddddddd..aa
+..aaaaaeeaaaaa..aa
+..aaaaaeeaaaaa..aa
+.aaaaaaaaaaaaaa.aa
+.aaaaaaaaaaaaaa.aa
+aaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaa.
+.aaa.aaaaaa.aaa...

@@ -1,0 +1,22 @@
+name: Aurora
+chapter: nightsky
+palette: a=#3a4aa8 b=#4fff8a c=#3fd8e0 d=#a86bff e=#ffffff
+rows:
+................e...
+e....e..d..e....e...
+e.d....ddd.e..d.....
+.ddd...ddd...ddd...d
+.dcc..ddddd..ccd..dd
+dcccc.ddddd.ccccd.dd
+ccbbbcccccccbbbccccc
+cbbbbbcccccbbbbbcccc
+bbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbb
+bb.a.bbbbbbb.a.bbbbb
+b.aaa.bbbbb.aaa.bbbb
+.aaaaa.....aaaaa....
+.aaaaa.....aaaaa....
+aaaaaaa...aaaaaaa...
+aaaaaaaa.aaaaaaaaa..
+aaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaa

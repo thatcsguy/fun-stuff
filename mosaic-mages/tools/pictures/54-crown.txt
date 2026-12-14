@@ -1,0 +1,24 @@
+name: Crown
+chapter: castle
+palette: a=#ffd23f b=#ff9a1a c=#ff3b4f d=#3fa8ff e=#ffffff f=#8a4dff
+rows:
+......................
+eee..eee..ee..eee..eee
+eee..eee..ee..eee..eee
+.e...ee...ee...ee...e.
+bbb..bb...bb...bb..bbb
+bab..bb...bb...bb..bab
+bab..bab..bb..bab..bab
+baabbaaabbaabbaaabbaab
+baaffaaafaaaafaaaffaab
+baaffaaafaaaafaaaffaab
+baafaaaafaaaafaaaafaab
+baafaaaafaaaafaaaafaab
+baaaaaaaaaaaaaaaaaaaab
+.baaaaaaaaaaaaaaaaaab.
+.baaaaaaaaccaaaaaaaab.
+.baaddaaaccccaaaddaab.
+.baaddaaaccccaaaddaab.
+.baaaaaaaaccaaaaaaaab.
+.bbbbbbbbbbbbbbbbbbbb.
+......................

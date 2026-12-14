@@ -1,0 +1,18 @@
+name: Cupcake
+chapter: feast
+palette: a=#ff8fc8 b=#ff3b4f c=#2fc4b2 d=#ffd23f e=#b8fff4
+rows:
+......bb......
+.....bbbb.....
+.....bbbb.....
+...aaaaaaaa...
+..aaaaaaadaa..
+.aaaadaaadaaa.
+.aaaadaaaaada.
+aaaaaaaaaaadaa
+aaaaaaaaaaaaaa
+.ccecceeccecc.
+.ccecceeccecc.
+..cecceeccec..
+..cecceeccec..
+..cccccccccc..

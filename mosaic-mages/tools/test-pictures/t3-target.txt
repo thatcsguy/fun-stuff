@@ -1,0 +1,20 @@
+name: Test Target
+chapter: test
+palette: a=#222222 b=#ff4444 c=#ffffff d=#4466ff e=#ffdd33
+rows:
+aaaaaaaaaaaaaaaa
+abbbbbbbbbbbbbba
+abccccccccccccba
+abcddddddddddcba
+abcdeeeeeeeedcba
+abcdebbbbbbedcba
+abcdebccccbedcba
+abcdebcddcbedcba
+abcdebcddcbedcba
+abcdebccccbedcba
+abcdebbbbbbedcba
+abcdeeeeeeeedcba
+abcddddddddddcba
+abccccccccccccba
+abbbbbbbbbbbbbba
+aaaaaaaaaaaaaaaa

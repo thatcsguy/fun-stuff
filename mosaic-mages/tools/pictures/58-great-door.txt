@@ -1,0 +1,28 @@
+name: Great Door
+chapter: castle
+palette: a=#b4bce8 b=#6a76c0 c=#c87a3a d=#8a4b1f e=#4b4fb0 f=#ffd23f
+rows:
+.......bbbbbb.......
+.....bbaaaaaabb.....
+...bbaaaaccaaaabb...
+..baaaccdccdccaaab..
+..baadccdccdccdaab..
+.baacdccdccdccdcaab.
+.baccdccdccdccdccab.
+baaccdccdccdccdccaab
+baaccdccdccdccdccaab
+baeeeeeeeeeeeeeeeeab
+baeeeeeeeeeeeeeeeeab
+bacccdccdccdccdcccab
+bacccdccdccdccdcccab
+bacccdccdccdcffcccab
+bacccdccdccdfcfcccab
+bacccdccdccdcffcccab
+bacccdccdccdccdcccab
+baeeeeeeeeeeeeeeeeab
+baeeeeeeeeeeeeeeeeab
+bacccdccdccdccdcccab
+bacccdccdccdccdcccab
+bacccdccdccdccdcccab
+bacccdccdccdccdcccab
+bbbbbbbbbbbbbbbbbbbb
