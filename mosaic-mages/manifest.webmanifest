@@ -1,0 +1,14 @@
+{
+  "name": "Mosaic Mages",
+  "short_name": "Mosaic Mages",
+  "description": "Send little wizards flying round an enchanted mosaic. A calm puzzle game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#150f24",
+  "theme_color": "#150f24",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23251a3f'/%3E%3Cg fill='%23ff6fb5'%3E%3Crect x='10' y='40' width='8' height='8'/%3E%3Crect x='46' y='40' width='8' height='8'/%3E%3C/g%3E%3Cg fill='%2389e0ff'%3E%3Crect x='18' y='40' width='8' height='8'/%3E%3Crect x='38' y='40' width='8' height='8'/%3E%3C/g%3E%3Crect x='26' y='40' width='12' height='8' fill='%23ffd66b'/%3E%3Cpath d='M14 38 L34 8 L50 38 Z' fill='%238b5cf6' stroke='%23120a22' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='38' rx='22' ry='5' fill='%236d3fd8' stroke='%23120a22' stroke-width='2.5'/%3E%3Cpath d='M20 31 Q32 27 45 31' stroke='%23ffd66b' stroke-width='3' fill='none'/%3E%3Ccircle cx='33' cy='21' r='3.2' fill='%23fff'/%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

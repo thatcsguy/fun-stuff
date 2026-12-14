@@ -1,0 +1,26 @@
+name: Shield
+chapter: castle
+palette: a=#ffd23f b=#e8364f c=#c8d0f0 d=#3f6fe8 e=#ffffff
+rows:
+cccccccccccccccccccc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+cbbbbbbbbaaddddddddc
+caaaaaaaaeeaaaaaaaac
+caaaaaaaaeeaaaaaaaac
+cddddddddaabbbbbbbbc
+cddddddddaabbbbbbbbc
+.cdddddddaabbbbbbbc.
+.cdddddddaabbbbbbbc.
+..cddddddaabbbbbbc..
+..cddddddaabbbbbbc..
+...cdddddaabbbbbc...
+....cddddaabbbbc....
+.....ccddaabbcc.....
+.......ccaacc.......
+.........cc.........

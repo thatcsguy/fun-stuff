@@ -1,0 +1,16 @@
+name: Key
+chapter: study
+palette: a=#9a5a2a b=#ffc23c d=#4fc3ff
+rows:
+..aaaaaa..
+.abbbbbba.
+abbbddbbba
+abbddddbba
+abbbddbbba
+.abbbbbba.
+..aabbaa..
+...abbaaa.
+...abbbbba
+...abbaaa.
+...abbbba.
+...aaaaa..

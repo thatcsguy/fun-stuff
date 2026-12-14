@@ -1,0 +1,22 @@
+name: Owl
+chapter: menagerie
+palette: a=#b0703a b=#ffe3b8 c=#ffd23f d=#3d4aa8 e=#ff8a2a
+rows:
+.a............a.
+.aa..........aa.
+.aaaaaaaaaaaaaa.
+.acccaaaaaaccca.
+acccccaaaaccccca
+accddcaaaacddcca
+accddcaeeacddcca
+acccccaeeaccccca
+aaacccaaaacccaaa
+aaaaaaaaaaaaaaaa
+aaabbbbbbbbbbaaa
+aabbbbbbbbbbbbaa
+aabbbbbbbbbbbbaa
+aabbbbbbbbbbbbaa
+.aabbbbbbbbbbaa.
+.aabbbbbbbbbbaa.
+..aaaaaaaaaaaa..
+...ee.eeee.ee...

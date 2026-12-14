@@ -1,0 +1,17 @@
+name: Toadstool
+chapter: garden
+palette: a=#ff3b4f b=#ffffff c=#ffe3b8 d=#4fd65a e=#d98a4a
+rows:
+....aaaaa....
+..aaaabbaaa..
+.abbaabbaaaa.
+aabbaaaaaabba
+aaaaaaaaaabba
+aaaabbaaaaaaa
+.aaabbaaaaaa.
+..eeeeeeeee..
+.....ccc.....
+.....ccc.....
+....ccccc....
+....ccccc....
+ddddddddddddd

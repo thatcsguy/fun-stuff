@@ -1,0 +1,16 @@
+name: Pumpkin
+chapter: garden
+palette: a=#ff8a2a b=#c4501a c=#3fc25a d=#ffd23f
+rows:
+......cc......
+......c.cc....
+...aaabbaaa...
+.aaaabaabaaaa.
+aaaabaaaabaaaa
+adaabaaaabaaaa
+adaabaaaabaaaa
+adaabaaaabaaaa
+adaabaaaabaaaa
+aaaabaaaabaaaa
+.aaaabaabaaaa.
+..aaaabbaaaa..

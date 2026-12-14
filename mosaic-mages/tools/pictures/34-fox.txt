@@ -1,0 +1,20 @@
+name: Fox
+chapter: menagerie
+palette: a=#ff8a2a b=#ffffff c=#6b3a2a d=#ffb3c8
+rows:
+a..............a
+aa............aa
+ada..........ada
+adda........adda
+addaaaaaaaaaadda
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaccaaaaaaaaccaa
+baccaaaaaaaaccab
+bbaaaaaaaaaaaabb
+.bbbaaabbaaabbb.
+.bbbbbbbbbbbbbb.
+..bbbbbbbbbbbb..
+...bbbbbbbbbb...
+....bbbccbbb....
+.....bbccbb.....

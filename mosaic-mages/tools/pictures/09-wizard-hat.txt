@@ -1,0 +1,16 @@
+name: Wizard Hat
+chapter: study
+palette: a=#4f7bff b=#ffcf3c c=#ff4fa3
+rows:
+........aa..
+......aaa...
+.....aaaa...
+....aaaaa...
+....aabaaa..
+...aabbbaa..
+...aaabaaa..
+..aaaaaaaa..
+..cccccccc..
+.cccccccccc.
+aaaaaaaaaaaa
+.aaaaaaaaaa.

@@ -1,0 +1,16 @@
+name: Test Potion
+chapter: test
+palette: a=#2b1b3d b=#7fd1ff c=#ffffff d=#ff5fa2
+rows:
+....aaaa....
+....abba....
+....abba....
+...aabbaa...
+..abbbbbba..
+.abbcbbbbdba
+.abccbbbddba
+.abbbbbbddba
+.abbbbbbbbba
+..abbddbbba.
+...aaaaaaa..
+............

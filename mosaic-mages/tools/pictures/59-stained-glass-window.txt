@@ -1,0 +1,28 @@
+name: Stained-Glass Window
+chapter: castle
+palette: a=#5a3a9a b=#b4bce8 c=#ff3b4f d=#3f7cff e=#ffd23f f=#4fd65a g=#b07aff
+rows:
+.......bbbbbbb.......
+.....bbbbbbbbbbb.....
+....bbbaaaaaaabbb....
+...bbbadddadddabbb...
+..bbaaddaaaaaddaabb..
+.bbbaddaaeeeaaddabbb.
+.bbaddaaeeeeeaaddabb.
+bbagddaaeeeeeaaddgabb
+bbagddaaeeeeeaaddgabb
+bbagddaaeeeeeaaddgabb
+bbagdddaaeeeaadddgabb
+bbaggdddaaaaadddggabb
+bbagggddddaddddgggabb
+bbaaaaaaaaaaaaaaaaabb
+bbacccccccafffffffabb
+bbacccccccafffffffabb
+bbacccccccafffffffabb
+bbacccccccafffffffabb
+bbaaaaaaaaaaaaaaaaabb
+bbafffffffacccccccabb
+bbafffffffacccccccabb
+bbafffffffacccccccabb
+bbafffffffacccccccabb
+bbbbbbbbbbbbbbbbbbbbb

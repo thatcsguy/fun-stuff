@@ -1,0 +1,24 @@
+name: Constellation
+chapter: nightsky
+palette: a=#2e3a8c b=#7b9cff c=#ffe14d d=#ffffff e=#8a5bd8
+rows:
+.eeeeeeeeeeeeeeeeee.
+eaaaaaaaaaaaaaaaaaae
+eaaaaaaaaaaaaaaaaaae
+eaacaaaaaaaaaadaaaae
+eacccaaaaaaaaaaaaaae
+eaacbbcaaaaaaaaaadae
+eaaaacccacaaaaaaaaae
+eaaaaacacccaaaaaaaae
+eaaaaaaaacbaaaaacaae
+eadaaaaaaaabcaacccae
+eaaaaaaaaaacccbacaae
+eaaaaaaaaaaacaaabaae
+eaaaaaaaaaaabaaabaae
+eaaadaaaaaaabaaacaae
+eaaaaaaaaaaacabcccae
+eaaaaaaaaaacccaacaae
+eaaaaaaaaaaacaaaaaae
+eaaaaaaadaaaaaaaaaae
+eaaaaaaaaaaaaaaaaaae
+.eeeeeeeeeeeeeeeeee.

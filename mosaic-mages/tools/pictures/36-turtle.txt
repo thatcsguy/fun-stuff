@@ -1,0 +1,20 @@
+name: Turtle
+chapter: menagerie
+palette: a=#2a8a5a b=#4fd65a c=#c87a3a d=#ffd86a e=#3d4aa8
+rows:
+........aaaaaa....
+......aabbbbbbaa..
+.....abbbbbbbbbba.
+.....abbbbbbbbbba.
+.....abbaaaaaabba.
+....abbabbbbbbabba
+.dddabbabbbbbbabba
+deedabbabbbbbbabba
+deedabbaaaaaaaabba
+ddddabbbbabbabbbba
+.dddabbbbabbabbbba
+..ddcccccccccccccc
+.....cccccccccccc.
+.....dd........dd.
+.....dd........dd.
+....ddd.......ddd.

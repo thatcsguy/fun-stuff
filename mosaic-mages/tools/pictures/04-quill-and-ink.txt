@@ -1,0 +1,16 @@
+name: Quill and Ink
+chapter: study
+palette: a=#4b55c9 b=#ff6fb5 c=#ffffff d=#ffcf3c
+rows:
+.........bb.
+........bbbb
+.......bbbcb
+......bbbcbb
+.....bbbcbb.
+.....bbcbb..
+......cbb...
+....aacaa...
+..aaaaaaaa..
+.aaddddddaa.
+.aaddddddaa.
+..aaaaaaaa..

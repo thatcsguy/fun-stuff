@@ -1,0 +1,16 @@
+name: Cauldron
+chapter: study
+palette: a=#5a63c9 b=#7cff4f c=#ff7a2f d=#ffd84a
+rows:
+.....bb.....
+..bb.bbbb...
+.bbbbbbbbbb.
+aaaaaaaaaaaa
+abbbbbbbbbba
+.aaaaaaaaaa.
+aaaaaaaaaaaa
+aaaaaaaaaaaa
+aaaaaaaaaaaa
+.aaaaaaaaaa.
+.a.cdccdc.a.
+..ccddddcc..

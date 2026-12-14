@@ -1,0 +1,24 @@
+name: Treasure Chest
+chapter: castle
+palette: a=#c07a3a b=#6b3a1f c=#ffd23f d=#c8d0f0 e=#ff3b4f
+rows:
+......................
+.......bbbbbbbb.......
+....bbbaaccccaabbb....
+...bcaaaaceecaaaacb...
+..bccaaaaceecaaaaccb..
+.bbccbbbbccccbbbbccbb.
+baaccaaaaccccaaaaccaab
+baaccaaaaccccaaaaccaab
+baaccaaaaddddaaaaccaab
+bbbbbbbbbdbbdbbbbbbbbb
+baaccaaaadbbdaaaaccaab
+baaccaaaaddddaaaaccaab
+baaccaaaaaaaaaaaaccaab
+bbbccbbbbbbbbbbbbccbbb
+baaccaaaaaaaaaaaaccaab
+baaccaaaaaaaaaaaaccaab
+bbbccbbbbbbbbbbbbccbbb
+baaccaaaaaaaaaaaaccaab
+baaccaaaaaaaaaaaaccaab
+bbbbbbbbbbbbbbbbbbbbbb
