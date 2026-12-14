@@ -1,0 +1,98 @@
+// Builds a game position from a compact description (used by the guide scenarios).
+// Card tokens, left = slot 1:
+//   r3      a known red 3, unclued          x     an unknown filler card
+//   r / 3   some red card / some 3 (filler)  >tok  this card is touched by the scenario's clue
+//   tok*    clued; '*c' colour only, '*n' number only, default: what the token names
+//   tok{r3,b3}  the holder's note           tok!  finessed
+const H = require('./load.js');
+
+function parseStacks(s) {
+  const st = [0, 0, 0, 0, 0];
+  if (s) s.trim().split(/\s+/).forEach(t => { st[H.SUITS.indexOf(t[0])] = +t.slice(1); });
+  return st;
+}
+const RE = /^(>?)(x|[rygbp][1-5]?|[1-5])(\*([cn])?)?(\{([^}]*)\})?(!)?$/;
+
+function build(spec) {
+  const nP = spec.players.length;
+  const stacks = parseStacks(spec.stacks);
+  const pool = new Array(25).fill(0);
+  for (let i = 0; i < 25; i++) pool[i] = H.COPIES[H.idRank(i)];
+  for (let s = 0; s < 5; s++) for (let r = 1; r <= stacks[s]; r++) pool[H.ID(s, r)]--;
+  const discards = spec.discarded ? spec.discarded.trim().split(/\s+/).map(H.parseId) : [];
+  discards.forEach(i => pool[i]--);
+  const clue = spec.clue ? parseClue(spec.clue.c) : null;
+  const toks = spec.players.map(p => p.trim().split(/\s+/).map(t => {
+    const m = RE.exec(t);
+    if (!m) throw new Error('bad token ' + t);
+    const core = m[2];
+    const tok = { raw: t, touch: !!m[1], core, clued: !!m[3], how: m[4] || '', note: m[6], fin: !!m[7] };
+    if (/^[rygbp][1-5]$/.test(core)) tok.id = H.parseId(core);
+    else if (/^[rygbp]$/.test(core)) tok.suit = H.SUITS.indexOf(core);
+    else if (/^[1-5]$/.test(core)) tok.rank = +core;
+    return tok;
+  }));
+  toks.forEach(h => h.forEach(t => { if (t.id != null) { pool[t.id]--; if (pool[t.id] < 0) throw new Error('too many ' + t.raw); } }));
+  const trash = i => H.idRank(i) <= stacks[H.idSuit(i)];
+  function pick(t, seat) {
+    let best = -1, bestScore = 1e9;
+    for (let i = 0; i < 25; i++) {
+      if (pool[i] <= 0) continue;
+      if (t.suit != null && H.idSuit(i) !== t.suit) continue;
+      if (t.rank != null && H.idRank(i) !== t.rank) continue;
+      if (clue && spec.clue.to === seat) {
+        const hit = clue.kind === 'colour' ? H.idSuit(i) === clue.value : H.idRank(i) === clue.value;
+        if (hit !== t.touch) continue;
+      }
+      const r = H.idRank(i);
+      let sc = trash(i) ? 0 : 100 + (r === 5 ? 60 : r === 2 ? 40 : r === 1 ? 30 : 0) + (H.idRank(i) === stacks[H.idSuit(i)] + 1 ? 50 : 0) - r;
+      if (spec.avoid && spec.avoid.indexOf(H.idStr(i)) >= 0) sc += 1000;
+      if (sc < bestScore) { bestScore = sc; best = i; }
+    }
+    if (best < 0) throw new Error('no filler for ' + t.raw);
+    pool[best]--;
+    return best;
+  }
+  // constrained fillers first
+  toks.forEach((h, seat) => h.forEach(t => { if (t.id == null && (t.suit != null || t.rank != null)) t.id = pick(t, seat); }));
+  toks.forEach((h, seat) => h.forEach(t => { if (t.id == null) t.id = pick(t, seat); }));
+  // cards
+  const cards = [];
+  const add = id => { const c = { suit: H.idSuit(id), rank: H.idRank(id), id, order: cards.length }; cards.push(c); return c.order; };
+  const hands = toks.map(h => h.map(t => add(t.id)));
+  const discard = discards.map(add);
+  for (let s = 0; s < 5; s++) for (let r = 1; r <= stacks[s]; r++) add(H.ID(s, r));
+  const deck = [];
+  for (let i = 0; i < 25; i++) for (let k = 0; k < pool[i]; k++) deck.push(add(i));
+  const st = {
+    nP, handSize: Math.max(...hands.map(h => h.length)), seed: 0, cards, deck, hands, stacks, discard,
+    clues: spec.clues != null ? spec.clues : 4, strikes: 0, turn: 20, cur: spec.seat != null ? spec.seat : (spec.clue ? spec.clue.from : 0),
+    finalTurns: -1, over: false, endReason: '', earlyGame: !!spec.early, history: [], startSeat: 0
+  };
+  const K = H.newKnowledge(st);
+  toks.forEach((h, seat) => h.forEach((t, i) => {
+    const n = K.notes[hands[seat][i]];
+    if (t.clued) {
+      n.clued = true;
+      const c = cards[hands[seat][i]];
+      const colour = t.how === 'c' || (t.how === '' && (t.suit != null || t.core.length === 2));
+      const number = t.how === 'n' || (t.how === '' && (t.rank != null || t.core.length === 2));
+      if (colour) n.ps = 1 << c.suit;
+      if (number) n.pr = 1 << (c.rank - 1);
+      n.cands = H.explicit(n) & ~H.trashMask(st);
+      if (!n.cands) n.cands = H.explicit(n);
+    }
+    if (t.note) n.cands = t.note.split(',').map(x => 1 << H.parseId(x.trim())).reduce((a, b) => a | b, 0);
+    if (t.fin) { n.finessed = true; n.cands = 1 << t.id; }
+  }));
+  return { st, K };
+}
+
+function parseClue(c) {
+  c = String(c);
+  if (/^[1-5]$/.test(c)) return { kind: 'rank', value: +c };
+  return { kind: 'colour', value: H.SUITS.indexOf(c[0]) };
+}
+function clueKey(target, clue) { return target + ':' + (clue.kind === 'rank' ? clue.value : H.SUITS[clue.value]); }
+
+module.exports = { build, parseClue, clueKey, H };
