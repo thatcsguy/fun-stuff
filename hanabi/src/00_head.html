@@ -88,7 +88,14 @@ header.top {
 .pips i.off { opacity: .15; }
 .pips b { font-size: .55rem; font-weight: 800; width: 8px; text-align: center; line-height: 9px; }
 .pips b.off { opacity: .2; }
-.card.clued { outline-color: var(--gold); box-shadow: 0 0 14px rgba(245,197,24,.35), 0 3px 10px rgba(0,0,0,.35); }
+.card.clued { box-shadow: 0 0 14px rgba(245,197,24,.35), 0 3px 10px rgba(0,0,0,.35); }
+/* clued marker: dark|gold|dark inset band plus a corner badge, so it reads on every suit colour (yellow included) and on backs */
+.card.clued::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(8,10,20,.9), inset 0 0 0 3.5px var(--gold), inset 0 0 0 4.5px rgba(8,10,20,.85); }
+.card.clued::after { content: ''; position: absolute; top: -5px; right: -5px; width: 9px; height: 9px; border-radius: 50%; pointer-events: none;
+  background: var(--gold); border: 2px solid #0b1020; box-shadow: 0 0 6px rgba(245,197,24,.6); }
+.card.clued .pips { left: 5px; right: 5px; bottom: 5px; }
+.card.clued .corner { top: 6px; left: 7px; } .card.clued .glyph { bottom: 6px; right: 7px; }
 .card.finessed { outline: 3px dashed var(--cyan); }
 .card.sel { transform: translateY(-6px); box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0,0,0,.5); }
 .card.hit { transform: translateY(-4px); box-shadow: 0 0 0 3px #7fe3ff, 0 0 18px rgba(127,227,255,.55); }
