@@ -2590,7 +2590,7 @@ globalThis.H = globalThis.H || {};
     var st = ctx.st, K = ctx.K, o = st.hands[ctx.seat][ctx.i], n = K.notes[o];
     var cls = [];
     if (n.clued) cls.push('clued');
-    var showFin = n.finessed && (ctx.seat !== HUMAN || ctx.coach >= 2 || ctx.review);
+    var showFin = n.finessed && (ctx.review || (ctx.seat !== HUMAN ? ctx.coach >= 1 : ctx.coach >= 2)); // spotting finesses is the skill: coach off shows none
     if (showFin) cls.push('finessed');
     if (G && G.sel === o) cls.push('sel');
     if (G && G.suggestion && G.suggestion.orders.indexOf(o) >= 0) cls.push('suggest');
