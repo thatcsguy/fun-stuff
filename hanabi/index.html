@@ -228,6 +228,15 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .snap .card .rank { font-size: 1.6rem; }
 .gradebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
 .gradebox li { margin: 4px 0; }
+.vm { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.vm-h { font-weight: 600; margin-bottom: 4px; }
+.vm-off { font-weight: 400; color: var(--dim); }
+.vm ol { margin: 0; padding-left: 22px; max-height: 260px; overflow-y: auto; }
+.vm li { margin: 3px 0; }
+.vm li.vm-played { color: #9fe3a8; }
+.vm-why { color: var(--dim); font-size: .8rem; }
+.vm .ctag { font-size: .7rem; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); margin-left: 4px; color: var(--dim); }
+.vm li.vm-played .ctag { color: #9fe3a8; border-color: #9fe3a8; }
 .lvgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
 .lvb { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 8px; text-align: left; }
 .lvb b { font-size: 1.05rem; }
@@ -1943,6 +1952,63 @@ globalThis.H = globalThis.H || {};
     return null;
   }
 
+  // Every valid move for `seat`, in the order the engine weighs them (review screen).
+  // The engine's own pick comes first; then plays (pickPlay order), Fix, Play,
+  // Tempo, Save and 5 Stall clues (each ranked as decide ranks them), then discards.
+  function rankedMoves(st, K, seat) {
+    var nP = st.nP, out = [], h = st.hands[seat];
+    function same(a, b) {
+      if (a.type !== b.type) return false;
+      if (a.type === 'clue') return a.target === b.target && a.clue.kind === b.clue.kind && a.clue.value === b.clue.value;
+      return a.order === b.order;
+    }
+    function add(move, label, why) {
+      if (out.some(function (x) { return same(x.move, move); })) return;
+      out.push({ move: move, label: label, why: why });
+    }
+    function slotOf(o) { return h.indexOf(o) + 1; }
+    function belief(o) { return H.compactIds(bits(H.belief(st, K, seat, o))); }
+    var pick = chooseMove(st, K, seat);
+    var evs = st.clues > 0 ? evalAll(st, K, seat) : [];
+    function clueItem(ev, why) {
+      add({ type: 'clue', target: ev.move.target, clue: ev.move.clue }, 'Clue ' + describe(st, ev), why);
+    }
+    // the engine's pick
+    var pm = pick.move;
+    if (pm.type === 'clue') add({ type: 'clue', target: pm.target, clue: pm.clue }, 'Clue ' + (pick.ev ? describe(st, pick.ev) : H.clueStr(pm.clue) + ' to ' + H.nm(pm.target)), pick.text);
+    else add({ type: pm.type, order: pm.order }, (pm.type === 'play' ? 'Play' : 'Discard') + ' slot ' + slotOf(pm.order) + ' (' + belief(pm.order) + ')', pick.text);
+    out[0].pick = true;
+    // plays
+    var plays = ownPlays(st, K, seat), rest = plays.slice();
+    while (rest.length) {
+      var pk = pickPlay(st, K, seat, rest);
+      add({ type: 'play', order: pk.order }, 'Play slot ' + slotOf(pk.order) + ' (' + belief(pk.order) + ')',
+        pk.rule === 'finesse' ? 'Finessed card (blind play).' : pk.rule === 'prompt' ? 'Prompted card.' : pk.ones ? 'Next 1 in order.' : 'Known playable.');
+      rest.splice(rest.indexOf(pk.order), 1);
+    }
+    // clues
+    var legal = evs.filter(function (e) { return e.legal; });
+    var deckEmpty = st.finalTurns >= 0;
+    function group(kind, sorter, why) {
+      var g = legal.filter(function (e) { return e.kind === kind; });
+      if (sorter) g.sort(sorter);
+      g.forEach(function (e) { clueItem(e, typeof why === 'function' ? why(e) : why); });
+    }
+    var rp = function (a, b) { return rankPlay(a, b, st, seat); };
+    group('fix', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); }, 'Fix Clue.');
+    group('play', rp, function (e) { return 'Play Clue: ' + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
+    group('tempo', rp, 'Tempo Clue.');
+    group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
+    group('stall', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)); }, '5 Stall' + (st.earlyGame ? '.' : ' (only when forced to clue).'));
+    // discards
+    if (st.clues < 8) {
+      h.forEach(function (o) { if (H.knownTrash(st, K, seat, o)) add({ type: 'discard', order: o }, 'Discard slot ' + slotOf(o) + ' (known trash)', 'Known trash.'); });
+      var chop = H.chopOf(st, K, seat);
+      if (chop >= 0) add({ type: 'discard', order: chop }, 'Discard slot ' + slotOf(chop) + ' (chop)', 'Discard the chop.');
+    }
+    return out;
+  }
+
   function clueMove(ev, rule, text) {
     return { move: { type: 'clue', target: ev.move.target, clue: ev.move.clue }, rule: rule, text: text, ev: ev };
   }
@@ -2046,7 +2112,7 @@ globalThis.H = globalThis.H || {};
     return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + '.');
   }
 
-  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.needsSave = needsSave;
+  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.rankedMoves = rankedMoves; H.needsSave = needsSave;
   H.hasPlay = hasPlay; H.ownPlays = ownPlays; H.rankPlay = rankPlay; H.clueName = clueName; H.describeClue = describe;
 })(globalThis.H);
 // ---------------------------------------------------------------------------
@@ -2928,6 +2994,7 @@ globalThis.H = globalThis.H || {};
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
+    h += movesHTML(t);
     h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
     var lc = null;
     var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
@@ -2936,6 +3003,25 @@ globalThis.H = globalThis.H || {};
     for (var d = 0; d < st.nP; d++) hands += seatHTML(st, K, d, { review: true, lastClue: lc });
     return { info: h, hands: hands };
   }
+  // Every valid move on this turn, in the engine's order; marks what was played.
+  function movesHTML(t) {
+    var st = t.before.st, K = t.before.K, list;
+    if (!t.options) { try { t.options = H.rankedMoves(H.clone(st), H.cloneK(K), t.seat); } catch (e) { console.error(e); t.options = []; } }
+    list = t.options;
+    if (!list.length) return '';
+    var who = t.seat === HUMAN ? 'your' : H.poss(t.seat);
+    var played = -1;
+    list.forEach(function (o, i) { if (played < 0 && H.sameMove(o.move, t.act)) played = i; });
+    var h = '<div class="vm"><div class="vm-h">Valid moves for ' + esc(who === 'your' ? 'you' : H.NAMES[t.seat]) + ', in the engine\'s order' +
+      (played < 0 ? ' <span class="vm-off">(the move made is not on this list)</span>' : '') + '</div><ol>';
+    list.forEach(function (o, i) {
+      h += '<li class="' + (o.pick ? 'vm-pick' : '') + (i === played ? ' vm-played' : '') + '">' + esc(o.label) +
+        (o.pick ? ' <span class="ctag">engine pick</span>' : '') + (i === played ? ' <span class="ctag save">played</span>' : '') +
+        '<div class="vm-why">' + esc(o.why || '') + '</div></li>';
+    });
+    return h + '</ol></div>';
+  }
+
   function describeMove(st, m) {
     if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
     return m.type + ' slot ' + (st.hands[st.cur].indexOf(m.order) + 1);

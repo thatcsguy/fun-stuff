@@ -42,6 +42,8 @@ async function playOne(p, seed, coach) {
   await p.click('.modal [data-m="review"]');
   await p.waitForSelector('.modal [data-m="nextturn"]');
   for (let i = 0; i < 5; i++) await p.click('.modal [data-m="nextturn"]');
+  const vm = await p.$$eval('.modal .vm li', els => els.length);
+  if (!vm) throw new Error('review turn shows no valid-moves list');
   if (shots) await p.screenshot({ path: '/tmp/ui-review-' + seed + '.png' });
   await p.click('.modal [data-m="close"]');
   return score;
