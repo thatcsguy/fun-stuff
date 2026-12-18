@@ -3,6 +3,7 @@
 const H = require('./load.js');
 const { playGame } = require('./selfplay.js');
 const N = +process.argv[2] || 200;
+const LEVEL = process.argv.indexOf('--level') >= 0 ? +process.argv[process.argv.indexOf('--level') + 1] : 1;
 function rnd(st) { return H.rng(st.seed * 7919 + st.turn)(); }
 const humans = {
   random: (st, K, seat) => { const ms = H.legalMoves(st); return { move: ms[Math.floor(rnd(st) * ms.length)], rule: 'human' }; },
@@ -24,12 +25,12 @@ for (const name in humans) {
   let total = 0, maxTurns = 0, crashes = 0, unfinished = 0;
   for (let s = 1; s <= N; s++) {
     try {
-      const r = playGame(s, { human: humans[name] });
+      const r = playGame(s, { human: humans[name], level: LEVEL, practice: true });
       total += r.score; maxTurns = Math.max(maxTurns, r.turns);
       if (r.problems.some(p => p.what === 'game did not end')) unfinished++;
     } catch (e) { crashes++; if (crashes < 3) console.log(name, 'seed', s, e.stack.split('\n').slice(0, 4).join(' | ')); }
   }
-  console.log(`${name.padEnd(14)} games ${N}  avg score ${(total / N).toFixed(2)}  longest ${maxTurns} turns  crashes ${crashes}  unfinished ${unfinished}`);
+  console.log(`L${LEVEL} ${name.padEnd(14)} games ${N}  avg score ${(total / N).toFixed(2)}  longest ${maxTurns} turns  crashes ${crashes}  unfinished ${unfinished}`);
   if (crashes || unfinished) failed++;
 }
 process.exit(failed ? 1 : 0);

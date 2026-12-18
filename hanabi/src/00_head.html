@@ -228,6 +228,19 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .snap .card .rank { font-size: 1.6rem; }
 .gradebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
 .gradebox li { margin: 4px 0; }
+.lvgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+.lvb { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 8px; text-align: left; }
+.lvb b { font-size: 1.05rem; }
+.lvb span { font-size: .72rem; color: var(--faint); line-height: 1.2; }
+.lvb.on { border-color: #f5c518; box-shadow: 0 0 0 1px #f5c518 inset; }
+.lvb:disabled { opacity: .45; cursor: not-allowed; }
+.lvnew { background: #0e1427; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .86rem; }
+.lvnew ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
+.lvnew a { color: #8fb8ff; }
+.lvprac { display: block; margin-top: 10px; font-size: .86rem; }
+.lvtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.lvtabs .btn.on { border-color: #f5c518; }
+@media (max-width: 560px) { .lvgrid { grid-template-columns: repeat(2, 1fr); } }
 .hist { width: 100%; border-collapse: collapse; font-size: .86rem; }
 .hist td, .hist th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .helpgrid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .86rem; }
@@ -257,7 +270,7 @@ footer.foot { text-align: center; color: var(--faint); font-size: .76rem; paddin
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="spark"></span>Hanabi <small>with three beginner's-guide teammates</small></div>
+  <div class="brand"><span class="spark"></span>Hanabi <small>with three H-Group teammates</small></div>
   <span class="seedlbl" id="seedlbl"></span>
   <div class="spacer"></div>
   <div class="tb">
@@ -272,6 +285,6 @@ footer.foot { text-align: center; color: var(--faint); font-size: .76rem; paddin
   <section class="table" id="table"></section>
   <aside class="log"><div class="log-h"><span class="lbl">Game log</span><button class="btn" id="b-next" style="display:none">Next ▸</button></div><div class="entries" id="entries"></div></aside>
 </div>
-<footer class="foot">Conventions from the <a href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">H-Group beginner's guide</a> (CC BY-SA 4.0). Rules for situations the guide does not cover are marked as house rules.</footer>
+<footer class="foot">Conventions from the <a href="https://hanabi.github.io/learning-path" target="_blank" rel="noopener">H-Group learning path</a> (CC BY-SA 4.0). Rules for situations the guide does not cover are marked as house rules.</footer>
 <div id="pop" class="pop" style="display:none"></div>
 <div id="modalroot"></div>
