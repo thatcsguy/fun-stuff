@@ -59,10 +59,10 @@
   }
 
   // Replay a whole game. moves: [{type, order|target+clue, hint?}] in turn order.
-  // opts: {level, practice} as the game was played.
+  // opts: {level} as the game was played.
   function review(seed, start, moves, humanSeat, players, opts) {
     opts = opts || {};
-    var st = H.newGame({ seed: seed, start: start, players: players || 4, level: opts.level || 1, practice: !!opts.practice });
+    var st = H.newGame({ seed: seed, start: start, players: players || 4, level: opts.level || 1 });
     var K = H.newKnowledge(st);
     var turns = [];
     var sum = { strikes: [], humanClues: 0, humanCardsGotten: 0, violations: [], matches: 0, ok: 0, hints: 0, humanTurns: 0 };

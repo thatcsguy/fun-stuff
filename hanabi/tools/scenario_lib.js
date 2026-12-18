@@ -73,7 +73,7 @@ function build(spec) {
     nP, handSize: Math.max(...hands.map(h => h.length)), seed: 0, cards, deck, hands, stacks, discard,
     clues: spec.clues != null ? spec.clues : 4, strikes: 0, turn: 20, cur: spec.seat != null ? spec.seat : (spec.clue ? spec.clue.from : 0),
     finalTurns: -1, over: false, endReason: '', earlyGame: !!spec.early, history: [], startSeat: 0,
-    level: spec.level || 1, practice: false
+    level: spec.level || 1
   };
   const K = H.newKnowledge(st);
   toks.forEach((h, seat) => h.forEach((t, i) => {
