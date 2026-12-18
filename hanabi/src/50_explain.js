@@ -41,6 +41,7 @@
 
   // The name of a clue as the viewer can tell it.
   function trueName(info, st) {
+    if (info.fix) return 'Fix Clue';
     if (info.tempo && info.trueKind === 'play') return 'Tempo Clue';
     if (info.stall && info.trueKind === 'save') return '5 Stall';
     if (info.trueKind === 'save') {
@@ -53,7 +54,7 @@
     return 'Unconventional clue';
   }
   function kindLabel(kind) {
-    return kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
+    return kind === 'fix' ? 'Fix Clue' : kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
   }
 
   function stepText(stp, viewer) {
@@ -96,7 +97,8 @@
     L.push('1. Focus: slot ' + info.focusSlot + (info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
-    L.push('2. ' + (info.stall ? 'A number 5 clue off the chop ' + (info.clueCount === 8 ? 'from a player who could not discard' : 'in the Early Game') + ' is a 5 Stall: the 5s are saved, nothing is to be played.' :
+    L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
+      info.stall ? 'A number 5 clue off the chop ' + (info.clueCount === 8 ? 'from a player who could not discard' : 'in the Early Game') + ' is a 5 Stall: the 5s are saved, nothing is to be played.' :
       info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
       info.chop ? 'It touched the chop, so it could be a Play Clue or a Save Clue.' : 'Not on the chop, so it is a Play Clue.'));
     var why = info.why || {};
@@ -133,6 +135,11 @@
       else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
       else if (info.stall) out.links.push(H.conv('fiveStall').link);
       else if (info.trueKind === 'save') out.links.push(link('save'));
+    }
+    if (info.fix) out.links.push(H.conv('fixClue').link);
+    if (H.on(st, 'onesOrder') && !info.fix && info.clue.kind === 'rank' && info.clue.value === 1 && (info.touched || []).length > 1) {
+      L.push('Several 1s: play the chop first, then new 1s left to right, then 1s from the starting hand oldest first.');
+      out.links.push(H.conv('onesOrder').link);
     }
     pendingText(st, info).forEach(function (t) { L.push(t); });
     if (info.selfFinesse) L.push(H.Nm(R) + ' sees no other way to explain it, so ' + (R === H.humanSeat ? 'you blind-play your' : 'blind-plays their') + ' Finesse Position (Self-Finesse).');

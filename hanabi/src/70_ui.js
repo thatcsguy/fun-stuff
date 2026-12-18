@@ -314,6 +314,7 @@
       if (a.gainedClue) h += ' <span class="ctag">+1 clue</span>';
       if (e.info.ignoredFinesse && coach >= 1) h += '<div class="why">' + esc(H.Nm(e.seat)) + ' did not blind-play a finessed card, so the team drops that reading.</div>';
       if (e.d && coach >= 2 && e.seat !== HUMAN) h += '<div class="why' + (e.d.house ? ' house' : '') + '">' + (e.d.house ? 'House rule (not from the guide): ' : '') + esc(e.d.text) + '</div>';
+      if (e.info.sarcastic != null && coach >= 1) h += '<div class="why">Sarcastic Discard: ' + esc(H.Nm(e.seat)) + ' saw that another player already has the ' + esc(H.idName(e.info.sarcastic)) + ' clued' + (e.info.sarcasticTo != null ? ' (' + esc(H.nm(e.info.sarcasticTo)) + ')' : '') + ', so the discarded copy was not needed.</div>';
       if (e.info.contradiction && coach >= 1) h += '<div class="why">That card was not what its note said, so ' + esc(H.poss(e.seat)) + ' notes are reset to the clues alone.</div>';
     }
     return '<div class="' + cls + '">' + h + '</div>';

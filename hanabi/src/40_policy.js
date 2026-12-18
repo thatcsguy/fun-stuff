@@ -21,6 +21,17 @@
     ev.info = info; ev.K2 = K2;
     var T = info.trueId;
     ev.focus = info.focus; ev.trueId = T;
+    if (info.fix) {
+      // level 3 Fix Clue: legal when every fixed card really is bad and was about to be misplayed or is a duplicate
+      ev.kind = 'fix'; ev.fixes = info.fixed; ev.focus = info.focus; ev.trueId = T;
+      ev.sound = !!info.fixTrue; ev.notesOk = ev.sound;
+      if (!ev.sound) ev.problems.push('Fix Clue on a card that is not bad: ' + H.Nm(target) + ' would throw away a good card');
+      ev.badTouches = info.fresh.filter(function (o) { return H.isTrash(st, st.cards[o].id); }).length;
+      ev.newUseful = 0; ev.cardsPlayed = 0; ev.immediate = false; ev.colour = clue.kind === 'colour'; ev.mcvp = false;
+      ev.name = 'Fix Clue';
+      ev.legal = ev.sound;
+      return ev;
+    }
     ev.kind = info.tempo ? 'tempo' : info.stall ? (info.trueKind === 'save' ? 'stall' : 'none') : info.trueKind;
     // --- Good Touch: every new card must be one that will be played
     var bad = 0;
@@ -140,6 +151,7 @@
     if (!info) return '';
     if (ev.kind === 'tempo') return 'Tempo Clue';
     if (ev.kind === 'stall') return '5 Stall';
+    if (ev.kind === 'fix') return 'Fix Clue';
     if (ev.kind === 'save') {
       var r = idRank(ev.trueId);
       if (r === 5) return '5 Save';
@@ -166,6 +178,11 @@
 
   // Play-clue ranking (plan 3.6 step 4).
   function rankPlay(a, b, st, seat) {
+    // Efficiency (level 3): every new useful card touched counts, as do blind plays
+    if (H.on(st, 'efficiency')) {
+      var ea = a.newUseful + Math.max(0, a.cardsPlayed - 1), eb = b.newUseful + Math.max(0, b.cardsPlayed - 1);
+      if (ea !== eb) return eb - ea;
+    }
     return (b.cardsPlayed - a.cardsPlayed) || practiceRank(a, b, st) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
       ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target));
   }
@@ -215,6 +232,12 @@
     var sorted = plays.slice().sort(function (a, b) {
       return (unlocks(b) - unlocks(a)) || (idRank(idOf(a)) - idRank(idOf(b))) || (h.indexOf(a) - h.indexOf(b));
     });
+    // Playing Multiple 1s (level 3): known 1s play in their agreed order
+    if (H.on(st, 'onesOrder') && K.notes[sorted[0]].oneOrder != null && K.notes[sorted[0]].pr === 1) {
+      var ones = plays.filter(function (o) { return K.notes[o].pr === 1 && K.notes[o].oneOrder != null; });
+      ones.sort(function (a, b) { return K.notes[a].oneOrder - K.notes[b].oneOrder; });
+      return { order: ones[0], rule: 'play', ones: true };
+    }
     return { order: sorted[0], rule: 'play' };
   }
 
@@ -275,10 +298,20 @@
       var urgent = chopCheck(st, K, seat, plays.length > 0, getEvs);
       if (urgent) return urgent;
     }
+    // 3b. level 3: Sarcastic Discard a known card that is clued in someone else's hand too
+    if (H.on(st, 'sarcastic') && st.clues < 8) {
+      var sd = sarcasticCard(st, K, seat);
+      if (sd) return { move: { type: 'discard', order: sd.order }, rule: 'sarcastic', text: 'Sarcastic Discard: your ' + H.idName(sd.id) + ' is also clued in ' + H.poss(sd.seat) + ' hand, so pass it to them.' };
+    }
+    // 3c. level 3: Fix Clue a teammate's card that is about to misplay (Misplay Cost Principle)
+    if (H.on(st, 'fixClue') && st.clues > 0) {
+      var fx = fixNeeded(st, K, seat, getEvs);
+      if (fx) return fx;
+    }
     // 4. play a known playable card
     if (plays.length) {
       var pk2 = pickPlay(st, K, seat, plays);
-      return playMove(pk2.order, 'play', 'Play a card known to be playable.');
+      return playMove(pk2.order, 'play', pk2.ones ? 'Play the next 1 in order (Playing Multiple 1s).' : 'Play a card known to be playable.');
     }
     var deckEmpty = st.finalTurns >= 0;
     // 5. best play clue
@@ -332,6 +365,40 @@
     });
     if (st.clues < 8) return { move: { type: 'discard', order: best }, rule: 'H4', text: 'House rule H4: no chop and no clues, so discard the clued card most likely to be trash.', house: true };
     return { move: { type: 'play', order: best }, rule: 'H4', text: 'House rule: nothing else is possible.', house: true };
+  }
+
+  // A card I know exactly that someone else also has clued (level 3).
+  function sarcasticCard(st, K, seat) {
+    var h = st.hands[seat];
+    for (var i = 0; i < h.length; i++) {
+      var n = K.notes[h[i]];
+      if (!n.clued || n.fixed || n.finessed) continue;
+      var X = H.single(H.belief(st, K, seat, h[i]));
+      if (X < 0 || H.isTrash(st, X)) continue;
+      for (var p = 0; p < st.nP; p++) {
+        if (p === seat) continue;
+        if (st.hands[p].some(function (o) { return K.notes[o].clued && !K.notes[o].fixed && st.cards[o].id === X; })) return { order: h[i], id: X, seat: p };
+      }
+    }
+    return null;
+  }
+
+  // A teammate believes a card is playable but it is not: fix it with one clue.
+  function fixNeeded(st, K, seat, getEvs) {
+    for (var d = 1; d < st.nP; d++) {
+      var q = (seat + d) % st.nP;
+      if (st.finalTurns >= 0 && H.turnsLeftFor(st, q) < 1) continue;
+      var bad = st.hands[q].filter(function (o) {
+        var n = K.notes[o];
+        return H.touched(n) && !n.finessed && !n.promise && H.knownPlayable(st, K, q, o, [q, seat]) && !H.isPlayable(st, st.cards[o].id);
+      });
+      if (!bad.length) continue;
+      var fixes = getEvs().filter(function (e) { return e.legal && e.kind === 'fix' && e.move.target === q && bad.some(function (o) { return e.fixes.indexOf(o) >= 0; }); });
+      if (!fixes.length) continue;
+      fixes.sort(function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); });
+      return clueMove(fixes[0], 'fix', H.Poss(q) + ' card is about to misplay, and one clue stops one strike (Misplay Cost Principle): Fix Clue ' + H.clueStr(fixes[0].move.clue) + ' to ' + H.nm(q) + '.');
+    }
+    return null;
   }
 
   function clueMove(ev, rule, text) {
@@ -402,6 +469,9 @@
 
   // Forced to clue (8 clues or no chop): Tempo Clue, else the least harmful clue (H2).
   function forcedClue(st, K, seat, evs) {
+    // never "fix" a good card (a level 3 Fix Clue reading that is not true)
+    var noFalseFix = evs.filter(function (e) { return !(e.kind === 'fix' && !e.legal); });
+    if (noFalseFix.length) evs = noFalseFix;
     var tempo = evs.filter(function (e) { return e.sound && e.kind === 'tempo' && e.badTouches === 0 && e.cardsPlayed > 0; });
     if (tempo.length) {
       tempo.sort(function (a, b) { return rankPlay(a, b, st, seat); });
@@ -419,9 +489,10 @@
       evs.filter(function (e) { return e.sound && calm(e); }),
       evs.filter(function (e) { return e.sound && e.badTouches === 0; }),
       evs.filter(function (e) { return e.sound; }),
-      H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return e.notesOk; }) : [],
       H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return calm(e) && !e.immediate; }) : [],
+      H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return e.notesOk && e.info.reactions.every(function (r) { return (r.ids & (1 << st.cards[r.order].id)) !== 0; }); }) : [],
       H.on(st, 'reverseFinesse') ? evs.filter(calm) : [],
+      H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return e.notesOk; }) : [],
       evs.slice()
     ];
     var pool = tiers.filter(function (t) { return t.length; })[0] || [];

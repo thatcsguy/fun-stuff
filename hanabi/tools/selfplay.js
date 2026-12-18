@@ -43,8 +43,8 @@ function playGame(seed, opts) {
     if (d.move.type === 'discard') {
       res.discards++;
       if (res.watch && res.watch.q === seat && res.watch.c === d.move.order && !(opts.human && seat === 0)) res.lostSaves = (res.lostSaves || 0) + 1;
-      if (st.earlyGame && d.rule !== 'discardtrash') {
-        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal);
+      if (st.earlyGame && d.rule !== 'discardtrash' && d.rule !== 'sarcastic') {
+        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal && e.kind !== 'fix');
         if (legal) res.problems.push({ turn: st.turn, what: 'early-game discard while a legal clue existed' });
       }
     }

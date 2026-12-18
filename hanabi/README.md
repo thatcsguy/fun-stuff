@@ -20,7 +20,8 @@ Tests (run from `hanabi/`):
 - `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
-  built convention has a scenario.
+  built convention has a scenario. Positions can set `draws` (the next cards drawn), and checks
+  include notes, known trash, 1s play order and Sarcastic Discard marks.
 - `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards).
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.

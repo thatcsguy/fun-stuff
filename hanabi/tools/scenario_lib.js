@@ -33,6 +33,8 @@ function build(spec) {
     else if (/^[1-5]$/.test(core)) tok.rank = +core;
     return tok;
   }));
+  const draws = spec.draws ? spec.draws.trim().split(/\s+/).map(H.parseId) : [];
+  draws.forEach(i => { pool[i]--; if (pool[i] < 0) throw new Error('draws: too many ' + H.idStr(i)); });
   toks.forEach(h => h.forEach(t => { if (t.id != null) { pool[t.id]--; if (pool[t.id] < 0) throw new Error('too many ' + t.raw); } }));
   const trash = i => H.idRank(i) <= stacks[H.idSuit(i)];
   function pick(t, seat) {
@@ -65,6 +67,8 @@ function build(spec) {
   for (let s = 0; s < 5; s++) for (let r = 1; r <= stacks[s]; r++) add(H.ID(s, r));
   const deck = [];
   for (let i = 0; i < 25; i++) for (let k = 0; k < pool[i]; k++) deck.push(add(i));
+  // draws: ids the next draws give, in order (reserved before the fillers)
+  draws.slice().reverse().forEach(id => deck.push(add(id)));
   const st = {
     nP, handSize: Math.max(...hands.map(h => h.length)), seed: 0, cards, deck, hands, stacks, discard,
     clues: spec.clues != null ? spec.clues : 4, strikes: 0, turn: 20, cur: spec.seat != null ? spec.seat : (spec.clue ? spec.clue.from : 0),

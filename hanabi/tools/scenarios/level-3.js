@@ -1,0 +1,47 @@
+// Level 3 (Basic Strategy) scenarios: https://hanabi.github.io/level-3 and its
+// challenge questions (github.com/hanabi/hanabi.github.io, docs/level-3.mdx,
+// docs/challenge-questions/level-3-*; CC BY-SA 4.0). Seats: 0 Alice, 1 Bob,
+// 2 Cathy, 3 Donald. Slots count from 1. draws: the cards the next draws give.
+module.exports = [
+  // ---- challenge questions
+  { id: 'l3-unexpected-discard', level: 3, conv: ['sarcastic'], source: 'question',
+    pos: { stacks: 'r2 y0 g0 b2 p0', players: ['g4 r5 b3* y4', 'p4 y3*n g3*n r4', 'r3*n g5 b3*n y5', 'p2 g2 b4 r4'] },
+    expect: { move: { type: 'discard', slot: 3 } },
+    then: { seat: 0, type: 'discard', slot: 3, expect: {
+      sarc: [{ seat: 2, slot: 1, id: 'b3' }, { seat: 2, slot: 3, id: 'b3' }, { seat: 1, slot: 2 }, { seat: 1, slot: 3 }] } } },
+  { id: 'l3-playing-multiple-1s-i', level: 3, conv: ['onesOrder'], source: 'question',
+    pos: { early: true, stacks: '', players: ['x x x x x', 'g4 >r1 b3 p4 >y1', 'x x x x x'] }, clue: { from: 0, to: 1, c: '1' },
+    expect: { oneOrder: { seat: 1, slots: [5, 2] }, moveSeat: 1, move: { type: 'play', slot: 5 } },
+    below: { moveSeat: 1, move: { type: 'play', slot: 2 } } },
+  { id: 'l3-playing-multiple-1s-ii', level: 3, conv: ['onesOrder'], source: 'question',
+    pos: { early: true, stacks: '', draws: 'y1 g1', players: ['x x x x x', 'r2 >y1 >p1 >b1 >r1', 'x x x x x'] }, clue: { from: 0, to: 1, c: '1' },
+    expect: { oneOrder: { seat: 1, slots: [5, 4, 3, 2] }, moveSeat: 1, move: { type: 'play', slot: 5 } },
+    then: { seat: 1, type: 'play', slot: 5, next: { clue: { from: 0, to: 1, c: 'r' }, expect: { note: [{ seat: 1, slot: 2, cands: 'r2' }] },
+      next: { seat: 1, type: 'play', slot: 5, next: { clue: { from: 0, to: 1, c: '1' },
+        expect: { oneOrder: { seat: 1, slots: [2, 1, 5] }, trash: [{ seat: 1, slot: 4 }], notTrash: [{ seat: 1, slot: 5 }], moveSeat: 1, move: { type: 'play', slot: 2 } } } } } } },
+  { id: 'l3-playing-multiple-1s-iii', level: 3, conv: ['onesOrder', 'fixClue'], source: 'question',
+    pos: { early: true, stacks: '', players: ['x x x x x', 'x x x x x', 'g4 r3 y1 y1 b4'] }, clue: { from: 0, to: 2, c: '1' },
+    expect: { oneOrder: { seat: 2, slots: [4, 3] } },
+    then: { clue: { from: 1, to: 2, c: '1' }, expect: { kind: 'fix', trash: [{ seat: 2, slot: 4 }], notTrash: [{ seat: 2, slot: 3 }], moveSeat: 2, move: { type: 'play', slot: 3 } } } },
+  // ---- level page examples
+  { id: 'l3-ones-chop-focus', level: 3, conv: ['onesOrder'], source: 'page example',
+    pos: { stacks: 'r2 y0 g0 b2 p0', draws: 'y1', players: ['g1 p1 g4 y1 r4', 'x x x x x', 'x x x x x'], seat: 0 },
+    then: { seat: 0, type: 'discard', slot: 5, next: { clue: { from: 1, to: 0, c: '1' },
+      expect: { oneOrder: { seat: 0, slots: [5, 1, 3] }, trash: [{ seat: 0, slot: 2 }], moveSeat: 0, move: { type: 'play', slot: 5 } } } } },
+  { id: 'l3-fix-clue-fill-in', level: 3, conv: ['fixClue'], source: 'page example',
+    pos: { stacks: 'r0 y0 g0 b0 p4', players: ['x x x x x', 'x x p3*c{p5} x x', 'x x x x x'] }, clue: { from: 0, to: 1, c: '3' },
+    expect: { kind: 'fix', trash: [{ seat: 1, slot: 3 }] } },
+  { id: 'l3-fix-clue-touches-more', level: 3, conv: ['fixClue'], source: 'page example',
+    pos: { stacks: 'r1 y1 g0 b1 p1', players: ['x x x x x', '>b3 x x >b1*n{g1} x', 'r4 y4 p4 r3 y3'] }, clue: { from: 0, to: 1, c: 'b' },
+    expect: { kind: 'fix', trash: [{ seat: 1, slot: 4 }], note: [{ seat: 1, slot: 1, cands: 'b2,b3,b4,b5' }], reactions: [] } },
+  { id: 'l3-fix-clue-no-info', level: 3, conv: ['fixClue'], source: 'page example',
+    pos: { early: true, stacks: '', draws: 'r4 y4', players: ['x x x x x', 'g4 b4 >y1 >b1 >r1', 'x x x x x'] }, clue: { from: 0, to: 1, c: '1' },
+    then: { seat: 1, type: 'play', slot: 5, next: { seat: 1, type: 'play', slot: 5, next: { clue: { from: 0, to: 1, c: '1' },
+      expect: { kind: 'fix', trash: [{ seat: 1, slot: 5 }] } } } } },
+  { id: 'l3-information-lock', level: 3, conv: ['infoLock'], source: 'page example',
+    pos: { stacks: 'r1', players: ['x x x x', 'g4 r2*n y4 b4', 'p4 g3 r3*n y3', 'b3 >r4 g2 p3'] }, clue: { from: 0, to: 3, c: 'r' },
+    expect: { note: [{ seat: 3, slot: 2, cands: 'r4' }] } },
+  { id: 'l3-sarcastic-discard', level: 3, conv: ['sarcastic'], source: 'page example',
+    pos: { stacks: 'r2', players: ['r3*n x x x x', '>r3 x x x x', 'b4 p4 g4 y4 b3'] }, clue: { from: 0, to: 1, c: '3' },
+    then: { seat: 1, type: 'discard', slot: 1, expect: { note: [{ seat: 0, slot: 1, cands: 'r3' }], sarc: [{ seat: 0, slot: 1, id: 'r3' }] } } }
+];
