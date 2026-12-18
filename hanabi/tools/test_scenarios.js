@@ -1,6 +1,23 @@
 // Runs the beginner's-guide scenarios against the convention engine and policy.
 const { build, parseClue, clueKey, H } = require('./scenario_lib.js');
-const scen = require('./scenarios/guide.js');
+const fs = require('fs'), path = require('path');
+// Scenario files: guide.js (level 1, the beginner's guide) and level-N.js.
+// A scenario runs at its own level (sc.level, default 1) and again at every
+// higher built level, unless marked supersededAt: N (with a reason).
+// sc.below: expectations when run one level below its own (the convention must
+// be neither used nor read there).
+const GUIDE_CONV = { chop: 'chop', 'play-clues': 'playClue', 'delayed-play-clues': 'delayedPlay', '5-save': 'fiveSave',
+  '2-save': 'twoSave', 'critical-save': 'criticalSave', 'single-card-focus': 'focus', 'clue-interpretation': 'focus',
+  'good-touch-principle': 'goodTouch', 'minimum-clue-value-principle': 'mcvp', 'early-game': 'earlyGame', prompt: 'prompt',
+  finesse: 'finesse', 'other-general-strategy': 'chopCheck', 'two-types-of-clues': 'playClue', 'card-notes': 'goodTouch' };
+const scen = [];
+for (const f of fs.readdirSync(path.join(__dirname, 'scenarios')).sort()) {
+  require('./scenarios/' + f).forEach(sc => {
+    sc.level = sc.level || 1;
+    if (!sc.conv) { const k = Object.keys(GUIDE_CONV).filter(p => sc.id.startsWith(p + '-')).sort((a, b) => b.length - a.length)[0]; sc.conv = k ? [GUIDE_CONV[k]] : []; }
+    scen.push(sc);
+  });
+}
 const verbose = process.argv.includes('-v');
 const only = process.argv.find(a => a.startsWith('--only='));
 
@@ -71,24 +88,50 @@ function check(st, K, info, ex, fail, spec) {
   }
 }
 
-let pass = 0, failN = 0;
-for (const sc of scen) {
-  if (only && sc.id !== only.slice(7)) continue;
+// One action of a scenario's follow-up: a clue, play or discard.
+function doStep(st, K, t) {
+  if (t.clue) return doClue(st, K, t.clue);
+  const seat = t.seat;
+  st.cur = seat;
+  const act = H.apply(st, { type: t.type, seat, order: orderAt(st, seat, t.slot) });
+  if (t.type === 'discard') st.clues = Math.max(0, st.clues - 1);
+  return H.interpret(st, K, act);
+}
+
+function runAt(sc, level, expect) {
   const errs = [];
   const fail = m => errs.push(m);
   try {
-    const spec = Object.assign({}, sc.pos); if (sc.clue) spec.clue = sc.clue;
+    const spec = Object.assign({}, sc.pos, { level }); if (sc.clue) spec.clue = sc.clue;
     const { st, K } = build(spec);
     let info = sc.clue ? doClue(st, K, sc.clue) : null;
-    check(st, K, info, sc.expect, fail, spec);
-    let t = sc.then;
+    if (expect) check(st, K, info, expect, fail, spec);
+    let t = expect === sc.expect ? sc.then : null;
     while (t) {
-      info = doClue(st, K, t.clue);
+      info = doStep(st, K, t);
       if (t.expect) check(st, K, info, t.expect, fail, spec);
-      if (t.next) { t = t.next; } else t = null;
+      t = t.next || null;
     }
   } catch (e) { errs.push('error: ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
-  if (errs.length) { failN++; console.log('FAIL', sc.id, '\n   ' + errs.join('\n   ')); } else { pass++; if (verbose) console.log('ok  ', sc.id); }
+  return errs;
 }
-console.log(`${pass} passed, ${failN} failed of ${pass + failN}`);
+
+let pass = 0, failN = 0;
+const MAX = H.LEVELS.MAX;
+for (const sc of scen) {
+  if (only && sc.id !== only.slice(7)) continue;
+  if (sc.level > MAX) continue;
+  const runs = [];
+  for (let L = sc.level; L <= MAX; L++) if (!(sc.supersededAt && L >= sc.supersededAt)) runs.push([L, sc.expect]);
+  if (sc.below && sc.level > 1) runs.push([sc.level - 1, sc.below]);
+  for (const [L, ex] of runs) {
+    const errs = runAt(sc, L, ex);
+    const tag = sc.id + (L !== sc.level ? ' @level ' + L : '');
+    if (errs.length) { failN++; console.log('FAIL', tag, '\n   ' + errs.join('\n   ')); } else { pass++; if (verbose) console.log('ok  ', tag); }
+  }
+}
+// Coverage: every built convention has at least one scenario.
+const missing = H.LEVELS.REG.filter(c => c.kind === 'conv' && c.level <= MAX && !scen.some(sc => sc.conv.indexOf(c.id) >= 0));
+if (missing.length && !only) { failN++; console.log('FAIL coverage: no scenario for ' + missing.map(c => c.id + ' (level ' + c.level + ')').join(', ')); }
+console.log(`${pass} passed, ${failN} failed of ${pass + failN} (levels 1-${MAX})`);
 process.exit(failN ? 1 : 0);

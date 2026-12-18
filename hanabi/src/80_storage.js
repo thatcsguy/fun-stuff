@@ -9,7 +9,7 @@
     if (mem) return mem;
     try { mem = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { mem = null; }
     if (!mem || typeof mem !== 'object') mem = {};
-    mem.settings = Object.assign({ coach: 1, speed: 1 }, mem.settings || {});
+    mem.settings = Object.assign({ coach: 1, speed: 1, level: 1, practice: true }, mem.settings || {});
     mem.history = mem.history || [];
     return mem;
   }

@@ -1,14 +1,17 @@
 // Browser test: plays whole games through real clicks (the human follows the
 // guide's suggestion), then opens the end screen, review and history.
-// Usage: node tools/test_ui.js [games=2] [--shots]
+// Usage: node tools/test_ui.js [games=2] [--shots] [--level N]
 const { chromium } = require('playwright');
 const path = require('path');
 const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const games = +(process.argv[2] || 2);
 const shots = process.argv.includes('--shots');
+const LEVEL = process.argv.includes('--level') ? +process.argv[process.argv.indexOf('--level') + 1] : 1;
 
 async function playOne(p, seed, coach) {
-  await p.goto(url + '?seed=' + seed + '&coach=' + coach + '&fast=1');
+  await p.goto(url + '?seed=' + seed + '&coach=' + coach + '&fast=1&level=' + LEVEL);
+  const lv = await p.evaluate(() => window.__hanabi.G.st.level);
+  if (lv !== LEVEL) throw new Error('game level ' + lv + ', expected ' + LEVEL);
   let guard = 0;
   while (guard++ < 200) {
     const s = await p.evaluate(() => {
@@ -51,6 +54,8 @@ async function playOne(p, seed, coach) {
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const scores = [];
+  await p.goto(url + '?seed=1');
+  const window_MAX = await p.evaluate(() => window.__hanabi.H.LEVELS.MAX);
   for (let g = 0; g < games; g++) scores.push(await playOne(p, 100 + g, g % 3));
   // history
   await p.click('#b-menu');
@@ -58,6 +63,16 @@ async function playOne(p, seed, coach) {
   const rows = await p.$$eval('.modal [data-m="hrev"]', a => a.length);
   if (shots) await p.screenshot({ path: '/tmp/ui-history.png' });
   await p.click('.modal [data-m="close"]');
+  // new-game picker: every built level is selectable, the rest are disabled
+  await p.click('#b-new');
+  await p.waitForSelector('.modal .lvgrid');
+  const enabled = await p.$$eval('.modal .lvb:not([disabled])', a => a.length);
+  if (enabled !== window_MAX) errs.push('picker shows ' + enabled + ' selectable levels');
+  await p.click('.modal .lvb[data-l="' + window_MAX + '"]');
+  if (shots) await p.screenshot({ path: '/tmp/ui-newgame.png' });
+  await p.click('.modal [data-m="start"]');
+  const newLv = await p.evaluate(() => window.__hanabi.G.st.level);
+  if (newLv !== window_MAX) errs.push('picked level ' + window_MAX + ' but game is level ' + newLv);
   // phone
   const ph = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   ph.on('pageerror', e => errs.push('phone: ' + e.message));

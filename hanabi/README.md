@@ -1,20 +1,28 @@
-# Hanabi with beginner's-guide teammates
+# Hanabi with H-Group teammates
 
 You plus three AI teammates (Bob, Cathy, Donald), 4 players, five suits.
-The AIs follow the H-Group beginner's guide (https://hanabi.github.io/beginner,
-CC BY-SA 4.0) and nothing beyond it. Rules the guide leaves open are labelled
+The AIs follow the H-Group conventions (https://hanabi.github.io/learning-path,
+CC BY-SA 4.0) up to the chosen **table level** and nothing beyond it. Level 1 is
+the beginner's guide. Levels are built in stages (plan:
+`/mnt/project-files/hanabi/levels-plan.md`); `H.LEVELS.MAX` in `src/25_levels.js`
+is the highest selectable level. Rules the guide leaves open are labelled
 house rules (H1 to H6) in the code and in the game log.
 
 - Edit `src/`, then run `./build.sh` to rebuild `index.html`. Never hand-edit `index.html`.
+- `src/25_levels.js` is the convention registry: every convention has a level and
+  a guide link, and engine code asks `H.on(st, id)`, never the level number.
 - `src/10`–`60` are pure logic and run in Node unchanged (`tools/load.js`).
   One shared `interpretClue` writes every note: the AIs pick clues by simulating it,
   and the coach and review explain with it.
 
 Tests (run from `hanabi/`):
 
-- `node tools/test_scenarios.js` — the guide's 47 challenge questions plus examples (56 positions).
-- `node tools/selfplay.js 2000 1` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards).
+- `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
+- `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
+  `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
+  built convention has a scenario.
+- `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards).
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.
 
-URL flags: `?seed=N`, `?coach=0|1|2`, `?auto=1` (a bot plays your seat), `?fast=1`.
+URL flags: `?level=N`, `?seed=N`, `?coach=0|1|2`, `?auto=1` (a bot plays your seat), `?fast=1`.

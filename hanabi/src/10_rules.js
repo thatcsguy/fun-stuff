@@ -66,6 +66,8 @@ globalThis.H = globalThis.H || {};
       over: false,
       endReason: '',
       earlyGame: true,
+      level: opts.level || 1,    // table level (25_levels.js)
+      practice: !!opts.practice, // "Practice this level": policy only, never reading
       history: []               // applied actions with results
     };
     st.startSeat = st.cur;
@@ -84,7 +86,7 @@ globalThis.H = globalThis.H || {};
       stacks: st.stacks.slice(), discard: st.discard.slice(), clues: st.clues,
       strikes: st.strikes, turn: st.turn, cur: st.cur, finalTurns: st.finalTurns,
       over: st.over, endReason: st.endReason, earlyGame: st.earlyGame,
-      history: st.history.slice(), startSeat: st.startSeat
+      history: st.history.slice(), startSeat: st.startSeat, level: st.level, practice: st.practice
     };
   }
 

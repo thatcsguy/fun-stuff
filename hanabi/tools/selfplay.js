@@ -1,10 +1,13 @@
 // Seeded AI-only games: soundness checks and a score report.
-// usage: node tools/selfplay.js [games=200] [firstSeed=1] [--verbose seed]
+// usage: node tools/selfplay.js [games=200] [firstSeed=1] [--verbose seed] [--level N] [--practice]
 const H = require('./load.js');
 const args = process.argv.slice(2);
 const verbose = args.indexOf('--verbose') >= 0 ? +args[args.indexOf('--verbose') + 1] : null;
-const N = verbose != null ? 1 : (+args[0] || 200), first = verbose != null ? verbose : (+args[1] || 1);
+const pos = args.filter((a, i) => !a.startsWith('-') && !['--verbose', '--level'].includes(args[i - 1]));
+const N = verbose != null ? 1 : (+pos[0] || 200), first = verbose != null ? verbose : (+pos[1] || 1);
 const quiet = args.indexOf('-q') >= 0;
+const LEVEL = args.indexOf('--level') >= 0 ? +args[args.indexOf('--level') + 1] : 1;
+const PRACTICE = args.indexOf('--practice') >= 0;
 
 function handStr(st, K, p) {
   return st.hands[p].map(o => {
@@ -19,7 +22,7 @@ function handStr(st, K, p) {
 
 function playGame(seed, opts) {
   opts = opts || {};
-  const st = H.newGame({ seed });
+  const st = H.newGame({ seed, level: opts.level || 1, practice: !!opts.practice });
   const K = H.newKnowledge(st);
   const res = { seed, problems: [], strikes: [], clues: 0, plays: 0, discards: 0, rules: {} };
   let guard = 0;
@@ -82,7 +85,7 @@ if (require.main === module) {
   const all = [];
   const t0 = Date.now();
   for (let s = first; s < first + N; s++) {
-    const r = playGame(s, { verbose: verbose != null });
+    const r = playGame(s, { verbose: verbose != null, level: LEVEL, practice: PRACTICE });
     all.push(r);
     if (!quiet && (r.problems.length || r.strikes.some(x => !x.explained))) {
       console.log('seed', s, 'score', r.score, JSON.stringify(r.problems.slice(0, 3)), JSON.stringify(r.strikes.filter(x => !x.explained)));
@@ -93,7 +96,7 @@ if (require.main === module) {
   console.log('important cards discarded right after the previous seat could have saved them: ' + all.reduce((a, r) => a + (r.lostSaves || 0), 0));
   const rules = {};
   all.forEach(r => { for (const k in r.rules) rules[k] = (rules[k] || 0) + r.rules[k]; });
-  console.log(`games ${all.length}  avg score ${avg.toFixed(2)}  20+ ${(100 * all.filter(r => r.score >= 20).length / all.length).toFixed(1)}%  25: ${all.filter(r => r.score === 25).length}  strikeouts ${(100 * all.filter(r => r.strikeout).length / all.length).toFixed(1)}%`);
+  console.log(`level ${LEVEL}${PRACTICE ? ' (practice)' : ''}  games ${all.length}  avg score ${avg.toFixed(2)}  20+ ${(100 * all.filter(r => r.score >= 20).length / all.length).toFixed(1)}%  25: ${all.filter(r => r.score === 25).length}  strikeouts ${(100 * all.filter(r => r.strikeout).length / all.length).toFixed(1)}%`);
   console.log(`strikes ${all.reduce((a, r) => a + r.strikes.length, 0)} unexplained ${unexplained}  games with problems ${all.filter(r => r.problems.length).length}  time ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   console.log('rules', JSON.stringify(rules));
 }
