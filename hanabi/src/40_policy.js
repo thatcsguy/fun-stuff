@@ -131,13 +131,7 @@
       if (r === 2 && ev.move.clue.kind === 'rank' && !H.isCritical(st, ev.trueId)) return '2 Save';
       return 'Critical Save';
     }
-    if (ev.kind === 'play') {
-      var p = info.truePath || [];
-      if (p.some(function (s) { return s.type === 'finesse'; })) return 'Finesse';
-      if (p.some(function (s) { return s.type === 'prompt'; })) return 'Prompt';
-      if (p.length) return 'Delayed Play Clue';
-      return 'Play Clue';
-    }
+    if (ev.kind === 'play') return H.pathName(info.truePath || [], st);
     return 'Unclear clue';
   }
 
@@ -353,7 +347,8 @@
       }
       // Save Principle beats Good Touch: allow the least bad touch
       var lesser = getEvs().filter(function (e) {
-        return e.move.target === q && e.focus === c && e.sound && (e.kind === 'save' || e.kind === 'play') && e.badTouches > 0;
+        return e.move.target === q && e.focus === c && e.sound && (e.kind === 'save' || e.kind === 'play') && e.badTouches > 0 &&
+          !(H.on(st, 'reverseFinesse') && e.info.reactions.some(function (r) { return !r.self; })); // no blind plays off a bad touch
       });
       if (lesser.length) {
         lesser.sort(function (a, b) { return (a.badTouches - b.badTouches) || (b.newUseful - a.newUseful); });
@@ -379,6 +374,9 @@
       evs.filter(function (e) { return e.sound && calm(e); }),
       evs.filter(function (e) { return e.sound && e.badTouches === 0; }),
       evs.filter(function (e) { return e.sound; }),
+      H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return e.notesOk; }) : [],
+      H.on(st, 'reverseFinesse') ? evs.filter(function (e) { return calm(e) && !e.immediate; }) : [],
+      H.on(st, 'reverseFinesse') ? evs.filter(calm) : [],
       evs.slice()
     ];
     var pool = tiers.filter(function (t) { return t.length; })[0] || [];

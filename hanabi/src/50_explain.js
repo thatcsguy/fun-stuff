@@ -21,6 +21,24 @@
   }
   function noteText(mask) { return bits(mask).map(idStr).join(', '); }
 
+  // Name of a Play Clue from its connecting steps. Level 2 names (Reverse,
+  // Self, Double ...) only at level 2 and above.
+  function pathName(p, st) {
+    var fin = p.filter(function (s) { return s.type === 'finesse'; });
+    var pro = p.filter(function (s) { return s.type === 'prompt'; });
+    if (st && H.on(st, 'reverseFinesse')) {
+      if (fin.some(function (s) { return s.self; })) return 'Self-Finesse';
+      if (fin.some(function (s) { return s.rev; })) return 'Reverse Finesse';
+      if (pro.length && fin.length && pro.some(function (a) { return fin.some(function (b) { return a.seat === b.seat; }); })) return 'Prompt + Finesse';
+      if (fin.length >= 2) return (fin.length === 2 ? 'Double' : fin.length === 3 ? 'Triple' : 'Quadruple') + ' Finesse';
+      if (!fin.length && pro.length >= 2) return (pro.length === 2 ? 'Double' : pro.length === 3 ? 'Triple' : 'Quadruple') + ' Prompt';
+    }
+    if (fin.length) return 'Finesse';
+    if (pro.length) return 'Prompt';
+    if (p.length) return 'Delayed Play Clue';
+    return 'Play Clue';
+  }
+
   // The name of a clue as the viewer can tell it.
   function trueName(info, st) {
     if (info.tempo && info.trueKind === 'play') return 'Tempo Clue';
@@ -30,13 +48,7 @@
       if (r === 2 && info.clue.kind === 'rank' && !H.isCritical(st, info.trueId)) return '2 Save';
       return 'Critical Save';
     }
-    if (info.trueKind === 'play') {
-      var p = info.truePath || [];
-      if (p.some(function (s) { return s.type === 'finesse'; })) return 'Finesse';
-      if (p.some(function (s) { return s.type === 'prompt'; })) return 'Prompt';
-      if (p.length) return 'Delayed Play Clue';
-      return 'Play Clue';
-    }
+    if (info.trueKind === 'play') return pathName(info.truePath || [], st);
     return 'Unconventional clue';
   }
   function kindLabel(kind) {
@@ -45,7 +57,7 @@
 
   function stepText(stp, viewer) {
     var who = H.poss(stp.seat);
-    if (stp.type === 'finesse') return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' finesse position (Finesse)';
+    if (stp.type === 'finesse') return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' finesse position (' + (stp.self ? 'Self-Finesse' : stp.rev ? 'Reverse Finesse' : 'Finesse') + ')';
     if (stp.type === 'prompt') return 'the ' + idName(stp.id) + ' from ' + who + ' clued card (Prompt)';
     return 'the ' + idName(stp.id) + ' already clued in ' + who + ' hand';
   }
@@ -111,10 +123,30 @@
         if (r.type === 'finesse') L.push(who + (r.seat === viewer ? ' are' : ' is') + ' finessed: blind-play slot ' + slot + ' right away (it should be the ' + list(bits(r.ids).map(idName)) + ').');
         else L.push(who + (r.seat === viewer ? ' are' : ' is') + ' prompted: play the clued card in slot ' + slot + ' as the ' + list(bits(r.ids).map(idName)) + '.');
       });
-      if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
+      var lvName = info.trueKind === 'play' ? pathName(info.truePath || [], st) : '';
+      var lvConv = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse' }[lvName] ||
+        (/(Double|Triple|Quadruple) Finesse/.test(lvName) ? 'multiFinesse' : /(Double|Triple|Quadruple) Prompt/.test(lvName) ? 'multiPrompt' : '');
+      if (lvConv) out.links.push(H.conv(lvConv).link);
+      else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
       else if (info.trueKind === 'save') out.links.push(link('save'));
     }
+    pendingText(st, info).forEach(function (t) { L.push(t); });
+    if (info.selfFinesse) L.push(H.Nm(R) + ' sees no other way to explain it, so ' + (R === H.humanSeat ? 'you blind-play your' : 'blind-plays their') + ' Finesse Position (Self-Finesse).');
     if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
+    return out;
+  }
+
+  // Open readings (level 2+): which other seats the receiver waits on, in words.
+  function pendingText(st, info) {
+    if (!H.on(st, 'reverseFinesse') || !info.legalReading || H.popcount(info.cands) < 2) return [];
+    var R = info.target, waits = {}, out = [];
+    bits(info.cands).forEach(function (X) {
+      (info.paths[X] || []).forEach(function (s) {
+        if (s.type === 'finesse' && s.seat !== R && !s.assumed) (waits[s.seat] = waits[s.seat] || []).push(X);
+      });
+    });
+    for (var q in waits) out.push(H.Nm(R) + ' cannot tell yet: if ' + H.nm(+q) + ' blind-' + (+q === H.humanSeat ? 'play' : 'plays') + ', it is the ' +
+      list(waits[q].map(idName)) + '; if not, ' + list(bits(info.cands).filter(function (X) { return waits[q].indexOf(X) < 0; }).map(idName)) + '. So ' + H.nm(R) + ' waits a turn.');
     return out;
   }
 
@@ -147,6 +179,6 @@
     return H.Nm(act.seat) + ' discarded ' + idName(act.id) + ' from slot ' + (act.slot + 1);
   }
 
-  H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
+  H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
   H.compactIds = compact; H.moveText = moveText; H.guideLink = link; H.reasonText = reasonText;
 })(globalThis.H);

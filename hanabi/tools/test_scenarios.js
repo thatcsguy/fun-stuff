@@ -20,6 +20,7 @@ for (const f of fs.readdirSync(path.join(__dirname, 'scenarios')).sort()) {
 }
 const verbose = process.argv.includes('-v');
 const only = process.argv.find(a => a.startsWith('--only='));
+const maxArg = process.argv.find(a => a.startsWith('--max='));
 
 function maskOf(s) { return s ? s.split(',').map(x => 1 << H.parseId(x.trim())).reduce((a, b) => a | b, 0) : 0; }
 function orderAt(st, seat, slot) { return st.hands[seat][slot - 1]; }
@@ -50,6 +51,12 @@ function check(st, K, info, ex, fail, spec) {
     const want = ex.reactions.map(r => `${r.seat}:${r.type}:${r.slot}`).sort();
     if (got.join() !== want.join()) fail(`reactions [${got}], expected [${want}]`);
   }
+  (ex.finessed || []).forEach(f => {
+    const o = orderAt(st, f.seat, f.slot), n = K.notes[o];
+    if (!n.finessed) fail(`${H.NAMES[f.seat]} slot ${f.slot} not finessed`);
+    else if (f.ids && (n.cands & H.explicit(n)) !== maskOf(f.ids)) fail(`finessed note on ${H.NAMES[f.seat]} slot ${f.slot}: {${H.maskStr(n.cands)}}, expected {${f.ids}}`);
+  });
+  (ex.notFinessed || []).forEach(f => { if (K.notes[orderAt(st, f.seat, f.slot)].finessed) fail(`${H.NAMES[f.seat]} slot ${f.slot} is finessed`); });
   if (ex.knownPlayable) { const o = orderAt(st, ex.knownPlayable.seat, ex.knownPlayable.slot); if (!H.knownPlayable(st, K, ex.knownPlayable.seat, o)) fail('not known playable: {' + H.maskStr(H.belief(st, K, ex.knownPlayable.seat, o)) + '}'); }
   const seat = ex.moveSeat != null ? ex.moveSeat : (spec.seat != null ? spec.seat : 0);
   if (ex.legal || ex.illegal || ex.tempo) {
@@ -117,7 +124,7 @@ function runAt(sc, level, expect) {
 }
 
 let pass = 0, failN = 0;
-const MAX = H.LEVELS.MAX;
+const MAX = maxArg ? +maxArg.slice(6) : H.LEVELS.MAX; // --max=N also runs levels not selectable yet
 for (const sc of scen) {
   if (only && sc.id !== only.slice(7)) continue;
   if (sc.level > MAX) continue;

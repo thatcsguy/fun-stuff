@@ -4,6 +4,7 @@
 //   r / 3   some red card / some 3 (filler)  >tok  this card is touched by the scenario's clue
 //   tok*    clued; '*c' colour only, '*n' number only, default: what the token names
 //   tok{r3,b3}  the holder's note           tok!  finessed
+//   tok-rg      negative information: not red, not green (also -34 for ranks)
 const H = require('./load.js');
 
 function parseStacks(s) {
@@ -11,7 +12,7 @@ function parseStacks(s) {
   if (s) s.trim().split(/\s+/).forEach(t => { st[H.SUITS.indexOf(t[0])] = +t.slice(1); });
   return st;
 }
-const RE = /^(>?)(x|[rygbp][1-5]?|[1-5])(\*([cn])?)?(\{([^}]*)\})?(!)?$/;
+const RE = /^(>?)(x|[rygbp][1-5]?|[1-5])(\*([cn])?)?(\{([^}]*)\})?(-([rygbp1-5]+))?(!)?$/;
 
 function build(spec) {
   const nP = spec.players.length;
@@ -26,7 +27,7 @@ function build(spec) {
     const m = RE.exec(t);
     if (!m) throw new Error('bad token ' + t);
     const core = m[2];
-    const tok = { raw: t, touch: !!m[1], core, clued: !!m[3], how: m[4] || '', note: m[6], fin: !!m[7] };
+    const tok = { raw: t, touch: !!m[1], core, clued: !!m[3], how: m[4] || '', note: m[6], neg: m[8] || '', fin: !!m[9] };
     if (/^[rygbp][1-5]$/.test(core)) tok.id = H.parseId(core);
     else if (/^[rygbp]$/.test(core)) tok.suit = H.SUITS.indexOf(core);
     else if (/^[1-5]$/.test(core)) tok.rank = +core;
@@ -82,6 +83,10 @@ function build(spec) {
       if (number) n.pr = 1 << (c.rank - 1);
       n.cands = H.explicit(n) & ~H.trashMask(st);
       if (!n.cands) n.cands = H.explicit(n);
+    }
+    for (const ch of t.neg) {
+      if (/[1-5]/.test(ch)) n.pr &= ~(1 << (+ch - 1)); else n.ps &= ~(1 << H.SUITS.indexOf(ch));
+      n.cands &= H.explicit(n);
     }
     if (t.note) n.cands = t.note.split(',').map(x => 1 << H.parseId(x.trim())).reduce((a, b) => a | b, 0);
     if (t.fin) { n.finessed = true; n.cands = 1 << t.id; }
