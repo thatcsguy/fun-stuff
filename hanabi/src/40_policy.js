@@ -401,6 +401,63 @@
     return null;
   }
 
+  // Every valid move for `seat`, in the order the engine weighs them (review screen).
+  // The engine's own pick comes first; then plays (pickPlay order), Fix, Play,
+  // Tempo, Save and 5 Stall clues (each ranked as decide ranks them), then discards.
+  function rankedMoves(st, K, seat) {
+    var nP = st.nP, out = [], h = st.hands[seat];
+    function same(a, b) {
+      if (a.type !== b.type) return false;
+      if (a.type === 'clue') return a.target === b.target && a.clue.kind === b.clue.kind && a.clue.value === b.clue.value;
+      return a.order === b.order;
+    }
+    function add(move, label, why) {
+      if (out.some(function (x) { return same(x.move, move); })) return;
+      out.push({ move: move, label: label, why: why });
+    }
+    function slotOf(o) { return h.indexOf(o) + 1; }
+    function belief(o) { return H.compactIds(bits(H.belief(st, K, seat, o))); }
+    var pick = chooseMove(st, K, seat);
+    var evs = st.clues > 0 ? evalAll(st, K, seat) : [];
+    function clueItem(ev, why) {
+      add({ type: 'clue', target: ev.move.target, clue: ev.move.clue }, 'Clue ' + describe(st, ev), why);
+    }
+    // the engine's pick
+    var pm = pick.move;
+    if (pm.type === 'clue') add({ type: 'clue', target: pm.target, clue: pm.clue }, 'Clue ' + (pick.ev ? describe(st, pick.ev) : H.clueStr(pm.clue) + ' to ' + H.nm(pm.target)), pick.text);
+    else add({ type: pm.type, order: pm.order }, (pm.type === 'play' ? 'Play' : 'Discard') + ' slot ' + slotOf(pm.order) + ' (' + belief(pm.order) + ')', pick.text);
+    out[0].pick = true;
+    // plays
+    var plays = ownPlays(st, K, seat), rest = plays.slice();
+    while (rest.length) {
+      var pk = pickPlay(st, K, seat, rest);
+      add({ type: 'play', order: pk.order }, 'Play slot ' + slotOf(pk.order) + ' (' + belief(pk.order) + ')',
+        pk.rule === 'finesse' ? 'Finessed card (blind play).' : pk.rule === 'prompt' ? 'Prompted card.' : pk.ones ? 'Next 1 in order.' : 'Known playable.');
+      rest.splice(rest.indexOf(pk.order), 1);
+    }
+    // clues
+    var legal = evs.filter(function (e) { return e.legal; });
+    var deckEmpty = st.finalTurns >= 0;
+    function group(kind, sorter, why) {
+      var g = legal.filter(function (e) { return e.kind === kind; });
+      if (sorter) g.sort(sorter);
+      g.forEach(function (e) { clueItem(e, typeof why === 'function' ? why(e) : why); });
+    }
+    var rp = function (a, b) { return rankPlay(a, b, st, seat); };
+    group('fix', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); }, 'Fix Clue.');
+    group('play', rp, function (e) { return 'Play Clue: ' + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
+    group('tempo', rp, 'Tempo Clue.');
+    group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
+    group('stall', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)); }, '5 Stall' + (st.earlyGame ? '.' : ' (only when forced to clue).'));
+    // discards
+    if (st.clues < 8) {
+      h.forEach(function (o) { if (H.knownTrash(st, K, seat, o)) add({ type: 'discard', order: o }, 'Discard slot ' + slotOf(o) + ' (known trash)', 'Known trash.'); });
+      var chop = H.chopOf(st, K, seat);
+      if (chop >= 0) add({ type: 'discard', order: chop }, 'Discard slot ' + slotOf(chop) + ' (chop)', 'Discard the chop.');
+    }
+    return out;
+  }
+
   function clueMove(ev, rule, text) {
     return { move: { type: 'clue', target: ev.move.target, clue: ev.move.clue }, rule: rule, text: text, ev: ev };
   }
@@ -504,6 +561,6 @@
     return clueMove(ev, 'H2', 'House rule H2: forced to clue with no legal clue, so give the least harmful one: ' + H.clueStr(ev.move.clue) + ' to ' + H.nm(ev.move.target) + '.');
   }
 
-  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.needsSave = needsSave;
+  H.evalClue = evalClue; H.evalAll = evalAll; H.chooseMove = chooseMove; H.rankedMoves = rankedMoves; H.needsSave = needsSave;
   H.hasPlay = hasPlay; H.ownPlays = ownPlays; H.rankPlay = rankPlay; H.clueName = clueName; H.describeClue = describe;
 })(globalThis.H);

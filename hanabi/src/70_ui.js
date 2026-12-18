@@ -552,6 +552,7 @@
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
+    h += movesHTML(t);
     h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
     var lc = null;
     var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
@@ -560,6 +561,25 @@
     for (var d = 0; d < st.nP; d++) hands += seatHTML(st, K, d, { review: true, lastClue: lc });
     return { info: h, hands: hands };
   }
+  // Every valid move on this turn, in the engine's order; marks what was played.
+  function movesHTML(t) {
+    var st = t.before.st, K = t.before.K, list;
+    if (!t.options) { try { t.options = H.rankedMoves(H.clone(st), H.cloneK(K), t.seat); } catch (e) { console.error(e); t.options = []; } }
+    list = t.options;
+    if (!list.length) return '';
+    var who = t.seat === HUMAN ? 'your' : H.poss(t.seat);
+    var played = -1;
+    list.forEach(function (o, i) { if (played < 0 && H.sameMove(o.move, t.act)) played = i; });
+    var h = '<div class="vm"><div class="vm-h">Valid moves for ' + esc(who === 'your' ? 'you' : H.NAMES[t.seat]) + ', in the engine\'s order' +
+      (played < 0 ? ' <span class="vm-off">(the move made is not on this list)</span>' : '') + '</div><ol>';
+    list.forEach(function (o, i) {
+      h += '<li class="' + (o.pick ? 'vm-pick' : '') + (i === played ? ' vm-played' : '') + '">' + esc(o.label) +
+        (o.pick ? ' <span class="ctag">engine pick</span>' : '') + (i === played ? ' <span class="ctag save">played</span>' : '') +
+        '<div class="vm-why">' + esc(o.why || '') + '</div></li>';
+    });
+    return h + '</ol></div>';
+  }
+
   function describeMove(st, m) {
     if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
     return m.type + ' slot ' + (st.hands[st.cur].indexOf(m.order) + 1);
