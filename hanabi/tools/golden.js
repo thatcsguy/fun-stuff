@@ -12,7 +12,7 @@ function movesOf(seed) {
   const out = [];
   let guard = 0;
   while (!st.over && guard++ < 400) {
-    const d = H.chooseMove(st, K, st.cur, { practice: false });
+    const d = H.chooseMove(st, K, st.cur);
     const m = d.move;
     out.push(m.type[0] + (m.type === 'clue' ? m.target + (m.clue.kind === 'rank' ? m.clue.value : H.SUITS[m.clue.value]) : m.order) + ':' + d.rule);
     const act = H.apply(st, Object.assign({ seat: st.cur }, m));

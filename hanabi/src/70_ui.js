@@ -18,12 +18,11 @@
     clearTimeout(G && G.timer);
     var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 1e9) >>> 0);
     var level = H.clampLevel(opts.level != null ? opts.level : S.level);
-    var practice = opts.practice != null ? !!opts.practice : S.practice !== false;
-    var st = H.newGame({ seed: seed, start: opts.start, players: 4, level: level, practice: practice });
+    var st = H.newGame({ seed: seed, start: opts.start, players: 4, level: level });
     H.humanSeat = HUMAN;
     G = {
       st: st, K: H.newKnowledge(st), seed: seed, start: st.startSeat, moves: [], log: [], userNotes: opts.userNotes || {},
-      level: level, practice: practice,
+      level: level,
       lastClue: null, sel: null, usedHint: false, suggestion: null, auto: !!opts.auto, timer: 0, empathy: {}, waitingNext: false,
       ended: false, actFlash: null
     };
@@ -88,7 +87,7 @@
   }
 
   function persist() {
-    H.Store.setCurrent(G.st.over ? null : { seed: G.seed, start: G.start, moves: G.moves, userNotes: G.userNotes, level: G.level, practice: G.practice });
+    H.Store.setCurrent(G.st.over ? null : { seed: G.seed, start: G.start, moves: G.moves, userNotes: G.userNotes, level: G.level });
   }
 
   function endGame() {
@@ -100,7 +99,7 @@
     var sc = H.score(G.st);
     if (!G.auto) H.Store.addHistory({
       date: new Date().toISOString(), seed: G.seed, start: G.start, moves: G.moves, score: sc, strikes: G.st.strikes,
-      endReason: G.st.endReason, level: G.level, practice: G.practice, violations: rv ? rv.summary.violations.length : 0, hints: rv ? rv.summary.hints : 0
+      endReason: G.st.endReason, level: G.level, violations: rv ? rv.summary.violations.length : 0, hints: rv ? rv.summary.hints : 0
     });
     G.review = rv;
     if (sc >= 20 && G.st.endReason !== 'strikes') FX.show(sc === 25 ? 3 : 2);
@@ -108,7 +107,7 @@
   }
 
   // ------------------------------------------------------------------ rendering
-  function gameOpts(g) { return { level: g.level || 1, practice: g.practice !== false }; }
+  function gameOpts(g) { return { level: g.level || 1 }; }
 
   function renderAll() { renderHeader(); renderTable(); renderLog(); }
 
@@ -616,10 +615,10 @@
     openModal(h);
   }
 
-  // New game: pick the table level (H-Group learning path) and the practice toggle.
-  var NG = { level: 1, practice: true };
+  // New game: pick the table level (H-Group learning path).
+  var NG = { level: 1 };
   function showNewGame(keep) {
-    if (!keep && !$('modalroot').querySelector('.ngpick')) { NG.level = H.clampLevel(S.level); NG.practice = S.practice !== false; }
+    if (!keep && !$('modalroot').querySelector('.ngpick')) { NG.level = H.clampLevel(S.level); }
     var LV = H.LEVELS;
     var h = '<div class="ngpick" style="display:flex;align-items:center"><h2 style="flex:1">New game</h2><button class="btn" data-m="close">Close ✕</button></div>' +
       '<p class="sub">Pick the table level. Bob, Cathy and Donald play the whole game with exactly the conventions up to that level of the <a href="https://hanabi.github.io/learning-path" target="_blank" rel="noopener">H-Group learning path ↗</a>, read your clues at that level, and the coach and review grade at that level.</p>' +
@@ -634,7 +633,6 @@
     if (NG.level === 1) h += '<div class="sub">Play Clues, Save Clues, chop, focus, Good Touch, Prompts and Finesses. <a href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Guide ↗</a></div>';
     else h += '<ul>' + adds.map(function (c) { return '<li><a href="' + c.link + '" target="_blank" rel="noopener">' + esc(c.name) + '</a>' + (c.kind === 'strategy' ? ' <span class="sub">(strategy)</span>' : '') + (c.blurb ? ': ' + esc(c.blurb) : '') + '</li>'; }).join('') + '</ul>';
     h += '</div>';
-    h += '<label class="lvprac"><input type="checkbox" data-m="practice"' + (NG.practice ? ' checked' : '') + '> <b>Practice this level</b>: the AIs prefer this level\'s moves when they are about as good as a plainer move.</label>';
     h += '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn primary" data-m="start">Start level ' + NG.level + ' game</button></div>';
     openModal(h, true);
   }
@@ -676,21 +674,20 @@
     else if (m === 'new') { closeModal(); startGame({}); }
     else if (m === 'newgame') showNewGame();
     else if (m === 'pick') { NG.level = +b.dataset.l; showNewGame(); }
-    else if (m === 'practice') { NG.practice = !NG.practice; showNewGame(); }
-    else if (m === 'start') { S.level = NG.level; S.practice = NG.practice; H.Store.setSetting('level', S.level); H.Store.setSetting('practice', S.practice); closeModal(); startGame({}); }
+    else if (m === 'start') { S.level = NG.level; H.Store.setSetting('level', S.level); closeModal(); startGame({}); }
     else if (m === 'hlevel') { HL = b.dataset.l === 'all' ? 0 : +b.dataset.l; showHistory(); }
-    else if (m === 'replay') { var meta = RV.meta || G; closeModal(); startGame({ seed: meta.seed, start: meta.start, level: meta.level, practice: meta.practice }); }
-    else if (m === 'review') { if (!G.review) G.review = H.review(G.seed, G.start, G.moves, HUMAN, 4, gameOpts(G)); showReview(G.review, { seed: G.seed, start: G.start, moves: G.moves, level: G.level, practice: G.practice }); }
+    else if (m === 'replay') { var meta = RV.meta || G; closeModal(); startGame({ seed: meta.seed, start: meta.start, level: meta.level }); }
+    else if (m === 'review') { if (!G.review) G.review = H.review(G.seed, G.start, G.moves, HUMAN, 4, gameOpts(G)); showReview(G.review, { seed: G.seed, start: G.start, moves: G.moves, level: G.level }); }
     else if (m === 'prev') { RV.idx = Math.max(0, RV.idx - 1); renderReview(); }
     else if (m === 'nextturn') { RV.idx = Math.min(RV.data.turns.length - 1, RV.idx + 1); renderReview(); }
-    else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, level: mm.level, practice: mm.practice, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
+    else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, level: mm.level, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
     else if (m === 'history') showHistory();
     else if (m === 'help') showHelp();
     else if (m === 'seed') { var v = parseInt(($('seedin').value || '').replace(/\D/g, ''), 10); if (!isNaN(v)) { closeModal(); startGame({ seed: v }); } }
     else if (m === 'hrev' || m === 'hplay') {
       var g = H.Store.history()[+b.dataset.i];
-      if (m === 'hplay') { closeModal(); startGame({ seed: g.seed, start: g.start, level: g.level || 1, practice: g.practice }); }
-      else showReview(H.review(g.seed, g.start, g.moves, HUMAN, 4, gameOpts(g)), { seed: g.seed, start: g.start, moves: g.moves, level: g.level || 1, practice: g.practice });
+      if (m === 'hplay') { closeModal(); startGame({ seed: g.seed, start: g.start, level: g.level || 1 }); }
+      else showReview(H.review(g.seed, g.start, g.moves, HUMAN, 4, gameOpts(g)), { seed: g.seed, start: g.start, moves: g.moves, level: g.level || 1 });
     }
   }
 
@@ -759,7 +756,7 @@
     var auto = q.get('auto') === '1';
     var cur = H.Store.current();
     if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
-    else if (cur && !auto && !q.has('level')) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes, level: cur.level || 1, practice: cur.practice });
+    else if (cur && !auto && !q.has('level')) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes, level: cur.level || 1 });
     else startGame({ auto: auto });
     window.__hanabi = { get G() { return G; }, H: H, startGame: startGame };
   }

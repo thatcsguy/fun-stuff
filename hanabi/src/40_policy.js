@@ -183,20 +183,8 @@
       var ea = a.newUseful + Math.max(0, a.cardsPlayed - 1), eb = b.newUseful + Math.max(0, b.cardsPlayed - 1);
       if (ea !== eb) return eb - ea;
     }
-    return (b.cardsPlayed - a.cardsPlayed) || practiceRank(a, b, st) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
+    return (b.cardsPlayed - a.cardsPlayed) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
       ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target));
-  }
-
-  // "Practice this level": between clues that get as many cards played, prefer
-  // one that uses a convention of the table level itself. Never changes reading.
-  var NAME_CONV = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse',
-    'Double Finesse': 'multiFinesse', 'Triple Finesse': 'multiFinesse', 'Quadruple Finesse': 'multiFinesse',
-    'Double Prompt': 'multiPrompt', 'Triple Prompt': 'multiPrompt', 'Quadruple Prompt': 'multiPrompt', '5 Stall': 'fiveStall' };
-  function convLevel(ev) { var c = NAME_CONV[ev.name]; return c ? H.conv(c).level : 1; }
-  function practiceRank(a, b, st) {
-    if (!st.practice || H.levelOf(st) < 2) return 0;
-    var L = H.levelOf(st);
-    return (convLevel(b) === L ? 1 : 0) - (convLevel(a) === L ? 1 : 0);
   }
 
   // ---- own cards ------------------------------------------------------------

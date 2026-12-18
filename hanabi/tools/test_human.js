@@ -25,7 +25,7 @@ for (const name in humans) {
   let total = 0, maxTurns = 0, crashes = 0, unfinished = 0;
   for (let s = 1; s <= N; s++) {
     try {
-      const r = playGame(s, { human: humans[name], level: LEVEL, practice: true });
+      const r = playGame(s, { human: humans[name], level: LEVEL });
       total += r.score; maxTurns = Math.max(maxTurns, r.turns);
       if (r.problems.some(p => p.what === 'game did not end')) unfinished++;
     } catch (e) { crashes++; if (crashes < 3) console.log(name, 'seed', s, e.stack.split('\n').slice(0, 4).join(' | ')); }
