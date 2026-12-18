@@ -371,10 +371,11 @@
       var info = ev.info;
       h += '<div>' + H.NAMES[target] + ' will read it as a <b>' + H.kindLabel(info.kind) + '</b>: ' + (info.legalReading ? '<b>' + esc(H.compactIds(H.bits(info.cands))) + '</b>' : 'no reading fits') + '.</div>';
       info.reactions.forEach(function (r) {
-        if (r.self) return;
         var sl2 = st.hands[r.seat].indexOf(r.order) + 1;
-        h += '<div>' + H.NAMES[r.seat] + ' will ' + (r.type === 'finesse' ? 'blind-play slot ' + sl2 + ' (Finesse)' : 'play the clued card in slot ' + sl2 + ' (Prompt)') + '.</div>';
+        if (r.self && r.type !== 'finesse') return;
+        h += '<div>' + H.NAMES[r.seat] + ' will ' + (r.type === 'finesse' ? 'blind-play slot ' + sl2 + (r.self ? ' (Self-Finesse)' : ' (Finesse)') : 'play the clued card in slot ' + sl2 + ' (Prompt)') + '.</div>';
       });
+      H.pendingText(st, info).forEach(function (t) { h += '<div>' + esc(t) + '</div>'; });
       h += '</div>';
       if (ev.legal) h += '<div class="verdict ok">Legal: <b>' + esc(ev.name) + '</b> on the ' + H.idName(ev.trueId) + (ev.cardsPlayed > 1 ? ', gets ' + ev.cardsPlayed + ' cards played' : '') + '.</div>';
       else {
