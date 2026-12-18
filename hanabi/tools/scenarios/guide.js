@@ -86,9 +86,10 @@ module.exports = [
   { id: 'early-game-question-2', pos: { early: true, clues: 1, stacks: 'r1 y2 g0 b1 p0', players: ['x x x x 5*n', 'r1 g2 p1*n g1*n y2', 'b3 p4 p4 p5* g5*'] },
     expect: { legal: ['1:g'], move: { type: 'clue', to: 1, c: ['g'] } },
     then: { clue: { from: 0, to: 1, c: 'g' }, expect: { focus: 2, note: [{ seat: 1, slot: 2, cands: 'g2' }] } } },
-  { id: 'early-game-question-3', pos: { early: true, clues: 1, stacks: 'r1 y0 g1 b0 p1', players: ['x x x x', 'p4 r2* r3* p1', 'g1 p2 r2 y4', 'g4 r1 g5 b4'] },
+  // supersededAt 2: the 5 Stall (level 2) makes number 5 to Donald legal too; level-2.js re-checks both positions
+  { id: 'early-game-question-3', supersededAt: 2, pos: { early: true, clues: 1, stacks: 'r1 y0 g1 b0 p1', players: ['x x x x', 'p4 r2* r3* p1', 'g1 p2 r2 y4', 'g4 r1 g5 b4'] },
     expect: { legal: ['2:p'], move: { type: 'clue', to: 2, c: ['p'] } } },
-  { id: 'early-game-question-4', pos: { early: true, clues: 1, stacks: 'r2 y1 g3 b1 p0', players: ['x x x x', 'r4 r1 p3 g1', 'p2 b4 b4 r2', 'p5 g3 b1 r1'] },
+  { id: 'early-game-question-4', supersededAt: 2, pos: { early: true, clues: 1, stacks: 'r2 y1 g3 b1 p0', players: ['x x x x', 'r4 r1 p3 g1', 'p2 b4 b4 r2', 'p5 g3 b1 r1'] },
     expect: { legal: [], move: { type: 'discard' } } },
   // ---- Other General Strategy
   { id: 'other-general-strategy-question-1', pos: { stacks: 'r0 y1 g0 b1 p3', discarded: 'g3 g4 p4', players: ['y2*{y2} x x x x', 'p2 b1 r4 y1 p3', 'r3 r3 y1 y5 b5'] },

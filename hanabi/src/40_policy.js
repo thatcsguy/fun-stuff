@@ -16,12 +16,12 @@
     var ev = { move: { type: 'clue', seat: seat, target: target, clue: clue }, touched: tch, problems: [] };
     if (!tch.length) { ev.legal = false; ev.problems.push('touches nothing'); return ev; }
     var K2 = H.cloneK(K);
-    var act = { type: 'clue', seat: seat, target: target, clue: clue, turn: st.turn };
+    var act = { type: 'clue', seat: seat, target: target, clue: clue, turn: st.turn, earlyGame: st.earlyGame, clueCount: st.clues };
     var info = H.interpretClue(st, K2, act, {});
     ev.info = info; ev.K2 = K2;
     var T = info.trueId;
     ev.focus = info.focus; ev.trueId = T;
-    ev.kind = info.tempo ? 'tempo' : info.trueKind;
+    ev.kind = info.tempo ? 'tempo' : info.stall ? (info.trueKind === 'save' ? 'stall' : 'none') : info.trueKind;
     // --- Good Touch: every new card must be one that will be played
     var bad = 0;
     var ownMask = 0;
@@ -55,6 +55,20 @@
         }
       }
     });
+    // a prompt that walks over another playable card: that card must not be clued elsewhere too (level 2)
+    if (H.on(st, 'multiPrompt') && info.truePath) info.truePath.forEach(function (stp) {
+      (stp.walk || []).forEach(function (wo) {
+        var wid = st.cards[wo].id;
+        for (var p = 0; p < st.nP; p++) if (st.hands[p].some(function (o2) { return o2 !== wo && H.touched(K.notes[o2]) && st.cards[o2].id === wid; })) {
+          bad++; ev.problems.push('Good Touch: the ' + H.idName(wid) + ' this prompt plays first is clued twice'); return;
+        }
+      });
+    });
+    // Stomping on a Finesse (level 2): never clue a card that is about to be blind-played
+    if (H.on(st, 'stomp') && tch.some(function (o) { return K.notes[o].finessed; })) {
+      bad++; ev.problems.push('Stomps on a Finesse: that card is already going to be blind-played');
+      ev.stomp = true;
+    }
     ev.badTouches = bad;
     ev.newUseful = info.fresh.length - bad;
     // --- soundness: every note on a card I can see must still hold the truth
@@ -114,7 +128,7 @@
       });
     } else ev.mcvp = ev.newUseful > 0;
     ev.name = clueName(ev, st);
-    ev.legal = sound && (ev.kind === 'play' || ev.kind === 'save' || ev.kind === 'tempo') && bad === 0 &&
+    ev.legal = sound && (ev.kind === 'play' || ev.kind === 'save' || ev.kind === 'tempo' || ev.kind === 'stall') && bad === 0 &&
       (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
     if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
     if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
@@ -125,6 +139,7 @@
     var info = ev.info;
     if (!info) return '';
     if (ev.kind === 'tempo') return 'Tempo Clue';
+    if (ev.kind === 'stall') return '5 Stall';
     if (ev.kind === 'save') {
       var r = idRank(ev.trueId);
       if (r === 5) return '5 Save';
@@ -151,8 +166,20 @@
 
   // Play-clue ranking (plan 3.6 step 4).
   function rankPlay(a, b, st, seat) {
-    return (b.cardsPlayed - a.cardsPlayed) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
+    return (b.cardsPlayed - a.cardsPlayed) || practiceRank(a, b, st) || (b.newUseful - a.newUseful) || ((b.immediate ? 1 : 0) - (a.immediate ? 1 : 0)) ||
       ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target));
+  }
+
+  // "Practice this level": between clues that get as many cards played, prefer
+  // one that uses a convention of the table level itself. Never changes reading.
+  var NAME_CONV = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse',
+    'Double Finesse': 'multiFinesse', 'Triple Finesse': 'multiFinesse', 'Quadruple Finesse': 'multiFinesse',
+    'Double Prompt': 'multiPrompt', 'Triple Prompt': 'multiPrompt', 'Quadruple Prompt': 'multiPrompt', '5 Stall': 'fiveStall' };
+  function convLevel(ev) { var c = NAME_CONV[ev.name]; return c ? H.conv(c).level : 1; }
+  function practiceRank(a, b, st) {
+    if (!st.practice || H.levelOf(st) < 2) return 0;
+    var L = H.levelOf(st);
+    return (convLevel(b) === L ? 1 : 0) - (convLevel(a) === L ? 1 : 0);
   }
 
   // ---- own cards ------------------------------------------------------------
@@ -275,6 +302,11 @@
         return clueMove(sc[0], 'saveclue', 'Give a Save Clue: ' + describe(st, sc[0]) + '.');
       }
     }
+    // 6b. 5 Stall (level 2): in the Early Game, stall with an off-chop 5 rather than discard
+    if (st.clues > 0 && st.earlyGame && H.on(st, 'fiveStall')) {
+      var stall = bestStall(st, seat, getEvs());
+      if (stall) return clueMove(stall, 'fivestall', 'Early Game: give a 5 Stall instead of discarding: ' + describe(st, stall) + '.');
+    }
     // 7. discard
     var trash = st.hands[seat].filter(function (o) { return H.knownTrash(st, K, seat, o); });
     var chop = H.chopOf(st, K, seat);
@@ -290,7 +322,10 @@
     // H4: no chop, nothing playable, zero clues: discard the clued card most likely to be trash
     var h = st.hands[seat];
     var best = h[h.length - 1], bestScore = -1;
+    var keepFin = H.on(st, 'reverseFinesse') && h.some(function (o) { return !K.notes[o].finessed; });
+    if (keepFin) best = h.filter(function (o) { return !K.notes[o].finessed; }).pop();
     h.forEach(function (o) {
+      if (keepFin && K.notes[o].finessed) return; // level 2+: never throw away a card that is about to be blind-played
       var b = H.belief(st, K, seat, o), tm = H.trashMask(st);
       var sc2 = H.popcount(b & tm) / Math.max(1, H.popcount(b));
       if (sc2 > bestScore) { bestScore = sc2; best = o; }
@@ -359,12 +394,22 @@
     return null;
   }
 
+  function bestStall(st, seat, evs) {
+    var ss = evs.filter(function (e) { return e.legal && e.kind === 'stall'; });
+    ss.sort(function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(st.nP, seat, a.move.target) - H.dist(st.nP, seat, b.move.target)); });
+    return ss[0] || null;
+  }
+
   // Forced to clue (8 clues or no chop): Tempo Clue, else the least harmful clue (H2).
   function forcedClue(st, K, seat, evs) {
     var tempo = evs.filter(function (e) { return e.sound && e.kind === 'tempo' && e.badTouches === 0 && e.cardsPlayed > 0; });
     if (tempo.length) {
       tempo.sort(function (a, b) { return rankPlay(a, b, st, seat); });
       return clueMove(tempo[0], 'tempo', 'Cannot discard, so give a Tempo Clue: ' + describe(st, tempo[0]) + '.');
+    }
+    if (H.on(st, 'fiveStall')) {
+      var stall = bestStall(st, seat, evs);
+      if (stall) return clueMove(stall, 'fivestall', 'Cannot discard, so give a 5 Stall: ' + describe(st, stall) + '.');
     }
     var calm = function (e) { return e.info.reactions.length === 0; };
     var tiers = [
