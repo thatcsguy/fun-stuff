@@ -510,17 +510,20 @@
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
       '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button></div>';
-    h += reviewTurnHTML(t);
-    h += '</div></div>';
+    var parts = reviewTurnHTML(t);
+    h += parts.info + '</div><div class="rvhands snap">' + parts.hands + '</div></div>';
     // keep the turn list where it was: re-rendering would reset it to the top
     var oldList = document.querySelector('.modal.review .turnlist');
     var keepTop = oldList ? oldList.scrollTop : null;
     var oldMain = document.querySelector('.modal.review .rvmain');
     var keepMain = oldMain ? oldMain.scrollTop : 0;
+    var oldHands = document.querySelector('.modal.review .rvhands');
+    var keepHands = oldHands ? oldHands.scrollTop : 0;
     openModal(h, 'review');
     var list = document.querySelector('.turnlist'), on = document.querySelector('.tl.on');
     if (list && keepTop != null) list.scrollTop = keepTop;
     var main = document.querySelector('.rvmain'); if (main) main.scrollTop = keepMain;
+    var hands = document.querySelector('.rvhands'); if (hands) hands.scrollTop = keepHands;
     // a click never moves the list; arrow keys, Prev/Next and first open scroll only if the turn is out of view
     if (list && on && !fromClick) {
       var lr = list.getBoundingClientRect(), r = on.getBoundingClientRect();
@@ -542,14 +545,13 @@
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
-    h += '</div><div class="snap">';
+    h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
     var lc = null;
     var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
     if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
-    h += '<div class="snapseats">';
-    for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { review: true, lastClue: lc });
-    h += '</div>' + boardHTML(st, K) + '</div>';
-    return h;
+    var hands = '';
+    for (var d = 0; d < st.nP; d++) hands += seatHTML(st, K, d, { review: true, lastClue: lc });
+    return { info: h, hands: hands };
   }
   function describeMove(st, m) {
     if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
