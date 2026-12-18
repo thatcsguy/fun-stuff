@@ -197,13 +197,17 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .82rem; color: var(--dim); }
 .chip b { color: var(--ink); }
 .chip.bad { color: #ffb3bb; border-color: #5a2a33; }
-.rv { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; flex: 1; min-height: 0; }
+/* left half: turn list + turn detail + board; right half: every hand in one column */
+.rv { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; flex: 1; min-height: 0; }
+.rvhands { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .rvmain { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .rvnav { display: flex; gap: 6px; }
 .turnlist { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
 @media (max-width: 800px) {
   .modal.review { height: auto; max-height: calc(100vh - 28px); overflow: auto; }
   .rv { grid-template-columns: 1fr; }
+  .rv { flex: none; }
+  .rvmain, .rvhands { overflow: visible; }
   .turnlist { max-height: 30vh; }
 }
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
@@ -211,12 +215,12 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
 .g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
 .snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
-.snapseats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 700px) { .snapseats { grid-template-columns: 1fr; } }
 .snap .seat { padding: 6px 8px; display: grid; grid-template-columns: 64px 1fr; align-items: center; }
 .snap .seat-h { flex-direction: column; align-items: flex-start; margin: 0; gap: 2px; }
 .snap .hand { padding-top: 12px; }
 .snap .board { padding: 8px 10px; }
+.rvmain { container-type: inline-size; }
+@container (max-width: 480px) { .rvmain .board { grid-template-columns: 1fr; } }
 .modal.review .gradebox { padding: 8px 12px; }
 .snap .card .rank { font-size: 1.6rem; }
 .gradebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
@@ -2314,17 +2318,20 @@ globalThis.H = globalThis.H || {};
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
       '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button></div>';
-    h += reviewTurnHTML(t);
-    h += '</div></div>';
+    var parts = reviewTurnHTML(t);
+    h += parts.info + '</div><div class="rvhands snap">' + parts.hands + '</div></div>';
     // keep the turn list where it was: re-rendering would reset it to the top
     var oldList = document.querySelector('.modal.review .turnlist');
     var keepTop = oldList ? oldList.scrollTop : null;
     var oldMain = document.querySelector('.modal.review .rvmain');
     var keepMain = oldMain ? oldMain.scrollTop : 0;
+    var oldHands = document.querySelector('.modal.review .rvhands');
+    var keepHands = oldHands ? oldHands.scrollTop : 0;
     openModal(h, 'review');
     var list = document.querySelector('.turnlist'), on = document.querySelector('.tl.on');
     if (list && keepTop != null) list.scrollTop = keepTop;
     var main = document.querySelector('.rvmain'); if (main) main.scrollTop = keepMain;
+    var hands = document.querySelector('.rvhands'); if (hands) hands.scrollTop = keepHands;
     // a click never moves the list; arrow keys, Prev/Next and first open scroll only if the turn is out of view
     if (list && on && !fromClick) {
       var lr = list.getBoundingClientRect(), r = on.getBoundingClientRect();
@@ -2346,14 +2353,13 @@ globalThis.H = globalThis.H || {};
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
-    h += '</div><div class="snap">';
+    h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
     var lc = null;
     var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
     if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
-    h += '<div class="snapseats">';
-    for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { review: true, lastClue: lc });
-    h += '</div>' + boardHTML(st, K) + '</div>';
-    return h;
+    var hands = '';
+    for (var d = 0; d < st.nP; d++) hands += seatHTML(st, K, d, { review: true, lastClue: lc });
+    return { info: h, hands: hands };
   }
   function describeMove(st, m) {
     if (m.type === 'clue') return 'clue ' + H.clueStr(m.clue) + ' to ' + (m.target === HUMAN ? 'you' : H.NAMES[m.target]);
