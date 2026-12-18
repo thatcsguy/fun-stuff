@@ -46,6 +46,24 @@ function check(st, K, info, ex, fail, spec) {
     const o = orderAt(st, n.seat, n.slot), note = K.notes[o];
     if (note.promise !== maskOf(n.ids)) fail(`promise on ${H.NAMES[n.seat]} slot ${n.slot}: {${H.maskStr(note.promise)}}, expected {${n.ids}}`);
   });
+  (ex.trash || []).forEach(n => {
+    const note = K.notes[orderAt(st, n.seat, n.slot)];
+    if (!note.fixed && !note.trash) fail(`${H.NAMES[n.seat]} slot ${n.slot} should be known trash`);
+  });
+  (ex.notTrash || []).forEach(n => {
+    const note = K.notes[orderAt(st, n.seat, n.slot)];
+    if (note.fixed || note.trash) fail(`${H.NAMES[n.seat]} slot ${n.slot} should not be known trash`);
+  });
+  if (ex.oneOrder) {
+    const os = ex.oneOrder.slots.map(sl => K.notes[orderAt(st, ex.oneOrder.seat, sl)].oneOrder);
+    const ok = os.every((v, i) => v != null && (i === 0 || v > os[i - 1]));
+    if (!ok) fail(`1s order on ${H.NAMES[ex.oneOrder.seat]} slots ${ex.oneOrder.slots}: [${os}], expected increasing`);
+  }
+  (ex.sarc || []).forEach(n => {
+    const note = K.notes[orderAt(st, n.seat, n.slot)];
+    const want = n.id ? H.parseId(n.id) : undefined;
+    if (note.sarc !== want) fail(`${H.NAMES[n.seat]} slot ${n.slot} sarcastic mark ${note.sarc == null ? 'none' : H.idName(note.sarc)}, expected ${n.id || 'none'}`);
+  });
   if (ex.reactions && info) {
     const got = info.reactions.filter(r => !r.self).map(r => `${r.seat}:${r.type}:${st.hands[r.seat].indexOf(r.order) + 1}`).sort();
     const want = ex.reactions.map(r => `${r.seat}:${r.type}:${r.slot}`).sort();

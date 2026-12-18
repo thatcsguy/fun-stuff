@@ -40,7 +40,7 @@
   // Knowledge = notes for every card order plus bookkeeping.
   function newKnowledge(st) {
     var K = { notes: [], nP: st.nP };
-    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) { K.notes[o] = newNote(o, p); });
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) { K.notes[o] = newNote(o, p); K.notes[o].start = true; });
     return K;
   }
   function cloneNote(n) {
@@ -151,6 +151,7 @@
   // Is the card certainly playable / trash for its holder?
   function knownPlayable(st, K, seat, order, hidden) {
     var n = K.notes[order];
+    if (n.fixed) return false; // level 3: a Fix Clue said "do not play this"
     var pm = playableMask(st);
     if (n.finessed) return (n.cands & ~pm) === 0;
     if (n.promise && (n.promise & ~pm) === 0) return true;

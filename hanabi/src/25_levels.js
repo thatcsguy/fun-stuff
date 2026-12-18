@@ -12,7 +12,7 @@
   'use strict';
   var SITE = 'https://hanabi.github.io/';
   var B = SITE + 'beginner/';
-  var MAX_LEVEL = 2; // highest level that is built and selectable
+  var MAX_LEVEL = 3; // highest level that is built and selectable
 
   var LEVEL_NAMES = ['', 'Beginner', 'Basic Moves', 'Basic Strategy', 'Chop Moves', 'Intermediate Finesses',
     'Tempo Clues', 'Last Resorts', 'End-Game', 'Stalling', 'Special Discards'];

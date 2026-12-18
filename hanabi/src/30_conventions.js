@@ -212,6 +212,87 @@
     return 'critical';
   }
 
+  // ---- level 3 -----------------------------------------------------------------
+  // The receiver's notes before a clue, for spotting Fix Clues.
+  function preClue(st, K, R) {
+    var out = {};
+    st.hands[R].forEach(function (o) {
+      var n = K.notes[o];
+      out[o] = { touched: H.touched(n), cands: n.cands & H.explicit(n), playable: H.knownPlayable(st, K, R, o, [R]),
+        trash: H.knownTrash(st, K, R, o, [R]) };
+    });
+    return out;
+  }
+  // Playing Multiple 1s: chop focus first, then fresh 1s left to right, then
+  // starting-hand 1s oldest first. Writes n.oneOrder; extra 1s become trash.
+  function onesOrder(st, K, R, ex, fo, chop) {
+    var h = st.hands[R], ones = h.filter(function (o) {
+      var n = K.notes[o];
+      return n.clued && !n.fixed && n.pr === 1; // known to be a 1
+    });
+    if (!ones.length) return [];
+    var first = ones.filter(function (o) { return o === chop && ex.fresh.indexOf(o) >= 0; });
+    var fresh = ones.filter(function (o) { return first.indexOf(o) < 0 && !K.notes[o].start; });
+    var old = ones.filter(function (o) { return first.indexOf(o) < 0 && K.notes[o].start; }).reverse();
+    var order = first.concat(fresh, old);
+    order.forEach(function (o, i) { K.notes[o].oneOrder = i; });
+    // Good Touch: more 1s than are still needed: the last ones will never play
+    var need = 0, seen = H.cluedElsewhere(st, K, [R], order);
+    for (var s = 0; s < 5; s++) if (st.stacks[s] === 0 && !has(seen, ID(s, 1))) need++;
+    order.slice(need).forEach(function (o) { var n = K.notes[o]; n.fixed = true; n.trash = true; n.kind = 'fix'; });
+    return order.slice(0, need);
+  }
+  // Which already-clued cards this clue fixes (from the receiver's view).
+  function fixesOf(st, K, R, ex, fo, pre, ones) {
+    var out = [];
+    ex.touched.forEach(function (o) {
+      var p = pre[o];
+      if (!p || !p.touched || p.trash || K.notes[o].finessed) return;
+      var now = K.notes[o].cands & H.explicit(K.notes[o]);
+      var nowTrash = H.knownTrash(st, K, R, o, [R]) || (now && !(now & ~H.trashMask(st)));
+      // fill-in: the card is now known to be bad, or the note it had was a lie
+      if (nowTrash || !(p.cands & H.explicit(K.notes[o]))) out.push(o);
+    });
+    if (out.length) return out;
+    // no additional information: re-touching only a card that was going to play anyway
+    if (!ex.fresh.length && fo && pre[fo.order] && pre[fo.order].playable) {
+      var cand = ex.touched.filter(function (o) { return pre[o] && pre[o].playable; });
+      if (ones) { var o1 = ones.filter(function (o) { return cand.indexOf(o) >= 0; }); if (o1.length) cand = o1; }
+      else cand = cand.slice(0, 1);
+      if (cand.length) out.push(ones ? cand.sort(function (a, b) { return K.notes[a].oneOrder - K.notes[b].oneOrder; })[0] : cand[0]);
+    }
+    return out;
+  }
+  function fixClue(st, K, act, info, ex, fixed, ones) {
+    var R = act.target, G = act.seat;
+    fixed.forEach(function (o) {
+      var n = K.notes[o];
+      n.fixed = true; n.trash = true; n.kind = 'fix'; n.paths = {}; n.promise = 0; n.why = {};
+    });
+    // the other new cards only get Good Touch notes
+    ex.fresh.forEach(function (o) {
+      var n = K.notes[o];
+      var m = H.explicit(n) & ~H.trashMask(st) & ~H.cluedElsewhere(st, K, [R, G], [o]) & ~H.countedOut(st, K, [R, G], o);
+      n.cands = m || (H.explicit(n) & ~H.trashMask(st)) || H.explicit(n);
+      n.kind = 'touch'; n.why = {}; bits(n.cands).forEach(function (X) { n.why[X] = 'goodtouch'; }); n.dcands = 0;
+    });
+    info.fix = true; info.fixed = fixed; info.kind = 'fix'; info.legalReading = true;
+    var nf = K.notes[info.focus];
+    info.cands = nf.cands & H.explicit(nf); info.play = 0; info.save = 0; info.paths = {}; info.whyMap = nf.why; info.dcands = 0;
+    var T = info.trueId;
+    info.trueKind = 'fix';
+    info.truePath = null;
+    info.fixTrue = fixed.every(function (o) { return H.isTrash(st, st.cards[o].id) || dupeOf(st, K, o); });
+    tidy(st, K);
+    return info;
+  }
+  // Is this card a duplicate of another clued card?
+  function dupeOf(st, K, o) {
+    var t = st.cards[o].id;
+    for (var p = 0; p < st.nP; p++) if (st.hands[p].some(function (o2) { return o2 !== o && H.touched(K.notes[o2]) && st.cards[o2].id === t; })) return true;
+    return false;
+  }
+
   // ---------------------------------------------------------------------------
   // interpret a clue. Mutates K. Returns an info record for explanations.
   // opts.human: seat whose display notes should be computed without peeking
@@ -220,6 +301,8 @@
     opts = opts || {};
     var G = act.seat, R = act.target, nP = st.nP;
     var chopBefore = H.chopOf(st, K, R);
+    var L3 = H.on(st, 'fixClue');
+    var pre = L3 ? preClue(st, K, R) : null;
     var ex = H.applyExplicit(st, K, R, act.clue, act.turn);
     var fo = focusOf(st, K, R, ex.touched, ex.fresh, chopBefore);
     var info = {
@@ -238,6 +321,15 @@
     });
     // mark clued
     ex.touched.forEach(function (o) { K.notes[o].clued = true; });
+    // level 3: Playing Multiple 1s; the clue focuses the 1 that plays first
+    var ones = H.on(st, 'onesOrder') && act.clue.kind === 'rank' && act.clue.value === 1 ? onesOrder(st, K, R, ex, fo, chopBefore) : null;
+    if (ones && ones.length && ex.fresh.indexOf(ones[0]) >= 0 && ones[0] !== fo.order) {
+      fo = { order: ones[0], chop: ones[0] === chopBefore, tempo: false };
+      info.focus = fo.order; info.chop = fo.chop; info.focusSlot = st.hands[R].indexOf(fo.order) + 1; info.trueId = st.cards[fo.order].id;
+    }
+    // level 3: a Fix Clue fixes a Good Touch violation and means nothing else
+    var fixed = L3 ? fixesOf(st, K, R, ex, fo, pre, ones) : [];
+    if (fixed.length) return fixClue(st, K, act, info, ex, fixed, ones);
 
     var nf = K.notes[fo.order];
     var prior = nf.cands;
@@ -374,6 +466,15 @@
         }
       });
     }
+    // Information Lock (level 3): already-clued cards this clue prompts as one
+    // identity are not the receiver's card (Good Touch on the in-between cards).
+    // Finesses stay open until they play.
+    if (H.on(st, 'infoLock') && info.legalReading && !info.stall) {
+      var taken = 0;
+      info.reactions.forEach(function (r) { if (r.seat !== R && r.type === 'prompt' && H.popcount(r.ids) === 1) taken |= r.ids; });
+      var keep = nf.cands & ~taken;
+      if (taken && keep && keep !== nf.cands) { nf.cands = keep; info.cands = keep; }
+    }
     // Self-Finesse: the receiver blind-plays their own Finesse Position
     selfFin.forEach(function (f) {
       var nfn = K.notes[f.o];
@@ -403,6 +504,7 @@
     for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
       var n = K.notes[o];
       if (!H.touched(n)) return;
+      if (n.fixed) { n.trash = true; return; } // level 3 Fix Clue / extra 1
       var left = n.cands & ~tm;
       if (left) { n.cands = left; n.trash = false; }
       else n.trash = true;
@@ -508,6 +610,7 @@
     });
     if (info.contradiction || (act.type === 'play' && !act.success)) repairHand(st, K, act.seat);
     if (act.type === 'play' && !act.success && H.on(st, 'afterStrike')) afterStrike(st, K, act, n, info);
+    if (act.type === 'discard' && H.on(st, 'sarcastic')) sarcastic(st, K, act, n, info);
     tidy(st, K);
     if (open) syncSelfFinesse(st, K);
     return info;
@@ -568,6 +671,32 @@
       wiped++;
     });
     if (wiped) info.strikeReset = true;
+  }
+
+  // Level 3, Sarcastic Discard: discarding a clued card known to be a still-useful
+  // X says someone else has X clued. Each seat that sees no other clued X and has
+  // clued cards that could be X knows it holds X (locked in if only one card).
+  function sarcastic(st, K, act, n, info) {
+    if (!n.clued || n.fixed) return;
+    var X = H.single(n.cands & H.explicit(n));
+    if (X < 0 || H.isTrash(st, X)) return;
+    // a player with no chop may have had to discard a clued card (house rule H4): not sarcastic
+    var hadChop = st.hands[act.seat].some(function (o) { return o !== act.drawn && !H.touched(K.notes[o]); });
+    if (!hadChop) return;
+    info.sarcastic = X;
+    for (var S = 0; S < st.nP; S++) {
+      if (S === act.seat) continue;
+      var seen = false;
+      for (var p = 0; p < st.nP; p++) {
+        if (p === S) continue;
+        st.hands[p].forEach(function (o) { if (H.touched(K.notes[o]) && st.cards[o].id === X) seen = true; });
+      }
+      if (seen) continue;
+      var mine = st.hands[S].filter(function (o) { var m = K.notes[o]; return m.clued && !m.fixed && has(m.cands & H.explicit(m), X); });
+      if (mine.length === 1) { var m = K.notes[mine[0]]; m.cands = 1 << X; m.why = {}; m.why[X] = 'sarcastic'; m.kind = 'sarcastic'; m.paths = {}; }
+      mine.forEach(function (o) { K.notes[o].sarc = X; });
+      if (mine.length) info.sarcasticTo = S;
+    }
   }
 
   // Find a new path for reading Y of note m, from its holder's view (open readings).
