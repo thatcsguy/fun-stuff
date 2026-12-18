@@ -42,6 +42,7 @@
   // The name of a clue as the viewer can tell it.
   function trueName(info, st) {
     if (info.tempo && info.trueKind === 'play') return 'Tempo Clue';
+    if (info.stall && info.trueKind === 'save') return '5 Stall';
     if (info.trueKind === 'save') {
       var r = H.idRank(info.trueId);
       if (r === 5) return '5 Save';
@@ -68,6 +69,7 @@
       case 'delayed': case 'prompt': case 'finesse':
         return 'a Delayed Play Clue, waiting on ' + (p ? p.map(function (s) { return stepText(s, viewer); }).join(' and ') : 'other cards');
       case '5save': return 'a 5 Save';
+      case '5stall': return 'a 5 Stall (not a Play Clue)';
       case '2save': return 'a 2 Save';
       case 'critical': return 'a Critical Save (the other copy is discarded)';
       case 'goodtouch': return 'useful later (Good Touch)';
@@ -94,7 +96,8 @@
     L.push('1. Focus: slot ' + info.focusSlot + (info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
-    L.push('2. ' + (info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
+    L.push('2. ' + (info.stall ? 'A number 5 clue off the chop ' + (info.clueCount === 8 ? 'from a player who could not discard' : 'in the Early Game') + ' is a 5 Stall: the 5s are saved, nothing is to be played.' :
+      info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
       info.chop ? 'It touched the chop, so it could be a Play Clue or a Save Clue.' : 'Not on the chop, so it is a Play Clue.'));
     var why = info.why || {};
     if (viewer === R) {
@@ -128,6 +131,7 @@
         (/(Double|Triple|Quadruple) Finesse/.test(lvName) ? 'multiFinesse' : /(Double|Triple|Quadruple) Prompt/.test(lvName) ? 'multiPrompt' : '');
       if (lvConv) out.links.push(H.conv(lvConv).link);
       else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
+      else if (info.stall) out.links.push(H.conv('fiveStall').link);
       else if (info.trueKind === 'save') out.links.push(link('save'));
     }
     pendingText(st, info).forEach(function (t) { L.push(t); });

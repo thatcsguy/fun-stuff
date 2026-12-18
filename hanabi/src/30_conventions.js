@@ -206,6 +206,7 @@
       if (p.some(function (s) { return s.type === 'prompt'; })) return 'prompt';
       return 'delayed';
     }
+    if (rd.stall) return '5stall';
     if (idRank(X) === 5) return '5save';
     if (idRank(X) === 2 && rd.clue && rd.clue.kind === 'rank') return '2save';
     return 'critical';
@@ -224,7 +225,7 @@
     var info = {
       giver: G, target: R, clue: act.clue, touched: ex.touched, fresh: ex.fresh,
       focus: fo.order, chop: fo.chop, tempo: fo.tempo, focusSlot: st.hands[R].indexOf(fo.order) + 1,
-      reactions: [], trueId: st.cards[fo.order].id
+      reactions: [], trueId: st.cards[fo.order].id, clueCount: act.clueCount
     };
     // engine-only test flag: knowingly touched trash or a duplicate
     ex.fresh.forEach(function (o) {
@@ -242,14 +243,22 @@
     var prior = nf.cands;
     var hidden = [R, G];
     var assumeR = {}; assumeR[R] = { prompt: true, finesse: false };
-    var rd = readFocus(st, K, info, hidden, assumeR);
+    var rd;
+    if (H.on(st, 'fiveStall') && act.clue.kind === 'rank' && act.clue.value === 5 && !info.chop && !info.tempo &&
+        (act.earlyGame || act.clueCount === 8 || H.chopOf(st, K, G) < 0)) {
+      // 5 Stall: off-chop 5s clued in the Early Game (or by a player who could
+      // not discard) are a stall, read like a 5 Save
+      var m5 = H.explicit(nf) & ~H.trashMask(st);
+      rd = { play: 0, save: m5, paths: {} };
+      info.stall = true;
+    } else rd = readFocus(st, K, info, hidden, assumeR);
     if (H.on(st, 'selfFinesse') && !rd.play && !rd.save && !info.tempo) {
       // only when nothing else explains the clue
       var assumeSelf = {}; assumeSelf[R] = { prompt: true, finesse: true };
       var rdS = readFocus(st, K, info, hidden, assumeSelf, true);
       if (rdS.play) { rd = rdS; info.selfFinesse = true; }
     }
-    rd.clue = act.clue;
+    rd.clue = act.clue; rd.stall = info.stall;
     var cands = rd.play | rd.save;
     info.play = rd.play; info.save = rd.save; info.paths = rd.paths;
     info.legalReading = cands !== 0;
@@ -315,17 +324,18 @@
     // engine-only test flag (level 2+): the giver knowingly wrote a wrong note (forced clue, house rule H2)
     if (H.on(st, 'reverseFinesse') && !has(nf.cands, T)) nf.badTouch = true;
     info.trueKind = 'none';
-    if (info.legalReading && has(rd.play | rd.save, T)) info.trueKind = has(rd.play, T) && !(info.chop && saveable(st, K, T, act.clue, [G], fo.order) && !H.isPlayable(st, T)) ? 'play' : 'save';
+    if (info.stall) info.trueKind = has(rd.save, T) ? 'save' : 'none';
+    else if (info.legalReading && has(rd.play | rd.save, T)) info.trueKind = has(rd.play, T) && !(info.chop && saveable(st, K, T, act.clue, [G], fo.order) && !H.isPlayable(st, T)) ? 'play' : 'save';
     // the giver's own intended connections
     info.truePath = findPath(st, K, T, pathOpts(st, { giver: G, receiver: R, hidden: [G], exclude: info.fresh.concat([fo.order]), assume: {}, self: H.on(st, 'selfFinesse') }, info.tempo));
 
     // third parties react to prompts and finesses on their own hands
     for (var S = 0; S < nP; S++) {
-      if (S === R || S === G) continue;
+      if (S === R || S === G || info.stall) continue;
       if (info.chop && saveable(st, K, T, act.clue, [S, G], fo.order)) continue; // a save: nothing to do
       var path;
       // open readings: nobody blind-plays for a card the receiver cannot read as a Play Clue
-      if (H.on(st, 'reverseFinesse') && !info.tempo && !has(rd.play, T)) continue;
+      var noBlind = H.on(st, 'reverseFinesse') && !info.tempo && !has(rd.play, T);
       if (H.on(st, 'reverseFinesse') && !info.tempo) {
         // open readings: a player who sees the connecting card on someone
         // else's Finesse Position (or the receiver's) leaves it to them;
@@ -341,6 +351,7 @@
         path = findPath(st, K, T, { giver: G, receiver: R, hidden: [S, G], exclude: info.fresh.concat([fo.order]), assume: as });
       }
       if (!path) continue;
+      if (noBlind && path.some(function (stp) { return stp.type === 'finesse' && stp.assumed; })) continue;
       path.forEach(function (stp) {
         if (stp.seat !== S || !stp.assumed) return;
         var n = K.notes[stp.order];
@@ -357,6 +368,7 @@
               if (wm.clued && (wm.cands & old)) { wm.promise |= old; wm.promiseTurn = n.promiseTurn; break; }
             }
           }
+          if (H.on(st, 'wrongPrompt')) n.promiseFp = H.finessePos(st, K, S);
           n.promise = 1 << stp.id; n.promiseTurn = act.turn;
           info.reactions.push({ seat: S, type: 'prompt', order: stp.order, ids: 1 << stp.id });
         }
@@ -495,6 +507,7 @@
       if (m.promise && !(m.promise & ~prevPlayable) && !m.finessed) { m.promise = 0; info.ignoredPrompt = true; }
     });
     if (info.contradiction || (act.type === 'play' && !act.success)) repairHand(st, K, act.seat);
+    if (act.type === 'play' && !act.success && H.on(st, 'afterStrike')) afterStrike(st, K, act, n, info);
     tidy(st, K);
     if (open) syncSelfFinesse(st, K);
     return info;
@@ -525,6 +538,36 @@
     });
     if (open) syncSelfFinesse(st, K);
     return info;
+  }
+
+  // Level 2, What to Do After a Strike: notes written from the clue behind the
+  // misplay are wiped (explicit clue information stays). The Wrong Prompt
+  // exception: a prompted card that misplays means the clue was a Finesse on
+  // that player's Finesse Position as it was when the clue was given.
+  function afterStrike(st, K, act, n, info) {
+    var T = n.promise ? n.promiseTurn : n.finessed ? n.finesseTurn : n.clueTurns.length ? n.clueTurns[n.clueTurns.length - 1] : null;
+    if (T == null) return;
+    var fp = n.promiseFp;
+    if (n.promise && H.on(st, 'wrongPrompt') && fp != null && st.hands[act.seat].indexOf(fp) >= 0 && !H.touched(K.notes[fp])) {
+      var want = n.promise & H.playableMask(st);
+      if (want) {
+        var m = K.notes[fp];
+        m.finessed = true; m.cands = want; m.why = {}; bits(want).forEach(function (X) { m.why[X] = 'finessed'; });
+        m.kind = 'finessed'; m.finesseTurn = act.turn; m.wrongPrompt = true;
+        info.wrongPrompt = { seat: act.seat, order: fp };
+      }
+    }
+    var tm = playedMask(st), wiped = 0;
+    for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
+      var m = K.notes[o];
+      var fromIt = m.clueTurns.indexOf(T) >= 0 || (m.finessed && m.finesseTurn === T) || (m.promise && m.promiseTurn === T);
+      if (!fromIt || m.wrongPrompt) return;
+      if (m.finessed && !m.clued) { m.finessed = false; m.cands = H.ALL; m.finOf = null; }
+      else { m.cands = (H.explicit(m) & ~tm) || H.explicit(m); m.finessed = false; }
+      m.paths = {}; m.promise = 0; m.why = {}; m.kind = m.clued ? 'repaired' : ''; m.dcands = 0; m.saveMask = 0;
+      wiped++;
+    });
+    if (wiped) info.strikeReset = true;
   }
 
   // Find a new path for reading Y of note m, from its holder's view (open readings).

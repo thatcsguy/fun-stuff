@@ -78,3 +78,23 @@ module.exports = [
     below: { notFinessed: [{ seat: 2, slot: 1 }] },
     then: { seat: 1, type: 'discard', slot: 5, next: { seat: 2, type: 'play', slot: 1, expect: { note: [{ seat: 2, slot: 2, cands: 'r3' }], knownPlayable: { seat: 2, slot: 2 } } } } }
 ];
+module.exports.push(
+  { id: 'l2-early-game', level: 2, conv: ['fiveStall', 'earlyGame'], source: 'question',
+    pos: { stacks: 'r2 y1 g3 b1 p0', early: true, clues: 1, players: ['x x x x', 'r4 r1 p3 g1', 'p2 b4 b4 r2', 'p5 g3 b1 r1'] },
+    expect: { legal: ['3:5'], move: { type: 'clue', to: 3, c: ['5'] } },
+    below: { move: { type: 'discard' } },
+    then: { clue: { from: 0, to: 3, c: '5' }, expect: { kind: 'save', reactions: [], note: [{ seat: 3, slot: 1, cands: 'r5,y5,g5,b5,p5' }] } } },
+  { id: 'l2-early-game-play-clue-first', level: 2, conv: ['fiveStall'], source: 'beginner question at level 2',
+    pos: { early: true, clues: 1, stacks: 'r1 y0 g1 b0 p1', players: ['x x x x', 'p4 r2* r3* p1', 'g1 p2 r2 y4', 'g4 r1 g5 b4'] },
+    expect: { legal: ['2:p', '3:5'], move: { type: 'clue', to: 2, c: ['p'] } } },
+  { id: 'l2-5-stall-mid-game-reads-as-play', level: 2, conv: ['fiveStall'], source: 'page example',
+    pos: { stacks: 'r4 y1 g3 b1 p0', clues: 4, players: ['x x x x', 'r5 r1 p3 g1', 'x x x x', 'x x x x'] }, clue: { from: 0, to: 1, c: '5' },
+    expect: { kind: 'play', note: [{ seat: 1, slot: 1, cands: 'r5' }] } },
+  { id: 'l2-wrong-prompt', level: 2, conv: ['wrongPrompt', 'afterStrike'], source: 'page example',
+    pos: { stacks: 'r1 y1 g1 b1 p1', players: ['x x x x x', 'r2 x r4*c x x', 'x >r3 x x x'] }, clue: { from: 0, to: 2, c: 'r' },
+    expect: { reactions: [{ seat: 1, type: 'prompt', slot: 3 }] },
+    // Bob's prompted red card misplays: he blind-plays his old Finesse Position
+    // (now slot 2), and the notes Alice's clue wrote are wiped
+    then: { seat: 1, type: 'play', slot: 3, expect: { finessed: [{ seat: 1, slot: 2, ids: 'r2' }], note: [{ seat: 2, slot: 2, cands: 'r2,r3,r4,r5' }] } },
+    below: { reactions: [{ seat: 1, type: 'prompt', slot: 3 }] } }
+);
