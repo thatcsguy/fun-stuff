@@ -54,7 +54,7 @@
   function doMove(m, meta) {
     meta = meta || {};
     closePop();
-    G.sel = null; G.suggestion = null;
+    G.sel = null; G.suggestion = null; G.validMoves = null;
     if (G.st.cur === HUMAN) { meta.hint = G.usedHint; G.usedHint = false; }
     applyMove(m, meta);
     persist();
@@ -256,8 +256,10 @@
     h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">You</span><span class="st">' + (S.coach >= 1 ? 'notes show what the conventions say each card can be' : '') + '</span></div>';
     h += handHTML({ st: st, K: K, seat: HUMAN, faceUp: false, coach: S.coach });
     h += '<div class="status" id="status"></div>';
-    h += '<div class="actions"><button class="btn" id="b-hint" title="Shortcut: H">What would the guide do?</button></div>';
+    h += '<div class="actions"><button class="btn" id="b-hint" title="Shortcut: H">What would the guide do?</button>' +
+      (S.coach >= 1 ? ' <button class="btn" id="b-valid" title="Shortcut: V">' + (G.validMoves ? 'Hide valid moves' : 'Show valid moves') + '</button>' : '') + '</div>';
     if (G.suggestion) h += '<div class="suggestion">' + G.suggestion.html + '</div>';
+    if (G.validMoves && S.coach >= 1) h += G.validMoves;
     h += '</div>';
     $('table').innerHTML = h;
     // teammates are clickable on your turn
@@ -269,6 +271,7 @@
     var el = $('status'); if (!el) return;
     var st = G.st;
     var hb = $('b-hint'); if (hb) hb.disabled = !(st.cur === HUMAN && !st.over && !G.auto);
+    var vb = $('b-valid'); if (vb) vb.disabled = !(st.cur === HUMAN && !st.over && !G.auto);
     if (st.over) { el.innerHTML = 'Game over: <b>' + H.score(st) + '</b> points.'; return; }
     if (st.cur === HUMAN && !G.auto) {
       el.innerHTML = '<b>Your turn.</b> Click one of your cards to play or discard it, or a teammate\'s card to give a clue.';
@@ -401,11 +404,27 @@
     renderTable();
   }
 
+  // Your valid moves this turn, from what you can see and know (coach Hints or Full only).
+  // Same list and order as the review; a required move leaves only itself.
+  function showValid() {
+    if (!myTurn() || S.coach < 1) return;
+    if (G.validMoves) { G.validMoves = null; renderTable(); return; }
+    var list;
+    try { list = H.rankedMoves(H.clone(G.st), H.cloneK(G.K), HUMAN); } catch (e) { console.error(e); return; }
+    G.usedHint = true;
+    var h = '<div class="vm vm-live"><div class="vm-h">Your valid moves, best first</div>' +
+      (list.must ? '<div class="vm-must">' + esc(list.must) + '</div>' : '') + '<ol>';
+    list.forEach(function (o) { h += '<li>' + esc(o.label) + '<div class="vm-why">' + esc(o.why || '') + '</div></li>'; });
+    G.validMoves = h + '</ol></div>';
+    renderTable();
+  }
+
   function onTableClick(ev) {
     var t = ev.target;
     var emp = t.closest('[data-emp]');
     if (emp) { var s = +emp.dataset.emp; G.empathy[s] = !G.empathy[s]; renderTable(); return; }
     if (t.closest('#b-hint')) { showHint(); return; }
+    if (t.closest('#b-valid')) { showValid(); return; }
     var sw = t.closest('.slotw');
     if (!sw || !myTurn()) return;
     var o = +sw.dataset.o, seat = +sw.dataset.seat;
@@ -446,6 +465,7 @@
     if (k === 'escape') { closePop(); G.sel = null; keyState.mate = -1; renderTable(); return; }
     if (!myTurn()) return;
     if (k === 'h') { showHint(); return; }
+    if (k === 'v') { showValid(); return; }
     if (k === 'enter' && G.pendingClue && $('pop').style.display !== 'none') { doMove({ type: 'clue', target: G.pendingClue.target, clue: G.pendingClue.clue }); return; }
     var hand = G.st.hands[HUMAN];
     if (/^[1-5]$/.test(k) && keyState.mate < 0 && +k <= hand.length) { ownCardPop(hand[+k - 1]); return; }
@@ -569,7 +589,8 @@
     var played = -1;
     list.forEach(function (o, i) { if (played < 0 && H.sameMove(o.move, t.act)) played = i; });
     var h = '<div class="vm"><div class="vm-h">Valid moves for ' + esc(who === 'your' ? 'you' : H.NAMES[t.seat]) + ', in the engine\'s order' +
-      (played < 0 ? ' <span class="vm-off">(the move made is not on this list)</span>' : '') + '</div><ol>';
+      (played < 0 ? ' <span class="vm-off">(the move made is not on this list)</span>' : '') + '</div>' +
+      (list.must ? '<div class="vm-must">' + esc(list.must) + '</div>' : '') + '<ol>';
     list.forEach(function (o, i) {
       h += '<li class="' + (o.pick ? 'vm-pick' : '') + (i === played ? ' vm-played' : '') + '">' + esc(o.label) +
         (o.pick ? ' <span class="ctag">engine pick</span>' : '') + (i === played ? ' <span class="ctag save">played</span>' : '') +
@@ -655,10 +676,11 @@
       '<li><b>Coach</b>: Off is a plain table. Hints writes the convention notes on every card and names each clue, but only says when a clue involves your hand. Full explains every clue with the guide\'s three questions.</li>' +
       '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
       '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
+      '<li><b>Show valid moves</b> (coach Hints or Full) lists every move the conventions allow this turn, best first, from what you can see and know. If a move is required, such as blind-playing a Finesse, it is the only one listed. It counts as a hint.</li>' +
       '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
-      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
+      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>V</kbd><span>show your valid moves (coach Hints or Full)</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
     openModal(h, true);
   }
 

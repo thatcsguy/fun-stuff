@@ -415,8 +415,20 @@
     if (pm.type === 'clue') add({ type: 'clue', target: pm.target, clue: pm.clue }, 'Clue ' + (pick.ev ? describe(st, pick.ev) : H.clueStr(pm.clue) + ' to ' + H.nm(pm.target)), pick.text);
     else add({ type: pm.type, order: pm.order }, (pm.type === 'play' ? 'Play' : 'Discard') + ' slot ' + slotOf(pm.order) + ' (' + belief(pm.order) + ')', pick.text);
     out[0].pick = true;
+    // A required move rules the others out (the review would grade them as slips):
+    // a Finesse or Prompt must be played, and a chop that needs saving now must be dealt with.
+    var rule = pick.rule, mustSeat = -1;
+    if (rule === 'finesse') out.must = 'A finessed card must be blind-played right away, so nothing else is valid this turn.';
+    else if (rule === 'prompt') out.must = 'A prompted card must be played, so nothing else is valid this turn.';
+    else if (rule === 'save' || rule === 'chopplay' || rule === 'savebad') {
+      mustSeat = pm.target;
+      out.must = H.Poss(mustSeat) + ' chop must be dealt with now, so only clues to ' + H.nm(mustSeat) + ' are valid this turn.';
+    }
     // plays
     var plays = ownPlays(st, K, seat), rest = plays.slice();
+    if (rule === 'finesse') rest = rest.filter(function (o) { return K.notes[o].finessed; });
+    else if (rule === 'prompt') rest = rest.filter(function (o) { return K.notes[o].promise; });
+    else if (mustSeat >= 0) rest = [];
     while (rest.length) {
       var pk = pickPlay(st, K, seat, rest);
       add({ type: 'play', order: pk.order }, 'Play slot ' + slotOf(pk.order) + ' (' + belief(pk.order) + ')',
@@ -425,7 +437,11 @@
     }
     // clues
     var legal = evs.filter(function (e) { return e.legal; });
+    if (rule === 'finesse' || rule === 'prompt') legal = [];
+    else if (mustSeat >= 0) legal = legal.filter(function (e) { return e.move.target === mustSeat; });
     var deckEmpty = st.finalTurns >= 0;
+    // Early Game: no discarding while a legal clue is still available
+    var noDiscard = !!out.must || (st.earlyGame && legal.some(function (e) { return e.kind !== 'fix'; }));
     function group(kind, sorter, why) {
       var g = legal.filter(function (e) { return e.kind === kind; });
       if (sorter) g.sort(sorter);
@@ -438,7 +454,7 @@
     group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
     group('stall', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)); }, '5 Stall' + (st.earlyGame ? '.' : ' (only when forced to clue).'));
     // discards
-    if (st.clues < 8) {
+    if (st.clues < 8 && !noDiscard) {
       h.forEach(function (o) { if (H.knownTrash(st, K, seat, o)) add({ type: 'discard', order: o }, 'Discard slot ' + slotOf(o) + ' (known trash)', 'Known trash.'); });
       var chop = H.chopOf(st, K, seat);
       if (chop >= 0) add({ type: 'discard', order: chop }, 'Discard slot ' + slotOf(chop) + ' (chop)', 'Discard the chop.');
