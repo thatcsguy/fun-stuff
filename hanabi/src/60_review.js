@@ -37,7 +37,7 @@
     if (mv.type === 'discard') {
       var chop = H.chopOf(st, K, seat);
       if (!H.knownTrash(st, K, seat, mv.order) && mv.order !== chop)
-        add(chop < 0 ? 'Discarded a clued card: with no chop you are not allowed to discard.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
+        add(chop < 0 ? 'Discarded a clued card with no chop. The guide does not cover this at these levels; by this game\'s house rule a player with no chop clues instead of discarding.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
       if (st.earlyGame && st.clues > 0 && mv.order !== undefined && !(H.on(st, 'sarcastic') && K.notes[mv.order].clued) && H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'fix'; }))
         add(H.on(st, 'fiveStall') && !H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'stall'; }) ?
           'Early-game discard: a 5 Stall was available, and in the Early Game you stall rather than discard.' :

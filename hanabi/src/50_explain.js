@@ -94,7 +94,7 @@
     // Full: the guide's three questions
     var L = out.lines;
     var nNew = info.fresh.length;
-    L.push('1. Focus: slot ' + info.focusSlot + (info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
+    L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
     L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
@@ -143,7 +143,8 @@
     }
     pendingText(st, info).forEach(function (t) { L.push(t); });
     if (info.selfFinesse) L.push(H.Nm(R) + ' sees no other way to explain it, so ' + (R === H.humanSeat ? 'you blind-play your' : 'blind-plays their') + ' Finesse Position (Self-Finesse).');
-    if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
+    if (info.onesCount > 1 && !info.fix) L.push('All of the touched 1s are promised to be playable (Good Touch), in the order above.');
+    else if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
     return out;
   }
 

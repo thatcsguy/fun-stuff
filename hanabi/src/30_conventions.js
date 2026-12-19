@@ -326,7 +326,9 @@
     if (ones && ones.length && ex.fresh.indexOf(ones[0]) >= 0 && ones[0] !== fo.order) {
       fo = { order: ones[0], chop: ones[0] === chopBefore, tempo: false };
       info.focus = fo.order; info.chop = fo.chop; info.focusSlot = st.hands[R].indexOf(fo.order) + 1; info.trueId = st.cards[fo.order].id;
+      info.onesFocus = true; // explanations: the focus is the 1 that plays first, not the leftmost new card
     }
+    if (ones) info.onesCount = ones.length;
     // level 3: a Fix Clue fixes a Good Touch violation and means nothing else
     var fixed = L3 ? fixesOf(st, K, R, ex, fo, pre, ones) : [];
     if (fixed.length) return fixClue(st, K, act, info, ex, fixed, ones);
