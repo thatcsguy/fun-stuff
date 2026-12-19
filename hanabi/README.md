@@ -24,8 +24,11 @@ Tests (run from `hanabi/`):
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
   built convention has a scenario. Positions can set `draws` (the next cards drawn), and checks
-  include notes, known trash, 1s play order and Sarcastic Discard marks.
-- `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards).
+  include notes, known trash, 1s play order, Sarcastic Discard marks and Chop Moved cards
+  (`chopMoved` / `notChopMoved`; card tokens `tok^` = Chop Moved, `tok+` = drawn during the game).
+- Level 4 adds the Chop Moved state (`note.cm`): chop and Finesse Position skip those cards.
+  Level 5 adds hidden, layered and queued finesses and the Urgency re-read (`H.revealLines` explains them in the log).
+- `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards) and counts convention use.
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.
 

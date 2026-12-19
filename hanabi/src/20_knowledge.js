@@ -59,15 +59,16 @@
   function touched(n) { return n.clued || n.finessed; }
 
   // Chop: rightmost card with no clue (finessed cards count as clued). -1 if none.
+  // Level 4: a Chop Moved card (n.cm) has an "invisible" clue, so it is skipped.
   function chopOf(st, K, seat) {
     var h = st.hands[seat];
-    for (var i = h.length - 1; i >= 0; i--) if (!touched(K.notes[h[i]])) return h[i];
+    for (var i = h.length - 1; i >= 0; i--) if (!touched(K.notes[h[i]]) && !K.notes[h[i]].cm) return h[i];
     return -1;
   }
-  // Finesse position: leftmost unclued card.
+  // Finesse position: leftmost unclued card (Chop Moved cards are skipped too).
   function finessePos(st, K, seat) {
     var h = st.hands[seat];
-    for (var i = 0; i < h.length; i++) if (!touched(K.notes[h[i]])) return h[i];
+    for (var i = 0; i < h.length; i++) if (!touched(K.notes[h[i]]) && !K.notes[h[i]].cm) return h[i];
     return -1;
   }
 

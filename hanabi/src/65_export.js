@@ -36,6 +36,7 @@
         s += n.trash ? '{trash}' : '{' + (H.popcount(m) > 10 ? 'any' : H.compactIds(bits(m))) + '}';
         if (n.promise) s += 'P(' + H.compactIds(bits(n.promise)) + ')';
       }
+      if (n.cm) s += '(cm)';
       if (o === chop) s += '^';
       return s;
     }
@@ -89,7 +90,7 @@
       L.push('');
       L.push('HOW TO READ THIS');
       L.push('- Hands are listed slot 1 (newest, left) to slot 4 (oldest, right). Each card is its true identity, e.g. r3 = red 3.');
-      L.push('- * = has a clue on it; letters or digits right after * are what the clues told the holder (b = blue, 3 = a 3). ! = marked as finessed (to be blind-played). ^ = the chop.');
+      L.push('- * = has a clue on it; letters or digits right after * are what the clues told the holder (b = blue, 3 = a 3). ! = marked as finessed (to be blind-played). (cm) = Chop Moved (level 4: treated as clued, never discarded). ^ = the chop.');
       L.push('- {..} = the holder\'s convention note: what the card can be by the conventions (r34 = red 3 or red 4; ry2 = red 2 or yellow 2). P(..) = promised playable by a Prompt.');
       L.push('- Hands are shown BEFORE the move of that turn. "engine" is the game\'s convention engine: the AIs play its first choice, and it grades the human against it.');
       L.push('- Valid moves are every move the conventions allow that turn, in the engine\'s order of preference.');
@@ -124,6 +125,8 @@
           if (info.wrongPrompt) L.push('  Wrong Prompt: ' + H.NAMES[info.wrongPrompt.seat] + '\'s Finesse Position card is now marked to blind-play.');
           if (info.strikeReset) L.push('  After the strike, notes from the clue behind it were wiped.');
         }
+        H.revealLines(st, info).forEach(function (x) { L.push('  ' + x); });
+        if (info.chopMove) L.push('  ' + (info.chopMove.type === 'tcm' ? 'Trash' : "5's") + ' Chop Move: slot(s) ' + slots(st, a.target, info.chopMove.orders) + ' Chop Moved.');
         if (info.ignoredFinesse) L.push('  ' + H.NAMES[seat] + ' did not blind-play a finessed card, so that reading is dropped.');
         if (info.ignoredPrompt) L.push('  ' + H.NAMES[seat] + ' did not play a prompted card, so that promise is dropped.');
         var mv = { type: a.type, order: a.order, target: a.target, clue: a.clue };

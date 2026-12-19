@@ -38,7 +38,7 @@
       var chop = H.chopOf(st, K, seat);
       if (!H.knownTrash(st, K, seat, mv.order) && mv.order !== chop)
         add(chop < 0 ? 'Discarded a clued card with no chop. The guide does not cover this at these levels; by this game\'s house rule a player with no chop clues instead of discarding.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
-      if (st.earlyGame && st.clues > 0 && mv.order !== undefined && !(H.on(st, 'sarcastic') && K.notes[mv.order].clued) && H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'fix'; }))
+      if (st.earlyGame && st.clues > 0 && mv.order !== undefined && !(H.on(st, 'sarcastic') && K.notes[mv.order].clued) && H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'fix' && e.kind !== 'chopmove'; }))
         add(H.on(st, 'fiveStall') && !H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'stall'; }) ?
           'Early-game discard: a 5 Stall was available, and in the Early Game you stall rather than discard.' :
           'Early-game discard: a legal Play or Save Clue was still available.', link('early'));
@@ -48,7 +48,7 @@
       if (!ev.legal && !(guide.rule === 'savebad' && ev.sound) && !(guide.rule === 'tempo' && ev.kind === 'tempo' && ev.sound))
         ev.problems.forEach(function (p) { add(p + '.'); });
     }
-    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad') && !same) {
+    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad' || guide.rule === 'chopmove') && !same) {
       var q = guide.move.target;
       var handled = mv.type === 'clue' && mv.target === q && ev && ev.sound;
       if (!handled) add('Skipped a needed save: ' + guide.text.split('.')[0] + '.', link('save'));

@@ -23,7 +23,7 @@ function playGame(seed, opts) {
   opts = opts || {};
   const st = H.newGame({ seed, level: opts.level || 1 });
   const K = H.newKnowledge(st);
-  const res = { seed, problems: [], strikes: [], clues: 0, plays: 0, discards: 0, rules: {} };
+  const res = { seed, problems: [], strikes: [], clues: 0, plays: 0, discards: 0, rules: {}, conv: {} };
   let guard = 0;
   while (!st.over && guard++ < 400) {
     const seat = st.cur;
@@ -43,7 +43,7 @@ function playGame(seed, opts) {
       res.discards++;
       if (res.watch && res.watch.q === seat && res.watch.c === d.move.order && !(opts.human && seat === 0)) res.lostSaves = (res.lostSaves || 0) + 1;
       if (st.earlyGame && d.rule !== 'discardtrash' && d.rule !== 'sarcastic') {
-        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal && e.kind !== 'fix');
+        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal && e.kind !== 'fix' && e.kind !== 'chopmove');
         if (legal) res.problems.push({ turn: st.turn, what: 'early-game discard while a legal clue existed' });
       }
     }
@@ -56,6 +56,20 @@ function playGame(seed, opts) {
       for (let p = 0; p < st.nP; p++) console.log('     ' + H.NAMES[p] + ': ' + handStr(st, K, p));
       console.log('     stacks ' + st.stacks.join('') + ' clues ' + st.clues + ' strikes ' + st.strikes + ' deck ' + st.deck.length);
     }
+    // convention usage (levels 4+)
+    const cv = k => { res.conv[k] = (res.conv[k] || 0) + 1; };
+    if (info.chopMove) cv(info.chopMove.type);
+    if (info.orderChopMove) cv('ocm');
+    if (info.cmUndo) cv('cmUndo');
+    if (info.layered) cv('layer played');
+    if (info.hiddenFinesse) cv('hidden finesse revealed');
+    if (info.urgency) cv('urgency re-read');
+    if (info.cmFocus) cv('cm focus');
+    if (act.type === 'clue' && info.truePath) {
+      if (info.truePath.some(s => s.hidden)) cv('hidden finesse clue');
+      if (info.truePath.some(s => s.layered)) cv('layered finesse clue');
+    }
+    if (act.type === 'play' && pre.note.finessed && st.hands[seat].some(o => K.notes[o].finessed && K.notes[o].finesseTurn < pre.note.finesseTurn)) cv('queued out of order');
     if (act.type === 'clue') res.clues++;
     if (act.type === 'play') {
       res.plays++;
@@ -98,5 +112,8 @@ if (require.main === module) {
   console.log(`level ${LEVEL}  games ${all.length}  avg score ${avg.toFixed(2)}  20+ ${(100 * all.filter(r => r.score >= 20).length / all.length).toFixed(1)}%  25: ${all.filter(r => r.score === 25).length}  strikeouts ${(100 * all.filter(r => r.strikeout).length / all.length).toFixed(1)}%`);
   console.log(`strikes ${all.reduce((a, r) => a + r.strikes.length, 0)} unexplained ${unexplained}  games with problems ${all.filter(r => r.problems.length).length}  time ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   console.log('rules', JSON.stringify(rules));
+  const conv = {};
+  all.forEach(r => { for (const k in r.conv) conv[k] = (conv[k] || 0) + r.conv[k]; });
+  console.log('conventions', JSON.stringify(conv));
 }
 module.exports = { playGame };

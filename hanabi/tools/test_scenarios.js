@@ -74,6 +74,8 @@ function check(st, K, info, ex, fail, spec) {
     if (!n.finessed) fail(`${H.NAMES[f.seat]} slot ${f.slot} not finessed`);
     else if (f.ids && (n.cands & H.explicit(n)) !== maskOf(f.ids)) fail(`finessed note on ${H.NAMES[f.seat]} slot ${f.slot}: {${H.maskStr(n.cands)}}, expected {${f.ids}}`);
   });
+  (ex.chopMoved || []).forEach(f => { if (!K.notes[orderAt(st, f.seat, f.slot)].cm) fail(`${H.NAMES[f.seat]} slot ${f.slot} is not Chop Moved`); });
+  (ex.notChopMoved || []).forEach(f => { if (K.notes[orderAt(st, f.seat, f.slot)].cm) fail(`${H.NAMES[f.seat]} slot ${f.slot} is Chop Moved`); });
   (ex.notFinessed || []).forEach(f => { if (K.notes[orderAt(st, f.seat, f.slot)].finessed) fail(`${H.NAMES[f.seat]} slot ${f.slot} is finessed`); });
   if (ex.knownPlayable) { const o = orderAt(st, ex.knownPlayable.seat, ex.knownPlayable.slot); if (!H.knownPlayable(st, K, ex.knownPlayable.seat, o)) fail('not known playable: {' + H.maskStr(H.belief(st, K, ex.knownPlayable.seat, o)) + '}'); }
   const seat = ex.moveSeat != null ? ex.moveSeat : (spec.seat != null ? spec.seat : 0);

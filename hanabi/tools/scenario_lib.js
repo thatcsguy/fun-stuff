@@ -5,6 +5,7 @@
 //   tok*    clued; '*c' colour only, '*n' number only, default: what the token names
 //   tok{r3,b3}  the holder's note           tok!  finessed
 //   tok-rg      negative information: not red, not green (also -34 for ranks)
+//   tok^        Chop Moved (level 4)          tok+  drawn during the game (not a starting-hand card)
 const H = require('./load.js');
 
 function parseStacks(s) {
@@ -12,7 +13,7 @@ function parseStacks(s) {
   if (s) s.trim().split(/\s+/).forEach(t => { st[H.SUITS.indexOf(t[0])] = +t.slice(1); });
   return st;
 }
-const RE = /^(>?)(x|[rygbp][1-5]?|[1-5])(\*([cn])?)?(\{([^}]*)\})?(-([rygbp1-5]+))?(!)?$/;
+const RE = /^(>?)(x|[rygbp][1-5]?|[1-5])(\*([cn])?)?(\{([^}]*)\})?(-([rygbp1-5]+))?(!)?(\^)?(\+)?$/;
 
 function build(spec) {
   const nP = spec.players.length;
@@ -27,7 +28,7 @@ function build(spec) {
     const m = RE.exec(t);
     if (!m) throw new Error('bad token ' + t);
     const core = m[2];
-    const tok = { raw: t, touch: !!m[1], core, clued: !!m[3], how: m[4] || '', note: m[6], neg: m[8] || '', fin: !!m[9] };
+    const tok = { raw: t, touch: !!m[1], core, clued: !!m[3], how: m[4] || '', note: m[6], neg: m[8] || '', fin: !!m[9], cm: !!m[10], fresh: !!m[11] };
     if (/^[rygbp][1-5]$/.test(core)) tok.id = H.parseId(core);
     else if (/^[rygbp]$/.test(core)) tok.suit = H.SUITS.indexOf(core);
     else if (/^[1-5]$/.test(core)) tok.rank = +core;
@@ -94,6 +95,8 @@ function build(spec) {
     }
     if (t.note) n.cands = t.note.split(',').map(x => 1 << H.parseId(x.trim())).reduce((a, b) => a | b, 0);
     if (t.fin) { n.finessed = true; n.cands = 1 << t.id; }
+    if (t.cm) { n.cm = true; n.cmTurn = 0; }
+    if (t.fresh) { n.start = false; n.born = 0; }
   }));
   return { st, K };
 }
