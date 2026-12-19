@@ -29,4 +29,6 @@ Tests (run from `hanabi/`):
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.
 
+`src/65_export.js` (`H.exportGame`) writes a whole game as text for the "Copy game for Claude" buttons (More menu, end screen, review). In a live game the human's unseen cards are `#n` and named only in the SPOILERS block.
+
 URL flags: `?level=N`, `?seed=N`, `?coach=0|1|2`, `?auto=1` (a bot plays your seat), `?fast=1`.
