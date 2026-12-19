@@ -2981,9 +2981,8 @@ globalThis.H = globalThis.H || {};
     }
     h += movesHTML(t);
     h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
-    var lc = null;
-    var prev = RV.data.turns[RV.data.turns.indexOf(t) - 1];
-    if (prev && prev.act.type === 'clue') lc = { touched: prev.act.touched, fresh: prev.info.fresh, focus: prev.info.focus };
+    // markers for the clue given on THIS turn, shown on the hands before it lands
+    var lc = t.act.type === 'clue' ? { touched: t.act.touched, fresh: t.info.fresh, focus: t.info.focus } : null;
     var hands = '';
     for (var d = 0; d < st.nP; d++) hands += seatHTML(st, K, d, { review: true, lastClue: lc });
     return { info: h, hands: hands };
