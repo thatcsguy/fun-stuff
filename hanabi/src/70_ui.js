@@ -565,7 +565,7 @@
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
-      h += ' <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
+      h += ' – <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
