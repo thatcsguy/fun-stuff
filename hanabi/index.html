@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>Hanabi · practise the beginner's guide</title>
+<title>Hanabi · practise the H-Group conventions</title>
 <style>
 :root {
   --bg: #0b1020; --panel: #131a30; --panel2: #18213d; --line: #26304f; --ink: #eef1fa; --dim: #98a2c3; --faint: #5d6890;
@@ -1127,7 +1127,9 @@ globalThis.H = globalThis.H || {};
     if (ones && ones.length && ex.fresh.indexOf(ones[0]) >= 0 && ones[0] !== fo.order) {
       fo = { order: ones[0], chop: ones[0] === chopBefore, tempo: false };
       info.focus = fo.order; info.chop = fo.chop; info.focusSlot = st.hands[R].indexOf(fo.order) + 1; info.trueId = st.cards[fo.order].id;
+      info.onesFocus = true; // explanations: the focus is the 1 that plays first, not the leftmost new card
     }
+    if (ones) info.onesCount = ones.length;
     // level 3: a Fix Clue fixes a Good Touch violation and means nothing else
     var fixed = L3 ? fixesOf(st, K, R, ex, fo, pre, ones) : [];
     if (fixed.length) return fixClue(st, K, act, info, ex, fixed, ones);
@@ -2197,7 +2199,7 @@ globalThis.H = globalThis.H || {};
     // Full: the guide's three questions
     var L = out.lines;
     var nNew = info.fresh.length;
-    L.push('1. Focus: slot ' + info.focusSlot + (info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
+    L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
     L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
@@ -2246,7 +2248,8 @@ globalThis.H = globalThis.H || {};
     }
     pendingText(st, info).forEach(function (t) { L.push(t); });
     if (info.selfFinesse) L.push(H.Nm(R) + ' sees no other way to explain it, so ' + (R === H.humanSeat ? 'you blind-play your' : 'blind-plays their') + ' Finesse Position (Self-Finesse).');
-    if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
+    if (info.onesCount > 1 && !info.fix) L.push('All of the touched 1s are promised to be playable (Good Touch), in the order above.');
+    else if (info.fresh.length > 1) L.push('The other touched cards are only promised to be useful later (Good Touch).');
     return out;
   }
 
@@ -2335,7 +2338,7 @@ globalThis.H = globalThis.H || {};
     if (mv.type === 'discard') {
       var chop = H.chopOf(st, K, seat);
       if (!H.knownTrash(st, K, seat, mv.order) && mv.order !== chop)
-        add(chop < 0 ? 'Discarded a clued card: with no chop you are not allowed to discard.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
+        add(chop < 0 ? 'Discarded a clued card with no chop. The guide does not cover this at these levels; by this game\'s house rule a player with no chop clues instead of discarding.' : 'Discarded off the chop: players always discard their chop card so the team knows what is at risk.', link('chop'));
       if (st.earlyGame && st.clues > 0 && mv.order !== undefined && !(H.on(st, 'sarcastic') && K.notes[mv.order].clued) && H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'fix'; }))
         add(H.on(st, 'fiveStall') && !H.evalAll(st, K, seat).some(function (e) { return e.legal && e.kind !== 'stall'; }) ?
           'Early-game discard: a 5 Stall was available, and in the Early Game you stall rather than discard.' :
@@ -2881,7 +2884,7 @@ globalThis.H = globalThis.H || {};
       if (k === 'd' && G.st.clues >= 8) return;
       doMove({ type: k === 'p' ? 'play' : 'discard', order: G.sel }); return;
     }
-    if (k === 'b' || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
+    if ((k === 'b' && !(keyState.mate > 0)) || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
     if (keyState.mate > 0) {
       var m = keyState.mate; keyState.mate = -1;
       var clue = /^[1-5]$/.test(k) ? { kind: 'rank', value: +k } : H.SUITS.indexOf(k) >= 0 ? { kind: 'colour', value: H.SUITS.indexOf(k) } : null;

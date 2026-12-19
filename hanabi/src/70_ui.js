@@ -453,7 +453,7 @@
       if (k === 'd' && G.st.clues >= 8) return;
       doMove({ type: k === 'p' ? 'play' : 'discard', order: G.sel }); return;
     }
-    if (k === 'b' || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
+    if ((k === 'b' && !(keyState.mate > 0)) || k === 'c' || k === 'd') { if (G.sel == null || hand.indexOf(G.sel) < 0) { keyState.mate = { b: 1, c: 2, d: 3 }[k]; return; } }
     if (keyState.mate > 0) {
       var m = keyState.mate; keyState.mate = -1;
       var clue = /^[1-5]$/.test(k) ? { kind: 'rank', value: +k } : H.SUITS.indexOf(k) >= 0 ? { kind: 'colour', value: H.SUITS.indexOf(k) } : null;
