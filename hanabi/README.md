@@ -18,6 +18,8 @@ house rules (H1 to H6) in the code and in the game log.
 Tests (run from `hanabi/`):
 
 - Review: every turn lists all valid moves in the engine's order (`H.rankedMoves`), marking its pick and the move made.
+  A required move (Finesse, Prompt, a chop that must be saved now) leaves only itself on the list (`list.must`), so no listed move is ever graded a slip.
+  During play, "Show valid moves" (V, coach Hints or Full) shows the same list for your seat and counts as a hint.
 - `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
