@@ -505,7 +505,7 @@
         stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
     }
     h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
-      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
+      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
     openModal(h, true);
   }
   function stat(k, v) { return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
@@ -525,7 +525,7 @@
       chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
       chip('guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
       (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
-      '<span style="flex:1"></span><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
+      '<span style="flex:1"></span><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
     h += '<div class="rv"><div class="turnlist">';
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
@@ -657,9 +657,28 @@
     openModal(h, true);
   }
 
+  // Copy the whole game as text for pasting to an assistant (65_export.js).
+  function copyGame(btn, meta, opts) {
+    var text;
+    try { text = H.exportGame(meta.seed, meta.start, meta.moves, HUMAN, { level: meta.level || 1, live: opts.live, viewTurn: opts.viewTurn }); }
+    catch (e) { console.error(e); btn.textContent = 'Could not build the export'; return; }
+    window.__hanabiExport = text;
+    function done(ok) { btn.textContent = ok ? 'Copied ✓ (' + Math.round(text.length / 1000) + ' KB) · paste it to Claude' : 'Copy failed'; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
   function showMenu() {
     var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">Menu</h2><button class="btn" data-m="close">Close ✕</button></div>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<button class="btn" data-m="copy" title="Copies the whole game so far as text, to paste to Claude with a question">Copy game for Claude</button>' +
       '<button class="btn" data-m="history">History and past reviews</button>' +
       (G.st.over ? '<button class="btn" data-m="review">Review this game</button>' : '') +
       '<div style="display:flex;gap:6px"><input id="seedin" placeholder="Deal number" inputmode="numeric" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0e1427;color:var(--ink)"><button class="btn" data-m="seed">Play this deal</button></div>' +
@@ -677,6 +696,7 @@
       '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
       '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
       '<li><b>Show valid moves</b> (coach Hints or Full) lists every move the conventions allow this turn, best first, from what you can see and know. If a move is required, such as blind-playing a Finesse, it is the only one listed. It counts as a hint.</li>' +
+      '<li><b>Copy game for Claude</b> (More menu, end screen and review) copies the whole game as text: every turn, hand, note and the engine\'s reasons. Paste it to Claude with your question. In a game still going, your own unseen cards are kept in a marked block at the end.</li>' +
       '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
@@ -703,6 +723,8 @@
     else if (m === 'nextturn') { RV.idx = Math.min(RV.data.turns.length - 1, RV.idx + 1); renderReview(); }
     else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, level: mm.level, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
     else if (m === 'history') showHistory();
+    else if (m === 'copy') copyGame(b, { seed: G.seed, start: G.start, moves: G.moves, level: G.level }, { live: !G.st.over });
+    else if (m === 'copyrv') copyGame(b, RV.meta, { viewTurn: RV.data.turns[RV.idx] ? RV.data.turns[RV.idx].turn : null });
     else if (m === 'help') showHelp();
     else if (m === 'seed') { var v = parseInt(($('seedin').value || '').replace(/\D/g, ''), 10); if (!isNaN(v)) { closeModal(); startGame({ seed: v }); } }
     else if (m === 'hrev' || m === 'hplay') {

@@ -2418,6 +2418,181 @@ globalThis.H = globalThis.H || {};
   H.gradeMove = gradeMove; H.review = review; H.sameMove = sameMove;
 })(globalThis.H);
 // ---------------------------------------------------------------------------
+// 65_export.js: a whole game as plain text, to paste to an assistant with a
+// question. Pure logic: replays the game with H.review and writes every turn
+// with the hands, the convention notes, the engine's reading and reasons.
+// opts: {level, live, viewTurn}. live = the game is still going: the human's
+// own unseen cards are written as #n and only named in a block at the end.
+// ---------------------------------------------------------------------------
+(function (H) {
+  'use strict';
+  var bits = H.bits, idStr = H.idStr;
+
+  function exportGame(seed, start, moves, humanSeat, opts) {
+    opts = opts || {};
+    var level = opts.level || 1, live = !!opts.live;
+    var secret = {}; // orders the human still holds and has not seen (live only)
+    var keep = H.humanSeat;
+    H.humanSeat = -1; // plain names everywhere, never "you"
+    try { return build(); } finally { H.humanSeat = keep; }
+
+    function nm(s) { return H.NAMES[s] + (s === humanSeat ? ' (human)' : ''); }
+    function hide(st, o) { return live && secret[o]; }
+
+    function cardStr(st, K, seat, o, chop) {
+      var n = K.notes[o], c = st.cards[o];
+      var s = hide(st, o) ? '#' + o : idStr(c.id);
+      if (n.clued) {
+        s += '*';
+        var ex = '';
+        if (H.popcount(n.ps) === 1) ex += H.SUITS[bits(n.ps)[0]];
+        if (H.popcount(n.pr) === 1) ex += (bits(n.pr)[0] + 1);
+        s += ex;
+      }
+      if (n.finessed) s += '!';
+      if (H.touched(n)) {
+        var m = n.cands & H.explicit(n);
+        s += n.trash ? '{trash}' : '{' + (H.popcount(m) > 10 ? 'any' : H.compactIds(bits(m))) + '}';
+        if (n.promise) s += 'P(' + H.compactIds(bits(n.promise)) + ')';
+      }
+      if (o === chop) s += '^';
+      return s;
+    }
+    function handLine(st, K, seat) {
+      var chop = H.chopOf(st, K, seat);
+      return '  ' + (nm(seat) + ':').padEnd(16) + st.hands[seat].map(function (o) { return cardStr(st, K, seat, o, chop); }).join('  ');
+    }
+    function stateLine(st) {
+      return 'clues ' + st.clues + ', strikes ' + st.strikes + ', deck ' + st.deck.length + ', score ' + H.score(st) +
+        ' | stacks ' + H.SUITS.map(function (s, i) { return s + st.stacks[i]; }).join(' ') +
+        ' | discards ' + (st.discard.length ? st.discard.map(function (o) { return idStr(st.cards[o].id); }).sort().join(' ') : 'none') +
+        ' | ' + (st.earlyGame ? 'Early Game' : 'Mid-Game') + (st.finalTurns >= 0 ? ' | deck empty, ' + st.finalTurns + ' turns left' : '');
+    }
+    function slotOf(st, seat, o) { return st.hands[seat].indexOf(o) + 1; }
+    function slots(st, seat, arr) { return arr.map(function (o) { return slotOf(st, seat, o); }).join(','); }
+    function stepStr(st, s) {
+      return (s.type === 'finesse' ? (s.self ? 'self-finesse' : s.rev ? 'reverse finesse' : 'finesse') : s.type === 'prompt' ? 'prompt' : 'already clued') +
+        ' ' + (live && secret[s.order] ? '#' + s.order : idStr(s.id)) + ' from ' + H.NAMES[s.seat] + ' slot ' + slotOf(st, s.seat, s.order);
+    }
+    // labels and reasons that would name a card the human has not seen
+    function safeMove(st, o, seat) {
+      var hidden = live && o.move.type === 'clue' && o.move.target === humanSeat;
+      return hidden ? 'Clue ' + H.clueStr(o.move.clue) + ' to ' + H.NAMES[humanSeat] : o.label;
+    }
+    function movesBlock(st, K, seat, full, playedMove) {
+      var list, out = [];
+      try { list = H.rankedMoves(H.clone(st), H.cloneK(K), seat); } catch (e) { return out; }
+      if (list.must) out.push('    required: ' + list.must);
+      list.forEach(function (o, i) {
+        var hidden = live && o.move.type === 'clue' && o.move.target === humanSeat;
+        out.push('    ' + (i + 1) + '. ' + safeMove(st, o, seat) + (playedMove && H.sameMove(o.move, playedMove) ? '  <- played' : '') +
+          (full && o.why && !hidden ? '  [' + o.why + ']' : ''));
+      });
+      if (playedMove && !list.some(function (o) { return H.sameMove(o.move, playedMove); })) out.push('    (the move made is not on this list)');
+      return out;
+    }
+
+    function build() {
+      var rv = H.review(seed, start, moves, humanSeat, 4, { level: level });
+      var fin = rv.final.st, finK = rv.final.K, sum = rv.summary;
+      if (live && !fin.over) fin.hands[humanSeat].forEach(function (o) { secret[o] = true; });
+      var L = [];
+      L.push('HANABI GAME EXPORT (fun-stuff/hanabi, H-Group conventions)');
+      L.push('Table level ' + level + ' (' + H.LEVELS.NAMES[level] + '): every player uses the H-Group conventions of levels 1 to ' + level + ' and nothing above. Guide: https://hanabi.github.io/learning-path');
+      L.push('Deal #' + seed + ', first player ' + H.NAMES[start] + '. 4 players, 4 cards each, 5 suits (r y g b p), no variant.');
+      L.push('Seats in turn order: ' + [0, 1, 2, 3].map(nm).join(', ') + '. ' + H.NAMES[humanSeat] + ' is the human; the others are the game\'s AI teammates.');
+      L.push(fin.over ? 'Game over: score ' + sum.score + '/25, ' + (fin.endReason === 'strikes' ? 'three strikes' : fin.endReason === 'perfect' ? 'perfect game' : 'deck ran out') + ', ' + fin.strikes + ' strike(s).' :
+        'Game in progress after ' + rv.turns.length + ' turns: score ' + H.score(fin) + ', ' + H.NAMES[fin.cur] + ' to move.');
+      if (opts.viewTurn != null) L.push('The human was looking at turn ' + (opts.viewTurn + 1) + ' in the review when copying this.');
+      if (live && !fin.over) L.push('LIVE GAME: the human cannot see their own cards. Cards still in their hand are written #n and named only in the SPOILERS block at the end. Do not tell the human what those cards are, or anything from that block, unless they ask.');
+      L.push('');
+      L.push('HOW TO READ THIS');
+      L.push('- Hands are listed slot 1 (newest, left) to slot 4 (oldest, right). Each card is its true identity, e.g. r3 = red 3.');
+      L.push('- * = has a clue on it; letters or digits right after * are what the clues told the holder (b = blue, 3 = a 3). ! = marked as finessed (to be blind-played). ^ = the chop.');
+      L.push('- {..} = the holder\'s convention note: what the card can be by the conventions (r34 = red 3 or red 4; ry2 = red 2 or yellow 2). P(..) = promised playable by a Prompt.');
+      L.push('- Hands are shown BEFORE the move of that turn. "engine" is the game\'s convention engine: the AIs play its first choice, and it grades the human against it.');
+      L.push('- Valid moves are every move the conventions allow that turn, in the engine\'s order of preference.');
+      L.push('');
+      L.push('TURNS');
+      rv.turns.forEach(function (t) {
+        var st = t.before.st, K = t.before.K, a = t.act, info = t.info, seat = t.seat;
+        L.push('');
+        L.push('Turn ' + (t.turn + 1) + ': ' + nm(seat) + ' | ' + stateLine(st));
+        for (var p = 0; p < st.nP; p++) L.push(handLine(st, K, p));
+        if (a.type === 'clue') {
+          var R = a.target, hideT = live && secret[info.focus];
+          L.push('  MOVE: ' + H.NAMES[seat] + ' clued ' + H.clueStr(a.clue) + ' to ' + H.NAMES[R] + '. Touched slot(s) ' + slots(st, R, a.touched) +
+            (info.fresh.length ? ', new: ' + slots(st, R, info.fresh) : ', no new cards') + '. Focus: slot ' + info.focusSlot +
+            (info.chop ? ' (chop)' : '') + (info.onesFocus ? ' (the 1 that plays first)' : '') + '.');
+          var read = '  Receiver reads it as: ' + (info.fix ? 'Fix Clue' : info.stall ? '5 Stall' : H.kindLabel(info.kind)) + (info.tempo ? ' (Tempo Clue, no new card)' : '') +
+            '; note on the focus: ' + (info.legalReading ? H.compactIds(bits(info.cands)) : 'no convention reading fits') + '.';
+          if (info.selfFinesse) read += ' Self-Finesse: nothing else explains it.';
+          L.push(read);
+          if (info.fix && info.fixed) L.push('  Fixed (now known trash): slot(s) ' + slots(st, R, info.fixed) + '.');
+          if (!hideT) L.push('  What it really is: ' + H.trueName(info, st) + ' on ' + idStr(info.trueId) +
+            (info.truePath && info.truePath.length ? ', connecting through: ' + info.truePath.map(function (s) { return stepStr(st, s); }).join('; ') : '') + '.');
+          (info.reactions || []).forEach(function (r) {
+            L.push('  ' + H.NAMES[r.seat] + ' is ' + (r.type === 'finesse' ? 'finessed' : 'prompted') + ': slot ' + slotOf(st, r.seat, r.order) + ' as ' + H.compactIds(bits(r.ids)) + (r.self ? ' (own hand)' : '') + '.');
+          });
+          H.pendingText(st, info).forEach(function (x) { L.push('  ' + x); });
+        } else {
+          L.push('  MOVE: ' + H.NAMES[seat] + (a.type === 'play' ? (a.success ? ' played ' : ' MISPLAYED (strike) ') : ' discarded ') + idStr(a.id) + ' from slot ' + (a.slot + 1) +
+            (a.gainedClue ? ' (+1 clue)' : '') + (a.drawn != null ? ', drew ' + (live && secret[a.drawn] ? '#' + a.drawn : idStr(st.cards[a.drawn].id)) : ', no card to draw') + '.');
+          if (info.contradiction) L.push('  The card was not what its note said: that hand\'s notes reset to the clues alone.');
+          if (info.sarcastic != null) L.push('  Sarcastic Discard of ' + idStr(info.sarcastic) + (info.sarcasticTo != null ? ', passing it to ' + H.NAMES[info.sarcasticTo] : '') + '.');
+          if (info.wrongPrompt) L.push('  Wrong Prompt: ' + H.NAMES[info.wrongPrompt.seat] + '\'s Finesse Position card is now marked to blind-play.');
+          if (info.strikeReset) L.push('  After the strike, notes from the clue behind it were wiped.');
+        }
+        if (info.ignoredFinesse) L.push('  ' + H.NAMES[seat] + ' did not blind-play a finessed card, so that reading is dropped.');
+        if (info.ignoredPrompt) L.push('  ' + H.NAMES[seat] + ' did not play a prompted card, so that promise is dropped.');
+        var mv = { type: a.type, order: a.order, target: a.target, clue: a.clue };
+        if (seat === humanSeat) {
+          L.push('  Engine grade: ' + (t.grade === 'match' ? 'same as the engine\'s choice' : t.grade === 'ok' ? 'a different valid move' : 'CONVENTION SLIP') + (t.hint ? ' (hint used)' : '') + '.');
+          (t.problems || []).forEach(function (pb) { L.push('    slip: ' + pb.text); });
+          if (t.grade !== 'match' && t.guide) L.push('  Engine would have: ' + (t.guide.move.type === 'clue' ? 'clued ' + H.clueStr(t.guide.move.clue) + ' to ' + H.NAMES[t.guide.move.target] :
+            t.guide.move.type + 'ed slot ' + slotOf(st, seat, t.guide.move.order)) + '. ' + t.guide.text);
+          L.push('  Valid moves for ' + H.NAMES[seat] + ':');
+          movesBlock(st, K, seat, true, mv).forEach(function (x) { L.push(x); });
+        } else {
+          var hiddenWhy = live && a.type === 'clue' && a.target === humanSeat && secret[info.focus];
+          if (t.decision) L.push('  Engine reason (' + t.decision.rule + '): ' + (hiddenWhy ? '(names a card the human has not seen; omitted)' : t.decision.text) + (t.decision.house ? ' [house rule, not from the guide]' : ''));
+          L.push('  Valid moves for ' + H.NAMES[seat] + ':');
+          movesBlock(st, K, seat, false, mv).forEach(function (x) { L.push(x); });
+        }
+      });
+      L.push('');
+      L.push(fin.over ? 'FINAL POSITION' : 'CURRENT POSITION (' + H.NAMES[fin.cur] + ' to move)');
+      L.push(stateLine(fin));
+      for (var p = 0; p < fin.nP; p++) L.push(handLine(fin, finK, p));
+      if (fin.over) {
+        L.push('');
+        L.push('SUMMARY: score ' + sum.score + '/25. Human turns ' + sum.humanTurns + ': ' + sum.matches + ' same as the engine, ' + sum.ok + ' other valid, ' + sum.violations.length + ' slip(s), ' + sum.hints + ' hint(s).');
+        sum.strikes.forEach(function (s) { L.push('Strike on turn ' + (s.turn + 1) + ': ' + H.NAMES[s.seat] + ' misplayed ' + idStr(s.id) + ' (' + s.cause + ').'); });
+      } else if (live) {
+        L.push('');
+        L.push('SPOILERS (the human has not seen any of this; do not reveal it unless asked)');
+        L.push('Human\'s hand, slot 1 to 4: ' + fin.hands[humanSeat].map(function (o) { return '#' + o + ' = ' + idStr(fin.cards[o].id); }).join(', '));
+        L.push('Deck, next card first: ' + fin.deck.slice().reverse().map(function (o) { return idStr(fin.cards[o].id); }).join(' '));
+        if (fin.cur === humanSeat) {
+          var d = H.chooseMove(fin, finK, humanSeat);
+          L.push('Engine\'s choice for the human now: ' + (d.move.type === 'clue' ? 'clue ' + H.clueStr(d.move.clue) + ' to ' + H.NAMES[d.move.target] : d.move.type + ' slot ' + slotOf(fin, humanSeat, d.move.order)) + '. ' + d.text);
+          L.push('Valid moves for the human now:');
+          live = false;
+          movesBlock(fin, finK, humanSeat, true, null).forEach(function (x) { L.push(x); });
+          live = true;
+        }
+      }
+      L.push('');
+      L.push('To replay exactly: seed ' + seed + ', start ' + start + ', level ' + level + ', moves ' + JSON.stringify(moves.map(function (m) {
+        return m.type === 'clue' ? 'c' + m.target + (m.clue.kind === 'rank' ? m.clue.value : H.SUITS[m.clue.value]) : (m.type === 'play' ? 'p' : 'd') + m.order;
+      }).join(' ')));
+      return L.join('\n');
+    }
+  }
+
+  H.exportGame = exportGame;
+})(globalThis.H);
+// ---------------------------------------------------------------------------
 // 80_storage.js: settings, the game in progress, and history (localStorage hanabi_v1).
 // ---------------------------------------------------------------------------
 (function (H) {
@@ -2954,7 +3129,7 @@ globalThis.H = globalThis.H || {};
         stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
     }
     h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
-      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
+      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
     openModal(h, true);
   }
   function stat(k, v) { return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
@@ -2974,7 +3149,7 @@ globalThis.H = globalThis.H || {};
       chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
       chip('guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
       (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
-      '<span style="flex:1"></span><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
+      '<span style="flex:1"></span><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
     h += '<div class="rv"><div class="turnlist">';
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
@@ -3106,9 +3281,28 @@ globalThis.H = globalThis.H || {};
     openModal(h, true);
   }
 
+  // Copy the whole game as text for pasting to an assistant (65_export.js).
+  function copyGame(btn, meta, opts) {
+    var text;
+    try { text = H.exportGame(meta.seed, meta.start, meta.moves, HUMAN, { level: meta.level || 1, live: opts.live, viewTurn: opts.viewTurn }); }
+    catch (e) { console.error(e); btn.textContent = 'Could not build the export'; return; }
+    window.__hanabiExport = text;
+    function done(ok) { btn.textContent = ok ? 'Copied ✓ (' + Math.round(text.length / 1000) + ' KB) · paste it to Claude' : 'Copy failed'; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
   function showMenu() {
     var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">Menu</h2><button class="btn" data-m="close">Close ✕</button></div>' +
       '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<button class="btn" data-m="copy" title="Copies the whole game so far as text, to paste to Claude with a question">Copy game for Claude</button>' +
       '<button class="btn" data-m="history">History and past reviews</button>' +
       (G.st.over ? '<button class="btn" data-m="review">Review this game</button>' : '') +
       '<div style="display:flex;gap:6px"><input id="seedin" placeholder="Deal number" inputmode="numeric" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0e1427;color:var(--ink)"><button class="btn" data-m="seed">Play this deal</button></div>' +
@@ -3126,6 +3320,7 @@ globalThis.H = globalThis.H || {};
       '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
       '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
       '<li><b>Show valid moves</b> (coach Hints or Full) lists every move the conventions allow this turn, best first, from what you can see and know. If a move is required, such as blind-playing a Finesse, it is the only one listed. It counts as a hint.</li>' +
+      '<li><b>Copy game for Claude</b> (More menu, end screen and review) copies the whole game as text: every turn, hand, note and the engine\'s reasons. Paste it to Claude with your question. In a game still going, your own unseen cards are kept in a marked block at the end.</li>' +
       '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
@@ -3152,6 +3347,8 @@ globalThis.H = globalThis.H || {};
     else if (m === 'nextturn') { RV.idx = Math.min(RV.data.turns.length - 1, RV.idx + 1); renderReview(); }
     else if (m === 'from') { var mm = RV.meta; closeModal(); startGame({ seed: mm.seed, start: mm.start, level: mm.level, moves: mm.moves.slice(0, RV.data.turns[RV.idx].turn) }); }
     else if (m === 'history') showHistory();
+    else if (m === 'copy') copyGame(b, { seed: G.seed, start: G.start, moves: G.moves, level: G.level }, { live: !G.st.over });
+    else if (m === 'copyrv') copyGame(b, RV.meta, { viewTurn: RV.data.turns[RV.idx] ? RV.data.turns[RV.idx].turn : null });
     else if (m === 'help') showHelp();
     else if (m === 'seed') { var v = parseInt(($('seedin').value || '').replace(/\D/g, ''), 10); if (!isNaN(v)) { closeModal(); startGame({ seed: v }); } }
     else if (m === 'hrev' || m === 'hplay') {
