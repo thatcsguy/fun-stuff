@@ -12,7 +12,7 @@
   'use strict';
   var SITE = 'https://hanabi.github.io/';
   var B = SITE + 'beginner/';
-  var MAX_LEVEL = 3; // highest level that is built and selectable
+  var MAX_LEVEL = 5; // highest level that is built and selectable
 
   var LEVEL_NAMES = ['', 'Beginner', 'Basic Moves', 'Basic Strategy', 'Chop Moves', 'Intermediate Finesses',
     'Tempo Clues', 'Last Resorts', 'End-Game', 'Stalling', 'Special Discards'];
@@ -68,9 +68,38 @@
       blurb: 'Spending one clue to stop one misplay is worth it.' },
     { id: 'efficiency', level: 3, kind: 'strategy', name: 'Efficiency', link: L(3, 'efficiency'),
       blurb: 'Prefer clues that get more cards: every new useful card touched counts.' },
-    // ---- levels 4 to 10: listed for the picker, not built yet
-    { id: 'chopMoves', level: 4, kind: 'conv', name: 'Chop Moves', link: L(4) },
-    { id: 'interFinesse', level: 5, kind: 'conv', name: 'Hidden and Layered Finesses', link: L(5) },
+    // ---- level 4: Chop Moves
+    { id: 'chopMove', level: 4, kind: 'conv', name: 'Chop Moves', link: L(4, 'chop-moves'),
+      blurb: 'A Chop Moved card counts as invisibly clued: it is never discarded, and the chop moves to the next unclued card.' },
+    { id: 'trashChopMove', level: 4, kind: 'conv', name: 'Trash Chop Move', link: L(4, 'the-trash-chop-move-tcm'),
+      blurb: 'A clue that touches only known trash Chop Moves every unclued card to the right of the rightmost trash.' },
+    { id: 'fiveChopMove', level: 4, kind: 'conv', name: "5's Chop Move", link: L(4, 'the-5s-chop-move-5cm'),
+      blurb: 'Outside a 5 Stall, a number 5 clue to a 5 one away from chop Chop Moves the chop.' },
+    { id: 'orderChopMove', level: 4, kind: 'conv', name: 'Order Chop Move', link: L(4, 'the-order-chop-move-ocm'),
+      blurb: 'Playing 1s out of order: skipping one 1 Chop Moves the next player, two the player after, and so on.' },
+    { id: 'cmNewClues', level: 4, kind: 'conv', name: 'Chop Moves and New Clues', link: L(4, 'chop-moves--new-clues'),
+      blurb: 'A Chop Moved card counts as an old card for focus, unless it is the only new card a clue touches.' },
+    { id: 'cmPrompts', level: 4, kind: 'conv', name: 'Chop Moves and Prompts', link: L(4, 'chop-moves--prompts'),
+      blurb: 'Chop Moved cards are never prompted and are skipped when finding the Finesse Position.' },
+    { id: 'cmUndo', level: 4, kind: 'conv', name: 'Critical Discard after a Chop Move', link: L(4, 'critical-discards-after-a-chop-move-mistake'),
+      blurb: 'Discarding a critical card right after a Chop Move undoes that Chop Move.' },
+    // ---- level 5: Intermediate Finesses
+    { id: 'hiddenFinesse', level: 5, kind: 'conv', name: 'Hidden Finesse', link: L(5, 'the-hidden-finesse'),
+      blurb: 'A prompted card that plays as a different card means the real card is on that Finesse Position.' },
+    { id: 'layeredFinesse', level: 5, kind: 'conv', name: 'Layered Finesse', link: L(5, 'the-layered-finesse'),
+      blurb: 'A finessed player who blind-plays a different playable card keeps blind-playing until the promised card comes.' },
+    { id: 'clandestineFinesse', level: 5, kind: 'conv', name: 'Clandestine Finesse', link: L(5, 'the-clandestine-finesse'),
+      blurb: 'A layer can match the clue: the receiver waits to see if the blind-player keeps going.' },
+    { id: 'queuedFinesse', level: 5, kind: 'conv', name: 'Queued Finesse', link: L(5, 'the-queued-finesse'),
+      blurb: 'A player finessed twice blind-plays into the finesses in the order they were given.' },
+    { id: 'ambiguousFinesse', level: 5, kind: 'conv', name: 'Ambiguous Finesse', link: L(5, 'the-ambiguous-finesse'),
+      blurb: 'If the player expected to blind-play does not, the next player with the card blind-plays it.' },
+    { id: 'urgency', level: 5, kind: 'conv', name: 'Urgency Principle', link: L(5, 'urgency-principle-playing-into-finesses-as-soon-as-possible'),
+      blurb: 'Blind-play into a finesse as soon as possible: a player who does not was never finessed.' },
+    { id: 'schrodinger', level: 5, kind: 'strategy', name: "Schrodinger's Cat Principle", link: L(5, 'schrödingers-cat-principle'),
+      blurb: 'A card with several possible readings is treated as all of them until it plays.' },
+    { id: 'layeredDupe', level: 5, kind: 'strategy', name: 'Layered Finesse Dupe Clue', link: L(5, 'the-layered-finesse-dupe-clue'),
+      blurb: 'Not built: the bots never give it, and a duplicated card is just played.' },
     { id: 'tempoClue', level: 6, kind: 'conv', name: 'Tempo Clues', link: L(6) },
     { id: 'screamDiscard', level: 7, kind: 'conv', name: 'Scream, Shout and Generation Discards', link: L(7) },
     { id: 'endGame', level: 8, kind: 'conv', name: 'End-Game moves', link: L(8) },

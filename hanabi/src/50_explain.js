@@ -26,6 +26,10 @@
   function pathName(p, st) {
     var fin = p.filter(function (s) { return s.type === 'finesse'; });
     var pro = p.filter(function (s) { return s.type === 'prompt'; });
+    if (st && H.on(st, 'hiddenFinesse')) {
+      if (fin.some(function (s) { return s.hidden; })) return 'Hidden Finesse';
+      if (fin.some(function (s) { return s.layered; })) return 'Layered Finesse';
+    }
     if (st && H.on(st, 'reverseFinesse')) {
       if (fin.some(function (s) { return s.self; })) return 'Self-Finesse';
       if (fin.some(function (s) { return s.rev; })) return 'Reverse Finesse';
@@ -42,6 +46,7 @@
   // The name of a clue as the viewer can tell it.
   function trueName(info, st) {
     if (info.fix) return 'Fix Clue';
+    if (info.chopMove) return info.chopMove.type === 'tcm' ? 'Trash Chop Move' : "5's Chop Move";
     if (info.tempo && info.trueKind === 'play') return 'Tempo Clue';
     if (info.stall && info.trueKind === 'save') return '5 Stall';
     if (info.trueKind === 'save') {
@@ -54,11 +59,13 @@
     return 'Unconventional clue';
   }
   function kindLabel(kind) {
-    return kind === 'fix' ? 'Fix Clue' : kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
+    return kind === 'chopmove' ? 'Chop Move' : kind === 'fix' ? 'Fix Clue' : kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
   }
 
   function stepText(stp, viewer) {
     var who = H.poss(stp.seat);
+    if (stp.type === 'finesse' && stp.hidden) return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' finesse position after a clued card there plays as another card (Hidden Finesse)';
+    if (stp.type === 'finesse' && stp.layered) return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' hand after ' + stp.walk.length + ' other playable card' + (stp.walk.length > 1 ? 's' : '') + ' in front of it (Layered Finesse)';
     if (stp.type === 'finesse') return 'the ' + idName(stp.id) + ' blind-played from ' + who + ' finesse position (' + (stp.self ? 'Self-Finesse' : stp.rev ? 'Reverse Finesse' : 'Finesse') + ')';
     if (stp.type === 'prompt') return 'the ' + idName(stp.id) + ' from ' + who + ' clued card (Prompt)';
     return 'the ' + idName(stp.id) + ' already clued in ' + who + ' hand';
@@ -75,6 +82,7 @@
       case 'critical': return 'a Critical Save (the other copy is discarded)';
       case 'goodtouch': return 'useful later (Good Touch)';
       case 'finessed': return 'promised by a Finesse';
+      case 'trash': return 'trash (a Trash Chop Move)';
       default: return 'possible';
     }
   }
@@ -94,7 +102,15 @@
     // Full: the guide's three questions
     var L = out.lines;
     var nNew = info.fresh.length;
-    L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
+    if (info.chopMove) {
+      var cmv = info.chopMove, cmSlots = cmv.orders.map(function (o) { return st.hands[R].indexOf(o) + 1; });
+      L.push('1. ' + (cmv.type === 'tcm' ? 'Every new card it touches is known trash: a Trash Chop Move.' : 'A number 5 clue to the 5 one away from chop, outside a 5 Stall: a 5\'s Chop Move.'));
+      L.push('2. ' + (R === H.humanSeat ? 'Your' : H.Poss(R)) + ' slot' + (cmSlots.length > 1 ? 's ' : ' ') + cmSlots.join(', ') + (cmSlots.length > 1 ? ' are' : ' is') +
+        ' Chop Moved: treated as clued, never discarded. The chop moves left' + (cmv.type === 'tcm' ? ', and the trash can be discarded safely.' : '; the 5s are saved.'));
+      out.links.push(H.conv(cmv.type === 'tcm' ? 'trashChopMove' : 'fiveChopMove').link);
+      return out;
+    }
+    L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.cmFocus ? ', the Chop Moved card (it is the only new card, so it is focused).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
     L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
@@ -129,7 +145,7 @@
         else L.push(who + (r.seat === viewer ? ' are' : ' is') + ' prompted: play the clued card in slot ' + slot + ' as the ' + list(bits(r.ids).map(idName)) + '.');
       });
       var lvName = info.trueKind === 'play' ? pathName(info.truePath || [], st) : '';
-      var lvConv = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse' }[lvName] ||
+      var lvConv = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse', 'Hidden Finesse': 'hiddenFinesse', 'Layered Finesse': 'layeredFinesse' }[lvName] ||
         (/(Double|Triple|Quadruple) Finesse/.test(lvName) ? 'multiFinesse' : /(Double|Triple|Quadruple) Prompt/.test(lvName) ? 'multiPrompt' : '');
       if (lvConv) out.links.push(H.conv(lvConv).link);
       else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
@@ -162,6 +178,23 @@
     return out;
   }
 
+  // Level 4 and 5 meanings carried by a play or discard, in words (log, export).
+  function revealLines(st, info) {
+    var out = [];
+    if (info.orderChopMove) {
+      var o = info.orderChopMove, sl = st.hands[o.seat].indexOf(o.order) + 1;
+      out.push('Order Chop Move: the 1s were played out of order (' + o.skipped + ' skipped), so ' + H.nm(o.seat) + ' Chop ' + (o.seat === H.humanSeat ? 'Move' : 'Moves') + ' slot ' + sl + '.');
+    }
+    if (info.cmUndo) out.push(H.Nm(info.cmUndo.seat) + ' discarded a critical card right after a Chop Move, so that Chop Move is undone.');
+    if (info.layered) out.push('Layered Finesse: that blind play was a different card, so ' + H.nm(info.layered.seat) + ' ' + (info.layered.seat === H.humanSeat ? 'keep' : 'keeps') + ' blind-playing for the ' + list(bits(info.layered.ids).map(idName)) + '.');
+    if (info.hiddenFinesse) out.push('Hidden Finesse: the prompted card was a different card, so the ' + list(bits(info.hiddenFinesse.ids).map(idName)) + ' is on ' + H.poss(info.hiddenFinesse.seat) + ' Finesse Position.');
+    (info.urgency || []).forEach(function (u) {
+      out.push(u.self ? 'Urgency Principle: nobody else blind-played, so ' + H.nm(u.seat) + ' ' + (u.seat === H.humanSeat ? 'were' : 'was') + ' Self-Finessed: blind-play the Finesse Position.'
+        : 'Urgency Principle: the player expected to blind-play did not, so ' + H.nm(u.seat) + ' ' + (u.seat === H.humanSeat ? 'have' : 'has') + ' the card (Ambiguous Finesse): blind-play slot ' + (st.hands[u.seat].indexOf(u.order) + 1) + '.');
+    });
+    return out;
+  }
+
   // Short descriptions of card notes for display.
   function noteLabel(st, K, order, viewer) {
     var n = K.notes[order];
@@ -191,6 +224,6 @@
     return H.Nm(act.seat) + ' discarded ' + idName(act.id) + ' from slot ' + (act.slot + 1);
   }
 
-  H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
+  H.revealLines = revealLines; H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
   H.compactIds = compact; H.moveText = moveText; H.guideLink = link; H.reasonText = reasonText;
 })(globalThis.H);
