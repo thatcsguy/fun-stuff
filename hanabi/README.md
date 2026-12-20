@@ -35,6 +35,19 @@ Tests (run from `hanabi/`):
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.
 
+**When Patrick pastes a game export, always run the engine on it** with `tools/replay_export.js`
+(plain Node, no install). Save the pasted text to a file (or pipe it on stdin with `-`); it reads the
+replay line at the end. Seats 0 Alice, 1 Bob, 2 Cathy, 3 Donald.
+
+- `node tools/replay_export.js game.txt` — one line per turn; `!` marks a move the engine (as it is now) would not pick.
+- `node tools/replay_export.js game.txt --turn 54` — the position before turn 54 with notes, the engine's pick and every valid move with its reason.
+- `node tools/replay_export.js game.txt --turn 54 --probe c35 --playout` — the engine's verdict on a move
+  (`c<seat><rank|colour>` = clue, `p<slot>` / `d<slot>` = play / discard a slot of the player to move),
+  then the engine plays every seat to the end and compares the score.
+- `--clues N` lists every clue at turn N with its verdict and problems; `--export` rebuilds the full export
+  with the current engine; `--level L` overrides the level; `--seed S --start P --level L --moves "..."` instead of a file.
+- A LIVE export hides Patrick's own cards, but the tool deals from the seed and sees them: never reveal them unless he asks.
+
 `src/65_export.js` (`H.exportGame`) writes a whole game as text for the "Copy game for Claude" buttons (More menu, end screen, review). In a live game the human's unseen cards are `#n` and named only in the SPOILERS block.
 
 URL flags: `?level=N`, `?seed=N`, `?coach=0|1|2`, `?auto=1` (a bot plays your seat), `?fast=1`.

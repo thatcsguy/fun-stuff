@@ -76,6 +76,8 @@ function build(spec) {
     finalTurns: -1, over: false, endReason: '', earlyGame: !!spec.early, history: [], startSeat: 0,
     level: spec.level || 1
   };
+  // end game: finalTurns = turns left once the deck is empty (the rest of the deck is set aside)
+  if (spec.finalTurns != null) { st.deck = []; st.finalTurns = spec.finalTurns; }
   const K = H.newKnowledge(st);
   toks.forEach((h, seat) => h.forEach((t, i) => {
     const n = K.notes[hands[seat][i]];

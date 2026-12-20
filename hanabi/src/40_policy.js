@@ -181,10 +181,19 @@
     ev.cmTrash = cm.orders.filter(function (o) { return H.isTrash(st, st.cards[o].id); }).length;
     ev.newUseful = cm.type === '5cm' ? info.fresh.length - bad : 0;
     ev.saves = ev.cmSaves + ev.newUseful;
-    ev.badTouches = bad; ev.cardsPlayed = 0; ev.immediate = false; ev.colour = ev.move.clue.kind === 'colour'; ev.mcvp = ev.cmSaves > 0;
+    // a 5CM happens whether or not the 5 is playable, and the receiver plays a 5 it
+    // now knows is playable (guide, level 4). That play is value too: e.g. in the
+    // end game, when every 5 still out is playable, a 5 clue gets the last 5 played.
+    ev.plays5 = cm.type === '5cm' ? ev.touched.filter(function (o) {
+      return H.isPlayable(st, st.cards[o].id) && H.knownPlayable(st, K2, q, o, [q, seat]) && !H.knownPlayable(st, K, q, o, [q, seat]);
+    }) : [];
+    var endGame = st.finalTurns >= 0;
+    if (endGame && H.turnsLeftFor(st, q) < 1) ev.plays5 = [];
+    ev.badTouches = bad; ev.cardsPlayed = ev.plays5.length; ev.immediate = ev.plays5.length > 0; ev.colour = ev.move.clue.kind === 'colour';
+    ev.mcvp = ev.cmSaves > 0 || ev.cardsPlayed > 0;
     ev.sound = sound; ev.notesOk = sound;
-    ev.legal = sound && bad === 0 && ev.cmSaves > 0 && !(st.finalTurns >= 0);
-    if (sound && !ev.cmSaves) ev.problems.push('Chop Move: none of the cards it moves needs saving');
+    ev.legal = sound && bad === 0 && ((ev.cmSaves > 0 && !endGame) || ev.cardsPlayed > 0);
+    if (sound && !ev.cmSaves && !ev.cardsPlayed) ev.problems.push('Chop Move: none of the cards it moves needs saving');
     return ev;
   }
 
@@ -389,7 +398,7 @@
     var deckEmpty = st.finalTurns >= 0;
     // 5. best play clue
     if (st.clues > 0) {
-      var pc = getEvs().filter(function (e) { return e.legal && e.kind === 'play'; });
+      var pc = getEvs().filter(function (e) { return e.legal && (e.kind === 'play' || (e.kind === 'chopmove' && e.cardsPlayed > 0)); });
       if (deckEmpty) pc = pc.filter(function (e) { return H.turnsLeftFor(st, e.move.target) > 0; });
       if (pc.length) {
         pc.sort(function (a, b) { return rankPlay(a, b, st, seat); });
@@ -528,13 +537,13 @@
     // Early Game: no discarding while a legal clue is still available
     var noDiscard = !!out.must || (st.earlyGame && legal.some(function (e) { return e.kind !== 'fix' && e.kind !== 'chopmove'; }));
     function group(kind, sorter, why) {
-      var g = legal.filter(function (e) { return e.kind === kind; });
+      var g = legal.filter(function (e) { return e.kind === kind || (kind === 'play' && e.kind === 'chopmove' && e.cardsPlayed > 0); });
       if (sorter) g.sort(sorter);
       g.forEach(function (e) { clueItem(e, typeof why === 'function' ? why(e) : why); });
     }
     var rp = function (a, b) { return rankPlay(a, b, st, seat); };
     group('fix', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); }, 'Fix Clue.');
-    group('play', rp, function (e) { return 'Play Clue: ' + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
+    group('play', rp, function (e) { return (e.kind === 'chopmove' ? e.name + ' that also makes the 5 known playable: ' : 'Play Clue: ') + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
     group('tempo', rp, 'Tempo Clue.');
     group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
     group('chopmove', function (a, b) { return (b.saves - a.saves) || (a.cmTrash - b.cmTrash); }, function (e) { return e.name + ': protects ' + e.cm.orders.length + ' card' + (e.cm.orders.length === 1 ? '' : 's') + '.'; });

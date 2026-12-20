@@ -80,6 +80,14 @@ module.exports = [
     pos: { stacks: 'r1 y1 g1 b1 p1', discarded: 'r4', players: ['x x x x x', 'g4 y4 x b5 r4', 'x x x x x'] },
     expect: { move: { type: 'clue', to: 1, c: ['5'] } },
     below: { move: { type: 'clue', to: 1, c: ['r', '4'] } } },
+  // A 5CM happens even when the 5 is playable, and the receiver plays a 5 it knows is playable.
+  // End game, every 5 still out playable: the 5 clue is how the last 5 gets played, even though
+  // the Chop Moved card is trash (a real game, deal 329181181 at level 4, lost the b5 this way).
+  { id: 'l4-5cm-endgame-playable-five', level: 4, conv: ['fiveChopMove'], source: 'house',
+    pos: { stacks: 'r5 y4 g4 b4 p5', clues: 5, finalTurns: 3, seat: 1,
+      players: ['b3 r1 r2 y5*n', 'y1 g2 y1 p4', 'y3 g3 r3 p1', 'b2 g1 b5 b1'] },
+    expect: { move: { type: 'clue', to: 3, c: ['5'] } },
+    then: { clue: { from: 1, to: 3, c: '5' }, expect: { moveSeat: 3, move: { type: 'play', slot: 3 } } } },
   { id: 'l4-give-ocm', level: 4, conv: ['orderChopMove'], source: 'page example',
     pos: { early: true, stacks: '', clues: 1, players: ['>r1 >y1 >g1 x x', 'x x x x b5', 'x x x x x'], seat: 0 }, clue: { from: 2, to: 0, c: '1' },
     expect: { moveSeat: 0, move: { type: 'play', slot: 2 } },
