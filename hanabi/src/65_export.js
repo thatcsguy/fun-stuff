@@ -87,6 +87,7 @@
         'Game in progress after ' + rv.turns.length + ' turns: score ' + H.score(fin) + ', ' + H.NAMES[fin.cur] + ' to move.');
       if (opts.viewTurn != null) L.push('The human was looking at turn ' + (opts.viewTurn + 1) + ' in the review when copying this.');
       if (live && !fin.over) L.push('LIVE GAME: the human cannot see their own cards. Cards still in their hand are written #n and named only in the SPOILERS block at the end. Do not tell the human what those cards are, or anything from that block, unless they ask.');
+      L.push('FOR CLAUDE: run the engine on this game instead of reasoning from the text alone. Save this text to a file and run, in the fun-stuff repo, node hanabi/tools/replay_export.js FILE (one line per turn), --turn N (position, valid moves and reasons), --turn N --probe c35 --playout (test a move; c35 = clue 5 to Donald). See hanabi/README.md.');
       L.push('');
       L.push('HOW TO READ THIS');
       L.push('- Hands are listed slot 1 (newest, left) to slot 4 (oldest, right). Each card is its true identity, e.g. r3 = red 3.');
