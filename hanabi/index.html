@@ -216,6 +216,14 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 }
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
 .tl.on { border-color: var(--cyan); }
+.ent.pick { cursor: pointer; }
+.ent.pick:hover { border-color: rgba(127,227,255,.45); }
+.card.pastmv { box-shadow: 0 0 0 3px #ff9f43, 0 0 18px rgba(255,159,67,.55); transform: translateY(-4px); }
+.pv .tl.live { color: var(--cyan); margin-top: 4px; }
+.pvhead { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.pvmove .ent { background: transparent; border: 0; padding: 4px 0 0; }
+.pvwho { display: flex; align-items: center; gap: 6px; }
+.pvwho .turnpip { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); display: inline-block; }
 .tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
 .g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
 .snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
@@ -3188,6 +3196,7 @@ globalThis.H = globalThis.H || {};
   }
   function aiStep() {
     if (!G || G.st.over) return;
+    if (PV.idx >= 0) { G.timer = setTimeout(aiStep, 300); return; } // the table waits while you look back
     G.waitingNext = false;
     var seat = G.st.cur;
     var d = H.chooseMove(G.st, G.K, seat);
@@ -3263,12 +3272,14 @@ globalThis.H = globalThis.H || {};
     if (n.clued) cls.push('clued');
     var showFin = n.finessed && (ctx.review || (ctx.seat !== HUMAN ? ctx.coach >= 1 : ctx.coach >= 2)); // spotting finesses is the skill: coach off shows none
     if (showFin) cls.push('finessed');
-    if (G && G.sel === o) cls.push('sel');
-    if (G && G.suggestion && G.suggestion.orders.indexOf(o) >= 0) cls.push('suggest');
-    if (!ctx.review && G && G.actFlash && G.actFlash.orders.indexOf(o) >= 0) cls.push(G.actFlash.cls);
-    if (!ctx.review && G && G.previewTouch && G.previewTouch.indexOf(o) >= 0) cls.push('hit');
+    var live = !ctx.review && !ctx.past && G;
+    if (live && G.sel === o) cls.push('sel');
+    if (live && G.suggestion && G.suggestion.orders.indexOf(o) >= 0) cls.push('suggest');
+    if (live && G.actFlash && G.actFlash.orders.indexOf(o) >= 0) cls.push(G.actFlash.cls);
+    if (live && G.previewTouch && G.previewTouch.indexOf(o) >= 0) cls.push('hit');
+    if (ctx.mark && ctx.mark.orders.indexOf(o) >= 0) cls.push(ctx.mark.cls);
     var h = '<div class="slotw" data-o="' + o + '" data-seat="' + ctx.seat + '"><div class="cardbox">';
-    var lc = ctx.review ? ctx.lastClue : G && G.lastClue;
+    var lc = ctx.review || ctx.past ? ctx.lastClue : G && G.lastClue;
     var arrow = lc && lc.touched.indexOf(o) >= 0 ? '<span class="arrow' + (lc.fresh.indexOf(o) >= 0 ? '' : ' re') + '">▼</span>' : '';
     h += ctx.faceUp ? cardFace(st.cards[o].id, cls.join(' ')) : cardBack(n, cls.join(' '));
     h += arrow + '</div>';
@@ -3293,7 +3304,7 @@ globalThis.H = globalThis.H || {};
         if (n.promise && (ctx.coach >= 2 || ctx.review)) note += ' → ' + H.compactIds(H.bits(n.promise));
       }
     }
-    var mine = !ctx.review && G && G.userNotes[o];
+    var mine = live && G.userNotes[o];
     if (mine) h += '<div class="note mine">' + esc(mine) + '</div>';
     h += '<div class="' + ncls + '">' + esc(note) + '</div>';
     return h + '</div>';
@@ -3308,18 +3319,18 @@ globalThis.H = globalThis.H || {};
   function seatHTML(st, K, seat, opts) {
     opts = opts || {};
     var turn = st.cur === seat && !st.over;
-    var emp = !opts.review && G.empathy[seat];
+    var emp = !opts.review && !opts.past && G.empathy[seat];
     var status = '';
     if (!opts.review) {
       var nF = st.hands[seat].filter(function (o) { return K.notes[o].finessed; }).length;
-      if (turn) status = 'thinking…';
+      if (turn) status = opts.past ? 'this turn' : 'thinking…';
       if (S.coach >= 1 && nF && seat !== HUMAN) status = (status ? status + ' · ' : '') + 'finessed';
     }
     var h = '<div class="seat' + (turn ? ' turn' : '') + '" data-seatbox="' + seat + '">';
     h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">' + (seat === HUMAN ? 'You' : H.NAMES[seat]) + '</span><span class="st">' + status + '</span>';
-    if (!opts.review && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'their view' : 'empathy') + '</button>';
+    if (!opts.review && !opts.past && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'their view' : 'empathy') + '</button>';
     h += '</div>';
-    h += handHTML({ st: st, K: K, seat: seat, faceUp: opts.review ? true : (seat !== HUMAN && !emp), coach: opts.review ? 2 : S.coach, review: !!opts.review, lastClue: opts.lastClue });
+    h += handHTML({ st: st, K: K, seat: seat, faceUp: opts.review ? true : (seat !== HUMAN && !emp), coach: opts.review ? 2 : S.coach, review: !!opts.review, past: !!opts.past, lastClue: opts.lastClue, mark: opts.mark });
     h += '</div>';
     return h;
   }
@@ -3398,17 +3409,19 @@ globalThis.H = globalThis.H || {};
   // ------------------------------------------------------------------ log
   function renderLog() {
     var box = $('entries');
+    // stay where you scrolled to look back; follow new entries only from the bottom
+    var follow = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     var html = '';
-    G.log.forEach(function (e) { html += logEntry(e); });
+    G.log.forEach(function (e, i) { html += logEntry(e, i); });
     if (!G.log.length) html = '<div class="ent">' + (G.st.startSeat === HUMAN ? 'You go first.' : H.NAMES[G.st.startSeat] + ' goes first.') + ' Deal #' + G.seed + '.</div>';
     box.innerHTML = html;
-    box.scrollTop = box.scrollHeight;
+    if (follow) box.scrollTop = box.scrollHeight;
   }
 
-  function logEntry(e) {
+  function logEntry(e, li) {
     var a = e.act, coach = S.coach;
     var me = e.seat === HUMAN;
-    var cls = 'ent' + (me ? ' me-ent' : '');
+    var cls = 'ent' + (me ? ' me-ent' : '') + (li != null ? ' pick' : '');
     var h = '<span class="t">' + (a.turn + 1) + '</span>';
     if (a.type === 'clue') {
       var ex = H.explainClue(stateAt(e), e.info, HUMAN, coach);
@@ -3436,7 +3449,7 @@ globalThis.H = globalThis.H || {};
       if (coach >= 1) H.revealLines(stateAt(e), e.info).forEach(function (l) { h += '<div class="why">' + esc(l) + '</div>'; });
       if (e.info.contradiction && coach >= 1) h += '<div class="why">That card was not what its note said, so ' + esc(H.poss(e.seat)) + ' notes are reset to the clues alone.</div>';
     }
-    return '<div class="' + cls + '">' + h + '</div>';
+    return '<div class="' + cls + '"' + (li != null ? ' data-li="' + li + '" title="Click to see the table as it was on this turn"' : '') + '>' + h + '</div>';
   }
   // the state at the time of a log entry is only needed for names; the live state is close enough
   function stateAt() { return G.st; }
@@ -3570,6 +3583,11 @@ globalThis.H = globalThis.H || {};
     }
     if ($('modalroot').innerHTML && e.key === 'Escape') { closeModal(); return; }
     if ($('modalroot').innerHTML) {
+      if (PV.idx >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        showPast(PV.idx + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1));
+        return;
+      }
       if (RV.data && document.querySelector('.modal.review') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
         var dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
@@ -3600,9 +3618,67 @@ globalThis.H = globalThis.H || {};
 
   // ------------------------------------------------------------------ modals
   function openModal(html, kind) {
+    PV.idx = -1; // any other modal (end screen, menu) ends looking back
     $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (kind === 'review' ? ' review' : kind ? ' small' : '') + '">' + html + '</div></div>';
   }
-  function closeModal() { $('modalroot').innerHTML = ''; }
+  function closeModal() { $('modalroot').innerHTML = ''; PV.idx = -1; }
+
+  // ------------------------------------------------------------------ looking back (live game)
+  // Clicking a game log entry shows the table just before that move, with only
+  // what you knew then: your own cards stay face down with that moment's notes,
+  // and the coach setting gates the aids exactly as it does on the live table.
+  var PV = { idx: -1 };
+  function pastAt(i) {
+    var st = H.newGame({ seed: G.seed, start: G.start, players: 4, level: G.level });
+    var K = H.newKnowledge(st);
+    for (var j = 0; j < i; j++) {
+      var m = G.moves[j];
+      H.interpret(st, K, H.apply(st, { type: m.type, seat: st.cur, order: m.order, target: m.target, clue: m.clue }), { human: HUMAN });
+    }
+    return { st: st, K: K };
+  }
+  function pastLabel(e) {
+    var a = e.act, who = e.seat === HUMAN ? 'You' : H.NAMES[e.seat];
+    return who + ': ' + (a.type === 'clue' ? H.clueStr(a.clue) + ' → ' + (a.target === HUMAN ? 'you' : H.NAMES[a.target]) :
+      a.type + ' ' + H.idStr(a.id) + (a.type === 'play' && !a.success ? ' ✕' : ''));
+  }
+  function showPast(i, fromClick) {
+    if (!G || !G.log.length) return;
+    closePop();
+    PV.idx = Math.max(0, Math.min(G.log.length - 1, i));
+    var e = G.log[PV.idx], a = e.act, p = pastAt(PV.idx), st = p.st, K = p.K;
+    var whose = e.seat === HUMAN ? 'Your turn' : H.NAMES[e.seat] + '\'s turn';
+    var verb = a.type === 'clue' ? 'gave a clue' : a.type === 'play' ? (a.success ? 'played' : 'misplayed') : 'discarded';
+    var h = '<div class="rvhead pvhead"><h2>Turn ' + (a.turn + 1) + ' · ' + whose + '</h2>' +
+      '<span class="chip">Looking back: the table as it was, with only what you knew then</span>' +
+      '<span style="flex:1"></span><button class="btn primary" data-m="pvlive" title="Esc">Back to live game ✕</button></div>';
+    h += '<div class="rv pv"><div class="turnlist">';
+    G.log.forEach(function (le, k) {
+      h += '<button class="tl' + (k === PV.idx ? ' on' : '') + '" data-pv="' + k + '"><span style="color:var(--faint)">' + (le.act.turn + 1) + '</span> ' + esc(pastLabel(le)) + '</button>';
+    });
+    h += '<button class="tl live" data-m="pvlive"><span style="color:var(--faint)">now</span> Live game ▸</button>';
+    h += '</div><div class="rvmain">';
+    h += '<div class="rvnav"><button class="btn" data-m="pvprev" title="Left arrow"' + (PV.idx ? '' : ' disabled') + '>◂ Prev</button>' +
+      '<button class="btn" data-m="pvnext" title="Right arrow"' + (PV.idx < G.log.length - 1 ? '' : ' disabled') + '>Next ▸</button>' +
+      '<span style="flex:1"></span><button class="btn" data-m="pvlive">Back to live game</button></div>';
+    h += '<div class="gradebox pvmove"><div class="pvwho"><span class="turnpip"></span><b>' + (e.seat === HUMAN ? 'You' : H.NAMES[e.seat]) + '</b> ' + verb + '. Before the move:</div>' + logEntry(e) + '</div>';
+    h += '<div class="snap">' + boardHTML(st, K) + '</div></div>';
+    var lc = a.type === 'clue' ? { touched: a.touched, fresh: e.info.fresh, focus: e.info.focus } : null;
+    var mark = a.type === 'clue' ? { orders: a.touched, cls: 'hit' } : { orders: [a.order], cls: 'pastmv' };
+    h += '<div class="rvhands snap">';
+    for (var d = 0; d < st.nP; d++) h += seatHTML(st, K, d, { past: true, lastClue: lc, mark: mark });
+    h += '</div></div>';
+    var oldList = document.querySelector('.modal.review .turnlist');
+    var keepTop = oldList ? oldList.scrollTop : null;
+    openModal(h, 'review');
+    PV.idx = Math.max(0, Math.min(G.log.length - 1, i)); // openModal clears it
+    var list = document.querySelector('.modal .turnlist'), on = document.querySelector('.modal .tl.on');
+    if (list && keepTop != null) list.scrollTop = keepTop;
+    if (list && on && !fromClick) {
+      var lr = list.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (r.top < lr.top || r.bottom > lr.bottom) list.scrollTop += r.top - lr.top - lr.height / 2;
+    }
+  }
 
   function verdictLine(sc, st) {
     if (st.endReason === 'strikes') return 'Three strikes: the fireworks went off early.';
@@ -3814,6 +3890,7 @@ globalThis.H = globalThis.H || {};
       '<li><b>Empathy</b> on a teammate shows their hand the way they see it.</li>' +
       '<li><b>Show valid moves</b> lists every move the conventions allow this turn, best first, from what you can see and know. If a move is required, such as blind-playing a Finesse, it is the only one listed. It counts as a hint.</li>' +
       '<li><b>Copy game for Claude</b> (More menu, end screen and review) copies the whole game as text: every turn, hand, note and the engine\'s reasons. Paste it to Claude with your question. In a game still going, your own unseen cards are kept in a marked block at the end.</li>' +
+      '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
       '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
@@ -3824,11 +3901,15 @@ globalThis.H = globalThis.H || {};
   function onModalClick(ev) {
     var b = ev.target.closest('[data-m]');
     if (ev.target.classList.contains('modal-bg')) { closeModal(); return; }
+    var pv = ev.target.closest('[data-pv]');
+    if (pv) { showPast(+pv.dataset.pv, true); return; }
     var tl = ev.target.closest('[data-turn]');
     if (tl) { RV.idx = +tl.dataset.turn; renderReview(true); return; }
     if (!b) return;
     var m = b.dataset.m;
-    if (m === 'close') closeModal();
+    if (m === 'close' || m === 'pvlive') closeModal();
+    else if (m === 'pvprev') showPast(PV.idx - 1);
+    else if (m === 'pvnext') showPast(PV.idx + 1);
     else if (m === 'new') { closeModal(); startGame({}); }
     else if (m === 'newgame') showNewGame();
     else if (m === 'pick') { NG.level = +b.dataset.l; showNewGame(); }
@@ -3907,6 +3988,11 @@ globalThis.H = globalThis.H || {};
     $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });
     $('table').addEventListener('click', onTableClick);
     $('pop').addEventListener('click', onPopClick);
+    $('entries').addEventListener('click', function (e) {
+      if (e.target.closest('a')) return; // guide links still open
+      var ent = e.target.closest('[data-li]');
+      if (ent) showPast(+ent.dataset.li);
+    });
     $('modalroot').addEventListener('click', onModalClick);
     document.addEventListener('keydown', onKey);
     document.addEventListener('click', function (e) {
@@ -3918,7 +4004,7 @@ globalThis.H = globalThis.H || {};
     if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
     else if (cur && !auto && !q.has('level')) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes, level: cur.level || 1 });
     else startGame({ auto: auto });
-    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame };
+    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame, showPast: showPast, get pastIdx() { return PV.idx; } };
   }
 
   H.UI = { init: init, startGame: startGame };

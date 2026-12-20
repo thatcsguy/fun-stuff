@@ -49,6 +49,78 @@ async function playOne(p, seed, coach) {
   return score;
 }
 
+// Looking back in a live game: clicking a log entry shows the table before that
+// move with only the knowledge the player had then, and Esc returns to the game.
+async function lookBack(b, errs) {
+  const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
+  p.on('pageerror', e => errs.push('lookback: ' + e.message));
+  await p.goto(url + '?seed=21&coach=2&auto=1&fast=1&level=' + LEVEL);
+  // record what your own hand's notes said on the live table at each log length
+  await p.evaluate(() => {
+    window.__seen = {};
+    const rec = () => {
+      const G = window.__hanabi.G;
+      const notes = [...document.querySelectorAll('#table .seat.me .note:not(.mine)')].map(n => n.textContent);
+      window.__seen[G.log.length] = { notes, faces: document.querySelectorAll('#table .seat.me .card.face').length };
+    };
+    rec();
+    new MutationObserver(rec).observe(document.getElementById('table'), { childList: true, subtree: true });
+  });
+  await p.waitForFunction(() => window.__hanabi.G.log.length >= 14, null, { timeout: 20000 });
+  const checks = [3, 8, 12];
+  for (const i of checks) {
+    await p.evaluate(i => document.querySelector('#entries [data-li="' + i + '"]').click(), i); // the log re-renders every few ms at this speed
+    await p.waitForSelector('.modal .pv');
+    const r = await p.evaluate(i => {
+      const G = window.__hanabi.G, e = G.log[i];
+      const me = document.querySelector('.modal [data-seatbox="0"]');
+      const turnBoxes = [...document.querySelectorAll('.modal .seat.turn')].map(x => +x.dataset.seatbox);
+      return {
+        idx: window.__hanabi.pastIdx, seat: e.seat, turnBoxes,
+        faces: me.querySelectorAll('.card.face').length,
+        mateFaces: document.querySelectorAll('.modal [data-seatbox="1"] .card.face').length,
+        notes: [...me.querySelectorAll('.note:not(.mine)')].map(n => n.textContent),
+        title: document.querySelector('.modal .pvhead h2').textContent,
+        marked: document.querySelectorAll('.modal .card.hit, .modal .card.pastmv').length,
+        logLen: G.log.length
+      };
+    }, i);
+    const seen = await p.evaluate(i => window.__seen[i], i);
+    if (r.idx !== i) errs.push('lookback: opened turn index ' + r.idx + ', expected ' + i);
+    if (r.faces) errs.push('lookback turn ' + i + ': your own cards are shown face up');
+    if (!r.mateFaces) errs.push('lookback turn ' + i + ': teammates\' cards are not shown');
+    if (r.turnBoxes.length !== 1 || r.turnBoxes[0] !== r.seat) errs.push('lookback turn ' + i + ': turn marker on ' + r.turnBoxes + ', expected seat ' + r.seat);
+    if (!/^Turn \d+ · /.test(r.title)) errs.push('lookback title: ' + r.title);
+    if (!r.marked) errs.push('lookback turn ' + i + ': the move is not marked on the cards');
+    if (!seen) errs.push('lookback: no live record for log length ' + i);
+    else if (JSON.stringify(seen.notes) !== JSON.stringify(r.notes)) errs.push('lookback turn ' + i + ': notes ' + JSON.stringify(r.notes) + ' differ from live ' + JSON.stringify(seen.notes));
+    // the game waits while you look back
+    await p.waitForTimeout(600);
+    const after = await p.evaluate(() => window.__hanabi.G.log.length);
+    if (after !== r.logLen) errs.push('lookback: the game kept going while looking back');
+    // arrows step through turns
+    await p.keyboard.press('ArrowRight');
+    const stepped = await p.evaluate(() => window.__hanabi.pastIdx);
+    if (stepped !== i + 1) errs.push('lookback: ArrowRight went to ' + stepped);
+    if (shots && i === 8) await p.screenshot({ path: '/tmp/ui-lookback.png' });
+    await p.keyboard.press('Escape');
+    const back = await p.evaluate(() => ({ idx: window.__hanabi.pastIdx, modal: document.getElementById('modalroot').innerHTML.length }));
+    if (back.idx !== -1 || back.modal) errs.push('lookback: Esc did not return to the live game');
+  }
+  // the Back button returns too, and the game carries on
+  await p.evaluate(() => document.querySelector('#entries [data-li="2"]').click());
+  await p.click('.modal .pvhead [data-m="pvlive"]');
+  const n0 = await p.evaluate(() => window.__hanabi.G.log.length);
+  await p.waitForFunction(n0 => window.__hanabi.G.log.length > n0 || window.__hanabi.G.st.over, n0, { timeout: 10000 });
+  // phone width
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate(() => document.querySelector('#entries [data-li="5"]').click());
+  const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (ov > 2) errs.push('lookback on a phone overflows by ' + ov + 'px');
+  if (shots) await p.screenshot({ path: '/tmp/ui-lookback-phone.png', fullPage: true });
+  await p.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
@@ -59,6 +131,7 @@ async function playOne(p, seed, coach) {
   await p.goto(url + '?seed=1');
   const window_MAX = await p.evaluate(() => window.__hanabi.H.LEVELS.MAX);
   for (let g = 0; g < games; g++) scores.push(await playOne(p, 100 + g, g % 3));
+  await lookBack(b, errs);
   // history
   await p.click('#b-menu');
   await p.click('.modal [data-m="history"]');
