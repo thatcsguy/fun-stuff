@@ -216,6 +216,14 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 }
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
 .tl.on { border-color: var(--cyan); }
+.ent.pick { cursor: pointer; }
+.ent.pick:hover { border-color: rgba(127,227,255,.45); }
+.card.pastmv { box-shadow: 0 0 0 3px #ff9f43, 0 0 18px rgba(255,159,67,.55); transform: translateY(-4px); }
+.pv .tl.live { color: var(--cyan); margin-top: 4px; }
+.pvhead { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.pvmove .ent { background: transparent; border: 0; padding: 4px 0 0; }
+.pvwho { display: flex; align-items: center; gap: 6px; }
+.pvwho .turnpip { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); display: inline-block; }
 .tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
 .g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
 .snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
