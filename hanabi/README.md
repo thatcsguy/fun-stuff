@@ -17,6 +17,32 @@ house rules (H1 to H6) in the code and in the game log.
 
 Tests (run from `hanabi/`):
 
+**`node tools/check.js` runs every check below and prints one line each** (about 3 minutes; `--quick` for a fast loop while fixing).
+
+### Definition of done (every Hanabi engine change, before merging)
+
+1. `node tools/check.js` passes (full run, not `--quick`).
+2. A new convention has two-sided scenarios for EVERY example diagram on its guide page (not only the challenge
+   questions): real cards for every card the clue touches, and `giver: 'bad'` where the guide calls the clue a mistake.
+   It also gets a usage floor in `src/25_levels.js` (`use` + `floor`), or `noFloor` / `gap` with the reason.
+3. A new group in the refused-clue audit is fixed, or justified in `tools/audit_allow.js` with a reason and a ceiling.
+4. A bug fix adds the failing position as a scenario and says (in the scenario comment and the PR) which check
+   should have caught it. If none could have, the fix extends a check.
+5. The thread's final reply lists anything it added to Known gaps.
+6. A game Patrick pastes and discusses is saved in `tools/exports/` with the agreed grade (see below).
+
+### Known gaps (the engine knowingly differs from the guide)
+
+- **AIs never START a Layered Finesse** (level 5). They read them and accept Patrick's. Letting them give one
+  produced 4 unexplained strikes per 1000 games (PR #114). Registry: `layeredFinesse.gap`.
+- **Chop Moves only for cards that need saving** (level 4). The guide also allows a Trash Chop Move to keep a
+  one-away-from-playable card "if the game is going well"; the bots and the giver check do not. Audit group allowlisted.
+- **After an Urgency re-read** (level 5), other cards the first reading touched keep exclusions it made (e.g. "not r2"
+  on the second 2 of an Ambiguous Self-Finesse). Scenario `l5-bob-is-lazy` uses a blue 2 there for that reason.
+- Open debatable items from the 2026-12-19 audit still await Patrick's picks (see project memory).
+
+### The checks
+
 - Review: every turn lists all valid moves in the engine's order (`H.rankedMoves`), marking its pick and the move made.
   A required move (Finesse, Prompt, a chop that must be saved now) leaves only itself on the list (`list.must`), so no listed move is ever graded a slip.
   During play, "Show valid moves" (V, at any coach setting, Off included) shows the same list for your seat and counts as a hint.
@@ -33,6 +59,27 @@ Tests (run from `hanabi/`):
   Level 5 adds hidden, layered and queued finesses and the Urgency re-read (`H.revealLines` explains them in the log).
 - `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards) and counts convention use.
 - `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
+- Giver side of every scenario clue (in `test_scenarios.js`): the clue a scenario gives is checked from the giver's
+  side too: legal, on the giver's valid moves list, and not graded a slip; or refused if `giver: 'bad'`
+  (`giver: {skip: 'reason'}` to opt out). The builder makes touched and clued filler cards real, useful,
+  unduplicated cards and pins them to the expected notes; write the real card where that is not enough.
+- `node tools/audit_rejects.js [--games N] [--levels 1-5] [--human] [-v]` — the refused-clue audit: every clue the
+  engine refuses that touches only good cards is played forward two rounds; the ones that play out cleanly are grouped
+  by refusal reason. Each group must be in `tools/audit_allow.js` (verdict + ceiling). `-v` prints an example and a
+  `replay_export.js` command for each group. `--human` audits games with a sloppy human at seat 0.
+- Usage floors: `node tools/selfplay.js 300 1 --level N --floors` fails when a convention is used less than its
+  `floor` per 1000 games (`use` = label pattern: `clue:<name>`, `rule:<decision rule>`, `info:<reading flag>`).
+- `node tools/test_exports.js` — Patrick's saved game exports in `tools/exports/*.txt` (replay line + note +
+  `GRADE turn N: <grades>` lines for the turns discussed) must replay without errors and keep the agreed grades.
+  When Patrick pastes a game and a thread settles a question about it, save the note, the `Alice is the human.` line
+  if the human is not Alice, the agreed `GRADE` lines and the replay line there.
+- Review grade **engine unsure** (`H.playsOutCleanly` in `src/60_review.js`): a human clue graded a slip only because
+  the engine refuses it, which plays out cleanly two rounds forward (no misplay, no touched card lost, a touched card
+  played, score at least the engine pick's), is shown as "Engine unsure" and not counted as a slip. Refusals that are
+  right by principle (own clued card might be it, Minimum Clue Value, stomps, missed saves) never become unsure.
+- Level 5 Ambiguous Finesse: `evalClue` plays a clue forward one round when it is refused only for who-plays-what
+  reasons; the clue is legal when the Urgency Principle sorts it out (`ev.ambiguous`).
+- `replay_export.js --seed S --level L --selfplay` replays the bots' own game for a seed (what self-play and the audit play).
 - `node tools/test_ui.js 3 --shots` — Playwright: whole games by clicks, end screen, review, history, phone width.
 
 **When Patrick pastes a game export, always run the engine on it** with `tools/replay_export.js`

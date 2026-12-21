@@ -43,9 +43,9 @@ module.exports = [
     expect: { focus: 5, kind: 'either', note: [{ seat: 1, slot: 5, cands: 'r1,r2' }] } },
   // ---- Single Card Focus
   { id: 'single-card-focus-question-1', pos: { players: ['x x x x x', '>p >p >p >p x', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'p' }, expect: { focus: 1 } },
-  { id: 'single-card-focus-question-2', pos: { players: ['x x x x x', '>g >g >g >g >g', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'g' }, expect: { focus: 5 } },
+  { id: 'single-card-focus-question-2', pos: { players: ['x x x x x', '>g2 >g3 >g4 >g5 >g1', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'g' }, expect: { focus: 5 } },
   { id: 'single-card-focus-question-3', pos: { players: ['x x x x x', 'x >b2*n >b x 2*n', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'b' }, expect: { focus: 3 } },
-  { id: 'single-card-focus-question-4', pos: { players: ['x x x x x', 'x >r >r 5*n >r2*n', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'r' }, expect: { focus: 3 } },
+  { id: 'single-card-focus-question-4', pos: { players: ['x x x x x', 'x >r3 >r1 5*n >r2*n', 'x x x x x'] }, clue: { from: 0, to: 1, c: 'r' }, expect: { focus: 3 } },
   // ---- Clue Interpretation
   { id: 'clue-interpretation-question-1', pos: { stacks: 'r1 y3 g2 b3 p1', discarded: 'g1 b2 g3', players: ['x x x x', 'x x x x', 'x x >g >g', 'b3 g2 p3* r3*'] }, clue: { from: 0, to: 2, c: 'g' },
     expect: { focus: 4, kind: 'play', note: [{ seat: 2, slot: 4, cands: 'g3' }] } },
@@ -128,5 +128,11 @@ module.exports = [
   { id: 'finesse-question-1', pos: { stacks: 'r0 y1 g2 b0 p1', players: ['x x x x x', 'b1 y5*n r4 g5*n r3', 'p4 y2 b2 g4* p3*'] },
     expect: { legal: ['1:b', '1:1', '2:y', '2:b', '2:2'], move: { type: 'clue', to: 2, c: ['b'] } } },
   { id: 'finesse-question-2', pos: { stacks: 'r0 y2 g2 b4 p4', players: ['x x x x x', 'x x x y3*n 5*n', '>y4 x x x x'] }, clue: { from: 0, to: 2, c: 'y' },
-    expect: { reactions: [{ seat: 1, type: 'prompt', slot: 4 }] } }
+    expect: { reactions: [{ seat: 1, type: 'prompt', slot: 4 }] } },
+  // ---- regressions (found by tools/audit_rejects.js --human, 2026-12-21)
+  // A note that was already wrong before a clue (a human's bad clue: Bob's blue 5 noted as blue 2)
+  // made the giver refuse EVERY later clue as "would make someone write a wrong note".
+  { id: 'regression-old-wrong-note', conv: [], source: 'regression',
+    pos: { stacks: 'b1', players: ['x x x x x', 'x x x x b5*c{b2}', '>r1 x x x x'] }, clue: { from: 0, to: 2, c: 'r' },
+    expect: { focus: 1, kind: 'play', note: [{ seat: 2, slot: 1, cands: 'r1' }] } }
 ];

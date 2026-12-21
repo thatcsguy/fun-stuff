@@ -132,8 +132,8 @@
         if (info.ignoredPrompt) L.push('  ' + H.NAMES[seat] + ' did not play a prompted card, so that promise is dropped.');
         var mv = { type: a.type, order: a.order, target: a.target, clue: a.clue };
         if (seat === humanSeat) {
-          L.push('  Engine grade: ' + (t.grade === 'match' ? 'same as the engine\'s choice' : t.grade === 'ok' ? 'a different valid move' : 'CONVENTION SLIP') + (t.hint ? ' (hint used)' : '') + '.');
-          (t.problems || []).forEach(function (pb) { L.push('    slip: ' + pb.text); });
+          L.push('  Engine grade: ' + (t.grade === 'match' ? 'same as the engine\'s choice' : t.grade === 'ok' ? 'a different valid move' : t.grade === 'unsure' ? 'ENGINE UNSURE (refused, but plays out cleanly two rounds forward; not counted as a slip)' : 'CONVENTION SLIP') + (t.hint ? ' (hint used)' : '') + '.');
+          (t.problems || []).forEach(function (pb) { L.push('    ' + (t.grade === 'unsure' ? 'engine says' : 'slip') + ': ' + pb.text); });
           if (t.grade !== 'match' && t.guide) L.push('  Engine would have: ' + (t.guide.move.type === 'clue' ? 'clued ' + H.clueStr(t.guide.move.clue) + ' to ' + H.NAMES[t.guide.move.target] :
             t.guide.move.type + 'ed slot ' + slotOf(st, seat, t.guide.move.order)) + '. ' + t.guide.text);
           L.push('  Valid moves for ' + H.NAMES[seat] + ':');
@@ -151,7 +151,7 @@
       for (var p = 0; p < fin.nP; p++) L.push(handLine(fin, finK, p));
       if (fin.over) {
         L.push('');
-        L.push('SUMMARY: score ' + sum.score + '/25. Human turns ' + sum.humanTurns + ': ' + sum.matches + ' same as the engine, ' + sum.ok + ' other valid, ' + sum.violations.length + ' slip(s), ' + sum.hints + ' hint(s).');
+        L.push('SUMMARY: score ' + sum.score + '/25. Human turns ' + sum.humanTurns + ': ' + sum.matches + ' same as the engine, ' + sum.ok + ' other valid, ' + sum.violations.length + ' slip(s), ' + (sum.unsure ? sum.unsure + ' engine unsure, ' : '') + sum.hints + ' hint(s).');
         sum.strikes.forEach(function (s) { L.push('Strike on turn ' + (s.turn + 1) + ': ' + H.NAMES[s.seat] + ' misplayed ' + idStr(s.id) + ' (' + s.cause + ').'); });
       } else if (live) {
         L.push('');

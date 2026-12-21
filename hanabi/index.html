@@ -225,7 +225,7 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 .pvwho { display: flex; align-items: center; gap: 6px; }
 .pvwho .turnpip { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); display: inline-block; }
 .tl .g { margin-left: auto; font-size: .68rem; padding: 0 6px; border-radius: 999px; }
-.g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; }
+.g.match { background: #183a26; color: #9ff0bd; } .g.ok { background: #2a3352; color: #c7d2ff; } .g.violation { background: #4a1d24; color: #ffb3bb; } .g.unsure { background: #3d3418; color: #ffe19a; }
 .snap { display: flex; flex-direction: column; gap: 8px; --cw: 50px; --ch: 70px; }
 .snap .seat { padding: 6px 8px; display: grid; grid-template-columns: 64px 1fr; align-items: center; }
 .snap .seat-h { flex-direction: column; align-items: flex-start; margin: 0; gap: 2px; }
@@ -738,80 +738,80 @@ globalThis.H = globalThis.H || {};
 
   var REG = [
     // ---- level 1: the beginner's guide (what the game did before levels existed)
-    { id: 'chop', level: 1, kind: 'conv', name: 'Chop', link: B + 'chop' },
-    { id: 'playClue', level: 1, kind: 'conv', name: 'Play Clue', link: B + 'play-clues' },
-    { id: 'delayedPlay', level: 1, kind: 'conv', name: 'Delayed Play Clue', link: B + 'delayed-play-clues' },
-    { id: 'fiveSave', level: 1, kind: 'conv', name: '5 Save', link: B + '5-save' },
-    { id: 'twoSave', level: 1, kind: 'conv', name: '2 Save', link: B + '2-save' },
-    { id: 'criticalSave', level: 1, kind: 'conv', name: 'Critical Save', link: B + 'critical-save' },
-    { id: 'focus', level: 1, kind: 'conv', name: 'Single Card Focus', link: B + 'single-card-focus' },
-    { id: 'goodTouch', level: 1, kind: 'conv', name: 'Good Touch Principle', link: B + 'good-touch-principle' },
-    { id: 'mcvp', level: 1, kind: 'conv', name: 'Minimum Clue Value', link: B + 'minimum-clue-value-principle' },
-    { id: 'earlyGame', level: 1, kind: 'conv', name: 'Early Game', link: B + 'early-game' },
-    { id: 'prompt', level: 1, kind: 'conv', name: 'Prompt', link: B + 'prompt' },
-    { id: 'finesse', level: 1, kind: 'conv', name: 'Finesse', link: B + 'finesse' },
+    { id: 'chop', level: 1, kind: 'conv', name: 'Chop', link: B + 'chop', use: /rule:discard$/, floor: 3000 },
+    { id: 'playClue', level: 1, kind: 'conv', name: 'Play Clue', link: B + 'play-clues', use: /clue:Play Clue$/, floor: 3000 },
+    { id: 'delayedPlay', level: 1, kind: 'conv', name: 'Delayed Play Clue', link: B + 'delayed-play-clues', use: /clue:Delayed Play Clue$/, floor: 300 },
+    { id: 'fiveSave', level: 1, kind: 'conv', name: '5 Save', link: B + '5-save', use: /clue:5 Save$/, floor: 400 },
+    { id: 'twoSave', level: 1, kind: 'conv', name: '2 Save', link: B + '2-save', use: /clue:2 Save$/, floor: 200 },
+    { id: 'criticalSave', level: 1, kind: 'conv', name: 'Critical Save', link: B + 'critical-save', use: /clue:Critical Save$/, floor: 250 },
+    { id: 'focus', level: 1, kind: 'conv', name: 'Single Card Focus', link: B + 'single-card-focus', noFloor: 'a principle every clue uses; measured through the clue kinds' },
+    { id: 'goodTouch', level: 1, kind: 'conv', name: 'Good Touch Principle', link: B + 'good-touch-principle', noFloor: 'a principle every clue uses; the audit and soundness checks cover it' },
+    { id: 'mcvp', level: 1, kind: 'conv', name: 'Minimum Clue Value', link: B + 'minimum-clue-value-principle', noFloor: 'a principle every clue uses' },
+    { id: 'earlyGame', level: 1, kind: 'conv', name: 'Early Game', link: B + 'early-game', noFloor: 'a phase, not a move; self-play checks no Early Game discards' },
+    { id: 'prompt', level: 1, kind: 'conv', name: 'Prompt', link: B + 'prompt', use: /rule:prompt$/, floor: 600 },
+    { id: 'finesse', level: 1, kind: 'conv', name: 'Finesse', link: B + 'finesse', use: /rule:finesse$/, floor: 150 },
     { id: 'chopCheck', level: 1, kind: 'strategy', name: 'Other General Strategy', link: B + 'other-general-strategy' },
     // ---- level 2: Basic Moves
-    { id: 'fiveStall', level: 2, kind: 'conv', name: '5 Stall', link: L(2, 'the-5-stall-cluing-off-chop-5s'),
+    { id: 'fiveStall', level: 2, kind: 'conv', name: '5 Stall', link: L(2, 'the-5-stall-cluing-off-chop-5s'), use: /clue:5 Stall$/, floor: 150,
       blurb: 'In the Early Game, a number 5 clue to 5s off the chop is a stall, not a Play Clue.' },
-    { id: 'multiPrompt', level: 2, kind: 'conv', name: 'Double Prompt', link: L(2, 'the-double-prompt--triple-prompt--quadruple-prompt'),
+    { id: 'multiPrompt', level: 2, kind: 'conv', name: 'Double Prompt', link: L(2, 'the-double-prompt--triple-prompt--quadruple-prompt'), use: /clue:(Double|Triple|Quadruple) Prompt$/, floor: 40,
       blurb: 'One clue can prompt two or more clued cards in a row.' },
-    { id: 'multiFinesse', level: 2, kind: 'conv', name: 'Double Finesse', link: L(2, 'the-double-finesse--triple-finesse--quadruple-finesse'),
+    { id: 'multiFinesse', level: 2, kind: 'conv', name: 'Double Finesse', link: L(2, 'the-double-finesse--triple-finesse--quadruple-finesse'), use: /clue:(Double|Triple|Quadruple) Finesse$/, floor: 10,
       blurb: 'A clue to a two-away card can make two blind plays, from two players or one.' },
-    { id: 'promptFinesse', level: 2, kind: 'conv', name: 'Prompt + Finesse', link: L(2, 'the-prompt--finesse'),
+    { id: 'promptFinesse', level: 2, kind: 'conv', name: 'Prompt + Finesse', link: L(2, 'the-prompt--finesse'), use: /clue:Prompt \+ Finesse$/, floor: 8,
       blurb: 'One player plays a prompted card, then blind-plays the next card in the chain.' },
-    { id: 'reverseFinesse', level: 2, kind: 'conv', name: 'Reverse Finesse', link: L(2, 'the-reverse-finesse'),
+    { id: 'reverseFinesse', level: 2, kind: 'conv', name: 'Reverse Finesse', link: L(2, 'the-reverse-finesse'), use: /clue:Reverse Finesse$/, floor: 250,
       blurb: 'The blind-play can come from a player after the clue receiver, so the receiver waits a round.' },
-    { id: 'selfFinesse', level: 2, kind: 'conv', name: 'Self-Finesse', link: L(2, 'the-self-finesse'),
+    { id: 'selfFinesse', level: 2, kind: 'conv', name: 'Self-Finesse', link: L(2, 'the-self-finesse'), use: /clue:Self-Finesse$/, floor: 70,
       blurb: 'When nothing else explains a Play Clue, the receiver blind-plays their own Finesse Position.' },
-    { id: 'afterStrike', level: 2, kind: 'conv', name: 'What to Do After a Strike', link: L(2, 'what-to-do-after-a-strike'),
+    { id: 'afterStrike', level: 2, kind: 'conv', name: 'What to Do After a Strike', link: L(2, 'what-to-do-after-a-strike'), noFloor: 'only after a misplay, which the bots almost never make',
       blurb: 'After a misplay, notes written since the mistaken clue are wiped.' },
-    { id: 'wrongPrompt', level: 2, kind: 'conv', name: 'The Wrong Prompt', link: L(2, 'the-wrong-prompt'),
+    { id: 'wrongPrompt', level: 2, kind: 'conv', name: 'The Wrong Prompt', link: L(2, 'the-wrong-prompt'), noFloor: 'only after a Wrong Prompt mistake, which the bots never make',
       blurb: 'A prompted card that misplays means the Finesse Position card was the real target.' },
     { id: 'stomp', level: 2, kind: 'review', name: 'Stomping on a Finesse', link: L(2, 'stomping-on-a-finesse'),
       blurb: 'Never clue a card that is about to be blind-played.' },
     { id: 'oneAway', level: 2, kind: 'strategy', name: 'Trash and One-Away Cards', link: L(2, 'one-away-from-playable-cards'),
       blurb: 'Keep one-away-from-playable cards as long as you can.' },
     // ---- level 3: Basic Strategy
-    { id: 'onesOrder', level: 3, kind: 'conv', name: 'Playing Multiple 1s', link: L(3, 'playing-multiple-1s'),
+    { id: 'onesOrder', level: 3, kind: 'conv', name: 'Playing Multiple 1s', link: L(3, 'playing-multiple-1s'), use: /info:onesMulti$/, floor: 30,
       blurb: 'Starting-hand 1s play oldest first; fresh 1s go before them; a 1 on chop goes first of all.' },
-    { id: 'fixClue', level: 3, kind: 'conv', name: 'Fix Clue', link: L(3, 'the-fix-clue'),
+    { id: 'fixClue', level: 3, kind: 'conv', name: 'Fix Clue', link: L(3, 'the-fix-clue'), use: /clue:Fix Clue$/, floor: 8,
       blurb: 'A clue that reveals a clued card is bad (or re-touches a card about to play) means "do not play that card".' },
-    { id: 'sarcastic', level: 3, kind: 'conv', name: 'Sarcastic Discard', link: L(3, 'the-sarcastic-discard-sd'),
+    { id: 'sarcastic', level: 3, kind: 'conv', name: 'Sarcastic Discard', link: L(3, 'the-sarcastic-discard-sd'), noFloor: 'needs a card clued twice, which the bots avoid (about 1 per 50 games at level 3)',
       blurb: 'Discarding a known, still-useful clued card says another player has that card clued.' },
-    { id: 'infoLock', level: 3, kind: 'conv', name: 'Information Lock', link: L(3, 'information-lock-principle'),
+    { id: 'infoLock', level: 3, kind: 'conv', name: 'Information Lock', link: L(3, 'information-lock-principle'), noFloor: 'a reading rule with no move of its own',
       blurb: 'A note can only narrow, and promised in-between cards lock in too.' },
     { id: 'misplayCost', level: 3, kind: 'strategy', name: 'Misplay Cost Principle', link: L(3, 'misplay-cost-principle'),
       blurb: 'Spending one clue to stop one misplay is worth it.' },
     { id: 'efficiency', level: 3, kind: 'strategy', name: 'Efficiency', link: L(3, 'efficiency'),
       blurb: 'Prefer clues that get more cards: every new useful card touched counts.' },
     // ---- level 4: Chop Moves
-    { id: 'chopMove', level: 4, kind: 'conv', name: 'Chop Moves', link: L(4, 'chop-moves'),
+    { id: 'chopMove', level: 4, kind: 'conv', name: 'Chop Moves', link: L(4, 'chop-moves'), use: /info:chopMove$/, floor: 200,
       blurb: 'A Chop Moved card counts as invisibly clued: it is never discarded, and the chop moves to the next unclued card.' },
-    { id: 'trashChopMove', level: 4, kind: 'conv', name: 'Trash Chop Move', link: L(4, 'the-trash-chop-move-tcm'),
+    { id: 'trashChopMove', level: 4, kind: 'conv', name: 'Trash Chop Move', link: L(4, 'the-trash-chop-move-tcm'), use: /clue:Trash Chop Move$/, floor: 120,
       blurb: 'A clue that touches only known trash Chop Moves every unclued card to the right of the rightmost trash.' },
-    { id: 'fiveChopMove', level: 4, kind: 'conv', name: "5's Chop Move", link: L(4, 'the-5s-chop-move-5cm'),
+    { id: 'fiveChopMove', level: 4, kind: 'conv', name: "5's Chop Move", link: L(4, 'the-5s-chop-move-5cm'), use: /clue:5's Chop Move$/, floor: 80,
       blurb: 'Outside a 5 Stall, a number 5 clue to a 5 one away from chop Chop Moves the chop.' },
-    { id: 'orderChopMove', level: 4, kind: 'conv', name: 'Order Chop Move', link: L(4, 'the-order-chop-move-ocm'),
+    { id: 'orderChopMove', level: 4, kind: 'conv', name: 'Order Chop Move', link: L(4, 'the-order-chop-move-ocm'), use: /info:orderChopMove$/, floor: 12,
       blurb: 'Playing 1s out of order: skipping one 1 Chop Moves the next player, two the player after, and so on.' },
-    { id: 'cmNewClues', level: 4, kind: 'conv', name: 'Chop Moves and New Clues', link: L(4, 'chop-moves--new-clues'),
+    { id: 'cmNewClues', level: 4, kind: 'conv', name: 'Chop Moves and New Clues', link: L(4, 'chop-moves--new-clues'), use: /info:cmFocus$/, floor: 100,
       blurb: 'A Chop Moved card counts as an old card for focus, unless it is the only new card a clue touches.' },
-    { id: 'cmPrompts', level: 4, kind: 'conv', name: 'Chop Moves and Prompts', link: L(4, 'chop-moves--prompts'),
+    { id: 'cmPrompts', level: 4, kind: 'conv', name: 'Chop Moves and Prompts', link: L(4, 'chop-moves--prompts'), noFloor: 'a reading rule with no move of its own',
       blurb: 'Chop Moved cards are never prompted and are skipped when finding the Finesse Position.' },
-    { id: 'cmUndo', level: 4, kind: 'conv', name: 'Critical Discard after a Chop Move', link: L(4, 'critical-discards-after-a-chop-move-mistake'),
+    { id: 'cmUndo', level: 4, kind: 'conv', name: 'Critical Discard after a Chop Move', link: L(4, 'critical-discards-after-a-chop-move-mistake'), noFloor: 'needs a critical discard right after a Chop Move (about 1 per 300 games)',
       blurb: 'Discarding a critical card right after a Chop Move undoes that Chop Move.' },
     // ---- level 5: Intermediate Finesses
-    { id: 'hiddenFinesse', level: 5, kind: 'conv', name: 'Hidden Finesse', link: L(5, 'the-hidden-finesse'),
+    { id: 'hiddenFinesse', level: 5, kind: 'conv', name: 'Hidden Finesse', link: L(5, 'the-hidden-finesse'), use: /clue:Hidden Finesse$/, floor: 10,
       blurb: 'A prompted card that plays as a different card means the real card is on that Finesse Position.' },
-    { id: 'layeredFinesse', level: 5, kind: 'conv', name: 'Layered Finesse', link: L(5, 'the-layered-finesse'),
+    { id: 'layeredFinesse', level: 5, kind: 'conv', name: 'Layered Finesse', link: L(5, 'the-layered-finesse'), gap: 'the AIs never START a Layered Finesse (they read and accept them). Letting them gave 4 unexplained strikes per 1000 games (PR #114).',
       blurb: 'A finessed player who blind-plays a different playable card keeps blind-playing until the promised card comes.' },
-    { id: 'clandestineFinesse', level: 5, kind: 'conv', name: 'Clandestine Finesse', link: L(5, 'the-clandestine-finesse'),
+    { id: 'clandestineFinesse', level: 5, kind: 'conv', name: 'Clandestine Finesse', link: L(5, 'the-clandestine-finesse'), noFloor: 'given only by chance inside other finesses; not counted separately',
       blurb: 'A layer can match the clue: the receiver waits to see if the blind-player keeps going.' },
-    { id: 'queuedFinesse', level: 5, kind: 'conv', name: 'Queued Finesse', link: L(5, 'the-queued-finesse'),
+    { id: 'queuedFinesse', level: 5, kind: 'conv', name: 'Queued Finesse', link: L(5, 'the-queued-finesse'), noFloor: 'arises by chance when one player is finessed twice; not counted separately',
       blurb: 'A player finessed twice blind-plays into the finesses in the order they were given.' },
-    { id: 'ambiguousFinesse', level: 5, kind: 'conv', name: 'Ambiguous Finesse', link: L(5, 'the-ambiguous-finesse'),
+    { id: 'ambiguousFinesse', level: 5, kind: 'conv', name: 'Ambiguous Finesse', link: L(5, 'the-ambiguous-finesse'), use: /clue:Ambiguous Finesse$/, floor: 30,
       blurb: 'If the player expected to blind-play does not, the next player with the card blind-plays it.' },
-    { id: 'urgency', level: 5, kind: 'conv', name: 'Urgency Principle', link: L(5, 'urgency-principle-playing-into-finesses-as-soon-as-possible'),
+    { id: 'urgency', level: 5, kind: 'conv', name: 'Urgency Principle', link: L(5, 'urgency-principle-playing-into-finesses-as-soon-as-possible'), noFloor: 'a reading rule; fires about 1 per 50 games at level 5',
       blurb: 'Blind-play into a finesse as soon as possible: a player who does not was never finessed.' },
     { id: 'schrodinger', level: 5, kind: 'strategy', name: "Schrodinger's Cat Principle", link: L(5, 'schrödingers-cat-principle'),
       blurb: 'A card with several possible readings is treated as all of them until it plays.' },
@@ -1134,8 +1134,14 @@ globalThis.H = globalThis.H || {};
       if (!p || !p.touched || p.trash || K.notes[o].finessed) return;
       var now = K.notes[o].cands & H.explicit(K.notes[o]);
       var nowTrash = H.knownTrash(st, K, R, o, [R]) || (now && !(now & ~H.trashMask(st)));
-      // fill-in: the card is now known to be bad, or the note it had was a lie
-      if (nowTrash || !(p.cands & H.explicit(K.notes[o]))) out.push(o);
+      // fill-in: the card is now known to be bad, or the note it had was a lie and
+      // the card is not playable after all (it was about to misplay). A lie
+      // filled in as a playable card is just corrected, not thrown away
+      // (guide: a Fix Clue fixes a would-be misplay or a duplicate).
+      var lie = !(p.cands & H.explicit(K.notes[o]));
+      var filled = now || (H.explicit(K.notes[o]) & ~H.trashMask(st));
+      if (nowTrash || (lie && !(filled & H.playableMask(st)))) out.push(o);
+      else if (lie && !now) K.notes[o].cands = filled; // corrected: the note restarts from what the clues say
     });
     if (out.length) return out;
     // no additional information: re-touching only a card that was going to play anyway
@@ -1896,7 +1902,68 @@ globalThis.H = globalThis.H || {};
   // ---- clue evaluation ------------------------------------------------------
   // Simulate a clue from `seat` and judge it by the conventions, using only
   // what `seat` can see. Returns an evaluation record.
+  // Level 5 Ambiguous Finesse (and its self-finesse form): the first reading
+  // can point at the wrong blind-player, and the Urgency Principle fixes it
+  // once that player's turn passes. The static check above cannot see that, so
+  // a clue it refuses only for who-plays-what reasons is played forward one
+  // round with the bots (up to, not including, the giver's next turn). It is
+  // legal when the connecting cards all play, nobody misplays or discards a
+  // touched card, and every note ends up true.
+  var AMBIG_RE = /would not see that|would wrongly think|the receiver would not write|it would make someone write a wrong note/;
   function evalClue(st, K, seat, target, clue) {
+    var ev = evalClue0(st, K, seat, target, clue);
+    if (ev.legal || H._amb || !H.on(st, 'ambiguousFinesse') || ev.badTouches || ev.stomp || !ev.info || ev.info.fix || ev.info.chopMove || ev.info.stall || ev.info.tempo) return ev;
+    var path = ev.info.truePath, T = ev.trueId;
+    if (!path || !path.some(function (stp) { return stp.type === 'finesse'; }) || st.finalTurns >= 0) return ev;
+    if (!ev.problems.length || !ev.problems.every(function (p) { return AMBIG_RE.test(p); })) return ev;
+    if (!resolvesInARound(st, K, seat, ev)) return ev;
+    ev.ambiguous = true; ev.sound = true; ev.notesOk = true; ev.kind = 'play';
+    ev.problems = [];
+    ev.cardsPlayed = 1;
+    path.forEach(function (stp) { if (stp.type !== 'known') ev.cardsPlayed += 1 + (stp.walk ? stp.walk.length : 0); });
+    ev.immediate = false;
+    ev.mcvp = ev.newUseful > 0;
+    ev.name = 'Ambiguous ' + clueName(ev, st);
+    ev.legal = ev.mcvp;
+    if (!ev.mcvp) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
+    return ev;
+  }
+  function resolvesInARound(st0, K0, seat, ev) {
+    H._amb = true;
+    try {
+      var st = H.clone(st0), K = H.cloneK(K0), T = ev.trueId, s = idSuit(T);
+      var tch = ev.touched.slice(), f = ev.focus;
+      var act = H.apply(st, ev.move); H.interpret(st, K, act);
+      for (var i = 1; i < st.nP && !st.over; i++) {
+        var p = st.cur;
+        if (p === seat) break;
+        var d = chooseMove(st, K, p);
+        act = H.apply(st, d.move); H.interpret(st, K, act);
+        if (act.type === 'play' && !act.success) return false;
+        if (act.type === 'discard' && tch.indexOf(d.move.order) >= 0) return false;
+      }
+      if (st.stacks[s] < idRank(T) - 1) return false;
+      var target = ev.move.target;
+      if (st.hands[target].indexOf(f) >= 0 && !has(K.notes[f].cands & H.explicit(K.notes[f]), T)) return false;
+      for (var q = 0; q < st.nP; q++) {
+        if (q === seat) continue;
+        for (var j = 0; j < st.hands[q].length; j++) {
+          var o = st.hands[q][j], n = K.notes[o];
+          if (H.touched(n) && !n.badTouch && !has(n.cands & H.explicit(n), st.cards[o].id)) return false;
+        }
+      }
+      return true;
+    } finally { H._amb = false; }
+  }
+
+  // a note that was already wrong before the clue (e.g. after a human's bad clue)
+  // is not this clue's doing, so it does not make the clue unsound
+  function wasWrong(K, st, o) {
+    var n = K.notes[o];
+    return H.touched(n) && !has(n.cands & H.explicit(n), st.cards[o].id);
+  }
+
+  function evalClue0(st, K, seat, target, clue) {
     var tch = H.touches(st, target, clue);
     var ev = { move: { type: 'clue', seat: seat, target: target, clue: clue }, touched: tch, problems: [] };
     if (!tch.length) { ev.legal = false; ev.problems.push('touches nothing'); return ev; }
@@ -1981,7 +2048,7 @@ globalThis.H = globalThis.H || {};
       if (p2 === seat) continue;
       st.hands[p2].forEach(function (o) {
         var n = K2.notes[o];
-        if (!H.touched(n) || n.badTouch) return;
+        if (!H.touched(n) || n.badTouch || wasWrong(K, st, o)) return;
         if (!has(n.cands & H.explicit(n), st.cards[o].id)) {
           if (n.finessed && !n.clued && layers.indexOf(o) >= 0) ev.layerNote = true; else sound = false;
         }
@@ -2064,6 +2131,7 @@ globalThis.H = globalThis.H || {};
       (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
     if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
     if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
+    if (!ev.legal && !ev.problems.length) ev.problems.push('Unclear clue: it is not a Play, Save or Tempo Clue for ' + H.idName(T) + ', so nobody would know what to do with it');
     return ev;
   }
 
@@ -2087,7 +2155,7 @@ globalThis.H = globalThis.H || {};
       if (p2 === seat) continue;
       st.hands[p2].forEach(function (o) {
         var n = K2.notes[o];
-        if (!H.touched(n) || n.badTouch || n.trash) return;
+        if (!H.touched(n) || n.badTouch || n.trash || wasWrong(K, st, o)) return;
         if (!has(n.cands & H.explicit(n), st.cards[o].id)) sound = false;
       });
     }
@@ -2118,7 +2186,20 @@ globalThis.H = globalThis.H || {};
   // (level 5: the end of a Hidden or Layered Finesse, not marked yet).
   function pendingTargets(st, K, seat) {
     var out = [];
-    var add = function (path) { if (path) path.forEach(function (s) { if (s.type === 'finesse' && s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order); }); };
+    var amb = H.on(st, 'ambiguousFinesse');
+    var add = function (path) {
+      if (path) path.forEach(function (s) {
+        if (s.type !== 'finesse') return;
+        if (s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order);
+        // Ambiguous Finesse: whoever else holds that card on their Finesse Position
+        // may be the one to blind-play it, so it is not mine to clue either
+        if (amb && !K.notes[s.order].finessed) for (var q = 0; q < st.nP; q++) {
+          if (q === seat || q === s.seat) continue;
+          var fp = H.finessePos(st, K, q);
+          if (fp >= 0 && st.cards[fp].id === s.id && out.indexOf(fp) < 0) out.push(fp);
+        }
+      });
+    };
     for (var p = 0; p < st.nP; p++) {
       if (p === seat) {
         // my own clued cards: I cannot see them, so any finesse one of my readings
@@ -2445,7 +2526,7 @@ globalThis.H = globalThis.H || {};
     var rule = pick.rule, mustSeat = -1;
     if (rule === 'finesse') out.must = 'A finessed card must be blind-played right away, so nothing else is valid this turn.';
     else if (rule === 'prompt') out.must = 'A prompted card must be played, so nothing else is valid this turn.';
-    else if (rule === 'save' || rule === 'chopplay' || rule === 'savebad' || rule === 'chopmove') {
+    else if ((rule === 'save' || rule === 'chopplay' || rule === 'savebad' || rule === 'chopmove') && pick.shared == null) {
       mustSeat = pm.target;
       out.must = H.Poss(mustSeat) + ' chop must be dealt with now, so only clues to ' + H.nm(mustSeat) + ' are valid this turn.';
     }
@@ -2519,8 +2600,12 @@ globalThis.H = globalThis.H || {};
         var hp = hasPlay(st, K, helper, seat);
         if (iHavePlay && !hp) return null;   // I play, they save (Other General Strategy Q1)
         if (iHavePlay && hp) return null;
-        // neither has a play, or only they do: I save
+        // neither has a play, or only they do: I save (better teamwork, but
+        // not required: the guide leaves it to the helper too, so the review
+        // and the valid moves list treat it as a preference, not a must)
       }
+      var shared = helper >= 0;
+      var tag = function (d0) { if (shared) d0.shared = helper; return d0; };
       // options: an immediate Play Clue to them, or a clue on the chop itself
       var evs = getEvs().filter(function (e) { return e.legal && e.move.target === q; });
       var direct = evs.filter(function (e) { return e.focus === c && (e.kind === 'save' || e.kind === 'play'); });
@@ -2548,13 +2633,13 @@ globalThis.H = globalThis.H || {};
       var cmBetter = cmOpts.filter(function (e) { return e.saves > directMax && (e.cm.type === '5cm' ? e.saves >= 2 : e.cmSaves >= 2); });
       if (cmBetter.length || (cmOpts.length && !opts2.length)) {
         var cme = (cmBetter.length ? cmBetter : cmOpts)[0];
-        return clueMove(cme, 'chopmove', who + (cmBetter.length ? '. A ' + cme.name + ' protects it' + (cme.saves > 1 ? ' and more with one clue: ' : ': ') : ' and no Save Clue can reach it, so a ' + cme.name + ': ') + describe(st, cme) + '.');
+        return tag(clueMove(cme, 'chopmove', who + (cmBetter.length ? '. A ' + cme.name + ' protects it' + (cme.saves > 1 ? ' and more with one clue: ' : ': ') : ' and no Save Clue can reach it, so a ' + cme.name + ': ') + describe(st, cme) + '.'));
       }
       if (opts2.length) {
         opts2.sort(function (a, b) { return rankPlay(a, b, st, seat); });
         var pick = opts2[0];
         var onChop = pick.focus === c || pick.touched.indexOf(c) >= 0;
-        return clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.');
+        return tag(clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.'));
       }
       // Save Principle beats Good Touch: allow the least bad touch
       var lesser = getEvs().filter(function (e) {
@@ -2564,7 +2649,7 @@ globalThis.H = globalThis.H || {};
       if (lesser.length) {
         lesser.sort(function (a, b) { return (a.badTouches - b.badTouches) || (b.newUseful - a.newUseful); });
         var ev = lesser[0];
-        return clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.');
+        return tag(clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.'));
       }
     }
     return null;
@@ -2891,6 +2976,35 @@ globalThis.H = globalThis.H || {};
     return link('interpret');
   }
 
+  // Play a move, then let the engine play every seat for `turns` more turns.
+  // watch: card orders (the cards a clue touched). Used by the review's
+  // "engine unsure" label and by tools/audit_rejects.js.
+  function rollForward(st0, K0, mv, turns, watch) {
+    var st = H.clone(st0), K = H.cloneK(K0), s0 = H.score(st);
+    watch = watch || [];
+    var r = { strike: false, played: 0, lost: false, gain: 0 };
+    var act = H.apply(st, mv); H.interpret(st, K, act);
+    for (var i = 0; i < turns && !st.over; i++) {
+      var d = H.chooseMove(st, K, st.cur);
+      act = H.apply(st, d.move); H.interpret(st, K, act);
+      if (act.type === 'play') { if (!act.success) r.strike = true; else if (watch.indexOf(d.move.order) >= 0) r.played++; }
+      if (act.type === 'discard' && watch.indexOf(d.move.order) >= 0) r.lost = true;
+    }
+    r.gain = H.score(st) - s0;
+    return r;
+  }
+  // A clue the engine refuses that plays out cleanly two rounds forward: no
+  // misplay, no touched card thrown away, a touched card played, and a score at
+  // least as good as the engine's own pick. Then the refusal may be an engine gap.
+  function playsOutCleanly(st, K, seat, mv, guide, ev) {
+    var fresh = (ev && ev.info && ev.info.fresh) || [];
+    if (!fresh.length) return false;
+    var n = 2 * st.nP;
+    var base = rollForward(st, K, guide.move, n, []);
+    var r = rollForward(st, K, mv, n, fresh);
+    return !r.strike && !r.lost && r.played >= 1 && r.gain >= base.gain;
+  }
+
   // Grade one move. Returns {grade:'match'|'ok'|'violation', problems:[{text, link}], guide, ev}
   function gradeMove(st, K, seat, mv, guide) {
     var probs = [];
@@ -2917,13 +3031,19 @@ globalThis.H = globalThis.H || {};
       if (!ev.legal && !(guide.rule === 'savebad' && ev.sound) && !(guide.rule === 'tempo' && ev.kind === 'tempo' && ev.sound))
         ev.problems.forEach(function (p) { add(p + '.'); });
     }
-    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad' || guide.rule === 'chopmove') && !same) {
+    // (a save another player could make first is the engine's preference, not a must: Other General Strategy)
+    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad' || guide.rule === 'chopmove') && !same && guide.shared == null) {
       var q = guide.move.target;
       var handled = mv.type === 'clue' && mv.target === q && ev && ev.sound;
       if (!handled) add('Skipped a needed save: ' + guide.text.split('.')[0] + '.', link('save'));
     }
     if (same) probs = []; // the guide's own pick is never a slip (e.g. a forced clue on the last turn)
     var grade = same ? 'match' : probs.length ? 'violation' : 'ok';
+    // "engine unsure": a clue graded a slip only because the engine refuses it,
+    // which plays out cleanly. Likely an engine gap, so it is not counted as a slip.
+    if (grade === 'violation' && mv.type === 'clue' && ev && !ev.stomp && !H._noUnsure &&
+        probs.every(function (p) { return !/^Skipped a needed save|^Missed a|^Played a card|^Discarded|^Early-game|one of your own clued cards might be|^Minimum Clue Value/.test(p.text); }) &&
+        playsOutCleanly(st, K, seat, mv, guide, ev)) grade = 'unsure';
     return { grade: grade, problems: probs, guide: guide, ev: ev };
   }
 
@@ -2945,8 +3065,8 @@ globalThis.H = globalThis.H || {};
         rec.grade = g.grade; rec.problems = g.problems; rec.guide = guide; rec.hint = !!m.hint;
         sum.humanTurns++;
         if (m.hint) sum.hints++;
-        if (g.grade === 'match') sum.matches++; else if (g.grade === 'ok') sum.ok++;
-        g.problems.forEach(function (p) { sum.violations.push({ turn: st.turn, text: p.text, link: p.link }); });
+        if (g.grade === 'match') sum.matches++; else if (g.grade === 'ok') sum.ok++; else if (g.grade === 'unsure') sum.unsure = (sum.unsure || 0) + 1;
+        if (g.grade === 'violation') g.problems.forEach(function (p) { sum.violations.push({ turn: st.turn, text: p.text, link: p.link }); });
         if (mv.type === 'clue') { sum.humanClues++; if (g.ev) sum.humanCardsGotten += g.ev.cardsPlayed + (g.ev.kind === 'save' ? 1 : 0); }
       } else {
         rec.decision = H.chooseMove(st, K, seat);
@@ -2965,7 +3085,7 @@ globalThis.H = globalThis.H || {};
     return { turns: turns, summary: sum, final: { st: st, K: K } };
   }
 
-  H.gradeMove = gradeMove; H.review = review; H.sameMove = sameMove;
+  H.gradeMove = gradeMove; H.rollForward = rollForward; H.playsOutCleanly = playsOutCleanly; H.review = review; H.sameMove = sameMove;
 })(globalThis.H);
 // ---------------------------------------------------------------------------
 // 65_export.js: a whole game as plain text, to paste to an assistant with a
@@ -3101,8 +3221,8 @@ globalThis.H = globalThis.H || {};
         if (info.ignoredPrompt) L.push('  ' + H.NAMES[seat] + ' did not play a prompted card, so that promise is dropped.');
         var mv = { type: a.type, order: a.order, target: a.target, clue: a.clue };
         if (seat === humanSeat) {
-          L.push('  Engine grade: ' + (t.grade === 'match' ? 'same as the engine\'s choice' : t.grade === 'ok' ? 'a different valid move' : 'CONVENTION SLIP') + (t.hint ? ' (hint used)' : '') + '.');
-          (t.problems || []).forEach(function (pb) { L.push('    slip: ' + pb.text); });
+          L.push('  Engine grade: ' + (t.grade === 'match' ? 'same as the engine\'s choice' : t.grade === 'ok' ? 'a different valid move' : t.grade === 'unsure' ? 'ENGINE UNSURE (refused, but plays out cleanly two rounds forward; not counted as a slip)' : 'CONVENTION SLIP') + (t.hint ? ' (hint used)' : '') + '.');
+          (t.problems || []).forEach(function (pb) { L.push('    ' + (t.grade === 'unsure' ? 'engine says' : 'slip') + ': ' + pb.text); });
           if (t.grade !== 'match' && t.guide) L.push('  Engine would have: ' + (t.guide.move.type === 'clue' ? 'clued ' + H.clueStr(t.guide.move.clue) + ' to ' + H.NAMES[t.guide.move.target] :
             t.guide.move.type + 'ed slot ' + slotOf(st, seat, t.guide.move.order)) + '. ' + t.guide.text);
           L.push('  Valid moves for ' + H.NAMES[seat] + ':');
@@ -3120,7 +3240,7 @@ globalThis.H = globalThis.H || {};
       for (var p = 0; p < fin.nP; p++) L.push(handLine(fin, finK, p));
       if (fin.over) {
         L.push('');
-        L.push('SUMMARY: score ' + sum.score + '/25. Human turns ' + sum.humanTurns + ': ' + sum.matches + ' same as the engine, ' + sum.ok + ' other valid, ' + sum.violations.length + ' slip(s), ' + sum.hints + ' hint(s).');
+        L.push('SUMMARY: score ' + sum.score + '/25. Human turns ' + sum.humanTurns + ': ' + sum.matches + ' same as the engine, ' + sum.ok + ' other valid, ' + sum.violations.length + ' slip(s), ' + (sum.unsure ? sum.unsure + ' engine unsure, ' : '') + sum.hints + ' hint(s).');
         sum.strikes.forEach(function (s) { L.push('Strike on turn ' + (s.turn + 1) + ': ' + H.NAMES[s.seat] + ' misplayed ' + idStr(s.id) + ' (' + s.cause + ').'); });
       } else if (live) {
         L.push('');
@@ -3751,7 +3871,7 @@ globalThis.H = globalThis.H || {};
     var h = '<div style="text-align:center"><div class="bigscore">' + sc + ' / 25</div><p class="sub">' + verdictLine(sc, st) + '</p></div>';
     if (s) {
       h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
-        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + stat('Hints used', s.hints) + '</div>';
     }
     h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
       '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
@@ -3780,7 +3900,7 @@ globalThis.H = globalThis.H || {};
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
       var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
       h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
-        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : 'slip') + '</span>' : '') + '</button>';
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') + '</button>';
     });
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
@@ -3810,7 +3930,7 @@ globalThis.H = globalThis.H || {};
     var st = t.before.st, K = t.before.K;
     var h = '<div class="gradebox">';
     if (t.grade) h += '<span class="g ' + t.grade + '" style="float:right;padding:1px 8px;border-radius:999px;margin-left:8px">' +
-      (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
+      (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : t.grade === 'unsure' ? 'Engine unsure' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
@@ -3818,6 +3938,7 @@ globalThis.H = globalThis.H || {};
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
+      if (t.grade === 'unsure') h += '<div style="margin-top:6px;color:#ffe19a">Engine unsure: the engine refuses this clue for the reason below, but played forward two rounds it works with no misplay and scores at least as well as the engine\'s pick. That usually means a gap in the engine, not a mistake by you, so it is not counted as a slip.</div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
     h += movesHTML(t);
@@ -4060,7 +4181,7 @@ globalThis.H = globalThis.H || {};
     if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
     else if (cur && !auto && !q.has('level')) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes, level: cur.level || 1 });
     else startGame({ auto: auto });
-    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame, showPast: showPast, get pastIdx() { return PV.idx; } };
+    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame, showPast: showPast, showReview: showReview, get pastIdx() { return PV.idx; } };
   }
 
   H.UI = { init: init, startGame: startGame };

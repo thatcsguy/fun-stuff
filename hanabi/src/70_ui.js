@@ -573,7 +573,7 @@
     var h = '<div style="text-align:center"><div class="bigscore">' + sc + ' / 25</div><p class="sub">' + verdictLine(sc, st) + '</p></div>';
     if (s) {
       h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
-        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + '</div>';
+        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + stat('Hints used', s.hints) + '</div>';
     }
     h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
       '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
@@ -602,7 +602,7 @@
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
       var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
       h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
-        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : 'slip') + '</span>' : '') + '</button>';
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') + '</button>';
     });
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
@@ -632,7 +632,7 @@
     var st = t.before.st, K = t.before.K;
     var h = '<div class="gradebox">';
     if (t.grade) h += '<span class="g ' + t.grade + '" style="float:right;padding:1px 8px;border-radius:999px;margin-left:8px">' +
-      (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
+      (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : t.grade === 'unsure' ? 'Engine unsure' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
@@ -640,6 +640,7 @@
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
+      if (t.grade === 'unsure') h += '<div style="margin-top:6px;color:#ffe19a">Engine unsure: the engine refuses this clue for the reason below, but played forward two rounds it works with no misplay and scores at least as well as the engine\'s pick. That usually means a gap in the engine, not a mistake by you, so it is not counted as a slip.</div>';
       if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
     h += movesHTML(t);
@@ -882,7 +883,7 @@
     if (q.has('seed')) startGame({ seed: +q.get('seed'), auto: auto });
     else if (cur && !auto && !q.has('level')) startGame({ seed: cur.seed, start: cur.start, moves: cur.moves, userNotes: cur.userNotes, level: cur.level || 1 });
     else startGame({ auto: auto });
-    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame, showPast: showPast, get pastIdx() { return PV.idx; } };
+    window.__hanabi = { get G() { return G; }, H: H, startGame: startGame, showPast: showPast, showReview: showReview, get pastIdx() { return PV.idx; } };
   }
 
   H.UI = { init: init, startGame: startGame };

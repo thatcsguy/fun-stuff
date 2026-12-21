@@ -25,7 +25,7 @@ module.exports = [
         moveSeat: 1, move: { type: 'play', slot: 2 } } } },
     below: { reactions: [{ seat: 1, type: 'finesse', slot: 1 }, { seat: 1, type: 'finesse', slot: 2 }] } },
   { id: 'l5-bob-is-lazy', level: 5, conv: ['urgency', 'ambiguousFinesse', 'selfFinesse'], source: 'question',
-    pos: { early: true, stacks: '', players: ['y4 b4 g1 p4 r4', 'r1 x x x x', '>y2 y1 x >2 x'] }, clue: { from: 0, to: 2, c: '2' },
+    pos: { early: true, stacks: '', players: ['y4 b4 g1 p4 r4', 'r1 x x x x', '>y2 y1 x >b2 x'] }, clue: { from: 0, to: 2, c: '2' },
     expect: { focus: 1, notFinessed: [{ seat: 2, slot: 2 }] },
     then: { clue: { from: 1, to: 0, c: '1' }, expect: { finessed: [{ seat: 2, slot: 2 }], moveSeat: 2, move: { type: 'play', slot: 2 } },
       next: { seat: 2, type: 'play', slot: 2, expect: { note: [{ seat: 2, slot: 2, cands: 'y2' }], knownPlayable: { seat: 2, slot: 2 } } } },
@@ -54,7 +54,9 @@ module.exports = [
       next: { seat: 2, type: 'discard', slot: 5, next: { seat: 0, type: 'discard', slot: 5, next: { seat: 1, type: 'play', slot: 2, expect: { knownPlayable: { seat: 2, slot: 3 } } } } } } },
   { id: 'l5-ambiguous-finesse', level: 5, conv: ['ambiguousFinesse', 'urgency'], source: 'page example',
     pos: { early: true, stacks: '', players: ['x x x x', 'r1 x x x', 'r1 x x x', '>r2 x x x'] }, clue: { from: 0, to: 3, c: 'r' },
-    expect: { reactions: [] },
+    // regression (2026-12-21, found by the two-sided check): the giver refused this clue, and Bob
+    // clued Cathy's red 1 (stomping the finesse he expected from her), which led to a misplay
+    expect: { reactions: [], moveSeat: 1, illegal: ['2:r', '2:1'] },
     then: { seat: 1, type: 'discard', slot: 4, expect: { finessed: [{ seat: 2, slot: 1, ids: 'r1' }], moveSeat: 2, move: { type: 'play', slot: 1 } } },
     below: { reactions: [] } },
   { id: 'l5-urgency-blind-play-in-time', level: 5, conv: ['urgency'], source: 'page example',

@@ -21,6 +21,8 @@
 //   --clues N            at turn N, every clue the player could give with the engine's verdict
 //   --export             the full export text, rebuilt with the engine as it is now
 //   --level L            override the level (e.g. see how a higher level reads the same game)
+//   --selfplay           with --seed and --level and no --moves: the bots play every seat
+//                        (the games tools/selfplay.js and tools/audit_rejects.js play)
 //
 // Seats: 0 Alice, 1 Bob, 2 Cathy, 3 Donald. Hands are slot 1 (newest, left) to slot 4.
 // SPOILERS: a LIVE export hides the human's own cards. This tool deals from the seed, so it
@@ -38,7 +40,7 @@ let input = null;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '-h' || a === '--help') usage();
-  else if (a === '--playout' || a === '--export') opt[a.slice(2)] = true;
+  else if (a === '--playout' || a === '--export' || a === '--selfplay') opt[a.slice(2)] = true;
   else if (a.startsWith('--')) { opt[a.slice(2)] = args[++i]; if (opt[a.slice(2)] === undefined) usage('missing value for ' + a); }
   else input = a;
 }
@@ -59,6 +61,17 @@ if (opt.start != null) start = +opt.start;
 if (opt.level != null) level = +opt.level;
 if (opt.moves != null) movesStr = opt.moves;
 if (opt.human != null) human = isNaN(+opt.human) ? H.NAMES.indexOf(opt.human) : +opt.human;
+if (opt.selfplay && seed != null && movesStr == null) {
+  // the bots' own game for this seed (newGame's default start seat, as in selfplay.js)
+  const st = H.newGame({ seed, level }), K = H.newKnowledge(st), ms = [];
+  start = st.cur; human = 0;
+  while (!st.over && ms.length < 400) {
+    const d = H.chooseMove(st, K, st.cur);
+    ms.push(d.move.type === 'clue' ? 'c' + d.move.target + (d.move.clue.kind === 'rank' ? d.move.clue.value : H.SUITS[d.move.clue.value]) : (d.move.type === 'play' ? 'p' : 'd') + d.move.order);
+    const act = H.apply(st, d.move); H.interpret(st, K, act);
+  }
+  movesStr = ms.join(' ');
+}
 if (seed == null || movesStr == null) usage('Give an export file (or - for stdin), or --seed and --moves.');
 
 function parseTok(tok) {

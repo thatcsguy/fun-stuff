@@ -22,6 +22,35 @@
     return link('interpret');
   }
 
+  // Play a move, then let the engine play every seat for `turns` more turns.
+  // watch: card orders (the cards a clue touched). Used by the review's
+  // "engine unsure" label and by tools/audit_rejects.js.
+  function rollForward(st0, K0, mv, turns, watch) {
+    var st = H.clone(st0), K = H.cloneK(K0), s0 = H.score(st);
+    watch = watch || [];
+    var r = { strike: false, played: 0, lost: false, gain: 0 };
+    var act = H.apply(st, mv); H.interpret(st, K, act);
+    for (var i = 0; i < turns && !st.over; i++) {
+      var d = H.chooseMove(st, K, st.cur);
+      act = H.apply(st, d.move); H.interpret(st, K, act);
+      if (act.type === 'play') { if (!act.success) r.strike = true; else if (watch.indexOf(d.move.order) >= 0) r.played++; }
+      if (act.type === 'discard' && watch.indexOf(d.move.order) >= 0) r.lost = true;
+    }
+    r.gain = H.score(st) - s0;
+    return r;
+  }
+  // A clue the engine refuses that plays out cleanly two rounds forward: no
+  // misplay, no touched card thrown away, a touched card played, and a score at
+  // least as good as the engine's own pick. Then the refusal may be an engine gap.
+  function playsOutCleanly(st, K, seat, mv, guide, ev) {
+    var fresh = (ev && ev.info && ev.info.fresh) || [];
+    if (!fresh.length) return false;
+    var n = 2 * st.nP;
+    var base = rollForward(st, K, guide.move, n, []);
+    var r = rollForward(st, K, mv, n, fresh);
+    return !r.strike && !r.lost && r.played >= 1 && r.gain >= base.gain;
+  }
+
   // Grade one move. Returns {grade:'match'|'ok'|'violation', problems:[{text, link}], guide, ev}
   function gradeMove(st, K, seat, mv, guide) {
     var probs = [];
@@ -48,13 +77,19 @@
       if (!ev.legal && !(guide.rule === 'savebad' && ev.sound) && !(guide.rule === 'tempo' && ev.kind === 'tempo' && ev.sound))
         ev.problems.forEach(function (p) { add(p + '.'); });
     }
-    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad' || guide.rule === 'chopmove') && !same) {
+    // (a save another player could make first is the engine's preference, not a must: Other General Strategy)
+    if ((guide.rule === 'save' || guide.rule === 'chopplay' || guide.rule === 'savebad' || guide.rule === 'chopmove') && !same && guide.shared == null) {
       var q = guide.move.target;
       var handled = mv.type === 'clue' && mv.target === q && ev && ev.sound;
       if (!handled) add('Skipped a needed save: ' + guide.text.split('.')[0] + '.', link('save'));
     }
     if (same) probs = []; // the guide's own pick is never a slip (e.g. a forced clue on the last turn)
     var grade = same ? 'match' : probs.length ? 'violation' : 'ok';
+    // "engine unsure": a clue graded a slip only because the engine refuses it,
+    // which plays out cleanly. Likely an engine gap, so it is not counted as a slip.
+    if (grade === 'violation' && mv.type === 'clue' && ev && !ev.stomp && !H._noUnsure &&
+        probs.every(function (p) { return !/^Skipped a needed save|^Missed a|^Played a card|^Discarded|^Early-game|one of your own clued cards might be|^Minimum Clue Value/.test(p.text); }) &&
+        playsOutCleanly(st, K, seat, mv, guide, ev)) grade = 'unsure';
     return { grade: grade, problems: probs, guide: guide, ev: ev };
   }
 
@@ -76,8 +111,8 @@
         rec.grade = g.grade; rec.problems = g.problems; rec.guide = guide; rec.hint = !!m.hint;
         sum.humanTurns++;
         if (m.hint) sum.hints++;
-        if (g.grade === 'match') sum.matches++; else if (g.grade === 'ok') sum.ok++;
-        g.problems.forEach(function (p) { sum.violations.push({ turn: st.turn, text: p.text, link: p.link }); });
+        if (g.grade === 'match') sum.matches++; else if (g.grade === 'ok') sum.ok++; else if (g.grade === 'unsure') sum.unsure = (sum.unsure || 0) + 1;
+        if (g.grade === 'violation') g.problems.forEach(function (p) { sum.violations.push({ turn: st.turn, text: p.text, link: p.link }); });
         if (mv.type === 'clue') { sum.humanClues++; if (g.ev) sum.humanCardsGotten += g.ev.cardsPlayed + (g.ev.kind === 'save' ? 1 : 0); }
       } else {
         rec.decision = H.chooseMove(st, K, seat);
@@ -96,5 +131,5 @@
     return { turns: turns, summary: sum, final: { st: st, K: K } };
   }
 
-  H.gradeMove = gradeMove; H.review = review; H.sameMove = sameMove;
+  H.gradeMove = gradeMove; H.rollForward = rollForward; H.playsOutCleanly = playsOutCleanly; H.review = review; H.sameMove = sameMove;
 })(globalThis.H);
