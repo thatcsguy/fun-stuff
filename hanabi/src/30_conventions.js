@@ -482,7 +482,7 @@
     info.hadMeaning = hadMeaning;
 
     // display note for a human third party (no peeking at their own hand)
-    if (opts.human != null && opts.human !== R && opts.human !== G) {
+    if (opts.human != null && opts.human >= 0 && opts.human !== R && opts.human !== G) {
       var hid2 = [R, G, opts.human];
       var as2 = {}; as2[R] = { prompt: true, finesse: false };
       as2[opts.human] = { prompt: true, finesse: between(nP, G, R, opts.human) || H.on(st, 'reverseFinesse') };
