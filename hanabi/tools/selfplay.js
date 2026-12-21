@@ -43,7 +43,7 @@ function playGame(seed, opts) {
       res.discards++;
       if (res.watch && res.watch.q === seat && res.watch.c === d.move.order && !(opts.human && seat === 0)) res.lostSaves = (res.lostSaves || 0) + 1;
       if (st.earlyGame && d.rule !== 'discardtrash' && d.rule !== 'sarcastic') {
-        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal && e.kind !== 'fix' && e.kind !== 'chopmove');
+        const legal = st.clues > 0 && H.evalAll(st, K, seat).some(e => e.legal && !e.layerNote && e.kind !== 'fix' && e.kind !== 'chopmove');
         if (legal) res.problems.push({ turn: st.turn, what: 'early-game discard while a legal clue existed' });
       }
     }
@@ -82,6 +82,8 @@ function playGame(seed, opts) {
     for (let p = 0; p < st.nP; p++) st.hands[p].forEach(o => {
       const n = K.notes[o];
       if (!H.touched(n) || n.badTouch || n.trash) return;
+      // level 5: an outer layer of a Layered Finesse is blind-played under the wrong name, by design
+      if (n.finessed && !n.clued && H.has(H.playableMask(st), st.cards[o].id)) return;
       if (!H.has(n.cands & H.explicit(n), st.cards[o].id))
         res.problems.push({ turn: act.turn, what: `wrong note on ${H.NAMES[p]}'s ${H.idStr(st.cards[o].id)}: {${H.maskStr(n.cands)}} after ${act.type}` + (act.type === 'clue' ? ` ${H.clueStr(act.clue)}->${H.NAMES[act.target]}` : '') });
     });
