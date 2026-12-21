@@ -1,10 +1,11 @@
 // Seeded AI-only games: soundness checks and a score report.
 // usage: node tools/selfplay.js [games=200] [firstSeed=1] [--verbose seed] [--level N] [--floors]
+//   --seeds a,b,c  play exactly these seeds (regression seeds in tools/check.js)
 //   --floors  also check every convention's usage floor (src/25_levels.js: use + floor per 1000 games)
 const H = require('./load.js');
 const args = process.argv.slice(2);
 const verbose = args.indexOf('--verbose') >= 0 ? +args[args.indexOf('--verbose') + 1] : null;
-const pos = args.filter((a, i) => !a.startsWith('-') && !['--verbose', '--level'].includes(args[i - 1]));
+const pos = args.filter((a, i) => !a.startsWith('-') && !['--verbose', '--level', '--seeds'].includes(args[i - 1]));
 const N = verbose != null ? 1 : (+pos[0] || 200), first = verbose != null ? verbose : (+pos[1] || 1);
 const quiet = args.indexOf('-q') >= 0;
 const LEVEL = args.indexOf('--level') >= 0 ? +args[args.indexOf('--level') + 1] : 1;
@@ -108,7 +109,9 @@ function playGame(seed, opts) {
 if (require.main === module) {
   const all = [];
   const t0 = Date.now();
-  for (let s = first; s < first + N; s++) {
+  const seedsArg = args.indexOf('--seeds') >= 0 ? args[args.indexOf('--seeds') + 1].split(',').map(Number) : null;
+  const seedList = seedsArg || Array.from({ length: N }, (_, i) => first + i);
+  for (const s of seedList) {
     const r = playGame(s, { verbose: verbose != null, level: LEVEL });
     all.push(r);
     if (!quiet && (r.problems.length || r.strikes.some(x => !x.explained))) {

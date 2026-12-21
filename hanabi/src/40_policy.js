@@ -50,19 +50,25 @@
         act = H.apply(st, d.move); H.interpret(st, K, act);
         if (act.type === 'play' && !act.success) return false;
         if (act.type === 'discard' && tch.indexOf(d.move.order) >= 0) return false;
+        if (!notesTrue(st, K, seat)) return false; // after every move: a wrong note can vanish by the end of the round
       }
       if (st.stacks[s] < idRank(T) - 1) return false;
       var target = ev.move.target;
       if (st.hands[target].indexOf(f) >= 0 && !has(K.notes[f].cands & H.explicit(K.notes[f]), T)) return false;
-      for (var q = 0; q < st.nP; q++) {
-        if (q === seat) continue;
-        for (var j = 0; j < st.hands[q].length; j++) {
-          var o = st.hands[q][j], n = K.notes[o];
-          if (H.touched(n) && !n.badTouch && !has(n.cands & H.explicit(n), st.cards[o].id)) return false;
-        }
-      }
-      return true;
+      return notesTrue(st, K, seat);
     } finally { H._amb = false; }
+  }
+  function notesTrue(st, K, seat) {
+    for (var q = 0; q < st.nP; q++) {
+      if (q === seat) continue;
+      for (var j = 0; j < st.hands[q].length; j++) {
+        var o = st.hands[q][j], n = K.notes[o];
+        // (an outer layer of a Layered Finesse is blind-played under the wrong name by design)
+        if (H.touched(n) && !n.badTouch && !has(n.cands & H.explicit(n), st.cards[o].id) &&
+            !(n.finessed && !n.clued && has(H.playableMask(st), st.cards[o].id))) return false;
+      }
+    }
+    return true;
   }
 
   // a note that was already wrong before the clue (e.g. after a human's bad clue)
@@ -102,6 +108,7 @@
     st.hands[seat].forEach(function (o) {
       if (H.touched(K.notes[o])) ownMask |= H.belief(st, K, seat, o);
     });
+    var pendIds = H.on(st, 'hiddenFinesse') ? pendingTargets(st, K, seat).map(function (o) { return { order: o, id: st.cards[o].id }; }) : [];
     info.fresh.forEach(function (o) {
       var t = st.cards[o].id, why = '';
       if (H.isTrash(st, t)) why = H.idName(t) + ' is already played or useless';
@@ -113,6 +120,8 @@
           });
         }
         if (!why && has(ownMask, t)) why = 'one of your own clued cards might be ' + H.idName(t);
+        // level 5: an unmarked card a Layered or Hidden Finesse is still waiting for
+        if (!why && pendIds.some(function (x) { return x.id === t && x.order !== o; })) why = H.idName(t) + ' is about to be played from another hand (a finesse is still waiting for it)';
         if (!why && info.truePath && info.truePath.some(function (stp) { return stp.id === t && stp.order !== o; }))
           why = H.idName(t) + ' is about to be played from another hand';
       }
@@ -177,6 +186,17 @@
           }
         }
       });
+    });
+    // keep it readable: no new finesse on a player whose Layered Finesse is still
+    // unwinding (a finessed card of theirs is not what its note says): the queue
+    // and the layers get mixed up (self-play seed 428, level 5). A Layered Finesse
+    // queued after a plain finesse is fine (Patrick's deal 727443186, turn 3).
+    if (info.truePath) info.truePath.forEach(function (stp) {
+      if (stp.type !== 'finesse' || stp.seat === seat) return;
+      var fins = st.hands[stp.seat].filter(function (o) { return K.notes[o].finessed; });
+      if (!fins.length) return;
+      var unwinding = fins.some(function (o) { return !has(K.notes[o].cands, st.cards[o].id); });
+      if (unwinding) { sound = false; ev.problems.push(H.Nm(stp.seat) + ' is still unwinding a Layered Finesse, so another finesse on top is too hard to read'); }
     });
     // keep it readable: no Layered Finesse together with a Self-Finesse by the receiver
     if (info.truePath && info.truePath.some(function (stp) { return stp.layered; }) &&
@@ -300,6 +320,8 @@
       if (path) path.forEach(function (s) {
         if (s.type !== 'finesse') return;
         if (s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order);
+        // the outer layers of a Layered Finesse still to be blind-played (self-play seed 2506)
+        if (s.seat !== seat && s.walk) s.walk.forEach(function (w) { if (st.hands[s.seat].indexOf(w) >= 0 && out.indexOf(w) < 0) out.push(w); });
         // Ambiguous Finesse: whoever else holds that card on their Finesse Position
         // may be the one to blind-play it, so it is not mine to clue either
         if (amb && !K.notes[s.order].finessed) for (var q = 0; q < st.nP; q++) {
@@ -477,10 +499,9 @@
     var nP = st.nP;
     var plays = ownPlays(st, K, seat);
     var evs = null;
-    // the AIs do not start a Layered Finesse whose outer layer gets a wrong note yet:
-    // they read one fine, but giving them made self-play less sound (2026-12-21)
+    // the AIs give Layered Finesses too (since 2026-12-21, after two reading fixes)
     function getEvs() {
-      if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat).filter(function (e) { return !e.layerNote; }) : [];
+      if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat) : [];
       return evs;
     }
     function playMove(p, rule, text) { return { move: { type: 'play', order: p }, rule: rule, text: text }; }

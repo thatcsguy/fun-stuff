@@ -86,7 +86,7 @@
     // ---- level 5: Intermediate Finesses
     { id: 'hiddenFinesse', level: 5, kind: 'conv', name: 'Hidden Finesse', link: L(5, 'the-hidden-finesse'), use: /clue:Hidden Finesse$/, floor: 10,
       blurb: 'A prompted card that plays as a different card means the real card is on that Finesse Position.' },
-    { id: 'layeredFinesse', level: 5, kind: 'conv', name: 'Layered Finesse', link: L(5, 'the-layered-finesse'), gap: 'the AIs never START a Layered Finesse (they read and accept them). Letting them gave 4 unexplained strikes per 1000 games (PR #114).',
+    { id: 'layeredFinesse', level: 5, kind: 'conv', name: 'Layered Finesse', link: L(5, 'the-layered-finesse'), use: /clue:Layered Finesse$/, floor: 40,
       blurb: 'A finessed player who blind-plays a different playable card keeps blind-playing until the promised card comes.' },
     { id: 'clandestineFinesse', level: 5, kind: 'conv', name: 'Clandestine Finesse', link: L(5, 'the-clandestine-finesse'), noFloor: 'given only by chance inside other finesses; not counted separately',
       blurb: 'A layer can match the clue: the receiver waits to see if the blind-player keeps going.' },

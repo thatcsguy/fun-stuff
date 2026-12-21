@@ -20,6 +20,14 @@ for (let L = 1; L <= MAX; L++) checks.push([`self-play L${L} (${G.sp} games) + f
   o => { const a = (o.match(/avg score ([\d.]+)/) || [])[1], u = (o.match(/unexplained (\d+)/) || [])[1], p = (o.match(/games with problems (\d+)/) || [])[1];
     const f = (o.match(/^floors level \d+: (.*)$/m) || [])[1] || '?';
     return `avg ${a}, unexplained strikes ${u}, games with problems ${p}, floors ${f}`; }]);
+// self-play seeds that once broke (level 5): each must stay clean
+// 216: a clue duplicated the card a Layered Finesse was waiting for; 768: a Hidden Finesse
+// re-read ignored a finesse already on another player; 428: a Layered Finesse queued on a
+// player still blind-playing another; 306: an Ambiguous Finesse whose wrong note vanished by
+// the end of the round; 2506: a clue duplicated an outer layer still to be blind-played
+// (all 2026-12-21, when the bots started giving Layered Finesses)
+checks.push(['self-play regression seeds (L5)', ['selfplay.js', '--seeds', '216,306,428,768,2506', '--level', 5],
+  o => / unexplained 0 /.test(o) && /games with problems 0/.test(o), o => (o.match(/strikes \d+ unexplained \d+ +games with problems \d+/) || ['?'])[0]]);
 checks.push([`refused-clue audit, bots (${G.au} games/level)`, ['audit_rejects.js', '--games', G.au], null, o => summary(o)]);
 checks.push([`refused-clue audit, sloppy human (${G.au} games/level)`, ['audit_rejects.js', '--games', G.au, '--human'], null, o => summary(o)]);
 checks.push([`sloppy humans L1 (${G.hu} games per kind)`, ['test_human.js', G.hu], null, o => o.trim().split('\n').filter(l => /crashes [1-9]|unfinished [1-9]/.test(l)).join('; ') || 'no crashes or stalls']);
