@@ -694,8 +694,11 @@
     }
     // level 5, Layered Finesse: a blind play that succeeds as another card means
     // the promised card is further along: the next older unclued card is finessed
+    // (a card already finessed in another hand is not this player's to find)
+    var elsewhere = 0;
+    if (L5) for (var pe = 0; pe < st.nP; pe++) if (pe !== act.seat) st.hands[pe].forEach(function (o) { var m = K.notes[o]; if (m.finessed && H.single(m.cands) >= 0) elsewhere |= m.cands; });
     if (L5 && act.type === 'play' && act.success && n.finessed && !has(n.cands, X)) {
-      var wantL = n.cands & H.playableMask(st);
+      var wantL = n.cands & H.playableMask(st) & ~elsewhere;
       if (wantL && layerNext(st, K, act.seat, n.finesseTurn, wantL, n.finOf)) info.layered = { seat: act.seat, ids: wantL };
     }
     // a prompt walk: the promise moves right
@@ -713,7 +716,7 @@
       }
       // level 5, Hidden Finesse: no other clued card can be it, so it is on the
       // Finesse Position as it was when the clue was given
-      var wantH = walkMask & H.playableMask(st);
+      var wantH = walkMask & H.playableMask(st) & ~elsewhere;
       if (wantH && H.on(st, 'hiddenFinesse') && act.type === 'play' && act.success && layerNext(st, K, act.seat, n.promiseTurn, wantH, null))
         info.hiddenFinesse = { seat: act.seat, ids: wantH };
     }

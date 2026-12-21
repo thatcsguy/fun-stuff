@@ -33,12 +33,12 @@ Tests (run from `hanabi/`):
 
 ### Known gaps (the engine knowingly differs from the guide)
 
-- **AIs never START a Layered Finesse** (level 5). They read them and accept Patrick's. Letting them give one
-  produced 4 unexplained strikes per 1000 games (PR #114). Registry: `layeredFinesse.gap`.
 - **Chop Moves only for cards that need saving** (level 4). The guide also allows a Trash Chop Move to keep a
   one-away-from-playable card "if the game is going well"; the bots and the giver check do not. Audit group allowlisted.
 - **After an Urgency re-read** (level 5), other cards the first reading touched keep exclusions it made (e.g. "not r2"
   on the second 2 of an Ambiguous Self-Finesse). Scenario `l5-bob-is-lazy` uses a blue 2 there for that reason.
+- **House rule H4 edge** (no chop, no clue tokens, a prompted clued card discarded): the rerouted reading can leave one
+  wrong note (self-play level 5 seed 2349, 1 game in 3000, no misplay).
 - Open debatable items from the 2026-12-19 audit still await Patrick's picks (see project memory).
 
 ### The checks

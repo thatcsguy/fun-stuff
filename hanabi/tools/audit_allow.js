@@ -30,4 +30,8 @@ module.exports = [
     why: 'gets nothing new (or is a Tempo Clue when not forced); the play came from other clues.' },
   { levels: [4, 10], reason: /^Chop Move: none of the cards it moves needs saving$/, per100: 60, gap: true,
     why: 'house rule, listed in Known gaps: the bots Chop Move only cards that need saving (5s, critical, unique 2s, playable). The guide also allows a Trash Chop Move to keep a one-away-from-playable card "if the game is going well".' },
+  { levels: [5, 10], reason: /^a layer of this finesse (is X, which is clued elsewhere|might be one of your own clued cards)/, per100: 20,
+    why: 'Good Touch: an outer layer would be blind-played while another copy is clued (or touched by this very clue), e.g. level 5 seed 4 turn 8: 2 to Cathy touches her b2 while Donald blind-plays his b2 as a layer.' },
+  { levels: [5, 10], reason: /is still unwinding a Layered Finesse/, per100: 20,
+    why: 'a new finesse on a player still unwinding a Layered Finesse mixes the queue and the layers up (self-play seed 428).' },
 ];
