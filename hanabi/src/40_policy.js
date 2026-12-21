@@ -87,15 +87,47 @@
     ev.badTouches = bad;
     ev.newUseful = info.fresh.length - bad;
     // --- soundness: every note on a card I can see must still hold the truth
+    // (level 5: a Layered Finesse's outer layers are blind-played under the wrong
+    // name by design, and they play fine, so their finesse notes do not count)
+    var layers = [];
+    if (info.truePath) info.truePath.forEach(function (stp) { if (stp.layered && stp.walk) layers = layers.concat(stp.walk); });
     var sound = true;
     for (var p2 = 0; p2 < st.nP; p2++) {
       if (p2 === seat) continue;
       st.hands[p2].forEach(function (o) {
         var n = K2.notes[o];
         if (!H.touched(n) || n.badTouch) return;
-        if (!has(n.cands & H.explicit(n), st.cards[o].id)) { sound = false; }
+        if (!has(n.cands & H.explicit(n), st.cards[o].id)) {
+          if (n.finessed && !n.clued && layers.indexOf(o) >= 0) ev.layerNote = true; else sound = false;
+        }
       });
     }
+    // the outer layers of a Layered Finesse must not be cards someone holds clued
+    // (or that this clue touches): playing them would make that clued copy look like something else
+    if (info.truePath) info.truePath.forEach(function (stp) {
+      if (!stp.layered || !stp.walk) return;
+      stp.walk.forEach(function (wo) {
+        var wid = st.cards[wo].id;
+        if (has(ownMask, wid)) { sound = false; ev.problems.push('a layer of this finesse might be one of your own clued cards (' + H.idName(wid) + ')'); return; }
+        for (var p3 = 0; p3 < st.nP; p3++) {
+          if (p3 === seat) continue;
+          if (st.hands[p3].some(function (o2) { return o2 !== wo && st.cards[o2].id === wid && (H.touched(K.notes[o2]) || tch.indexOf(o2) >= 0); })) {
+            sound = false; ev.problems.push('a layer of this finesse is ' + H.idName(wid) + ', which is clued elsewhere'); return;
+          }
+        }
+      });
+    });
+    // keep it readable: no Layered Finesse together with a Self-Finesse by the receiver
+    if (info.truePath && info.truePath.some(function (stp) { return stp.layered; }) &&
+        info.truePath.some(function (stp) { return stp.type === 'finesse' && stp.seat === target; })) {
+      sound = false; ev.problems.push('a Layered Finesse mixed with a Self-Finesse is too hard to read');
+    }
+    // a Layered Finesse's real card is not marked, so it must not sit on that player's chop
+    if (info.truePath) info.truePath.forEach(function (stp) {
+      if (stp.layered && stp.order === H.chopOf(st, K2, stp.seat)) {
+        sound = false; ev.problems.push('the layered ' + H.idName(stp.id) + ' is on ' + H.poss(stp.seat) + ' chop and could be discarded first');
+      }
+    });
     ev.notesOk = sound && has(info.cands, T);
     if (!has(info.cands, T)) { sound = false; ev.problems.push('the receiver would not write ' + H.idName(T) + ' on the focused card'); }
     else if (!sound) ev.problems.push('it would make someone write a wrong note');
@@ -201,11 +233,20 @@
   // (level 5: the end of a Hidden or Layered Finesse, not marked yet).
   function pendingTargets(st, K, seat) {
     var out = [];
+    var add = function (path) { if (path) path.forEach(function (s) { if (s.type === 'finesse' && s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order); }); };
     for (var p = 0; p < st.nP; p++) {
-      if (p === seat) continue;
+      if (p === seat) {
+        // my own clued cards: I cannot see them, so any finesse one of my readings
+        // still waits for counts (a Clandestine Finesse hides which one is real)
+        st.hands[p].forEach(function (o) {
+          var n = K.notes[o];
+          if (n.clued && n.kind === 'play' && n.paths) for (var x in n.paths) if (has(n.cands, +x)) add(n.paths[x]);
+        });
+        continue;
+      }
       st.hands[p].forEach(function (o) {
-        var n = K.notes[o], path = n.clued && n.paths[st.cards[o].id];
-        if (path) path.forEach(function (s) { if (s.type === 'finesse' && !K.notes[s.order].finessed) out.push(s.order); });
+        var n = K.notes[o];
+        if (n.clued) add(n.paths[st.cards[o].id]);
       });
     }
     return out;
@@ -361,7 +402,12 @@
     var nP = st.nP;
     var plays = ownPlays(st, K, seat);
     var evs = null;
-    function getEvs() { if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat) : []; return evs; }
+    // the AIs do not start a Layered Finesse whose outer layer gets a wrong note yet:
+    // they read one fine, but giving them made self-play less sound (2026-12-21)
+    function getEvs() {
+      if (!evs) evs = st.clues > 0 ? evalAll(st, K, seat).filter(function (e) { return !e.layerNote; }) : [];
+      return evs;
+    }
     function playMove(p, rule, text) { return { move: { type: 'play', order: p }, rule: rule, text: text }; }
 
     // 1-2. blind-play a finesse / play a prompted card
@@ -535,7 +581,7 @@
     else if (mustSeat >= 0) legal = legal.filter(function (e) { return e.move.target === mustSeat; });
     var deckEmpty = st.finalTurns >= 0;
     // Early Game: no discarding while a legal clue is still available
-    var noDiscard = !!out.must || (st.earlyGame && legal.some(function (e) { return e.kind !== 'fix' && e.kind !== 'chopmove'; }));
+    var noDiscard = !!out.must || (st.earlyGame && legal.some(function (e) { return !e.layerNote && e.kind !== 'fix' && e.kind !== 'chopmove'; }));
     function group(kind, sorter, why) {
       var g = legal.filter(function (e) { return e.kind === kind || (kind === 'play' && e.kind === 'chopmove' && e.cardsPlayed > 0); });
       if (sorter) g.sort(sorter);
