@@ -1,0 +1,7 @@
+Patrick's game, pasted 2026-12-21 in "Explain engine's turn 3 layered finesse verdict".
+Question: was my turn 3 Layered Finesse (2 to Cathy's g2, Bob blind-plays p1 then g1) really a slip?
+Answer (PR #114): no. It is a legal Layered Finesse (the guide's Clandestine case); the engine
+wrongly refused every Layered Finesse. Fixed in PR #114.
+Alice is the human.
+GRADE turn 3: match ok unsure
+To replay exactly: seed 727443186, start 2, level 5, moves "c3r c0b c22 p13 c1g p3 p12 p5 p6 c11 c23 p19 c1r c24 d0 p21 p2 c12 d4 p9 p20 c05 d22 p16 c15 d7 c3p d29 c32 p17 d25 c05 d10 p11 c2p d31 p34 c1y d33 p36 d24 d15 d38 d39 d27 c1g c22 p43 p44 c2b p8 d45 p37 d30 p28 p26 p14"

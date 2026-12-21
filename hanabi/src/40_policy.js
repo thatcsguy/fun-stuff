@@ -11,7 +11,68 @@
   // ---- clue evaluation ------------------------------------------------------
   // Simulate a clue from `seat` and judge it by the conventions, using only
   // what `seat` can see. Returns an evaluation record.
+  // Level 5 Ambiguous Finesse (and its self-finesse form): the first reading
+  // can point at the wrong blind-player, and the Urgency Principle fixes it
+  // once that player's turn passes. The static check above cannot see that, so
+  // a clue it refuses only for who-plays-what reasons is played forward one
+  // round with the bots (up to, not including, the giver's next turn). It is
+  // legal when the connecting cards all play, nobody misplays or discards a
+  // touched card, and every note ends up true.
+  var AMBIG_RE = /would not see that|would wrongly think|the receiver would not write|it would make someone write a wrong note/;
   function evalClue(st, K, seat, target, clue) {
+    var ev = evalClue0(st, K, seat, target, clue);
+    if (ev.legal || H._amb || !H.on(st, 'ambiguousFinesse') || ev.badTouches || ev.stomp || !ev.info || ev.info.fix || ev.info.chopMove || ev.info.stall || ev.info.tempo) return ev;
+    var path = ev.info.truePath, T = ev.trueId;
+    if (!path || !path.some(function (stp) { return stp.type === 'finesse'; }) || st.finalTurns >= 0) return ev;
+    if (!ev.problems.length || !ev.problems.every(function (p) { return AMBIG_RE.test(p); })) return ev;
+    if (!resolvesInARound(st, K, seat, ev)) return ev;
+    ev.ambiguous = true; ev.sound = true; ev.notesOk = true; ev.kind = 'play';
+    ev.problems = [];
+    ev.cardsPlayed = 1;
+    path.forEach(function (stp) { if (stp.type !== 'known') ev.cardsPlayed += 1 + (stp.walk ? stp.walk.length : 0); });
+    ev.immediate = false;
+    ev.mcvp = ev.newUseful > 0;
+    ev.name = 'Ambiguous ' + clueName(ev, st);
+    ev.legal = ev.mcvp;
+    if (!ev.mcvp) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
+    return ev;
+  }
+  function resolvesInARound(st0, K0, seat, ev) {
+    H._amb = true;
+    try {
+      var st = H.clone(st0), K = H.cloneK(K0), T = ev.trueId, s = idSuit(T);
+      var tch = ev.touched.slice(), f = ev.focus;
+      var act = H.apply(st, ev.move); H.interpret(st, K, act);
+      for (var i = 1; i < st.nP && !st.over; i++) {
+        var p = st.cur;
+        if (p === seat) break;
+        var d = chooseMove(st, K, p);
+        act = H.apply(st, d.move); H.interpret(st, K, act);
+        if (act.type === 'play' && !act.success) return false;
+        if (act.type === 'discard' && tch.indexOf(d.move.order) >= 0) return false;
+      }
+      if (st.stacks[s] < idRank(T) - 1) return false;
+      var target = ev.move.target;
+      if (st.hands[target].indexOf(f) >= 0 && !has(K.notes[f].cands & H.explicit(K.notes[f]), T)) return false;
+      for (var q = 0; q < st.nP; q++) {
+        if (q === seat) continue;
+        for (var j = 0; j < st.hands[q].length; j++) {
+          var o = st.hands[q][j], n = K.notes[o];
+          if (H.touched(n) && !n.badTouch && !has(n.cands & H.explicit(n), st.cards[o].id)) return false;
+        }
+      }
+      return true;
+    } finally { H._amb = false; }
+  }
+
+  // a note that was already wrong before the clue (e.g. after a human's bad clue)
+  // is not this clue's doing, so it does not make the clue unsound
+  function wasWrong(K, st, o) {
+    var n = K.notes[o];
+    return H.touched(n) && !has(n.cands & H.explicit(n), st.cards[o].id);
+  }
+
+  function evalClue0(st, K, seat, target, clue) {
     var tch = H.touches(st, target, clue);
     var ev = { move: { type: 'clue', seat: seat, target: target, clue: clue }, touched: tch, problems: [] };
     if (!tch.length) { ev.legal = false; ev.problems.push('touches nothing'); return ev; }
@@ -96,7 +157,7 @@
       if (p2 === seat) continue;
       st.hands[p2].forEach(function (o) {
         var n = K2.notes[o];
-        if (!H.touched(n) || n.badTouch) return;
+        if (!H.touched(n) || n.badTouch || wasWrong(K, st, o)) return;
         if (!has(n.cands & H.explicit(n), st.cards[o].id)) {
           if (n.finessed && !n.clued && layers.indexOf(o) >= 0) ev.layerNote = true; else sound = false;
         }
@@ -179,6 +240,7 @@
       (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
     if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
     if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
+    if (!ev.legal && !ev.problems.length) ev.problems.push('Unclear clue: it is not a Play, Save or Tempo Clue for ' + H.idName(T) + ', so nobody would know what to do with it');
     return ev;
   }
 
@@ -202,7 +264,7 @@
       if (p2 === seat) continue;
       st.hands[p2].forEach(function (o) {
         var n = K2.notes[o];
-        if (!H.touched(n) || n.badTouch || n.trash) return;
+        if (!H.touched(n) || n.badTouch || n.trash || wasWrong(K, st, o)) return;
         if (!has(n.cands & H.explicit(n), st.cards[o].id)) sound = false;
       });
     }
@@ -233,7 +295,20 @@
   // (level 5: the end of a Hidden or Layered Finesse, not marked yet).
   function pendingTargets(st, K, seat) {
     var out = [];
-    var add = function (path) { if (path) path.forEach(function (s) { if (s.type === 'finesse' && s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order); }); };
+    var amb = H.on(st, 'ambiguousFinesse');
+    var add = function (path) {
+      if (path) path.forEach(function (s) {
+        if (s.type !== 'finesse') return;
+        if (s.seat !== seat && !K.notes[s.order].finessed) out.push(s.order);
+        // Ambiguous Finesse: whoever else holds that card on their Finesse Position
+        // may be the one to blind-play it, so it is not mine to clue either
+        if (amb && !K.notes[s.order].finessed) for (var q = 0; q < st.nP; q++) {
+          if (q === seat || q === s.seat) continue;
+          var fp = H.finessePos(st, K, q);
+          if (fp >= 0 && st.cards[fp].id === s.id && out.indexOf(fp) < 0) out.push(fp);
+        }
+      });
+    };
     for (var p = 0; p < st.nP; p++) {
       if (p === seat) {
         // my own clued cards: I cannot see them, so any finesse one of my readings
@@ -560,7 +635,7 @@
     var rule = pick.rule, mustSeat = -1;
     if (rule === 'finesse') out.must = 'A finessed card must be blind-played right away, so nothing else is valid this turn.';
     else if (rule === 'prompt') out.must = 'A prompted card must be played, so nothing else is valid this turn.';
-    else if (rule === 'save' || rule === 'chopplay' || rule === 'savebad' || rule === 'chopmove') {
+    else if ((rule === 'save' || rule === 'chopplay' || rule === 'savebad' || rule === 'chopmove') && pick.shared == null) {
       mustSeat = pm.target;
       out.must = H.Poss(mustSeat) + ' chop must be dealt with now, so only clues to ' + H.nm(mustSeat) + ' are valid this turn.';
     }
@@ -634,8 +709,12 @@
         var hp = hasPlay(st, K, helper, seat);
         if (iHavePlay && !hp) return null;   // I play, they save (Other General Strategy Q1)
         if (iHavePlay && hp) return null;
-        // neither has a play, or only they do: I save
+        // neither has a play, or only they do: I save (better teamwork, but
+        // not required: the guide leaves it to the helper too, so the review
+        // and the valid moves list treat it as a preference, not a must)
       }
+      var shared = helper >= 0;
+      var tag = function (d0) { if (shared) d0.shared = helper; return d0; };
       // options: an immediate Play Clue to them, or a clue on the chop itself
       var evs = getEvs().filter(function (e) { return e.legal && e.move.target === q; });
       var direct = evs.filter(function (e) { return e.focus === c && (e.kind === 'save' || e.kind === 'play'); });
@@ -663,13 +742,13 @@
       var cmBetter = cmOpts.filter(function (e) { return e.saves > directMax && (e.cm.type === '5cm' ? e.saves >= 2 : e.cmSaves >= 2); });
       if (cmBetter.length || (cmOpts.length && !opts2.length)) {
         var cme = (cmBetter.length ? cmBetter : cmOpts)[0];
-        return clueMove(cme, 'chopmove', who + (cmBetter.length ? '. A ' + cme.name + ' protects it' + (cme.saves > 1 ? ' and more with one clue: ' : ': ') : ' and no Save Clue can reach it, so a ' + cme.name + ': ') + describe(st, cme) + '.');
+        return tag(clueMove(cme, 'chopmove', who + (cmBetter.length ? '. A ' + cme.name + ' protects it' + (cme.saves > 1 ? ' and more with one clue: ' : ': ') : ' and no Save Clue can reach it, so a ' + cme.name + ': ') + describe(st, cme) + '.'));
       }
       if (opts2.length) {
         opts2.sort(function (a, b) { return rankPlay(a, b, st, seat); });
         var pick = opts2[0];
         var onChop = pick.focus === c || pick.touched.indexOf(c) >= 0;
-        return clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.');
+        return tag(clueMove(pick, onChop ? 'save' : 'chopplay', who + (onChop ? ' and nobody else can deal with it first: ' : '. A Play Clue keeps them busy instead of discarding: ') + describe(st, pick) + '.'));
       }
       // Save Principle beats Good Touch: allow the least bad touch
       var lesser = getEvs().filter(function (e) {
@@ -679,7 +758,7 @@
       if (lesser.length) {
         lesser.sort(function (a, b) { return (a.badTouches - b.badTouches) || (b.newUseful - a.newUseful); });
         var ev = lesser[0];
-        return clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.');
+        return tag(clueMove(ev, 'savebad', who + '. Save Principle beats Good Touch, so give the least bad clue: ' + describe(st, ev) + '.'));
       }
     }
     return null;

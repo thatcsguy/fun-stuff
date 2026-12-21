@@ -292,8 +292,14 @@
       if (!p || !p.touched || p.trash || K.notes[o].finessed) return;
       var now = K.notes[o].cands & H.explicit(K.notes[o]);
       var nowTrash = H.knownTrash(st, K, R, o, [R]) || (now && !(now & ~H.trashMask(st)));
-      // fill-in: the card is now known to be bad, or the note it had was a lie
-      if (nowTrash || !(p.cands & H.explicit(K.notes[o]))) out.push(o);
+      // fill-in: the card is now known to be bad, or the note it had was a lie and
+      // the card is not playable after all (it was about to misplay). A lie
+      // filled in as a playable card is just corrected, not thrown away
+      // (guide: a Fix Clue fixes a would-be misplay or a duplicate).
+      var lie = !(p.cands & H.explicit(K.notes[o]));
+      var filled = now || (H.explicit(K.notes[o]) & ~H.trashMask(st));
+      if (nowTrash || (lie && !(filled & H.playableMask(st)))) out.push(o);
+      else if (lie && !now) K.notes[o].cands = filled; // corrected: the note restarts from what the clues say
     });
     if (out.length) return out;
     // no additional information: re-touching only a card that was going to play anyway

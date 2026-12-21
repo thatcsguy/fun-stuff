@@ -1,5 +1,6 @@
 // Seeded AI-only games: soundness checks and a score report.
-// usage: node tools/selfplay.js [games=200] [firstSeed=1] [--verbose seed] [--level N]
+// usage: node tools/selfplay.js [games=200] [firstSeed=1] [--verbose seed] [--level N] [--floors]
+//   --floors  also check every convention's usage floor (src/25_levels.js: use + floor per 1000 games)
 const H = require('./load.js');
 const args = process.argv.slice(2);
 const verbose = args.indexOf('--verbose') >= 0 ? +args[args.indexOf('--verbose') + 1] : null;
@@ -23,7 +24,8 @@ function playGame(seed, opts) {
   opts = opts || {};
   const st = H.newGame({ seed, level: opts.level || 1 });
   const K = H.newKnowledge(st);
-  const res = { seed, problems: [], strikes: [], clues: 0, plays: 0, discards: 0, rules: {}, conv: {} };
+  const res = { seed, problems: [], strikes: [], clues: 0, plays: 0, discards: 0, rules: {}, conv: {}, use: {} };
+  const use = k => { res.use[k] = (res.use[k] || 0) + 1; };
   let guard = 0;
   while (!st.over && guard++ < 400) {
     const seat = st.cur;
@@ -55,6 +57,13 @@ function playGame(seed, opts) {
       console.log(line + '   | ' + d.text);
       for (let p = 0; p < st.nP; p++) console.log('     ' + H.NAMES[p] + ': ' + handStr(st, K, p));
       console.log('     stacks ' + st.stacks.join('') + ' clues ' + st.clues + ' strikes ' + st.strikes + ' deck ' + st.deck.length);
+    }
+    // usage labels for the floors: rule:<decision rule>, clue:<clue name>, info:<reading flag>
+    if (!(opts.human && seat === 0)) {
+      use('rule:' + d.rule);
+      if (act.type === 'clue') { use('clue:' + H.trueName(info, st)); if (d.ev && d.ev.ambiguous) use('clue:Ambiguous Finesse'); }
+      ['chopMove', 'orderChopMove', 'cmUndo', 'layered', 'hiddenFinesse', 'urgency', 'cmFocus', 'fix'].forEach(k => { if (info && info[k]) use('info:' + k); });
+      if (info && info.onesCount >= 2) use('info:onesMulti');
     }
     // convention usage (levels 4+)
     const cv = k => { res.conv[k] = (res.conv[k] || 0) + 1; };
@@ -117,5 +126,25 @@ if (require.main === module) {
   const conv = {};
   all.forEach(r => { for (const k in r.conv) conv[k] = (conv[k] || 0) + r.conv[k]; });
   console.log('conventions', JSON.stringify(conv));
+  if (args.includes('--floors')) process.exitCode = checkFloors(all, LEVEL) ? 0 : 1;
+}
+
+// Usage floors: every convention on at this level that declares `use` (a label
+// pattern) and `floor` (uses per 1000 games) must reach it. Conventions without
+// a floor say why (noFloor) or are Known gaps (gap).
+function checkFloors(all, level) {
+  const use = {};
+  all.forEach(r => { for (const k in r.use) use[k] = (r.use[k] || 0) + (use[k] || 0); });
+  const low = [], gaps = [];
+  H.LEVELS.REG.forEach(c => {
+    if (c.kind !== 'conv' || c.level > level) return;
+    if (c.gap) { gaps.push(c.name); return; }
+    if (!c.use) { if (!c.noFloor) low.push(c.id + ': no floor, noFloor or gap in the registry'); return; }
+    const n = Object.keys(use).filter(k => c.use.test(k)).reduce((a, k) => a + use[k], 0);
+    const need = Math.ceil(c.floor * all.length / 1000);
+    if (n < need) low.push(`${c.id}: ${n} uses in ${all.length} games, floor ${need} (${c.floor}/1000)`);
+  });
+  console.log(`floors level ${level}: ${low.length ? 'FAIL ' + low.join('; ') : 'ok'}` + (gaps.length ? ` | known gaps: ${gaps.join(', ')}` : ''));
+  return !low.length;
 }
 module.exports = { playGame };

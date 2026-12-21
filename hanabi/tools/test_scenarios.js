@@ -125,11 +125,23 @@ function doStep(st, K, t) {
   return H.interpret(st, K, act);
 }
 
+// The position a scenario describes. Fillers on the clued player's expected-note
+// slots are pinned to those notes, so the real cards agree with the reading.
+function specOf(sc, level) {
+  const spec = Object.assign({}, sc.pos, { level });
+  if (sc.clue) {
+    spec.clue = sc.clue;
+    const pin = ((sc.expect && sc.expect.note) || []).filter(n => n.seat === sc.clue.to && n.cands);
+    if (pin.length && !spec.pin) spec.pin = pin;
+  }
+  return spec;
+}
+
 function runAt(sc, level, expect) {
   const errs = [];
   const fail = m => errs.push(m);
   try {
-    const spec = Object.assign({}, sc.pos, { level }); if (sc.clue) spec.clue = sc.clue;
+    const spec = specOf(sc, level);
     const { st, K } = build(spec);
     let info = sc.clue ? doClue(st, K, sc.clue) : null;
     if (expect) check(st, K, info, expect, fail, spec);
@@ -143,6 +155,29 @@ function runAt(sc, level, expect) {
   return errs;
 }
 
+// Giver side: the scenario's clue, judged by the player giving it. The guide gives
+// these clues as good ones unless the scenario says giver: 'bad' (the guide shows
+// it as a mistake) or giver: {skip: 'reason'}. A good clue must be legal, be on the
+// giver's valid moves list, and not be graded a slip by the review.
+function giverCheck(sc, level) {
+  const g = sc.giver || 'good';
+  if (!sc.clue || g.skip) return [];
+  const errs = [];
+  try {
+    const { st, K } = build(specOf(sc, level));
+    const seat = sc.clue.from, clue = parseClue(sc.clue.c), key = clueKey(sc.clue.to, clue);
+    st.cur = seat;
+    const ev = H.evalClue(st, K, seat, sc.clue.to, clue);
+    if (g === 'bad') { if (ev.legal) errs.push(`giver: ${key} is legal, the guide calls it bad`); return errs; }
+    if (!ev.legal) return [`giver: ${key} refused (${ev.kind}): ${ev.problems.join('; ')}`];
+    const mv = { type: 'clue', seat, target: sc.clue.to, clue };
+    if (!H.rankedMoves(st, K, seat).some(x => H.sameMove(x.move, mv))) errs.push(`giver: ${key} is legal but not on the valid moves list`);
+    const gr = H.gradeMove(st, K, seat, mv, H.chooseMove(st, K, seat));
+    if (gr.grade === 'violation') errs.push(`giver: review grades ${key} a slip: ${gr.problems.map(p => p.text).join(' ')}`);
+  } catch (e) { errs.push('giver error: ' + e.message); }
+  return errs;
+}
+
 let pass = 0, failN = 0;
 const MAX = maxArg ? +maxArg.slice(6) : H.LEVELS.MAX; // --max=N also runs levels not selectable yet
 for (const sc of scen) {
@@ -153,6 +188,7 @@ for (const sc of scen) {
   if (sc.below && sc.level > 1) runs.push([sc.level - 1, sc.below]);
   for (const [L, ex] of runs) {
     const errs = runAt(sc, L, ex);
+    if (ex === sc.expect) errs.push(...giverCheck(sc, L));
     const tag = sc.id + (L !== sc.level ? ' @level ' + L : '');
     if (errs.length) { failN++; console.log('FAIL', tag, '\n   ' + errs.join('\n   ')); } else { pass++; if (verbose) console.log('ok  ', tag); }
   }

@@ -90,7 +90,7 @@ module.exports.push(
   { id: 'l2-5-stall-mid-game-reads-as-play', level: 2, conv: ['fiveStall'], source: 'page example',
     pos: { stacks: 'r4 y1 g3 b1 p0', clues: 4, players: ['x x x x', 'r5 r1 p3 g1', 'x x x x', 'x x x x'] }, clue: { from: 0, to: 1, c: '5' },
     expect: { kind: 'play', note: [{ seat: 1, slot: 1, cands: 'r5' }] } },
-  { id: 'l2-wrong-prompt', level: 2, conv: ['wrongPrompt', 'afterStrike'], source: 'page example',
+  { id: 'l2-wrong-prompt', giver: 'bad', level: 2, conv: ['wrongPrompt', 'afterStrike'], source: 'page example',
     pos: { stacks: 'r1 y1 g1 b1 p1', players: ['x x x x x', 'r2 x r4*c x x', 'x >r3 x x x'] }, clue: { from: 0, to: 2, c: 'r' },
     expect: { reactions: [{ seat: 1, type: 'prompt', slot: 3 }] },
     // Bob's prompted red card misplays: he blind-plays his old Finesse Position

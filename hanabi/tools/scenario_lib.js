@@ -34,14 +34,17 @@ function build(spec) {
     else if (/^[1-5]$/.test(core)) tok.rank = +core;
     return tok;
   }));
+  // pin: [{seat, slot, cands}] (the scenario's expected notes): a filler there is one of those cards
+  (spec.pin || []).forEach(n => { const t = toks[n.seat] && toks[n.seat][n.slot - 1]; if (t && t.id == null) t.allow = n.cands.split(',').map(x => H.parseId(x.trim())); });
   const draws = spec.draws ? spec.draws.trim().split(/\s+/).map(H.parseId) : [];
   draws.forEach(i => { pool[i]--; if (pool[i] < 0) throw new Error('draws: too many ' + H.idStr(i)); });
   toks.forEach(h => h.forEach(t => { if (t.id != null) { pool[t.id]--; if (pool[t.id] < 0) throw new Error('too many ' + t.raw); } }));
   const trash = i => H.idRank(i) <= stacks[H.idSuit(i)];
-  function pick(t, seat) {
+  let pick = function (t, seat) {
     let best = -1, bestScore = 1e9;
     for (let i = 0; i < 25; i++) {
       if (pool[i] <= 0) continue;
+      if (t.allow && t.allow.indexOf(i) < 0) continue;
       if (t.suit != null && H.idSuit(i) !== t.suit) continue;
       if (t.rank != null && H.idRank(i) !== t.rank) continue;
       if (clue && spec.clue.to === seat) {
@@ -50,6 +53,10 @@ function build(spec) {
       }
       const r = H.idRank(i);
       let sc = trash(i) ? 0 : 100 + (r === 5 ? 60 : r === 2 ? 40 : r === 1 ? 30 : 0) + (H.idRank(i) === stacks[H.idSuit(i)] + 1 ? 50 : 0) - r;
+      // A card the scenario's clue touches is a real card the giver chose to touch:
+      // useful, not a duplicate of another clued card, nearest the stack first.
+      // (Untouched fillers stay harmless trash.) Keeps the giver side checkable.
+      if (t.touch || t.clued) sc = (trash(i) ? 1000 : 0) + (usedTouch.has(i) ? 500 : 0) + (r - stacks[H.idSuit(i)]) * 10 + r;
       if (spec.avoid && spec.avoid.indexOf(H.idStr(i)) >= 0) sc += 1000;
       if (sc < bestScore) { bestScore = sc; best = i; }
     }
@@ -57,7 +64,12 @@ function build(spec) {
     pool[best]--;
     return best;
   }
+  const usedTouch = new Set();
+  toks.forEach(h => h.forEach(t => { if (t.id != null && (t.touch || t.clued)) usedTouch.add(t.id); }));
+  const pick0 = pick;
+  pick = (t, seat) => { const id = pick0(t, seat); if (t.touch || t.clued) usedTouch.add(id); return id; };
   // constrained fillers first
+  toks.forEach((h, seat) => h.forEach(t => { if (t.id == null && t.allow) t.id = pick(t, seat); }));
   toks.forEach((h, seat) => h.forEach(t => { if (t.id == null && (t.suit != null || t.rank != null)) t.id = pick(t, seat); }));
   toks.forEach((h, seat) => h.forEach(t => { if (t.id == null) t.id = pick(t, seat); }));
   // cards

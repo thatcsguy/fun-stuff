@@ -19,7 +19,7 @@ module.exports = [
     then: { seat: 1, type: 'play', slot: 5, next: { clue: { from: 0, to: 1, c: 'r' }, expect: { note: [{ seat: 1, slot: 2, cands: 'r2' }] },
       next: { seat: 1, type: 'play', slot: 5, next: { clue: { from: 0, to: 1, c: '1' },
         expect: { oneOrder: { seat: 1, slots: [2, 1, 5] }, trash: [{ seat: 1, slot: 4 }], notTrash: [{ seat: 1, slot: 5 }], moveSeat: 1, move: { type: 'play', slot: 2 } } } } } } },
-  { id: 'l3-playing-multiple-1s-iii', level: 3, conv: ['onesOrder', 'fixClue'], source: 'question',
+  { id: 'l3-playing-multiple-1s-iii', giver: 'bad', level: 3, conv: ['onesOrder', 'fixClue'], source: 'question',
     pos: { early: true, stacks: '', players: ['x x x x x', 'x x x x x', 'g4 r3 y1 y1 b4'] }, clue: { from: 0, to: 2, c: '1' },
     expect: { oneOrder: { seat: 2, slots: [4, 3] } },
     then: { clue: { from: 1, to: 2, c: '1' }, expect: { kind: 'fix', trash: [{ seat: 2, slot: 4 }], notTrash: [{ seat: 2, slot: 3 }], moveSeat: 2, move: { type: 'play', slot: 3 } } } },
@@ -41,7 +41,14 @@ module.exports = [
   { id: 'l3-information-lock', level: 3, conv: ['infoLock'], source: 'page example',
     pos: { stacks: 'r1', players: ['x x x x', 'g4 r2*n y4 b4', 'p4 g3 r3*n y3', 'b3 >r4 g2 p3'] }, clue: { from: 0, to: 3, c: 'r' },
     expect: { note: [{ seat: 3, slot: 2, cands: 'r4' }] } },
-  { id: 'l3-sarcastic-discard', level: 3, conv: ['sarcastic'], source: 'page example',
+  { id: 'l3-sarcastic-discard', giver: 'bad', level: 3, conv: ['sarcastic'], source: 'page example',
     pos: { stacks: 'r2', players: ['r3*n x x x x', '>r3 x x x x', 'b4 p4 g4 y4 b3'] }, clue: { from: 0, to: 1, c: '3' },
-    then: { seat: 1, type: 'discard', slot: 1, expect: { note: [{ seat: 0, slot: 1, cands: 'r3' }], sarc: [{ seat: 0, slot: 1, id: 'r3' }] } } }
+    then: { seat: 1, type: 'discard', slot: 1, expect: { note: [{ seat: 0, slot: 1, cands: 'r3' }], sarc: [{ seat: 0, slot: 1, id: 'r3' }] } } },
+  // ---- regressions (found by tools/audit_rejects.js --human, 2026-12-21)
+  // A human's bad clue left Cathy's yellow 1 noted as y3/y4. A 1 clue that fills it in as a
+  // playable yellow 1 corrects the note; it is not a Fix Clue that makes it trash.
+  // (Check that should have caught it: the giver side refused the clue as a Fix Clue on a good card.)
+  { id: 'l3-regression-lie-filled-in-playable', level: 3, conv: ['fixClue'], source: 'regression',
+    pos: { stacks: 'r1', players: ['x x x x', 'x x x x', '>p1 g3 b2 >y1*c{y3,y4}', 'x x x x'] }, clue: { from: 0, to: 2, c: '1' },
+    expect: { notTrash: [{ seat: 2, slot: 4 }], note: [{ seat: 2, slot: 4, cands: 'y1' }] } }
 ];
