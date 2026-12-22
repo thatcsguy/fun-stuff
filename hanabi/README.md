@@ -49,6 +49,8 @@ Tests (run from `hanabi/`):
 - Looking back: in a live game, clicking a game log entry (or the arrow keys once open) shows the table just before that move,
   with only what you knew then (your cards face down with that moment's notes, coach aids as set), whose turn it was and the move marked.
   The AIs wait while it is open; Esc, the background or "Back to live game" returns.
+- Spoken clues (`src/81_voice.js`, Web Speech API): each clue says only its number or colour, at every coach setting. Silent while
+  looking back or reviewing and when moves are replayed; a new clue cuts off the last. Settings `vol` and `mute` in localStorage.
 - `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every

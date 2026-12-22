@@ -39,6 +39,14 @@ header.top {
 .seg button.on { background: #2b375f; color: var(--ink); }
 .seedlbl { color: var(--faint); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .spacer { flex: 1; }
+.vol { display: inline-flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding-right: 10px; }
+.vol button { background: none; border: 0; padding: 6px 2px 6px 9px; line-height: 0; }
+.vol svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vol .off-x, .vol.silent .on-w { display: none; }
+.vol.silent .off-x { display: inline; }
+.vol.silent { color: var(--faint); }
+.vol input { width: 76px; margin: 0; accent-color: var(--gold); }
+.vol.silent input { opacity: .45; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 14px 16px 24px; max-width: 1320px; margin: 0 auto; }
 @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
@@ -296,6 +304,7 @@ footer.foot { text-align: center; color: var(--faint); font-size: .76rem; paddin
     <span class="lbl">Coach</span>
     <div class="seg" id="coachseg"><button data-c="0">Off</button><button data-c="1">Hints</button><button data-c="2">Full</button></div>
     <div class="seg" id="speedseg" title="AI speed"><button data-s="0">Slow</button><button data-s="1">Normal</button><button data-s="2">Fast</button><button data-s="3" title="Wait for Next before each AI move">Step</button></div>
+    <div class="vol" id="volbox"><button id="b-mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on-w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="off-x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><input type="range" id="vol" min="0" max="100" step="5" aria-label="Spoken clue volume" title="Spoken clue volume"></div>
     <button class="btn" id="b-new">New game</button>
     <button class="btn" id="b-menu">More ▾</button>
   </div>
