@@ -547,6 +547,28 @@ globalThis.H = globalThis.H || {};
   }
 
   function score(st) { return st.stacks.reduce(function (a, b) { return a + b; }, 0); }
+  // How high a suit can still go: it stops below the first unplayed card whose
+  // copies are all discarded (the cards above it are dead too).
+  function suitMax(st, s) {
+    for (var r = st.stacks[s] + 1; r <= 5; r++) {
+      var gone = 0;
+      for (var i = 0; i < st.discard.length; i++) if (st.cards[st.discard[i]].id === ID(s, r)) gone++;
+      if (gone >= COPIES[r]) return r - 1;
+    }
+    return 5;
+  }
+  function maxScore(st) { var m = 0; for (var s = 0; s < 5; s++) m += suitMax(st, s); return m; }
+  // Why a finished game ended, in one line ('' while it goes on). Same words on
+  // the end screen, in the export and in the tools.
+  function endText(st) {
+    if (!st.over) return '';
+    if (st.endReason === 'strikes') return 'Three strikes.';
+    if (st.endReason === 'perfect') return 'Perfect game.';
+    if (st.endReason === 'deck') return 'The deck ran out.';
+    var lost = [];
+    for (var s = 0; s < 5; s++) if (st.stacks[s] < 5) lost.push(idName(ID(s, st.stacks[s] + 1)));
+    return 'Maximum possible score reached: no ' + (lost.length > 1 ? lost.slice(0, -1).join(', ') + ' or ' : '') + lost[lost.length - 1] + ' left to play.';
+  }
   function cardId(st, order) { return st.cards[order].id; }
   function isPlayable(st, id) { return st.stacks[idSuit(id)] === idRank(id) - 1; }
   function holderOf(st, order) {
@@ -630,6 +652,7 @@ globalThis.H = globalThis.H || {};
     // end conditions
     if (st.strikes >= 3) { st.over = true; st.endReason = 'strikes'; }
     else if (score(st) === 25) { st.over = true; st.endReason = 'perfect'; }
+    else if (score(st) === maxScore(st)) { st.over = true; st.endReason = 'max'; } // every card left is dead: nothing more to score
     else if (st.finalTurns >= 0) {
       st.finalTurns--;
       if (st.finalTurns <= 0) { st.over = true; st.endReason = 'deck'; }
@@ -659,7 +682,7 @@ globalThis.H = globalThis.H || {};
   H.are = function (s) { return 'are'; };
   H.SUITS = SUITS; H.SUIT_NAMES = SUIT_NAMES; H.COPIES = COPIES; H.NAMES = NAMES;
   H.ID = ID; H.idSuit = idSuit; H.idRank = idRank; H.idStr = idStr; H.idName = idName; H.parseId = parseId;
-  H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.cardId = cardId;
+  H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.maxScore = maxScore; H.endText = endText; H.cardId = cardId;
   H.isPlayable = isPlayable; H.holderOf = holderOf; H.touches = touches; H.clueStr = clueStr;
   H.legalMoves = legalMoves; H.isLegal = isLegal; H.apply = apply; H.turnsLeftFor = turnsLeftFor;
   H.handSizeFor = handSizeFor;
@@ -3288,6 +3311,8 @@ globalThis.H = globalThis.H || {};
 
   // Replay a whole game. moves: [{type, order|target+clue, hint?}] in turn order.
   // opts: {level} as the game was played.
+  // Games saved before the maximum-score ending existed can hold moves after the
+  // point where the game now ends: those are not replayed (summary.dropped counts them).
   function review(seed, start, moves, humanSeat, players, opts) {
     opts = opts || {};
     var st = H.newGame({ seed: seed, start: start, players: players || 4, level: opts.level || 1 });
@@ -3324,7 +3349,7 @@ globalThis.H = globalThis.H || {};
       }
       turns.push(rec);
     }
-    sum.score = H.score(st); sum.endReason = st.endReason; sum.over = st.over;
+    sum.score = H.score(st); sum.endReason = st.endReason; sum.over = st.over; sum.dropped = moves.length - turns.length;
     return { turns: turns, summary: sum, final: { st: st, K: K } };
   }
 
@@ -3415,7 +3440,7 @@ globalThis.H = globalThis.H || {};
       L.push('Table level ' + level + ' (' + H.LEVELS.NAMES[level] + '): every player uses the H-Group conventions of levels 1 to ' + level + ' and nothing above. Guide: https://hanabi.github.io/learning-path');
       L.push('Deal #' + seed + ', first player ' + H.NAMES[start] + '. 4 players, 4 cards each, 5 suits (r y g b p), no variant.');
       L.push('Seats in turn order: ' + [0, 1, 2, 3].map(nm).join(', ') + '. ' + H.NAMES[humanSeat] + ' is the human; the others are the game\'s AI teammates.');
-      L.push(fin.over ? 'Game over: score ' + sum.score + '/25, ' + (fin.endReason === 'strikes' ? 'three strikes' : fin.endReason === 'perfect' ? 'perfect game' : 'deck ran out') + ', ' + fin.strikes + ' strike(s).' :
+      L.push(fin.over ? 'Game over: score ' + sum.score + '/25, ' + fin.strikes + ' strike(s). ' + H.endText(fin) + (sum.dropped ? ' (This game was played on for ' + sum.dropped + ' more move(s) before the game ended here by rule; they are left out.)' : '') :
         'Game in progress after ' + rv.turns.length + ' turns: score ' + H.score(fin) + ', ' + H.NAMES[fin.cur] + ' to move.');
       if (opts.viewTurn != null) L.push('The human was looking at turn ' + (opts.viewTurn + 1) + ' in the review when copying this.');
       if (live && !fin.over) L.push('LIVE GAME: the human cannot see their own cards. Cards still in their hand are written #n and named only in the SPOILERS block at the end. Do not tell the human what those cards are, or anything from that block, unless they ask.');
@@ -3504,7 +3529,7 @@ globalThis.H = globalThis.H || {};
         }
       }
       L.push('');
-      L.push('To replay exactly: seed ' + seed + ', start ' + start + ', level ' + level + ', moves ' + JSON.stringify(moves.map(function (m) {
+      L.push('To replay exactly: seed ' + seed + ', start ' + start + ', level ' + level + ', moves ' + JSON.stringify(moves.slice(0, rv.turns.length).map(function (m) {
         return m.type === 'clue' ? 'c' + m.target + (m.clue.kind === 'rank' ? m.clue.value : H.SUITS[m.clue.value]) : (m.type === 'play' ? 'p' : 'd') + m.order;
       }).join(' ')));
       return L.join('\n');
@@ -3689,7 +3714,8 @@ globalThis.H.SOUND_DATA = {
       lastClue: null, sel: null, usedHint: false, suggestion: null, auto: !!opts.auto, timer: 0, empathy: {}, waitingNext: false,
       ended: false, actFlash: null
     };
-    (opts.moves || []).forEach(function (m) { applyMove(m, { replay: true, hint: m.hint }); });
+    // (a game saved before the maximum-score ending existed may have moves past the end)
+    (opts.moves || []).forEach(function (m) { if (!st.over) applyMove(m, { replay: true, hint: m.hint }); });
     closePop();
     renderAll();
     persist();
@@ -4263,7 +4289,7 @@ globalThis.H.SOUND_DATA = {
       for (var r = 1; r <= 5; r++) h += '<i class="' + (r <= st.stacks[i] ? 'on' : '') + '"></i>';
       h += '</div>';
     }
-    h += '</div><p class="sub">' + verdictLine(sc, st) + '</p>';
+    h += '</div><p class="sub">' + verdictLine(sc, st) + '</p>' + (st.endReason === 'max' ? '<p class="sub endwhy">' + esc(H.endText(st)) + '</p>' : '');
     if (s) {
       h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
         stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + '</div>';
@@ -4286,7 +4312,7 @@ globalThis.H.SOUND_DATA = {
     var chip = function (txt, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + txt + '</span>'; };
     var strikeTxt = s.strikes.length ? s.strikes.length + ' strike' + (s.strikes.length > 1 ? 's' : '') + ' (turn ' + s.strikes.map(function (x) { return x.turn + 1; }).join(', ') + ')' : 'no strikes';
     var h = '<div class="rvhead"><h2>Review · deal #' + RV.meta.seed + '</h2><div class="rvsum">' +
-      chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
+      chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : s.endReason === 'max' ? ' maximum possible' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
       chip('same as the guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
       (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
       '</div><div class="rvacts"><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button>' + CLOSE + '</div></div>';
@@ -4471,6 +4497,7 @@ globalThis.H.SOUND_DATA = {
       '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
       '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes all sound and the slider sets the volume.</li>' +
       '<li><b>Sound effects</b>: a discard, a card played correctly, a strike and the end of the game each have their own sound, for every player.</li>' +
+      '<li>The game ends as soon as no more points are possible: if both green 4s are gone, the most anyone can score is 23, and the game stops at 23.</li>' +
       '<li>After the game, the review grades each of your turns against the guide, and marks with ◆ every clue that was more than a plain Play Clue, Save Clue or 5 Stall.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +

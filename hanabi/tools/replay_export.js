@@ -158,7 +158,7 @@ function playout(st, K) {
 
 // ---- output
 console.log('Deal #' + seed + ', start ' + H.NAMES[start] + ', level ' + level + ', human ' + H.NAMES[human] + ', ' + moves.length + ' moves. ' +
-  (rv.final.st.over ? 'Game over, score ' + rv.summary.score + '/25.' : 'In progress, ' + H.NAMES[rv.final.st.cur] + ' to move.') +
+  (rv.final.st.over ? 'Game over, score ' + rv.summary.score + '/25. ' + H.endText(rv.final.st) + (rv.summary.dropped ? ' The last ' + rv.summary.dropped + ' move(s) in the file come after that and are ignored.' : '') : 'In progress, ' + H.NAMES[rv.final.st.cur] + ' to move.') +
   (live ? '\nLIVE export: the human has not seen their own cards. Do not reveal them.' : ''));
 
 if (opt.export) {

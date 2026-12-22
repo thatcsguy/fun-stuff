@@ -95,6 +95,8 @@
 
   // Replay a whole game. moves: [{type, order|target+clue, hint?}] in turn order.
   // opts: {level} as the game was played.
+  // Games saved before the maximum-score ending existed can hold moves after the
+  // point where the game now ends: those are not replayed (summary.dropped counts them).
   function review(seed, start, moves, humanSeat, players, opts) {
     opts = opts || {};
     var st = H.newGame({ seed: seed, start: start, players: players || 4, level: opts.level || 1 });
@@ -131,7 +133,7 @@
       }
       turns.push(rec);
     }
-    sum.score = H.score(st); sum.endReason = st.endReason; sum.over = st.over;
+    sum.score = H.score(st); sum.endReason = st.endReason; sum.over = st.over; sum.dropped = moves.length - turns.length;
     return { turns: turns, summary: sum, final: { st: st, K: K } };
   }
 

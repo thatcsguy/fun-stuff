@@ -291,6 +291,43 @@ async function sounds(b, errs) {
   await ctx.close();
 }
 
+// The game stops at the maximum possible score: the end screen says why, history
+// keeps the score, and a game saved before the rule (with later moves) still loads.
+async function maxEnd(b, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push('maxEnd: ' + e.message));
+  await p.goto(url + '?seed=1&fast=1&level=' + LEVEL);
+  // a bot game that ends this way, up to its last move, then that move is made live
+  const g = await p.evaluate(level => {
+    const H = window.__hanabi.H;
+    for (let seed = 1; seed < 400; seed++) {
+      const st = H.newGame({ seed, level }), K = H.newKnowledge(st), start = st.cur, moves = [];
+      while (!st.over) { const m = H.chooseMove(st, K, st.cur).move; moves.push(m); H.interpret(st, K, H.apply(st, m)); }
+      if (st.endReason === 'max') return { seed, start, level, moves, score: H.score(st), why: H.endText(st), next: st.hands[(st.cur + 1) % 4][0] };
+    }
+  }, LEVEL);
+  await p.evaluate(g => { history.replaceState(0, '', '?fast=1'); window.__hanabi.startGame({ seed: g.seed, start: g.start, level: g.level, moves: g.moves.slice(0, -1), auto: true }); }, g);
+  const ended = async what => {
+    await p.waitForSelector('.modal .bigscore', { timeout: 10000 });
+    const s = await p.evaluate(() => ({ score: parseInt(document.querySelector('.modal .bigscore').textContent, 10), why: (document.querySelector('.modal .endwhy') || {}).textContent, n: window.__hanabi.G.moves.length, saved: window.__hanabi.H.Store.current() }));
+    if (s.score !== g.score || s.why !== g.why || s.n !== g.moves.length || s.saved) errs.push('maxEnd ' + what + ': ' + JSON.stringify(s) + ', expected score ' + g.score + ', "' + g.why + '", ' + g.moves.length + ' moves');
+  };
+  await ended('live');
+  if (shots) await p.screenshot({ path: '/tmp/ui-end-max.png' });
+  await p.click('.modal [data-m="review"]');
+  await p.waitForSelector('.modal .rvsum');
+  if (!/maximum possible/.test(await p.textContent('.modal .rvsum'))) errs.push('maxEnd: the review does not say the maximum was reached');
+  if (shots) await p.screenshot({ path: '/tmp/ui-review-max.png' });
+  // an unfinished game saved before the rule, already played past the maximum
+  await p.evaluate(g => localStorage.setItem('hanabi_v1', JSON.stringify({ settings: { speed: 2 }, current: { seed: g.seed, start: g.start, level: g.level, moves: g.moves.concat([{ type: 'discard', order: g.next }]) } })), g);
+  await p.goto(url);
+  await ended('old save');
+  const hist = await p.evaluate(() => window.__hanabi.H.Store.history().map(x => [x.score, x.endReason]));
+  if (JSON.stringify(hist) !== JSON.stringify([[g.score, 'max']])) errs.push('maxEnd: history ' + JSON.stringify(hist));
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
@@ -304,6 +341,7 @@ async function sounds(b, errs) {
   await lookBack(b, errs);
   await spoken(b, errs);
   await sounds(b, errs);
+  await maxEnd(b, errs);
   // history
   await p.click('#b-menu');
   await p.click('.modal [data-m="history"]');

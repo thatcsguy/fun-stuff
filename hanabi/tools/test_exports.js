@@ -31,7 +31,8 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.txt')).sort()) {
   try { rv = H.review(+m[1], +m[2], moves, human, 4, { level: +m[3] }); }
   catch (e) { fails.push(f + ': crash ' + e.message); continue; }
   games++;
-  if (rv.turns.length !== moves.length) fails.push(`${f}: replayed ${rv.turns.length} of ${moves.length} moves`);
+  // (an export from before the maximum-score ending may go on past it; those moves are dropped)
+  if (rv.summary.dropped && rv.summary.endReason !== 'max') fails.push(`${f}: replayed ${rv.turns.length} of ${moves.length} moves`);
   for (const g of text.matchAll(/^GRADE turn (\d+):\s*(.+)$/gm)) {
     checks++;
     const t = rv.turns[+g[1] - 1], want = g[2].trim().split(/\s+/);

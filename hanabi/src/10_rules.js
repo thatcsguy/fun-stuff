@@ -90,6 +90,28 @@ globalThis.H = globalThis.H || {};
   }
 
   function score(st) { return st.stacks.reduce(function (a, b) { return a + b; }, 0); }
+  // How high a suit can still go: it stops below the first unplayed card whose
+  // copies are all discarded (the cards above it are dead too).
+  function suitMax(st, s) {
+    for (var r = st.stacks[s] + 1; r <= 5; r++) {
+      var gone = 0;
+      for (var i = 0; i < st.discard.length; i++) if (st.cards[st.discard[i]].id === ID(s, r)) gone++;
+      if (gone >= COPIES[r]) return r - 1;
+    }
+    return 5;
+  }
+  function maxScore(st) { var m = 0; for (var s = 0; s < 5; s++) m += suitMax(st, s); return m; }
+  // Why a finished game ended, in one line ('' while it goes on). Same words on
+  // the end screen, in the export and in the tools.
+  function endText(st) {
+    if (!st.over) return '';
+    if (st.endReason === 'strikes') return 'Three strikes.';
+    if (st.endReason === 'perfect') return 'Perfect game.';
+    if (st.endReason === 'deck') return 'The deck ran out.';
+    var lost = [];
+    for (var s = 0; s < 5; s++) if (st.stacks[s] < 5) lost.push(idName(ID(s, st.stacks[s] + 1)));
+    return 'Maximum possible score reached: no ' + (lost.length > 1 ? lost.slice(0, -1).join(', ') + ' or ' : '') + lost[lost.length - 1] + ' left to play.';
+  }
   function cardId(st, order) { return st.cards[order].id; }
   function isPlayable(st, id) { return st.stacks[idSuit(id)] === idRank(id) - 1; }
   function holderOf(st, order) {
@@ -173,6 +195,7 @@ globalThis.H = globalThis.H || {};
     // end conditions
     if (st.strikes >= 3) { st.over = true; st.endReason = 'strikes'; }
     else if (score(st) === 25) { st.over = true; st.endReason = 'perfect'; }
+    else if (score(st) === maxScore(st)) { st.over = true; st.endReason = 'max'; } // every card left is dead: nothing more to score
     else if (st.finalTurns >= 0) {
       st.finalTurns--;
       if (st.finalTurns <= 0) { st.over = true; st.endReason = 'deck'; }
@@ -202,7 +225,7 @@ globalThis.H = globalThis.H || {};
   H.are = function (s) { return 'are'; };
   H.SUITS = SUITS; H.SUIT_NAMES = SUIT_NAMES; H.COPIES = COPIES; H.NAMES = NAMES;
   H.ID = ID; H.idSuit = idSuit; H.idRank = idRank; H.idStr = idStr; H.idName = idName; H.parseId = parseId;
-  H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.cardId = cardId;
+  H.rng = rng; H.newGame = newGame; H.clone = clone; H.score = score; H.maxScore = maxScore; H.endText = endText; H.cardId = cardId;
   H.isPlayable = isPlayable; H.holderOf = holderOf; H.touches = touches; H.clueStr = clueStr;
   H.legalMoves = legalMoves; H.isLegal = isLegal; H.apply = apply; H.turnsLeftFor = turnsLeftFor;
   H.handSizeFor = handSizeFor;

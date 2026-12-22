@@ -14,6 +14,7 @@ const checks = [
   ['golden (level 1 lock)', ['golden.js'], o => /lock intact/.test(o), o => last(o)],
   ['guide scenarios, both sides', ['test_scenarios.js'], null, o => last(o)],
   ['saved game exports', ['test_exports.js'], null, o => last(o)],
+  ['how games end (maximum score rule)', ['test_end.js', quick ? 20 : 60], null, o => last(o)],
   ['complex-clue marks in the review', ['test_complex.js'], null, o => last(o)],
 ];
 for (let L = 1; L <= MAX; L++) checks.push([`self-play L${L} (${G.sp} games) + floors`, ['selfplay.js', G.sp, 1, '--level', L, '-q', '--floors'],
