@@ -58,6 +58,36 @@
     if (info.trueKind === 'play') return pathName(info.truePath || [], st);
     return 'Unconventional clue';
   }
+  // The registry entry behind a clue's name ('Double Finesse' -> multiFinesse), or null.
+  function convOfName(name) {
+    var id = /^Ambiguous /.test(name) ? 'ambiguousFinesse' : /^(Double|Triple|Quadruple) Finesse$/.test(name) ? 'multiFinesse' :
+      /^(Double|Triple|Quadruple) Prompt$/.test(name) ? 'multiPrompt' : name === 'Tempo Clue' ? 'tempoClue' : null;
+    return id ? H.conv(id) : H.LEVELS.REG.filter(function (c) { return c.name === name; })[0] || null;
+  }
+
+  // Review: is this clue more than a plain Play Clue, Save Clue or 5 Stall?
+  // Everything else with a name counts, so a clue kind added at a later level is
+  // marked without touching this list. A clue no convention explains is not.
+  // st = the table before the clue, info = what interpret returned, ev = evalClue
+  // on the table before the clue (only it knows an Ambiguous Finesse).
+  // Returns {name, text, link, how} or null.
+  var PLAIN = ['Play Clue', 'Delayed Play Clue', '5 Save', '2 Save', 'Critical Save', '5 Stall'];
+  var COMPLEX_TEXT = { // no blurb in the registry
+    prompt: 'Another card that already has a clue must play first.',
+    finesse: 'Another player must first blind-play the card in their Finesse Position.',
+    tempoClue: 'It touches no new card: it says to play a card that already has a clue.'
+  };
+  function complexClue(st, info, ev) {
+    var name = trueName(info, st), ways = info.trueKind === 'play' && info.truePath || [];
+    if (ev && ev.ambiguous) {
+      if (name === 'Unconventional clue') { name = ev.name; ways = ev.info.truePath; }
+      else if (/Finesse$/.test(name)) name = 'Ambiguous ' + name;
+    }
+    if (name === 'Unconventional clue' || PLAIN.indexOf(name) >= 0) return null;
+    var c = convOfName(name);
+    return { name: name, text: c ? COMPLEX_TEXT[c.id] || c.blurb || '' : '', link: c ? c.link : link('interpret'),
+      how: ways.length ? 'The ' + idName(info.trueId) + ' waits on ' + ways.map(function (s) { return stepText(s); }).join(' and ') + '.' : '' };
+  }
   function kindLabel(kind) {
     return kind === 'chopmove' ? 'Chop Move' : kind === 'fix' ? 'Fix Clue' : kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
   }
@@ -145,9 +175,8 @@
         else L.push(who + (r.seat === viewer ? ' are' : ' is') + ' prompted: play the clued card in slot ' + slot + ' as the ' + list(bits(r.ids).map(idName)) + '.');
       });
       var lvName = info.trueKind === 'play' ? pathName(info.truePath || [], st) : '';
-      var lvConv = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse', 'Hidden Finesse': 'hiddenFinesse', 'Layered Finesse': 'layeredFinesse' }[lvName] ||
-        (/(Double|Triple|Quadruple) Finesse/.test(lvName) ? 'multiFinesse' : /(Double|Triple|Quadruple) Prompt/.test(lvName) ? 'multiPrompt' : '');
-      if (lvConv) out.links.push(H.conv(lvConv).link);
+      var lvConv = convOfName(lvName);
+      if (lvConv && lvConv.level >= 2) out.links.push(lvConv.link);
       else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
       else if (info.stall) out.links.push(H.conv('fiveStall').link);
       else if (info.trueKind === 'save') out.links.push(link('save'));
@@ -174,7 +203,7 @@
       });
     });
     for (var q in waits) out.push(H.Nm(R) + ' cannot tell yet: if ' + H.nm(+q) + ' blind-' + (+q === H.humanSeat ? 'play' : 'plays') + ', it is the ' +
-      list(waits[q].map(idName)) + '; if not, ' + list(bits(info.cands).filter(function (X) { return waits[q].indexOf(X) < 0; }).map(idName)) + '. So ' + H.nm(R) + ' waits a turn.');
+      list(waits[q].map(idName)) + '; if not, ' + list(bits(info.cands).filter(function (X) { return waits[q].indexOf(X) < 0; }).map(idName)) + '. So ' + H.nm(R) + (R === H.humanSeat ? ' wait' : ' waits') + ' a turn.');
     return out;
   }
 
@@ -224,6 +253,6 @@
     return H.Nm(act.seat) + ' discarded ' + idName(act.id) + ' from slot ' + (act.slot + 1);
   }
 
-  H.revealLines = revealLines; H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
+  H.revealLines = revealLines; H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.complexClue = complexClue; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
   H.compactIds = compact; H.moveText = moveText; H.guideLink = link; H.reasonText = reasonText;
 })(globalThis.H);

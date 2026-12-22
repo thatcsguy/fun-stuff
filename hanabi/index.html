@@ -224,6 +224,12 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 }
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
 .tl.on { border-color: var(--cyan); }
+.tl.cx { flex-wrap: wrap; row-gap: 2px; border-left: 3px solid #c9a0ff; }
+.tl.cx.on { border-color: var(--cyan); }
+.cxb { color: #d9bcff; font-weight: 600; font-size: .74rem; }
+.tl .cxb { flex-basis: 100%; }
+.gradebox > .cxb { background: rgba(201,160,255,.14); border-radius: 999px; padding: 1px 8px; font-size: .8rem; white-space: nowrap; }
+.cxt { margin-top: 4px; color: #d9bcff; }
 .ent.pick { cursor: pointer; }
 .ent.pick:hover { border-color: rgba(127,227,255,.45); }
 .card.pastmv { box-shadow: 0 0 0 3px #ff9f43, 0 0 18px rgba(255,159,67,.55); transform: translateY(-4px); }
@@ -2816,6 +2822,36 @@ globalThis.H = globalThis.H || {};
     if (info.trueKind === 'play') return pathName(info.truePath || [], st);
     return 'Unconventional clue';
   }
+  // The registry entry behind a clue's name ('Double Finesse' -> multiFinesse), or null.
+  function convOfName(name) {
+    var id = /^Ambiguous /.test(name) ? 'ambiguousFinesse' : /^(Double|Triple|Quadruple) Finesse$/.test(name) ? 'multiFinesse' :
+      /^(Double|Triple|Quadruple) Prompt$/.test(name) ? 'multiPrompt' : name === 'Tempo Clue' ? 'tempoClue' : null;
+    return id ? H.conv(id) : H.LEVELS.REG.filter(function (c) { return c.name === name; })[0] || null;
+  }
+
+  // Review: is this clue more than a plain Play Clue, Save Clue or 5 Stall?
+  // Everything else with a name counts, so a clue kind added at a later level is
+  // marked without touching this list. A clue no convention explains is not.
+  // st = the table before the clue, info = what interpret returned, ev = evalClue
+  // on the table before the clue (only it knows an Ambiguous Finesse).
+  // Returns {name, text, link, how} or null.
+  var PLAIN = ['Play Clue', 'Delayed Play Clue', '5 Save', '2 Save', 'Critical Save', '5 Stall'];
+  var COMPLEX_TEXT = { // no blurb in the registry
+    prompt: 'Another card that already has a clue must play first.',
+    finesse: 'Another player must first blind-play the card in their Finesse Position.',
+    tempoClue: 'It touches no new card: it says to play a card that already has a clue.'
+  };
+  function complexClue(st, info, ev) {
+    var name = trueName(info, st), ways = info.trueKind === 'play' && info.truePath || [];
+    if (ev && ev.ambiguous) {
+      if (name === 'Unconventional clue') { name = ev.name; ways = ev.info.truePath; }
+      else if (/Finesse$/.test(name)) name = 'Ambiguous ' + name;
+    }
+    if (name === 'Unconventional clue' || PLAIN.indexOf(name) >= 0) return null;
+    var c = convOfName(name);
+    return { name: name, text: c ? COMPLEX_TEXT[c.id] || c.blurb || '' : '', link: c ? c.link : link('interpret'),
+      how: ways.length ? 'The ' + idName(info.trueId) + ' waits on ' + ways.map(function (s) { return stepText(s); }).join(' and ') + '.' : '' };
+  }
   function kindLabel(kind) {
     return kind === 'chopmove' ? 'Chop Move' : kind === 'fix' ? 'Fix Clue' : kind === 'play' ? 'Play Clue' : kind === 'save' ? 'Save Clue' : kind === 'either' ? 'Play or Save Clue' : 'Unclear clue';
   }
@@ -2903,9 +2939,8 @@ globalThis.H = globalThis.H || {};
         else L.push(who + (r.seat === viewer ? ' are' : ' is') + ' prompted: play the clued card in slot ' + slot + ' as the ' + list(bits(r.ids).map(idName)) + '.');
       });
       var lvName = info.trueKind === 'play' ? pathName(info.truePath || [], st) : '';
-      var lvConv = { 'Reverse Finesse': 'reverseFinesse', 'Self-Finesse': 'selfFinesse', 'Prompt + Finesse': 'promptFinesse', 'Hidden Finesse': 'hiddenFinesse', 'Layered Finesse': 'layeredFinesse' }[lvName] ||
-        (/(Double|Triple|Quadruple) Finesse/.test(lvName) ? 'multiFinesse' : /(Double|Triple|Quadruple) Prompt/.test(lvName) ? 'multiPrompt' : '');
-      if (lvConv) out.links.push(H.conv(lvConv).link);
+      var lvConv = convOfName(lvName);
+      if (lvConv && lvConv.level >= 2) out.links.push(lvConv.link);
       else if (info.trueKind === 'play') out.links.push(link(info.truePath && info.truePath.some(function (s) { return s.type === 'finesse'; }) ? 'finesse' : info.truePath && info.truePath.length ? 'prompt' : 'play'));
       else if (info.stall) out.links.push(H.conv('fiveStall').link);
       else if (info.trueKind === 'save') out.links.push(link('save'));
@@ -2932,7 +2967,7 @@ globalThis.H = globalThis.H || {};
       });
     });
     for (var q in waits) out.push(H.Nm(R) + ' cannot tell yet: if ' + H.nm(+q) + ' blind-' + (+q === H.humanSeat ? 'play' : 'plays') + ', it is the ' +
-      list(waits[q].map(idName)) + '; if not, ' + list(bits(info.cands).filter(function (X) { return waits[q].indexOf(X) < 0; }).map(idName)) + '. So ' + H.nm(R) + ' waits a turn.');
+      list(waits[q].map(idName)) + '; if not, ' + list(bits(info.cands).filter(function (X) { return waits[q].indexOf(X) < 0; }).map(idName)) + '. So ' + H.nm(R) + (R === H.humanSeat ? ' wait' : ' waits') + ' a turn.');
     return out;
   }
 
@@ -2982,7 +3017,7 @@ globalThis.H = globalThis.H || {};
     return H.Nm(act.seat) + ' discarded ' + idName(act.id) + ' from slot ' + (act.slot + 1);
   }
 
-  H.revealLines = revealLines; H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
+  H.revealLines = revealLines; H.pathName = pathName; H.pendingText = pendingText; H.explainClue = explainClue; H.trueName = trueName; H.complexClue = complexClue; H.kindLabel = kindLabel; H.noteLabel = noteLabel;
   H.compactIds = compact; H.moveText = moveText; H.guideLink = link; H.reasonText = reasonText;
 })(globalThis.H);
 // ---------------------------------------------------------------------------
@@ -3091,10 +3126,12 @@ globalThis.H = globalThis.H || {};
     for (var i = 0; i < moves.length && !st.over; i++) {
       var m = moves[i], seat = st.cur;
       var mv = { type: m.type, seat: seat, order: m.order, target: m.target, clue: m.clue };
+      var clueEv = null;
       var rec = { turn: st.turn, seat: seat, before: { st: H.clone(st), K: H.cloneK(K) } };
       if (seat === humanSeat) {
         var guide = H.chooseMove(st, K, seat);
         var g = gradeMove(st, K, seat, mv, guide);
+        clueEv = g.ev;
         rec.grade = g.grade; rec.problems = g.problems; rec.guide = guide; rec.hint = !!m.hint;
         sum.humanTurns++;
         if (m.hint) sum.hints++;
@@ -3103,11 +3140,13 @@ globalThis.H = globalThis.H || {};
         if (mv.type === 'clue') { sum.humanClues++; if (g.ev) sum.humanCardsGotten += g.ev.cardsPlayed + (g.ev.kind === 'save' ? 1 : 0); }
       } else {
         rec.decision = H.chooseMove(st, K, seat);
+        if (mv.type === 'clue') clueEv = H.evalClue(st, K, seat, mv.target, mv.clue);
       }
       var preNote = mv.type !== 'clue' ? H.cloneNote(K.notes[mv.order]) : null;
       var act = H.apply(st, mv);
       var info = H.interpret(st, K, act, { human: humanSeat });
       rec.act = act; rec.info = info;
+      if (act.type === 'clue') rec.complex = H.complexClue(rec.before.st, info, clueEv); // null for a plain Play, Save or 5 Stall
       if (act.type === 'play' && !act.success) {
         var cause = preNote.finessed ? 'blind-played as a Finesse' : preNote.promise ? 'played as a Prompt' : H.touched(preNote) ? 'its note read ' + H.compactIds(H.bits(preNote.cands)) : 'played without a clue';
         sum.strikes.push({ turn: act.turn, seat: seat, id: act.id, cause: cause });
@@ -4076,8 +4115,10 @@ globalThis.H.SOUND_DATA = {
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
       var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
-      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
-        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') + '</button>';
+      var cx = tt.complex;
+      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + (cx ? ' cx' : '') + '"' + (cx ? ' title="' + esc(cx.name + ': ' + cx.text) + '"' : '') + ' data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') +
+        (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '') + '</button>';
     });
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
@@ -4111,7 +4152,11 @@ globalThis.H.SOUND_DATA = {
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
-      h += ' – <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
+      var cx = t.complex;
+      h += ' – ' + (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '<span class="ctag">' + esc(H.trueName(t.info, st)) + '</span>');
+      // the numbered lines keep to what you could see; for a clue to you, add how it really worked
+      if (cx) h += '<div class="cxt">' + esc(cx.text) + (cx.how && t.act.target === HUMAN ? ' ' + esc(cx.how) : '') + ' <a href="' + cx.link + '" target="_blank" rel="noopener">guide ↗</a></div>';
+      h += '<div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
@@ -4247,7 +4292,7 @@ globalThis.H.SOUND_DATA = {
       '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
       '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes all sound and the slider sets the volume.</li>' +
       '<li><b>Sound effects</b>: a discard, a card played correctly, a strike and the end of the game each have their own sound, for every player.</li>' +
-      '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
+      '<li>After the game, the review grades each of your turns against the guide, and marks with ◆ every clue that was more than a plain Play Clue, Save Clue or 5 Stall.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
       '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>V</kbd><span>show your valid moves</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
