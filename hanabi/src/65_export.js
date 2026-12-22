@@ -83,7 +83,7 @@
       L.push('Table level ' + level + ' (' + H.LEVELS.NAMES[level] + '): every player uses the H-Group conventions of levels 1 to ' + level + ' and nothing above. Guide: https://hanabi.github.io/learning-path');
       L.push('Deal #' + seed + ', first player ' + H.NAMES[start] + '. 4 players, 4 cards each, 5 suits (r y g b p), no variant.');
       L.push('Seats in turn order: ' + [0, 1, 2, 3].map(nm).join(', ') + '. ' + H.NAMES[humanSeat] + ' is the human; the others are the game\'s AI teammates.');
-      L.push(fin.over ? 'Game over: score ' + sum.score + '/25, ' + (fin.endReason === 'strikes' ? 'three strikes' : fin.endReason === 'perfect' ? 'perfect game' : 'deck ran out') + ', ' + fin.strikes + ' strike(s).' :
+      L.push(fin.over ? 'Game over: score ' + sum.score + '/25, ' + fin.strikes + ' strike(s). ' + H.endText(fin) + (sum.dropped ? ' (This game was played on for ' + sum.dropped + ' more move(s) before the game ended here by rule; they are left out.)' : '') :
         'Game in progress after ' + rv.turns.length + ' turns: score ' + H.score(fin) + ', ' + H.NAMES[fin.cur] + ' to move.');
       if (opts.viewTurn != null) L.push('The human was looking at turn ' + (opts.viewTurn + 1) + ' in the review when copying this.');
       if (live && !fin.over) L.push('LIVE GAME: the human cannot see their own cards. Cards still in their hand are written #n and named only in the SPOILERS block at the end. Do not tell the human what those cards are, or anything from that block, unless they ask.');
@@ -172,7 +172,7 @@
         }
       }
       L.push('');
-      L.push('To replay exactly: seed ' + seed + ', start ' + start + ', level ' + level + ', moves ' + JSON.stringify(moves.map(function (m) {
+      L.push('To replay exactly: seed ' + seed + ', start ' + start + ', level ' + level + ', moves ' + JSON.stringify(moves.slice(0, rv.turns.length).map(function (m) {
         return m.type === 'clue' ? 'c' + m.target + (m.clue.kind === 'rank' ? m.clue.value : H.SUITS[m.clue.value]) : (m.type === 'play' ? 'p' : 'd') + m.order;
       }).join(' ')));
       return L.join('\n');

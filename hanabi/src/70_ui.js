@@ -27,7 +27,8 @@
       lastClue: null, sel: null, usedHint: false, suggestion: null, auto: !!opts.auto, timer: 0, empathy: {}, waitingNext: false,
       ended: false, actFlash: null
     };
-    (opts.moves || []).forEach(function (m) { applyMove(m, { replay: true, hint: m.hint }); });
+    // (a game saved before the maximum-score ending existed may have moves past the end)
+    (opts.moves || []).forEach(function (m) { if (!st.over) applyMove(m, { replay: true, hint: m.hint }); });
     closePop();
     renderAll();
     persist();
@@ -601,7 +602,7 @@
       for (var r = 1; r <= 5; r++) h += '<i class="' + (r <= st.stacks[i] ? 'on' : '') + '"></i>';
       h += '</div>';
     }
-    h += '</div><p class="sub">' + verdictLine(sc, st) + '</p>';
+    h += '</div><p class="sub">' + verdictLine(sc, st) + '</p>' + (st.endReason === 'max' ? '<p class="sub endwhy">' + esc(H.endText(st)) + '</p>' : '');
     if (s) {
       h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
         stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + '</div>';
@@ -624,7 +625,7 @@
     var chip = function (txt, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + txt + '</span>'; };
     var strikeTxt = s.strikes.length ? s.strikes.length + ' strike' + (s.strikes.length > 1 ? 's' : '') + ' (turn ' + s.strikes.map(function (x) { return x.turn + 1; }).join(', ') + ')' : 'no strikes';
     var h = '<div class="rvhead"><h2>Review · deal #' + RV.meta.seed + '</h2><div class="rvsum">' +
-      chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
+      chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : s.endReason === 'max' ? ' maximum possible' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
       chip('same as the guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
       (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
       '</div><div class="rvacts"><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button>' + CLOSE + '</div></div>';
@@ -809,6 +810,7 @@
       '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
       '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes all sound and the slider sets the volume.</li>' +
       '<li><b>Sound effects</b>: a discard, a card played correctly, a strike and the end of the game each have their own sound, for every player.</li>' +
+      '<li>The game ends as soon as no more points are possible: if both green 4s are gone, the most anyone can score is 23, and the game stops at 23.</li>' +
       '<li>After the game, the review grades each of your turns against the guide, and marks with ◆ every clue that was more than a plain Play Clue, Save Clue or 5 Stall.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +

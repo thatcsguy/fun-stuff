@@ -9,6 +9,9 @@ is the highest selectable level. Rules the guide leaves open are labelled
 house rules (H1 to H6) in the code and in the game log.
 
 - Edit `src/`, then run `./build.sh` to rebuild `index.html`. Never hand-edit `index.html`.
+- The game ends at once when the score reaches the most still possible (`H.maxScore` in `src/10_rules.js`: a suit stops below the first
+  unplayed card whose copies are all discarded), with `endReason` `'max'`. `H.endText` words every ending for the end screen, export and
+  tools. Games saved before this rule (2026-12-22) may hold moves past that point: loading, review, export and the tools drop them.
 - `src/25_levels.js` is the convention registry: every convention has a level and
   a guide link, and engine code asks `H.on(st, id)`, never the level number.
 - `src/10`–`60` are pure logic and run in Node unchanged (`tools/load.js`).
@@ -62,6 +65,8 @@ Tests (run from `hanabi/`):
   silences as the spoken clues; the end sound waits for the last card's sound. The mp3s are in `sounds/` (sources in `sounds/SOURCES.md`)
   and `build.sh` embeds them, so the page stays one file.
 - `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
+  Re-recorded 2026-12-22 for the maximum-score ending: every game was checked to be the old one with only its tail cut, same score.
+- `node tools/test_end.js` — how games end: the maximum-score rule in set positions and bot games, and that review, export and replay line agree.
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
   built convention has a scenario. Positions can set `draws` (the next cards drawn), and checks
