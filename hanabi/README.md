@@ -61,6 +61,8 @@ Tests (run from `hanabi/`):
   The AIs wait while it is open; Esc, the background or "Back to live game" returns.
 - Spoken clues (`src/81_voice.js`, Web Speech API): each clue says only its number or colour, at every coach setting. Silent while
   looking back or reviewing and when moves are replayed; a new clue cuts off the last. Settings `vol` and `mute` in localStorage.
+- Last level played: every game you start (New game, replay, a resumed game, `?level=N`) saves its level in `settings.level`, and the
+  New game picker opens on it. Coach, speed, volume and mute are kept the same way.
 - Sound effects (`src/82_sounds.js`, Web Audio): discard, correct play, strike and end of game, for every seat. Same volume, mute and
   silences as the spoken clues; the end sound waits for the last card's sound. The mp3s are in `sounds/` (sources in `sounds/SOURCES.md`)
   and `build.sh` embeds them, so the page stays one file.

@@ -3707,6 +3707,7 @@ globalThis.H.SOUND_DATA = {
     var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 1e9) >>> 0);
     var level = H.clampLevel(opts.level != null ? opts.level : S.level);
     var st = H.newGame({ seed: seed, start: opts.start, players: 4, level: level });
+    if (!opts.auto && S.level !== level) H.Store.setSetting('level', level); // the New game picker opens on the level last played
     H.humanSeat = HUMAN;
     G = {
       st: st, K: H.newKnowledge(st), seed: seed, start: st.startSeat, moves: [], log: [], userNotes: opts.userNotes || {},
@@ -4434,8 +4435,8 @@ globalThis.H.SOUND_DATA = {
 
   // New game: pick the table level (H-Group learning path).
   var NG = { level: 1 };
-  function showNewGame(keep) {
-    if (!keep && !$('modalroot').querySelector('.ngpick')) { NG.level = H.clampLevel(S.level); }
+  function showNewGame() {
+    if (!$('modalroot').querySelector('.ngpick')) NG.level = H.clampLevel(S.level); // just opened, not a pick inside it
     var LV = H.LEVELS;
     var h = modalHead('New game', 'ngpick') + '<div class="mb">' +
       '<p class="sub">Pick the table level. Bob, Cathy and Donald play the whole game with exactly the conventions up to that level of the <a href="https://hanabi.github.io/learning-path" target="_blank" rel="noopener">H-Group learning path ↗</a>, read your clues at that level, and the coach and review grade at that level.</p>' +
@@ -4520,7 +4521,7 @@ globalThis.H.SOUND_DATA = {
     else if (m === 'new') { closeModal(); startGame({}); }
     else if (m === 'newgame') showNewGame();
     else if (m === 'pick') { NG.level = +b.dataset.l; showNewGame(); }
-    else if (m === 'start') { S.level = NG.level; H.Store.setSetting('level', S.level); closeModal(); startGame({}); }
+    else if (m === 'start') { closeModal(); startGame({ level: NG.level }); }
     else if (m === 'hlevel') { HL = b.dataset.l === 'all' ? 0 : +b.dataset.l; showHistory(); }
     else if (m === 'replay') { var meta = RV.meta || G; closeModal(); startGame({ seed: meta.seed, start: meta.start, level: meta.level }); }
     else if (m === 'review') { if (!G.review) G.review = H.review(G.seed, G.start, G.moves, HUMAN, 4, gameOpts(G)); showReview(G.review, { seed: G.seed, start: G.start, moves: G.moves, level: G.level }); }
@@ -4607,7 +4608,7 @@ globalThis.H.SOUND_DATA = {
     var top = document.querySelector('header.top');
     var fit = function () { document.documentElement.style.setProperty('--hh', Math.ceil(top.getBoundingClientRect().height) + 'px'); };
     fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(top); else addEventListener('resize', fit);
-    $('b-new').addEventListener('click', showNewGame);
+    $('b-new').addEventListener('click', function () { showNewGame(); });
     $('b-menu').addEventListener('click', showMenu);
     $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });
     $('table').addEventListener('click', onTableClick);

@@ -328,6 +328,52 @@ async function maxEnd(b, errs) {
   await ctx.close();
 }
 
+// The New game picker opens on the level last played, also after a refresh; coach and speed are kept too.
+async function lastLevel(b, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push('lastLevel: ' + e.message));
+  const MAX = await (await p.goto(url), p.evaluate(() => window.__hanabi.H.LEVELS.MAX));
+  const check = async (what, level) => {
+    await p.click('#b-new');
+    const on = await p.$$eval('.modal .lvb.on', a => a.map(x => +x.dataset.l));
+    if (on.length !== 1 || on[0] !== level) errs.push('lastLevel ' + what + ': picker opens on ' + on + ', expected ' + level);
+    const btn = await p.textContent('.modal [data-m="start"]');
+    if (btn !== 'Start level ' + level + ' game') errs.push('lastLevel ' + what + ': button says "' + btn + '"');
+    await p.click('.modal [data-m="close"]');
+  };
+  await check('first visit', 1);
+  await p.click('#coachseg [data-c="2"]');
+  await p.click('#speedseg [data-s="2"]');
+  await p.click('#b-new');
+  await p.click('.modal .lvb[data-l="3"]');
+  await p.click('.modal [data-m="start"]');
+  await p.reload();
+  await check('after refresh', 3);
+  const kept = await p.evaluate(() => { const s = window.__hanabi.H.Store.settings(); return [s.coach, s.speed, window.__hanabi.G.level]; });
+  if (kept.join() !== '2,2,3') errs.push('lastLevel: coach, speed, resumed level are ' + kept + ' after a refresh, expected 2,2,3');
+  // a level only looked at in the picker, not started, is not remembered
+  await p.click('#b-new');
+  await p.click('.modal .lvb[data-l="2"]');
+  await p.click('.modal [data-m="close"]');
+  await check('after picking without starting', 3);
+  // replaying an old game counts as playing its level
+  await p.evaluate(() => window.__hanabi.H.Store.addHistory({ date: new Date().toISOString(), seed: 5, start: 0, moves: [], score: 0, strikes: 0, level: 2, violations: 0, hints: 0 }));
+  await p.click('#b-menu');
+  await p.click('.modal [data-m="history"]');
+  await p.click('.modal [data-m="hplay"]');
+  await p.reload();
+  await check('after a replay', 2);
+  // stored data that makes no sense
+  for (const [what, raw, level] of [['level above the highest', JSON.stringify({ settings: { level: 99 } }), MAX], ['level not a number', JSON.stringify({ settings: { level: 'x' } }), 1],
+    ['no settings', '{}', 1], ['broken data', '{"settings":', 1]]) {
+    await p.evaluate(r => localStorage.setItem('hanabi_v1', r), raw);
+    await p.reload();
+    await check(what, level);
+  }
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
@@ -342,6 +388,7 @@ async function maxEnd(b, errs) {
   await spoken(b, errs);
   await sounds(b, errs);
   await maxEnd(b, errs);
+  await lastLevel(b, errs);
   // history
   await p.click('#b-menu');
   await p.click('.modal [data-m="history"]');
