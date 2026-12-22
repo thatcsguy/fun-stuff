@@ -85,6 +85,7 @@ Tests (run from `hanabi/`):
   `floor` per 1000 games (`use` = label pattern: `clue:<name>`, `rule:<decision rule>`, `info:<reading flag>`).
 - `node tools/test_exports.js` — Patrick's saved game exports in `tools/exports/*.txt` (replay line + note +
   `GRADE turn N: <grades>` lines for the turns discussed) must replay without errors and keep the agreed grades.
+  `REASON turn N: <text>` / `NOREASON turn N: <text>` also pin what a slip's explanation must or must not say.
   When Patrick pastes a game and a thread settles a question about it, save the note, the `Alice is the human.` line
   if the human is not Alice, the agreed `GRADE` lines and the replay line there.
 - Review grade **engine unsure** (`H.playsOutCleanly` in `src/60_review.js`): a human clue graded a slip only because

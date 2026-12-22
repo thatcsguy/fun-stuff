@@ -5,6 +5,8 @@
 //   <Name> is the human.               (default Alice)
 //   GRADE turn N: g1 g2 ...           the human's move on turn N (1-based, as in the export)
 //                                     must get one of these grades: match ok unsure violation
+//   REASON turn N: text               a slip reason on turn N must contain this text
+//   NOREASON turn N: text             no slip reason on turn N may contain it (a wrong explanation)
 // Keep a short note at the top: the question, the agreed answer, the PR.
 // usage: node tools/test_exports.js [-v]
 const fs = require('fs'), path = require('path');
@@ -36,8 +38,13 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.txt')).sort()) {
     if (!t || t.seat !== human) { fails.push(`${f}: turn ${g[1]} is not the human's`); continue; }
     if (want.indexOf(t.grade) < 0) fails.push(`${f}: turn ${g[1]} graded ${t.grade}, agreed ${want.join('/')}` + (t.problems.length ? ' (' + t.problems.map(p => p.text).join(' ') + ')' : ''));
   }
+  for (const g of text.matchAll(/^(NO)?REASON turn (\d+):\s*(.+)$/gm)) {
+    checks++;
+    const t = rv.turns[+g[2] - 1], found = !!t && (t.problems || []).some(p => p.text.includes(g[3].trim()));
+    if (found === !!g[1]) fails.push(`${f}: turn ${g[2]} ${g[1] ? 'still gives' : 'does not give'} the reason "${g[3].trim()}"`);
+  }
   if (process.argv.includes('-v')) console.log(`${f}: score ${rv.summary.score}, ${rv.summary.violations.length} slip(s)`);
 }
 fails.forEach(x => console.log('FAIL ' + x));
-console.log(`exports: ${games} game(s), ${checks} agreed grade(s), ${fails.length ? fails.length + ' failed' : 'ok'}`);
+console.log(`exports: ${games} game(s), ${checks} agreed grade(s) and reason(s), ${fails.length ? fails.length + ' failed' : 'ok'}`);
 process.exit(fails.length ? 1 : 0);

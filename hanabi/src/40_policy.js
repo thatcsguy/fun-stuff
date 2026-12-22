@@ -105,33 +105,46 @@
     ev.kind = info.tempo ? 'tempo' : info.stall ? (info.trueKind === 'save' ? 'stall' : 'none') : info.trueKind;
     // --- Good Touch: every new card must be one that will be played
     var bad = 0;
+    // gets: a new card really is played or saved, even if the clue is a Bad Touch for another reason
+    // (it might be a copy of a card in my own hand, or both copies are touched). Without it the review
+    // called a clue that plays four cards "no new card played" (Patrick's deal 228017609, turn 4).
+    var gets = false;
     var ownMask = 0;
     st.hands[seat].forEach(function (o) {
       if (H.touched(K.notes[o])) ownMask |= H.belief(st, K, seat, o);
     });
+    function ownMight(t) {
+      var slots = [];
+      st.hands[seat].forEach(function (o, i) { if (H.touched(K.notes[o]) && has(H.belief(st, K, seat, o), t)) slots.push(i + 1); });
+      return 'one of your own clued cards might be ' + H.idName(t) + ' too (slot ' + slots.join(' or ') + ')';
+    }
+    function problem(text) { if (ev.problems.indexOf(text) < 0) ev.problems.push(text); }
     var pendIds = H.on(st, 'hiddenFinesse') ? pendingTargets(st, K, seat).map(function (o) { return { order: o, id: st.cards[o].id }; }) : [];
     info.fresh.forEach(function (o) {
-      var t = st.cards[o].id, why = '';
+      var t = st.cards[o].id, why = '', maybe = false;
       if (H.isTrash(st, t)) why = H.idName(t) + ' is already played or useless';
       else {
-        for (var p = 0; p < st.nP && !why; p++) {
+        for (var p = 0; p < st.nP && (!why || maybe); p++) {
           if (p === seat) continue;
           st.hands[p].forEach(function (o2) {
-            if (o2 !== o && st.cards[o2].id === t && (H.touched(K.notes[o2]) || info.fresh.indexOf(o2) >= 0)) why = H.idName(t) + ' would be clued twice';
+            if (o2 === o || st.cards[o2].id !== t) return;
+            if (H.touched(K.notes[o2])) { why = H.idName(t) + ' would be clued twice'; maybe = false; }
+            else if (!why && info.fresh.indexOf(o2) >= 0) { why = H.idName(t) + ' would be clued twice'; maybe = true; }
           });
         }
-        if (!why && has(ownMask, t)) why = 'one of your own clued cards might be ' + H.idName(t);
+        if (!why && has(ownMask, t)) { why = ownMight(t); maybe = true; }
         // level 5: an unmarked card a Layered or Hidden Finesse is still waiting for
         if (!why && pendIds.some(function (x) { return x.id === t && x.order !== o; })) why = H.idName(t) + ' is about to be played from another hand (a finesse is still waiting for it)';
         if (!why && info.truePath && info.truePath.some(function (stp) { return stp.id === t && stp.order !== o; }))
           why = H.idName(t) + ' is about to be played from another hand';
       }
-      if (why) { bad++; ev.problems.push('Bad Touch: ' + why); }
+      if (why) { bad++; problem('Bad Touch: ' + why); }
+      if (!why || maybe) gets = true;
     });
     // a card this clue makes someone play must not be one my own clued cards might be
     if (info.truePath) info.truePath.forEach(function (stp) {
       if (stp.type === 'known') return;
-      if (has(ownMask, stp.id)) { bad++; ev.problems.push('Good Touch: one of your own clued cards might be ' + H.idName(stp.id)); return; }
+      if (has(ownMask, stp.id)) { bad++; problem('Good Touch: this clue makes ' + H.nm(stp.seat) + ' play ' + H.idName(stp.id) + ', but ' + ownMight(stp.id)); return; }
       for (var p = 0; p < st.nP; p++) {
         if (p === seat) continue;
         if (st.hands[p].some(function (o2) { return o2 !== stp.order && H.touched(K.notes[o2]) && st.cards[o2].id === stp.id; })) {
@@ -259,7 +272,8 @@
     ev.name = clueName(ev, st);
     ev.legal = sound && (ev.kind === 'play' || ev.kind === 'save' || ev.kind === 'tempo' || ev.kind === 'stall') && bad === 0 &&
       (ev.kind === 'tempo' ? ev.untangle : ev.mcvp);
-    if (!ev.mcvp && ev.kind !== 'tempo' && sound) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
+    ev.noValue = !ev.mcvp && ev.kind !== 'tempo' && sound; // no certain new card: right by principle, never "engine unsure"
+    if (ev.noValue && !gets) ev.problems.push('Minimum Clue Value: it gets no new card played or saved');
     if (ev.kind === 'tempo' && !ev.untangle) ev.problems.push('Tempo Clue: only allowed when you are forced to clue');
     if (!ev.legal && !ev.problems.length) ev.problems.push('Unclear clue: it is not a Play, Save or Tempo Clue for ' + H.idName(T) + ', so nobody would know what to do with it');
     return ev;
@@ -524,7 +538,8 @@
       if (urgent) return urgent;
     }
     // 3b. level 3: Sarcastic Discard a known card that is clued in someone else's hand too
-    if (H.on(st, 'sarcastic') && st.clues < 8) {
+    // (never instead of a play on my last turn: the point would be lost, Patrick's deal 228017609 turn 53)
+    if (H.on(st, 'sarcastic') && st.clues < 8 && !(st.finalTurns >= 0 && plays.length)) {
       var sd = sarcasticCard(st, K, seat);
       if (sd) return { move: { type: 'discard', order: sd.order }, rule: 'sarcastic', text: 'Sarcastic Discard: your ' + H.idName(sd.id) + ' is also clued in ' + H.poss(sd.seat) + ' hand, so pass it to them.' };
     }
