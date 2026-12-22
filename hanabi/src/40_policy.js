@@ -89,7 +89,8 @@
     var T = info.trueId;
     ev.focus = info.focus; ev.trueId = T;
     if (info.fix) {
-      // level 3 Fix Clue: legal when every fixed card really is bad and was about to be misplayed or is a duplicate
+      // level 3 Fix Clue: legal when every fixed card really is bad (about to be misplayed or a duplicate),
+      // or is filled in as a good card that is not playable yet and stays in hand
       ev.kind = 'fix'; ev.fixes = info.fixed; ev.focus = info.focus; ev.trueId = T;
       ev.sound = !!info.fixTrue; ev.notesOk = ev.sound;
       if (!ev.sound) ev.problems.push('Fix Clue on a card that is not bad: ' + H.Nm(target) + ' would throw away a good card');
@@ -671,8 +672,8 @@
         pk.rule === 'finesse' ? 'Finessed card (blind play).' : pk.rule === 'prompt' ? 'Prompted card.' : pk.ones ? 'Next 1 in order.' : 'Known playable.');
       rest.splice(rest.indexOf(pk.order), 1);
     }
-    // clues
-    var legal = evs.filter(function (e) { return e.legal; });
+    // clues (forced to clue: any Tempo Clue that is read right is fine, as the review grades it)
+    var legal = evs.filter(function (e) { return e.legal || (rule === 'tempo' && e.kind === 'tempo' && e.sound); });
     if (rule === 'finesse' || rule === 'prompt') legal = [];
     else if (mustSeat >= 0) legal = legal.filter(function (e) { return e.move.target === mustSeat; });
     var deckEmpty = st.finalTurns >= 0;
@@ -686,7 +687,7 @@
     var rp = function (a, b) { return rankPlay(a, b, st, seat); };
     group('fix', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); }, 'Fix Clue.');
     group('play', rp, function (e) { return (e.kind === 'chopmove' ? e.name + ' that also makes the 5 known playable: ' : 'Play Clue: ') + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
-    group('tempo', rp, 'Tempo Clue.');
+    group('tempo', rp, function (e) { return e.cardsPlayed ? 'Tempo Clue.' : 'Tempo Clue on a card already known to be playable: harmless, but it gains nothing.'; });
     group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
     group('chopmove', function (a, b) { return (b.saves - a.saves) || (a.cmTrash - b.cmTrash); }, function (e) { return e.name + ': protects ' + e.cm.orders.length + ' card' + (e.cm.orders.length === 1 ? '' : 's') + '.'; });
     group('stall', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)); }, '5 Stall' + (st.earlyGame ? '.' : ' (only when forced to clue).'));

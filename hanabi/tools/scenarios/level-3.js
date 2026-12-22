@@ -50,5 +50,29 @@ module.exports = [
   // (Check that should have caught it: the giver side refused the clue as a Fix Clue on a good card.)
   { id: 'l3-regression-lie-filled-in-playable', level: 3, conv: ['fixClue'], source: 'regression',
     pos: { stacks: 'r1', players: ['x x x x', 'x x x x', '>p1 g3 b2 >y1*c{y3,y4}', 'x x x x'] }, clue: { from: 0, to: 2, c: '1' },
-    expect: { notTrash: [{ seat: 2, slot: 4 }], note: [{ seat: 2, slot: 4, cands: 'y1' }] } }
+    expect: { notTrash: [{ seat: 2, slot: 4 }], note: [{ seat: 2, slot: 4, cands: 'y1' }] } },
+  // ---- regressions (Patrick's game, deal 35209936 turn 47, 2026-12-22): a clue on a card its holder
+  // can prove is good was read as a Fix Clue, and the holder threw the good card away.
+  // (No check could have caught this position: the audit only looks at refused clues that play out
+  // well, and self-play skipped cards written off as trash. Now `provenGood` in tools/selfplay.js checks those
+  // too, and tools/test_human.js fails on them.)
+  // The game's position: Cathy's red card is noted r3 and r3 is next. A 3 clue just fills it in: play it.
+  { id: 'l3-regression-fill-in-known-playable', level: 3, conv: ['fixClue'], source: 'regression',
+    giver: { skip: 'a Tempo Clue on a card that already plays: only fine when forced to clue (graded in tools/exports)' },
+    pos: { stacks: 'r2 y5 g5 b0 p1', discarded: 'r3', players: ['p5*n p4 p2*n b2*n', 'r1 g3 y4 r5*n', 'g2 r2 >r3*c{r3} y1', 'p1 b5*n b4*c r4*n'] }, clue: { from: 0, to: 2, c: '3' },
+    expect: { kind: 'play', notTrash: [{ seat: 2, slot: 3 }], note: [{ seat: 2, slot: 3, cands: 'r3' }], moveSeat: 2, move: { type: 'play', slot: 3 } } },
+  // Clued again once it is fully known: still a good card, so still not a Fix Clue.
+  { id: 'l3-regression-known-card-reclued', level: 3, conv: ['fixClue'], source: 'regression',
+    giver: { skip: 'a clue on a card that already plays: only fine when forced to clue' },
+    pos: { stacks: 'r2', discarded: 'r3', players: ['x x x x', 'x x x x', 'g2 b2 >r3*{r3} y1', 'x x x x'] }, clue: { from: 0, to: 2, c: 'r' },
+    expect: { notTrash: [{ seat: 2, slot: 3 }], moveSeat: 2, move: { type: 'play', slot: 3 } } },
+  // The other side: only the colour is known and the clue repeats it, so it says nothing new: a Fix Clue.
+  { id: 'l3-regression-reclue-no-info-still-fix', level: 3, conv: ['fixClue'], source: 'regression', giver: 'bad',
+    pos: { stacks: 'r2', players: ['x x x x', 'x x x x', 'g2 b2 >r3*c{r3} y1', 'x x x x'] }, clue: { from: 0, to: 2, c: 'r' },
+    expect: { kind: 'fix', trash: [{ seat: 2, slot: 3 }] } },
+  // (The sloppy-human audit catches this one with 40 games: level 5 seed 21 turn 8; its 12-game run missed it.)
+  // A card wrongly noted r3 is filled in as r4: a Fix Clue (it was about to misplay), but the r4 is good, so it is kept.
+  { id: 'l3-regression-fix-clue-keeps-good-card', level: 3, conv: ['fixClue'], source: 'regression',
+    pos: { stacks: 'r2', players: ['x x x x', 'x x x x', 'g2 b2 >r4*c{r3} y1', 'x x x x'] }, clue: { from: 0, to: 2, c: '4' },
+    expect: { kind: 'fix', notTrash: [{ seat: 2, slot: 3 }], note: [{ seat: 2, slot: 3, cands: 'r4' }] } }
 ];

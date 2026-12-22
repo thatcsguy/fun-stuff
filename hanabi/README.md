@@ -70,7 +70,9 @@ Tests (run from `hanabi/`):
 - Level 4 adds the Chop Moved state (`note.cm`): chop and Finesse Position skip those cards.
   Level 5 adds hidden, layered and queued finesses and the Urgency re-read (`H.revealLines` explains them in the log).
 - `node tools/selfplay.js 2000 1 --level N` — four AIs; checks soundness (no unexplained strikes, no lost saves, no early-game discards) and counts convention use.
-- `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls.
+- `node tools/test_human.js 200` — AIs with a random / sloppy human; no crashes or stalls, and (level 3 up) no AI writes off
+  as trash a card it can prove is good. A Fix Clue never means such a card (`surelyGood` in `src/30_conventions.js`); the check
+  is `provenGood` in `tools/selfplay.js`, which self-play runs too.
 - Giver side of every scenario clue (in `test_scenarios.js`): the clue a scenario gives is checked from the giver's
   side too: legal, on the giver's valid moves list, and not graded a slip; or refused if `giver: 'bad'`
   (`giver: {skip: 'reason'}` to opt out). The builder makes touched and clued filler cards real, useful,
