@@ -121,6 +121,70 @@ async function lookBack(b, errs) {
   await p.close();
 }
 
+// Spoken clues, against a fake speech engine that records what it is asked to say.
+async function spoken(b, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  await ctx.addInitScript(() => {
+    window.__said = []; window.__cancels = 0;
+    const fake = {
+      speaking: false, pending: false,
+      speak(u) { if (u.text.trim()) { window.__said.push({ t: u.text, v: +u.volume.toFixed(2), review: !!document.querySelector('.modal.review') }); this.speaking = true; clearTimeout(this.end); this.end = setTimeout(() => { this.speaking = false; }, 400); } },
+      cancel() { window.__cancels++; this.speaking = false; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push('voice: ' + e.message));
+  const said = () => p.evaluate(() => window.__said.map(x => x.t));
+  const want = n => p.evaluate(n => window.__hanabi.G.moves.slice(n || 0).filter(m => m.type === 'clue')
+    .map(m => m.clue.kind === 'colour' ? ['red', 'yellow', 'green', 'blue', 'purple'][m.clue.value] : ['', 'one', 'two', 'three', 'four', 'five'][m.clue.value]), n);
+  const same = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) errs.push('voice ' + what + ': said ' + JSON.stringify(a) + ', expected ' + JSON.stringify(b)); };
+  // your own clue, given by clicks at coach Off: one word
+  await p.goto(url + '?seed=3&coach=0&fast=1&level=' + LEVEL);
+  await p.waitForFunction(() => window.__hanabi.G.st.cur === 0);
+  await p.waitForTimeout(150); // a teammate's clue may still be on its way
+  const n0 = await p.evaluate(() => { window.__said = []; return window.__hanabi.G.moves.length; });
+  await p.click('.mates .slotw .card');
+  await p.click('#pop [data-act="clue"][data-k="rank"]');
+  await p.click('#pop [data-act="confirm"]');
+  await p.waitForTimeout(100); // up to 60 ms when it cuts off a teammate's clue
+  same((await said()).slice(0, 1), (await want(n0)).slice(0, 1), 'own clue');
+  // the AIs' clues follow; plays and discards say nothing
+  await p.waitForFunction(() => window.__hanabi.G.st.cur === 0, null, { timeout: 10000 });
+  await p.waitForTimeout(100);
+  same(await said(), await want(n0), 'round');
+  // reloading replays the moves silently
+  await p.goto(url);
+  await p.waitForTimeout(100);
+  if ((await want()).length < 1) errs.push('voice: the saved game has no clue to replay');
+  same(await said(), [], 'resumed game');
+  // volume and mute, kept over a reload; the slider repeats the last clue
+  const last = (await want()).slice(-1);
+  await p.evaluate(() => { const v = document.getElementById('vol'); v.value = 40; v.dispatchEvent(new Event('input')); v.dispatchEvent(new Event('change')); });
+  same(await said(), last, 'slider');
+  if (await p.evaluate(() => window.__said[0].v) !== 0.4) errs.push('voice: slider at 40 did not speak at volume 0.4');
+  await p.click('#b-mute');
+  await p.reload();
+  const kept = await p.evaluate(() => ({ s: window.__hanabi.H.Store.settings(), silent: document.getElementById('volbox').classList.contains('silent'), v: document.getElementById('vol').value }));
+  if (!kept.s.mute || kept.s.vol !== 40 || !kept.silent || kept.v !== '40') errs.push('voice: settings not kept ' + JSON.stringify(kept));
+  // whole bot game: muted says nothing, unmuted says every clue once (nothing queued: each new clue cancels the last)
+  await p.goto(url + '?seed=21&auto=1&fast=1&level=' + LEVEL);
+  await p.waitForFunction(() => window.__hanabi.G.moves.length >= 12, null, { timeout: 20000 });
+  same(await said(), [], 'muted game');
+  await p.click('#b-mute');
+  // looking back is silent, also for a move that was already on its way
+  await p.waitForFunction(() => window.__said.length >= 2, null, { timeout: 20000 });
+  await p.evaluate(() => document.querySelector('#entries [data-li="2"]').click());
+  const n1 = (await said()).length;
+  await p.keyboard.press('ArrowRight');
+  await p.waitForTimeout(500);
+  if ((await said()).length !== n1) errs.push('voice: spoke while looking back');
+  const st = await p.evaluate(() => ({ rv: window.__said.some(x => x.review), c: window.__cancels }));
+  if (st.rv) errs.push('voice: spoke with the review layout open');
+  if (!st.c) errs.push('voice: a new clue did not cancel the one before');
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
@@ -132,6 +196,7 @@ async function lookBack(b, errs) {
   const window_MAX = await p.evaluate(() => window.__hanabi.H.LEVELS.MAX);
   for (let g = 0; g < games; g++) scores.push(await playOne(p, 100 + g, g % 3));
   await lookBack(b, errs);
+  await spoken(b, errs);
   // history
   await p.click('#b-menu');
   await p.click('.modal [data-m="history"]');
