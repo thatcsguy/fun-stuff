@@ -1,0 +1,9 @@
+Patrick's game, pasted 2026-12-22 in "Fix Cathy's turn 49 discard" (exported after 50 turns).
+Question: on turn 49 Cathy discarded a red 3 she knew exactly, the last one left and playable. Why?
+Answer: engine bug. My turn 47 clue (3 to Cathy, on her red card noted r3) was read as a Fix Clue
+("this card is bad"). A card its holder can prove is good is never the bad card of a Fix Clue:
+the clue only fills it in, and Cathy plays it. I had no chop on turn 47, so a Tempo Clue there is
+a valid move (it gains nothing; red to Donald was better), not a slip.
+Alice is the human.
+GRADE turn 47: ok
+To replay exactly: seed 35209936, start 2, level 5, moves "c02 c0y p12 c32 c34 p7 c15 c35 d2 p11 c21 c04 p18 p3 c25 d1 c3g p19 d16 d9 d10 d21 c3p d13 d14 p27 d24 c05 d20 d23 c3g c32 d26 p33 c3b c2g p34 p17 c2r d22 p6 p37 c35 d25 d29 p30 c23 d28 d36 c02"

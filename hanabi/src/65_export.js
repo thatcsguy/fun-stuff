@@ -111,7 +111,11 @@
             '; note on the focus: ' + (info.legalReading ? H.compactIds(bits(info.cands)) : 'no convention reading fits') + '.';
           if (info.selfFinesse) read += ' Self-Finesse: nothing else explains it.';
           L.push(read);
-          if (info.fix && info.fixed) L.push('  Fixed (now known trash): slot(s) ' + slots(st, R, info.fixed) + '.');
+          if (info.fix && info.fixed) {
+            var kept = info.kept || [], gone = info.fixed.filter(function (o) { return kept.indexOf(o) < 0; });
+            if (gone.length) L.push('  Fixed (now known trash): slot(s) ' + slots(st, R, gone) + '.');
+            if (kept.length) L.push('  Fixed (good but not playable yet, so kept): slot(s) ' + slots(st, R, kept) + '.');
+          }
           if (!hideT) L.push('  What it really is: ' + H.trueName(info, st) + ' on ' + idStr(info.trueId) +
             (info.truePath && info.truePath.length ? ', connecting through: ' + info.truePath.map(function (s) { return stepStr(st, s); }).join('; ') : '') + '.');
           (info.reactions || []).forEach(function (r) {

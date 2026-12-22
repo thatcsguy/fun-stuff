@@ -31,8 +31,8 @@ checks.push(['self-play regression seeds (L5)', ['selfplay.js', '--seeds', '216,
   o => / unexplained 0 /.test(o) && /games with problems 0/.test(o), o => (o.match(/strikes \d+ unexplained \d+ +games with problems \d+/) || ['?'])[0]]);
 checks.push([`refused-clue audit, bots (${G.au} games/level)`, ['audit_rejects.js', '--games', G.au], null, o => summary(o)]);
 checks.push([`refused-clue audit, sloppy human (${G.au} games/level)`, ['audit_rejects.js', '--games', G.au, '--human'], null, o => summary(o)]);
-checks.push([`sloppy humans L1 (${G.hu} games per kind)`, ['test_human.js', G.hu], null, o => o.trim().split('\n').filter(l => /crashes [1-9]|unfinished [1-9]/.test(l)).join('; ') || 'no crashes or stalls']);
-checks.push([`  ... at level ${MAX}`, ['test_human.js', G.hu, '--level', MAX], null, o => o.trim().split('\n').filter(l => /crashes [1-9]|unfinished [1-9]/.test(l)).join('; ') || 'no crashes or stalls']);
+checks.push([`sloppy humans L1 (${G.hu} games per kind)`, ['test_human.js', G.hu], null, o => o.trim().split('\n').filter(l => /crashes [1-9]|unfinished [1-9]|written off [1-9]/.test(l)).join('; ') || 'no crashes, stalls or good cards written off']);
+checks.push([`  ... at level ${MAX}`, ['test_human.js', G.hu, '--level', MAX], null, o => o.trim().split('\n').filter(l => /crashes [1-9]|unfinished [1-9]|written off [1-9]/.test(l)).join('; ') || 'no crashes, stalls or good cards written off']);
 
 function last(o) { const l = o.trim().split('\n'); return l[l.length - 1]; }
 function summary(o) { const lines = o.trim().split('\n'); const bad = lines.filter(l => /^\s+(NEW|OVER)/.test(l)); return last(o) + (bad.length ? ' | ' + bad.slice(0, 3).map(s => s.trim()).join(' | ') : ''); }

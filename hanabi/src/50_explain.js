@@ -143,7 +143,7 @@
     L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.cmFocus ? ', the Chop Moved card (it is the only new card, so it is focused).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
-    L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
+    L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. ' + ((info.kept || []).length === info.fixed.length ? 'It is a good card, just not playable yet, so it is kept' : 'The fixed card is trash') + ', and nothing else is promised.' :
       info.stall ? 'A number 5 clue off the chop ' + (info.clueCount === 8 ? 'from a player who could not discard' : 'in the Early Game') + ' is a 5 Stall: the 5s are saved, nothing is to be played.' :
       info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
       info.chop ? 'It touched the chop, so it could be a Play Clue or a Save Clue.' : 'Not on the chop, so it is a Play Clue.'));

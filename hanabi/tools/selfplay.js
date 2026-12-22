@@ -21,6 +21,15 @@ function handStr(st, K, p) {
   }).join(' ');
 }
 
+// The card's identity when its clues alone (no conventions) prove to its holder
+// that it is a still-useful card with no other clued copy in sight; else -1.
+function provenGood(st, K, p, o) {
+  const X = H.single(H.explicit(K.notes[o]) & ~H.countedOut(st, K, [p], o));
+  if (X < 0 || H.isTrash(st, X)) return -1;
+  for (let q = 0; q < st.nP; q++) if (st.hands[q].some(o2 => o2 !== o && H.touched(K.notes[o2]) && (q !== p ? st.cards[o2].id === X : H.has(H.explicit(K.notes[o2]) & K.notes[o2].cands, X)))) return -1;
+  return X;
+}
+
 function playGame(seed, opts) {
   opts = opts || {};
   const st = H.newGame({ seed, level: opts.level || 1 });
@@ -96,6 +105,12 @@ function playGame(seed, opts) {
       if (n.finessed && !n.clued && H.has(H.playableMask(st), st.cards[o].id)) return;
       if (!H.has(n.cands & H.explicit(n), st.cards[o].id))
         res.problems.push({ turn: act.turn, what: `wrong note on ${H.NAMES[p]}'s ${H.idStr(st.cards[o].id)}: {${H.maskStr(n.cands)}} after ${act.type}` + (act.type === 'clue' ? ` ${H.clueStr(act.clue)}->${H.NAMES[act.target]}` : '') });
+    });
+    // soundness: a card written off as trash is not one its holder can prove is good
+    for (let p = 0; p < st.nP; p++) st.hands[p].forEach(o => {
+      if (!K.notes[o].trash) return;
+      const X = provenGood(st, K, p, o);
+      if (X >= 0) res.problems.push({ turn: act.turn, what: `good card written off as trash: ${H.NAMES[p]} knows it is ${H.idStr(X)}, after ${act.type}` + (act.type === 'clue' ? ` ${H.clueStr(act.clue)}->${H.NAMES[act.target]}` : '') });
     });
   }
   res.score = H.score(st); res.strikeout = st.endReason === 'strikes'; res.turns = st.turn; res.endReason = st.endReason;

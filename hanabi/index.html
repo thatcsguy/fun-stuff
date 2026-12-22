@@ -1249,10 +1249,18 @@ globalThis.H = globalThis.H || {};
     var out = {};
     st.hands[R].forEach(function (o) {
       var n = K.notes[o];
-      out[o] = { touched: H.touched(n), cands: n.cands & H.explicit(n), playable: H.knownPlayable(st, K, R, o, [R]),
+      out[o] = { touched: H.touched(n), ex: H.explicit(n), cands: n.cands & H.explicit(n), playable: H.knownPlayable(st, K, R, o, [R]),
         trash: H.knownTrash(st, K, R, o, [R]) };
     });
     return out;
+  }
+  // Can the holder prove this card is good? By its clues and the cards in sight
+  // it is one certain card, still useful, and no other clued copy is known.
+  // Such a card is never the bad card of a Fix Clue. Returns its mask, else 0.
+  function surelyGood(st, K, R, o) {
+    var m = H.explicit(K.notes[o]) & ~H.countedOut(st, K, [R], o);
+    if (H.single(m) < 0 || (m & H.trashMask(st))) return 0;
+    return (m & H.cluedElsewhere(st, K, [R], [o])) ? 0 : m;
   }
   // Playing Multiple 1s: chop focus first, then fresh 1s left to right, then
   // starting-hand 1s oldest first. Writes n.oneOrder; extra 1s become trash.
@@ -1270,8 +1278,11 @@ globalThis.H = globalThis.H || {};
     // Good Touch: more 1s than are still needed: the last ones will never play
     var need = 0, seen = H.cluedElsewhere(st, K, [R], order);
     for (var s = 0; s < 5; s++) if (st.stacks[s] === 0 && !has(seen, ID(s, 1))) need++;
-    order.slice(need).forEach(function (o) { var n = K.notes[o]; n.fixed = true; n.trash = true; n.kind = 'fix'; });
-    return order.slice(0, need);
+    // (never a 1 the holder can prove is good)
+    var extra = [];
+    for (var i = order.length - 1; i >= 0 && order.length - extra.length > need; i--) if (!surelyGood(st, K, R, order[i])) extra.push(order[i]);
+    extra.forEach(function (o) { var n = K.notes[o]; n.fixed = true; n.trash = true; n.kind = 'fix'; });
+    return order.filter(function (o) { return extra.indexOf(o) < 0; });
   }
   // Which already-clued cards this clue fixes (from the receiver's view).
   function fixesOf(st, K, R, ex, fo, pre, ones) {
@@ -1291,9 +1302,15 @@ globalThis.H = globalThis.H || {};
       else if (lie && !now) K.notes[o].cands = filled; // corrected: the note restarts from what the clues say
     });
     if (out.length) return out;
-    // no additional information: re-touching only a card that was going to play anyway
+    // no additional information: re-touching only a card that was going to play anyway.
+    // Not when the clue did say something new and the card is good (a red card
+    // noted r3, clued 3, is just r3), and never a card already proven good: we
+    // only assume this kind of Fix Clue if nothing else explains the clue.
     if (!ex.fresh.length && fo && pre[fo.order] && pre[fo.order].playable) {
       var cand = ex.touched.filter(function (o) { return pre[o] && pre[o].playable; });
+      var good = cand.filter(function (o) { return surelyGood(st, K, R, o); });
+      if (good.some(function (o) { return H.explicit(K.notes[o]) !== pre[o].ex; })) return out;
+      cand = cand.filter(function (o) { return good.indexOf(o) < 0; });
       if (ones) { var o1 = ones.filter(function (o) { return cand.indexOf(o) >= 0; }); if (o1.length) cand = o1; }
       else cand = cand.slice(0, 1);
       if (cand.length) out.push(ones ? cand.sort(function (a, b) { return K.notes[a].oneOrder - K.notes[b].oneOrder; })[0] : cand[0]);
@@ -1302,9 +1319,12 @@ globalThis.H = globalThis.H || {};
   }
   function fixClue(st, K, act, info, ex, fixed, ones) {
     var R = act.target, G = act.seat;
+    // a card filled in as good but not playable yet is not thrown away: the fix only stops the misplay
+    var kept = fixed.filter(function (o) { return surelyGood(st, K, R, o); });
     fixed.forEach(function (o) {
-      var n = K.notes[o];
-      n.fixed = true; n.trash = true; n.kind = 'fix'; n.paths = {}; n.promise = 0; n.why = {};
+      var n = K.notes[o], keep = kept.indexOf(o) >= 0;
+      n.fixed = !keep; n.trash = !keep; n.kind = 'fix'; n.paths = {}; n.promise = 0; n.why = {};
+      if (keep) { n.cands = surelyGood(st, K, R, o); n.saveMask = 0; n.dcands = 0; }
     });
     // the other new cards only get Good Touch notes
     ex.fresh.forEach(function (o) {
@@ -1313,13 +1333,13 @@ globalThis.H = globalThis.H || {};
       n.cands = m || (H.explicit(n) & ~H.trashMask(st)) || H.explicit(n);
       n.kind = 'touch'; n.why = {}; bits(n.cands).forEach(function (X) { n.why[X] = 'goodtouch'; }); n.dcands = 0;
     });
-    info.fix = true; info.fixed = fixed; info.kind = 'fix'; info.legalReading = true;
+    info.fix = true; info.fixed = fixed; info.kept = kept; info.kind = 'fix'; info.legalReading = true;
     var nf = K.notes[info.focus];
     info.cands = nf.cands & H.explicit(nf); info.play = 0; info.save = 0; info.paths = {}; info.whyMap = nf.why; info.dcands = 0;
     var T = info.trueId;
     info.trueKind = 'fix';
     info.truePath = null;
-    info.fixTrue = fixed.every(function (o) { return H.isTrash(st, st.cards[o].id) || dupeOf(st, K, o); });
+    info.fixTrue = fixed.every(function (o) { return kept.indexOf(o) >= 0 || H.isTrash(st, st.cards[o].id) || dupeOf(st, K, o); });
     tidy(st, K);
     return info;
   }
@@ -1608,11 +1628,14 @@ globalThis.H = globalThis.H || {};
     // Good Touch: a clued card is never a copy of a card already played.
     // (Cards that became useless through discards stay in the note: the
     // holder cannot tell, and keeping them blocks a misplay.)
-    var tm = 0, L5 = H.on(st, 'queuedFinesse');
+    var tm = 0, L5 = H.on(st, 'queuedFinesse'), L3 = H.on(st, 'fixClue');
     for (var s0 = 0; s0 < 5; s0++) for (var r0 = 1; r0 <= st.stacks[s0]; r0++) tm |= 1 << ID(s0, r0);
     for (var p = 0; p < st.nP; p++) st.hands[p].forEach(function (o) {
       var n = K.notes[o];
       if (!H.touched(n)) return;
+      // a card about to be written off (or written off earlier) that its holder can prove is good is kept
+      var good = L3 && n.clued && (n.fixed || n.trash || !(n.cands & ~tm)) ? surelyGood(st, K, p, o) : 0;
+      if (good) { n.finessed = false; n.fixed = false; n.trash = false; n.cands = good; n.paths = {}; n.why = {}; n.promise = 0; n.saveMask = 0; n.dcands = 0; }
       if (n.fixed) { n.trash = true; return; } // level 3 Fix Clue / extra 1
       var left = n.cands & ~tm;
       if (!left && n.finessed && !n.clued && L5) {
@@ -2130,7 +2153,8 @@ globalThis.H = globalThis.H || {};
     var T = info.trueId;
     ev.focus = info.focus; ev.trueId = T;
     if (info.fix) {
-      // level 3 Fix Clue: legal when every fixed card really is bad and was about to be misplayed or is a duplicate
+      // level 3 Fix Clue: legal when every fixed card really is bad (about to be misplayed or a duplicate),
+      // or is filled in as a good card that is not playable yet and stays in hand
       ev.kind = 'fix'; ev.fixes = info.fixed; ev.focus = info.focus; ev.trueId = T;
       ev.sound = !!info.fixTrue; ev.notesOk = ev.sound;
       if (!ev.sound) ev.problems.push('Fix Clue on a card that is not bad: ' + H.Nm(target) + ' would throw away a good card');
@@ -2712,8 +2736,8 @@ globalThis.H = globalThis.H || {};
         pk.rule === 'finesse' ? 'Finessed card (blind play).' : pk.rule === 'prompt' ? 'Prompted card.' : pk.ones ? 'Next 1 in order.' : 'Known playable.');
       rest.splice(rest.indexOf(pk.order), 1);
     }
-    // clues
-    var legal = evs.filter(function (e) { return e.legal; });
+    // clues (forced to clue: any Tempo Clue that is read right is fine, as the review grades it)
+    var legal = evs.filter(function (e) { return e.legal || (rule === 'tempo' && e.kind === 'tempo' && e.sound); });
     if (rule === 'finesse' || rule === 'prompt') legal = [];
     else if (mustSeat >= 0) legal = legal.filter(function (e) { return e.move.target === mustSeat; });
     var deckEmpty = st.finalTurns >= 0;
@@ -2727,7 +2751,7 @@ globalThis.H = globalThis.H || {};
     var rp = function (a, b) { return rankPlay(a, b, st, seat); };
     group('fix', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (a.badTouches - b.badTouches); }, 'Fix Clue.');
     group('play', rp, function (e) { return (e.kind === 'chopmove' ? e.name + ' that also makes the 5 known playable: ' : 'Play Clue: ') + e.cardsPlayed + ' card' + (e.cardsPlayed === 1 ? '' : 's') + ' played, ' + e.newUseful + ' new useful card' + (e.newUseful === 1 ? '' : 's') + ' touched' + (e.immediate ? ', plays right away' : '') + (deckEmpty && H.turnsLeftFor(st, e.move.target) < 1 ? ' (no turns left for them)' : '') + '.'; });
-    group('tempo', rp, 'Tempo Clue.');
+    group('tempo', rp, function (e) { return e.cardsPlayed ? 'Tempo Clue.' : 'Tempo Clue on a card already known to be playable: harmless, but it gains nothing.'; });
     group('save', function (a, b) { return (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)) || (b.newUseful - a.newUseful) || ((b.colour ? 1 : 0) - (a.colour ? 1 : 0)); }, 'Save Clue.');
     group('chopmove', function (a, b) { return (b.saves - a.saves) || (a.cmTrash - b.cmTrash); }, function (e) { return e.name + ': protects ' + e.cm.orders.length + ' card' + (e.cm.orders.length === 1 ? '' : 's') + '.'; });
     group('stall', function (a, b) { return (a.info.fresh.length - b.info.fresh.length) || (H.dist(nP, seat, a.move.target) - H.dist(nP, seat, b.move.target)); }, '5 Stall' + (st.earlyGame ? '.' : ' (only when forced to clue).'));
@@ -3039,7 +3063,7 @@ globalThis.H = globalThis.H || {};
     L.push('1. Focus: slot ' + info.focusSlot + (info.onesFocus ? ', the 1 that plays first (Playing Multiple 1s).' : info.cmFocus ? ', the Chop Moved card (it is the only new card, so it is focused).' : info.tempo ? ', the leftmost re-touched card (no new cards were touched).' :
       info.chop ? ', the chop (a clue that touches the chop focuses it).' :
       nNew > 1 ? ', the leftmost new card.' : ', the only new card.'));
-    L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. The fixed card is trash, and nothing else is promised.' :
+    L.push('2. ' + (info.fix ? 'It fixes a card that would have been misplayed or is a duplicate: a Fix Clue. ' + ((info.kept || []).length === info.fixed.length ? 'It is a good card, just not playable yet, so it is kept' : 'The fixed card is trash') + ', and nothing else is promised.' :
       info.stall ? 'A number 5 clue off the chop ' + (info.clueCount === 8 ? 'from a player who could not discard' : 'in the Early Game') + ' is a 5 Stall: the 5s are saved, nothing is to be played.' :
       info.tempo ? 'No new cards: a Tempo Clue, which means "play this card".' :
       info.chop ? 'It touched the chop, so it could be a Play Clue or a Save Clue.' : 'Not on the chop, so it is a Play Clue.'));
@@ -3404,7 +3428,11 @@ globalThis.H = globalThis.H || {};
             '; note on the focus: ' + (info.legalReading ? H.compactIds(bits(info.cands)) : 'no convention reading fits') + '.';
           if (info.selfFinesse) read += ' Self-Finesse: nothing else explains it.';
           L.push(read);
-          if (info.fix && info.fixed) L.push('  Fixed (now known trash): slot(s) ' + slots(st, R, info.fixed) + '.');
+          if (info.fix && info.fixed) {
+            var kept = info.kept || [], gone = info.fixed.filter(function (o) { return kept.indexOf(o) < 0; });
+            if (gone.length) L.push('  Fixed (now known trash): slot(s) ' + slots(st, R, gone) + '.');
+            if (kept.length) L.push('  Fixed (good but not playable yet, so kept): slot(s) ' + slots(st, R, kept) + '.');
+          }
           if (!hideT) L.push('  What it really is: ' + H.trueName(info, st) + ' on ' + idStr(info.trueId) +
             (info.truePath && info.truePath.length ? ', connecting through: ' + info.truePath.map(function (s) { return stepStr(st, s); }).join('; ') : '') + '.');
           (info.reactions || []).forEach(function (r) {
