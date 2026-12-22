@@ -14,6 +14,10 @@ house rules (H1 to H6) in the code and in the game log.
 - `src/10`–`60` are pure logic and run in Node unchanged (`tools/load.js`).
   One shared `interpretClue` writes every note: the AIs pick clues by simulating it,
   and the coach and review explain with it.
+- Look (`src/00_head.html`): flat neutral panels, so the five suits are the only strong colours; gold = whose turn, the primary
+  button and the clued marker, cyan = Finesse and focus. Cards size themselves to their seat (`--cmax` is the cap, set per screen
+  height). `openModal` takes `.mh` (header), `.mb` (the only part that scrolls) and optionally `.mf` (footer). On desktop the page
+  itself should not scroll during play. The clued marker (dark, gold, dark band plus corner badge) must stay readable on yellow.
 
 Tests (run from `hanabi/`):
 
@@ -47,7 +51,7 @@ Tests (run from `hanabi/`):
   A required move (Finesse, Prompt, a chop that must be saved now) leaves only itself on the list (`list.must`), so no listed move is ever graded a slip.
   During play, "Show valid moves" (V, at any coach setting, Off included) shows the same list for your seat and counts as a hint.
 - Complex clues in the review (`H.complexClue` in `src/50_explain.js`): a clue that was more than a plain Play Clue (Delayed included),
-  Save Clue or 5 Stall gets a ◆ badge with its name in the turn list, and one line plus a guide link in the turn detail. Shown at every coach
+  Save Clue or 5 Stall gets a small ◆ and its name in the turn list, and one line plus a guide link in the turn detail. Shown at every coach
   setting, review only (not in Looking back). Any new clue name is marked by default; `node tools/test_complex.js` checks the marks.
 - Looking back: in a live game, clicking a game log entry (or the arrow keys once open) shows the table just before that move,
   with only what you knew then (your cards face down with that moment's notes, coach aids as set), whose turn it was and the move marked.
