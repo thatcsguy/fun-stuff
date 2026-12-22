@@ -231,7 +231,7 @@
     }
     var h = '<div class="seat' + (turn ? ' turn' : '') + '" data-seatbox="' + seat + '">';
     h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">' + (seat === HUMAN ? 'You' : H.NAMES[seat]) + '</span><span class="st">' + status + '</span>';
-    if (!opts.review && !opts.past && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'their view' : 'empathy') + '</button>';
+    if (!opts.review && !opts.past && seat !== HUMAN) h += '<button class="eye' + (emp ? ' on' : '') + '" data-emp="' + seat + '" title="See this hand the way ' + H.NAMES[seat] + ' sees it">' + (emp ? 'Their view' : 'Empathy') + '</button>';
     h += '</div>';
     h += handHTML({ st: st, K: K, seat: seat, faceUp: opts.review ? true : (seat !== HUMAN && !emp), coach: opts.review ? 2 : S.coach, review: !!opts.review, past: !!opts.past, lastClue: opts.lastClue, mark: opts.mark });
     h += '</div>';
@@ -249,16 +249,15 @@
       h += '</div></div>';
     }
     h += '</div><div class="info"><div class="counters">';
-    h += '<div class="cnt">Clues <div class="tokens">';
-    for (var c = 0; c < 8; c++) h += '<i class="' + (c < st.clues ? 'on' : '') + '"></i>';
-    h += '</div><b>' + st.clues + '</b></div>';
-    h += '<div class="cnt">Strikes <div class="strikes">';
-    for (var k = 0; k < 3; k++) h += '<i class="' + (k < st.strikes ? 'on' : '') + '">✕</i>';
-    h += '</div></div>';
-    h += '<div class="cnt"><span class="deckc"></span><b>' + st.deck.length + '</b>' + (st.finalTurns >= 0 ? ' final round: ' + st.finalTurns + (st.finalTurns === 1 ? ' turn' : ' turns') + ' left' : ' in deck') + '</div>';
-    h += '<div class="cnt">Score <b>' + H.score(st) + '</b>/25</div>';
-    h += '<span class="phase' + (st.earlyGame ? '' : ' mid') + '" title="The Early Game lasts until someone discards">' + (st.earlyGame ? 'Early Game' : 'Mid-Game') + '</span>';
-    h += '</div><div><div class="lbl" style="margin-bottom:4px">Discards</div><div class="discards">';
+    var cnt = function (k, v, tip) { return '<div class="cnt"' + (tip ? ' title="' + tip + '"' : '') + '><div class="lbl">' + k + '</div><div class="val">' + v + '</div></div>'; };
+    var tok = '', str = '';
+    for (var c = 0; c < 8; c++) tok += '<i class="' + (c < st.clues ? 'on' : '') + '"></i>';
+    for (var k = 0; k < 3; k++) str += '<i class="' + (k < st.strikes ? 'on' : '') + '">✕</i>';
+    h += cnt('Clues', '<div class="tokens">' + tok + '</div>' + st.clues) + cnt('Strikes', '<div class="strikes">' + str + '</div>') +
+      cnt('Deck', st.deck.length) + cnt('Score', H.score(st) + '<small>/ 25</small>') +
+      (st.finalTurns >= 0 ? cnt('Final round', st.finalTurns + (st.finalTurns === 1 ? ' turn' : ' turns') + ' left') :
+        cnt('Phase', st.earlyGame ? 'Early Game' : 'Mid-Game', 'The Early Game lasts until someone discards'));
+    h += '</div><div><div class="lbl">Discards</div><div class="discards">';
     var bySuit = [[], [], [], [], []];
     st.discard.forEach(function (o) { var id = st.cards[o].id; bySuit[H.idSuit(id)].push(id); });
     var any = false;
@@ -271,7 +270,7 @@
         return '<span class="mini s-' + H.SUITS[s] + (crit ? ' crit' : '') + '" title="' + H.idName(id) + (crit ? ' (the other copy is now critical)' : '') + '">' + H.idRank(id) + '</span>';
       }).join('') + '</div>';
     });
-    if (!any) h += '<span style="color:var(--faint);font-size:.8rem">none yet</span>';
+    if (!any) h += 'None yet';
     h += '</div></div></div></div>';
     return h;
   }
@@ -282,9 +281,8 @@
     for (var d = 1; d < st.nP; d++) h += seatHTML(st, K, (HUMAN + d) % st.nP);
     h += '</div>' + boardHTML(st, K);
     h += '<div class="seat me' + (st.cur === HUMAN && !st.over ? ' turn' : '') + (st.cur === HUMAN && !G.auto && !st.over ? ' clickable' : '') + '" data-seatbox="0">';
-    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">You</span><span class="st">' + (S.coach >= 1 ? 'notes show what the conventions say each card can be' : '') + '</span></div>';
+    h += '<div class="seat-h"><span class="turnpip"></span><span class="nm">You</span><div class="status" id="status"></div></div>';
     h += handHTML({ st: st, K: K, seat: HUMAN, faceUp: false, coach: S.coach });
-    h += '<div class="status" id="status"></div>';
     h += '<div class="actions"><button class="btn" id="b-hint" title="Shortcut: H">What would the guide do?</button>' +
       ' <button class="btn" id="b-valid" title="Shortcut: V">' + (G.validMoves ? 'Hide valid moves' : 'Show valid moves') + '</button></div>';
     if (G.suggestion) h += '<div class="suggestion">' + G.suggestion.html + '</div>';
@@ -303,7 +301,7 @@
     var vb = $('b-valid'); if (vb) vb.disabled = !(st.cur === HUMAN && !st.over && !G.auto);
     if (st.over) { el.innerHTML = 'Game over: <b>' + H.score(st) + '</b> points.'; return; }
     if (st.cur === HUMAN && !G.auto) {
-      el.innerHTML = '<b>Your turn.</b> Click one of your cards to play or discard it, or a teammate\'s card to give a clue.';
+      el.innerHTML = '<b>Your turn.</b> Click your card to play or discard it, or a teammate\'s to clue it.';
       return;
     }
     el.innerHTML = G.waitingNext ? H.NAMES[st.cur] + ' is ready. Press <b>Next</b> (or Space).' : H.NAMES[st.cur] + ' is thinking…';
@@ -343,8 +341,7 @@
       }
     } else {
       if (a.type === 'play' && !a.success) cls += ' miss';
-      h += esc(H.moveText(stateAt(e), a));
-      h += ' <span class="dot s-' + sl(a.id) + '"></span>';
+      h += esc(H.moveText(stateAt(e), a)).replace(/\S+$/, function (w) { return '<span class="nw">' + w + ' <span class="dot s-' + sl(a.id) + '"></span></span>'; });
       if (a.gainedClue) h += ' <span class="ctag">+1 clue</span>';
       if (e.info.ignoredFinesse && coach >= 1) h += '<div class="why">' + esc(H.Nm(e.seat)) + ' did not blind-play a finessed card, so the team drops that reading.</div>';
       if (e.d && coach >= 2 && e.seat !== HUMAN) h += '<div class="why' + (e.d.house ? ' house' : '') + '">' + (e.d.house ? 'House rule (not from the guide): ' : '') + esc(e.d.text) + '</div>';
@@ -379,7 +376,7 @@
     var html = '<h4>Your slot ' + slot + '</h4><div class="row">' +
       '<button class="bigbtn" data-act="play" data-o="' + o + '">Play <kbd>P</kbd></button>' +
       '<button class="bigbtn" data-act="discard" data-o="' + o + '"' + (canDiscard ? '' : ' disabled title="8 clue tokens: you cannot discard"') + '>Discard <kbd>D</kbd></button></div>' +
-      '<input id="unote" placeholder="Your own note on this card…" value="' + esc(G.userNotes[o] || '') + '">';
+      '<input id="unote" class="txt" placeholder="Your own note on this card…" value="' + esc(G.userNotes[o] || '') + '">';
     openPop(el, html);
   }
 
@@ -417,10 +414,10 @@
       else {
         var probs = ev.problems.length ? ev.problems : ['Not a Play Clue or Save Clue by the guide'];
         if (ev.kind === 'tempo' && st.clues === 8 && ev.sound) probs = ['A Tempo Clue: allowed only because you cannot discard (8 clues).'];
-        h += '<div class="verdict bad">' + probs.map(esc).join('<br>') + '<br><small>The AIs will still read it by the book.</small></div>';
+        h += '<div class="verdict bad">' + probs.map(function (p) { return '<div>' + esc(p) + '</div>'; }).join('') + '<small>The AIs will still read it by the book.</small></div>';
       }
     } else h += '</div>';
-    h += '<div class="row" style="margin-top:10px"><button class="bigbtn" data-act="back">Back</button><button class="btn primary bigbtn" data-act="confirm" data-t="' + target + '" data-k="' + clue.kind + '" data-v="' + clue.value + '">Give clue <kbd>⏎</kbd></button></div>';
+    h += '<div class="row"><button class="bigbtn" data-act="back">Back</button><button class="bigbtn primary" data-act="confirm" data-t="' + target + '" data-k="' + clue.kind + '" data-v="' + clue.value + '">Give clue <kbd>⏎</kbd></button></div>';
     var el = document.querySelector('.slotw[data-o="' + ev.touched[0] + '"]');
     G.pendingClue = { target: target, clue: clue };
     openPop(el || $('table'), h);
@@ -433,7 +430,7 @@
     var orders = d.move.type === 'clue' ? H.touches(G.st, d.move.target, d.move.clue) : [d.move.order];
     var what = d.move.type === 'clue' ? 'clue <b>' + H.clueStr(d.move.clue) + '</b> to ' + H.NAMES[d.move.target] :
       '<b>' + d.move.type + '</b> your slot ' + (G.st.hands[HUMAN].indexOf(d.move.order) + 1);
-    G.suggestion = { orders: orders, html: 'The guide would ' + what + '. <span style="color:var(--dim)">' + esc(d.text) + (d.house ? ' (house rule, not from the guide)' : '') + '</span>' };
+    G.suggestion = { orders: orders, html: 'The guide would ' + what + '. <span class="soft">' + esc(d.text) + (d.house ? ' (house rule, not from the guide)' : '') + '</span>' };
     renderTable();
   }
 
@@ -521,10 +518,12 @@
   }
 
   // ------------------------------------------------------------------ modals
+  var CLOSE = '<button class="btn icon" data-m="close" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  function modalHead(title, cls) { return '<div class="mh' + (cls ? ' ' + cls : '') + '"><h2>' + title + '</h2>' + CLOSE + '</div>'; }
   function openModal(html, kind) {
     PV.idx = -1; // any other modal (end screen, menu) ends looking back
     if (kind === 'review') { H.Voice.stop(); H.Sounds.stop(); }
-    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (kind === 'review' ? ' review' : kind ? ' small' : '') + '">' + html + '</div></div>';
+    $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (kind === 'review' ? ' review' : kind ? ' ' + kind : '') + '">' + html + '</div></div>';
   }
   function closeModal() { $('modalroot').innerHTML = ''; PV.idx = -1; }
 
@@ -555,18 +554,17 @@
     var whose = e.seat === HUMAN ? 'Your turn' : H.NAMES[e.seat] + '\'s turn';
     var verb = a.type === 'clue' ? 'gave a clue' : a.type === 'play' ? (a.success ? 'played' : 'misplayed') : 'discarded';
     var h = '<div class="rvhead pvhead"><h2>Turn ' + (a.turn + 1) + ' · ' + whose + '</h2>' +
-      '<span class="chip">Looking back: the table as it was, with only what you knew then</span>' +
-      '<span style="flex:1"></span><button class="btn primary" data-m="pvlive" title="Esc">Back to live game ✕</button></div>';
+      '<div class="rvsum">Looking back: the table as it was, with only what you knew then</div>' +
+      '<div class="rvacts"><button class="btn primary" data-m="pvlive" title="Esc">Back to live game</button></div></div>';
     h += '<div class="rv pv"><div class="turnlist">';
     G.log.forEach(function (le, k) {
-      h += '<button class="tl' + (k === PV.idx ? ' on' : '') + '" data-pv="' + k + '"><span style="color:var(--faint)">' + (le.act.turn + 1) + '</span> ' + esc(pastLabel(le)) + '</button>';
+      h += '<button class="tl' + (k === PV.idx ? ' on' : '') + '" data-pv="' + k + '"><span class="n">' + (le.act.turn + 1) + '</span> ' + esc(pastLabel(le)) + '</button>';
     });
-    h += '<button class="tl live" data-m="pvlive"><span style="color:var(--faint)">now</span> Live game ▸</button>';
+    h += '<button class="tl live" data-m="pvlive"><span class="n">now</span> Live game</button>';
     h += '</div><div class="rvmain">';
-    h += '<div class="rvnav"><button class="btn" data-m="pvprev" title="Left arrow"' + (PV.idx ? '' : ' disabled') + '>◂ Prev</button>' +
-      '<button class="btn" data-m="pvnext" title="Right arrow"' + (PV.idx < G.log.length - 1 ? '' : ' disabled') + '>Next ▸</button>' +
-      '<span style="flex:1"></span><button class="btn" data-m="pvlive">Back to live game</button></div>';
-    h += '<div class="gradebox pvmove"><div class="pvwho"><span class="turnpip"></span><b>' + (e.seat === HUMAN ? 'You' : H.NAMES[e.seat]) + '</b> ' + verb + '. Before the move:</div>' + logEntry(e) + '</div>';
+    h += '<div class="rvnav"><div><button class="btn" data-m="pvprev" title="Left arrow"' + (PV.idx ? '' : ' disabled') + '>◂ Prev</button>' +
+      '<button class="btn" data-m="pvnext" title="Right arrow"' + (PV.idx < G.log.length - 1 ? '' : ' disabled') + '>Next ▸</button></div></div>';
+    h += '<div class="gradebox pvmove"><div class="pvwho"><b>' + (e.seat === HUMAN ? 'You' : H.NAMES[e.seat]) + '</b> ' + verb + '. Before the move:</div>' + logEntry(e) + '</div>';
     h += '<div class="snap">' + boardHTML(st, K) + '</div></div>';
     var lc = a.type === 'clue' ? { touched: a.touched, fresh: e.info.fresh, focus: e.info.focus } : null;
     var mark = a.type === 'clue' ? { orders: a.touched, cls: 'hit' } : { orders: [a.order], cls: 'pastmv' };
@@ -597,14 +595,20 @@
   function showEnd() {
     var st = G.st, sc = H.score(st), rv = G.review;
     var s = rv ? rv.summary : null;
-    var h = '<div style="text-align:center"><div class="bigscore">' + sc + ' / 25</div><p class="sub">' + verdictLine(sc, st) + '</p></div>';
+    var h = modalHead('') + '<div class="mb end"><div class="bigscore">' + sc + '<small> / 25</small></div><div class="endht">';
+    for (var i = 0; i < 5; i++) {
+      h += '<div class="ht s-' + H.SUITS[i] + '" title="' + H.SUIT_NAMES[i] + ' ' + st.stacks[i] + '">';
+      for (var r = 1; r <= 5; r++) h += '<i class="' + (r <= st.stacks[i] ? 'on' : '') + '"></i>';
+      h += '</div>';
+    }
+    h += '</div><p class="sub">' + verdictLine(sc, st) + '</p>';
     if (s) {
       h += '<div class="stats">' + stat('Strikes', st.strikes) + stat('Your turns', s.humanTurns) + stat('Same as the guide', s.matches) +
-        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + stat('Hints used', s.hints) + '</div>';
+        stat('Other legal moves', s.ok) + stat('Convention slips', s.violations.length) + stat('Hints used', s.hints) + (s.unsure ? stat('Engine unsure', s.unsure) : '') + '</div>';
     }
-    h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
-      '<button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button><button class="btn" data-m="new">New game</button><button class="btn" data-m="close">Close</button></div>';
-    openModal(h, true);
+    h += '<div class="endbtns"><button class="btn primary" data-m="review">Review the game</button><button class="btn" data-m="new">New game</button>' +
+      '<button class="btn" data-m="replay">Replay this deal</button><button class="btn" data-m="copy">Copy game for Claude</button></div></div>';
+    openModal(h, 'small');
   }
   function stat(k, v) { return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
 
@@ -617,38 +621,38 @@
   }
   function renderReview(fromClick) {
     var data = RV.data, s = data.summary, t = data.turns[RV.idx];
-    var chip = function (txt, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + txt + '</span>'; };
+    var chip = function (txt, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + txt + '</span>'; };
     var strikeTxt = s.strikes.length ? s.strikes.length + ' strike' + (s.strikes.length > 1 ? 's' : '') + ' (turn ' + s.strikes.map(function (x) { return x.turn + 1; }).join(', ') + ')' : 'no strikes';
-    var h = '<div class="rvhead"><h2>Review · deal #' + RV.meta.seed + '</h2>' +
+    var h = '<div class="rvhead"><h2>Review · deal #' + RV.meta.seed + '</h2><div class="rvsum">' +
       chip('<b>' + s.score + '/25</b>' + (s.endReason === 'strikes' ? ' struck out' : '')) + chip(strikeTxt, s.strikes.length ? 'bad' : '') +
-      chip('guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
+      chip('same as the guide ' + s.matches + '/' + s.humanTurns) + chip(s.violations.length + ' slip' + (s.violations.length === 1 ? '' : 's'), s.violations.length ? 'bad' : '') +
       (s.hints ? chip(s.hints + ' hint' + (s.hints > 1 ? 's' : '')) : '') +
-      '<span style="flex:1"></span><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button><button class="btn" data-m="close">Close ✕</button></div>';
+      '</div><div class="rvacts"><button class="btn" data-m="copyrv" title="Copies the whole game as text, to paste to Claude with a question">Copy game for Claude</button><button class="btn" data-m="replay">Replay deal</button>' + CLOSE + '</div></div>';
     h += '<div class="rv"><div class="turnlist">';
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
       var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
       var cx = tt.complex;
-      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + (cx ? ' cx' : '') + '"' + (cx ? ' title="' + esc(cx.name + ': ' + cx.text) + '"' : '') + ' data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
+      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + (cx ? ' cx' : '') + '"' + (cx ? ' title="' + esc(cx.name + ': ' + cx.text) + '"' : '') + ' data-turn="' + i + '"><span class="n">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
         (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') +
-        (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '') + '</button>';
+        (cx ? '<span class="cxb"><i>◆</i> ' + esc(cx.name) + '</span>' : '') + '</button>';
     });
     h += '</div><div class="rvmain">';
-    h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
-      '<span style="flex:1"></span><button class="btn" data-m="from">Play from this turn</button></div>';
+    h += '<div class="rvnav"><div><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button></div>' +
+      '<button class="btn" data-m="from">Play from this turn</button></div>';
     var parts = reviewTurnHTML(t);
     h += parts.info + '</div><div class="rvhands snap">' + parts.hands + '</div></div>';
     // keep the turn list where it was: re-rendering would reset it to the top
     var oldList = document.querySelector('.modal.review .turnlist');
     var keepTop = oldList ? oldList.scrollTop : null;
-    var oldMain = document.querySelector('.modal.review .rvmain');
-    var keepMain = oldMain ? oldMain.scrollTop : 0;
+    var oldModal = document.querySelector('.modal.review');
+    var keepModal = oldModal ? oldModal.scrollTop : 0;
     var oldHands = document.querySelector('.modal.review .rvhands');
     var keepHands = oldHands ? oldHands.scrollTop : 0;
     openModal(h, 'review');
     var list = document.querySelector('.turnlist'), on = document.querySelector('.tl.on');
     if (list && keepTop != null) list.scrollTop = keepTop;
-    var main = document.querySelector('.rvmain'); if (main) main.scrollTop = keepMain;
+    document.querySelector('.modal.review').scrollTop = keepModal;
     var hands = document.querySelector('.rvhands'); if (hands) hands.scrollTop = keepHands;
     // a click never moves the list; arrow keys, Prev/Next and first open scroll only if the turn is out of view
     if (list && on && !fromClick) {
@@ -660,21 +664,21 @@
   function reviewTurnHTML(t) {
     var st = t.before.st, K = t.before.K;
     var h = '<div class="gradebox">';
-    if (t.grade) h += '<span class="g ' + t.grade + '" style="float:right;padding:1px 8px;border-radius:999px;margin-left:8px">' +
+    if (t.grade) h += '<span class="g grade ' + t.grade + '">' +
       (t.grade === 'match' ? 'Same as the guide' : t.grade === 'ok' ? 'A different legal move' : t.grade === 'unsure' ? 'Engine unsure' : 'Convention slip') + (t.hint ? ' · hint used' : '') + '</span>';
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
       var cx = t.complex;
-      h += ' – ' + (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '<span class="ctag">' + esc(H.trueName(t.info, st)) + '</span>');
+      h += ' ' + (cx ? '<span class="cxb"><i>◆</i> ' + esc(cx.name) + '</span>' : '<span class="ctag">' + esc(H.trueName(t.info, st)) + '</span>');
       // the numbered lines keep to what you could see; for a clue to you, add how it really worked
-      if (cx) h += '<div class="cxt">' + esc(cx.text) + (cx.how && t.act.target === HUMAN ? ' ' + esc(cx.how) : '') + ' <a href="' + cx.link + '" target="_blank" rel="noopener">guide ↗</a></div>';
-      h += '<div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
-    } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
+      if (cx) h += '<div class="para">' + esc(cx.text) + (cx.how && t.act.target === HUMAN ? ' ' + esc(cx.how) : '') + ' <a href="' + cx.link + '" target="_blank" rel="noopener">guide ↗</a></div>';
+      h += '<div class="para soft">' + ex.lines.map(esc).join('<br>') + '</div>';
+    } else if (t.decision) h += '<div class="para soft">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
-      if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
-      if (t.grade === 'unsure') h += '<div style="margin-top:6px;color:#ffe19a">Engine unsure: the engine refuses this clue for the reason below, but played forward two rounds it works with no misplay and scores at least as well as the engine\'s pick. That usually means a gap in the engine, not a mistake by you, so it is not counted as a slip.</div>';
-      if (t.problems.length) h += '<ul style="margin:4px 0 0;padding-left:20px">' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
+      if (t.grade !== 'match') h += '<div class="para">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span class="soft">' + esc(t.guide.text) + '</span></div>';
+      if (t.grade === 'unsure') h += '<div class="para g unsure">Engine unsure: the engine refuses this clue for the reason below, but played forward two rounds it works with no misplay and scores at least as well as the engine\'s pick. That usually means a gap in the engine, not a mistake by you, so it is not counted as a slip.</div>';
+      if (t.problems.length) h += '<ul>' + t.problems.map(function (p) { return '<li>' + esc(p.text) + ' <a href="' + p.link + '" target="_blank" rel="noopener">guide ↗</a></li>'; }).join('') + '</ul>';
     }
     h += movesHTML(t);
     h += '</div><div class="snap">' + boardHTML(st, K) + '</div>';
@@ -714,7 +718,7 @@
     var all = H.Store.history();
     var lv = function (g) { return g.level || 1; };
     var list = all.map(function (g, i) { return { g: g, i: i }; }).filter(function (x) { return !HL || lv(x.g) === HL; });
-    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">History</h2><button class="btn" data-m="close">Close ✕</button></div>';
+    var h = modalHead('History') + '<div class="mb">';
     var levels = [];
     all.forEach(function (g) { if (levels.indexOf(lv(g)) < 0) levels.push(lv(g)); });
     levels.sort(function (a, b) { return a - b; });
@@ -729,15 +733,15 @@
     else {
       var avg = list.reduce(function (a, x) { return a + x.g.score; }, 0) / list.length;
       var slips = list.reduce(function (a, x) { return a + x.g.violations; }, 0) / list.length;
-      h += '<p class="sub">' + list.length + ' games · average ' + avg.toFixed(1) + ' · ' + slips.toFixed(1) + ' slips per game</p><table class="hist"><tr><th>Date</th><th>Level</th><th>Deal</th><th>Score</th><th>Strikes</th><th>Slips</th><th>Hints</th><th></th></tr>';
+      h += '<p class="sub">' + list.length + (list.length === 1 ? ' game' : ' games') + ' · average ' + avg.toFixed(1) + ' · ' + slips.toFixed(1) + ' slips per game</p><table class="hist"><tr><th>Date</th><th>Level</th><th>Deal</th><th>Score</th><th>Strikes</th><th>Slips</th><th>Hints</th><th></th></tr>';
       list.forEach(function (x) {
         var g = x.g, i = x.i;
-        h += '<tr><td>' + new Date(g.date).toLocaleString() + '</td><td>' + lv(g) + '</td><td>#' + g.seed + '</td><td><b>' + g.score + '</b>' + (g.endReason === 'strikes' ? ' ✕' : '') + '</td><td>' + g.strikes + '</td><td>' + g.violations + '</td><td>' + (g.hints || 0) + '</td>' +
+        h += '<tr><td>' + new Date(g.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + '</td><td data-k="Level">' + lv(g) + '</td><td data-k="Deal">#' + g.seed + '</td><td class="sc"><b>' + g.score + '</b>' + (g.endReason === 'strikes' ? ' ✕' : '') + '</td><td data-k="Strikes">' + g.strikes + '</td><td data-k="Slips">' + g.violations + '</td><td data-k="Hints">' + (g.hints || 0) + '</td>' +
           '<td><button class="btn" data-m="hrev" data-i="' + i + '">Review</button> <button class="btn" data-m="hplay" data-i="' + i + '">Replay</button></td></tr>';
       });
       h += '</table>';
     }
-    openModal(h);
+    openModal(h + '</div>');
   }
 
   // New game: pick the table level (H-Group learning path).
@@ -745,7 +749,7 @@
   function showNewGame(keep) {
     if (!keep && !$('modalroot').querySelector('.ngpick')) { NG.level = H.clampLevel(S.level); }
     var LV = H.LEVELS;
-    var h = '<div class="ngpick" style="display:flex;align-items:center"><h2 style="flex:1">New game</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+    var h = modalHead('New game', 'ngpick') + '<div class="mb">' +
       '<p class="sub">Pick the table level. Bob, Cathy and Donald play the whole game with exactly the conventions up to that level of the <a href="https://hanabi.github.io/learning-path" target="_blank" rel="noopener">H-Group learning path ↗</a>, read your clues at that level, and the coach and review grade at that level.</p>' +
       '<div class="lvgrid">';
     for (var l = 1; l <= 10; l++) {
@@ -754,12 +758,11 @@
     }
     h += '</div>';
     var adds = NG.level > 1 ? H.newAt(NG.level) : [];
-    h += '<div class="lvnew"><div class="lbl">' + (NG.level === 1 ? 'Level 1 is the beginner\'s guide' : 'New at level ' + NG.level) + '</div>';
+    h += '<div class="lvnew"><h3>' + (NG.level === 1 ? 'Level 1 is the beginner\'s guide' : 'New at level ' + NG.level + ': ' + LV.NAMES[NG.level]) + '</h3>';
     if (NG.level === 1) h += '<div class="sub">Play Clues, Save Clues, chop, focus, Good Touch, Prompts and Finesses. <a href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Guide ↗</a></div>';
-    else h += '<ul>' + adds.map(function (c) { return '<li><a href="' + c.link + '" target="_blank" rel="noopener">' + esc(c.name) + '</a>' + (c.kind === 'strategy' ? ' <span class="sub">(strategy)</span>' : '') + (c.blurb ? ': ' + esc(c.blurb) : '') + '</li>'; }).join('') + '</ul>';
-    h += '</div>';
-    h += '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn primary" data-m="start">Start level ' + NG.level + ' game</button></div>';
-    openModal(h, true);
+    else h += '<ul>' + adds.map(function (c) { return '<li><a href="' + c.link + '" target="_blank" rel="noopener">' + esc(c.name) + '</a>' + (c.kind === 'strategy' ? ' (strategy)' : '') + (c.blurb ? ': ' + esc(c.blurb) : '') + '</li>'; }).join('') + '</ul>';
+    h += '</div></div><div class="mf"><button class="btn primary" data-m="start">Start level ' + NG.level + ' game</button></div>';
+    openModal(h, 'mid');
   }
 
   // Copy the whole game as text for pasting to an assistant (65_export.js).
@@ -781,21 +784,22 @@
   }
 
   function showMenu() {
-    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">Menu</h2><button class="btn" data-m="close">Close ✕</button></div>' +
-      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+    var h = modalHead('Menu') + '<div class="mb">' +
+      '<div class="menu">' +
+      '<label class="mvol"><span>Volume</span><input type="range" class="vols" id="mvol" min="0" max="100" step="5" value="' + S.vol + '"></label>' +
       '<button class="btn" data-m="copy" title="Copies the whole game so far as text, to paste to Claude with a question">Copy game for Claude</button>' +
       '<button class="btn" data-m="history">History and past reviews</button>' +
       (G.st.over ? '<button class="btn" data-m="review">Review this game</button>' : '') +
-      '<div style="display:flex;gap:6px"><input id="seedin" placeholder="Deal number" inputmode="numeric" style="flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0e1427;color:var(--ink)"><button class="btn" data-m="seed">Play this deal</button></div>' +
+      '<div class="deal"><input id="seedin" class="txt" placeholder="Deal number" inputmode="numeric"><button class="btn" data-m="seed">Play this deal</button></div>' +
       '<button class="btn" data-m="help">How to play and shortcuts</button>' +
-      '<a class="btn" style="text-decoration:none;text-align:center" href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Open the beginner\'s guide ↗</a></div>';
-    openModal(h, true);
+      '<a class="btn" href="https://hanabi.github.io/beginner" target="_blank" rel="noopener">Open the beginner\'s guide ↗</a></div></div>';
+    openModal(h, 'small');
   }
 
   function showHelp() {
-    var h = '<div style="display:flex;align-items:center"><h2 style="flex:1">How to play</h2><button class="btn" data-m="close">Close ✕</button></div>' +
+    var h = modalHead('How to play') + '<div class="mb">' +
       '<p class="sub">You play with Bob, Cathy and Donald. They follow the H-Group conventions exactly, up to the table level you pick under New game (level 1 is the beginner\'s guide), and read your clues the same way, so this is a place to practise those conventions.</p>' +
-      '<ul style="font-size:.9rem;line-height:1.5"><li>Your cards are face down. The clues on them show as a colour tint, a number, and small pips for what is still possible.</li>' +
+      '<ul class="helplist"><li>Your cards are face down. The clues on them show as a colour tint, a number, and small pips for what is still possible.</li>' +
       '<li>Newest cards are on the left (slot 1). Your <b>chop</b> is your rightmost unclued card.</li>' +
       '<li><b>Coach</b>: Off is a plain table. Hints writes the convention notes on every card and names each clue, but only says when a clue involves your hand. Full explains every clue with the guide\'s three questions.</li>' +
       '<li>Before you give a clue you see a preview: what it touches, where the focus is, how the receiver will read it, and whether it is legal.</li>' +
@@ -808,8 +812,8 @@
       '<li>After the game, the review grades each of your turns against the guide, and marks with ◆ every clue that was more than a plain Play Clue, Save Clue or 5 Stall.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
-      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>V</kbd><span>show your valid moves</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
-    openModal(h, true);
+      '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>V</kbd><span>show your valid moves</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div></div>';
+    openModal(h, 'mid');
   }
 
   function onModalClick(ev) {
@@ -908,6 +912,12 @@
       H.Sounds.play('play');
     });
     ['click', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { H.Voice.prime(); H.Sounds.prime(); }, true); });
+    // phones have the slider in the More menu, next to the mute button's setting
+    $('modalroot').addEventListener('input', function (e) { if (e.target.id === 'mvol') setVoice(+e.target.value, false); });
+    $('modalroot').addEventListener('change', function (e) { if (e.target.id === 'mvol') $('vol').dispatchEvent(new Event('change')); });
+    var top = document.querySelector('header.top');
+    var fit = function () { document.documentElement.style.setProperty('--hh', Math.ceil(top.getBoundingClientRect().height) + 'px'); };
+    fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(top); else addEventListener('resize', fit);
     $('b-new').addEventListener('click', showNewGame);
     $('b-menu').addEventListener('click', showMenu);
     $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });

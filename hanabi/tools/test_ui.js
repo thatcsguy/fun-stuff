@@ -320,6 +320,18 @@ async function sounds(b, errs) {
   await p.click('.modal [data-m="start"]');
   const newLv = await p.evaluate(() => window.__hanabi.G.st.level);
   if (newLv !== window_MAX) errs.push('picked level ' + window_MAX + ' but game is level ' + newLv);
+  // desktop sizes: on your turn everything fits one screen, and no hand spills out of its seat
+  for (const [w, h] of [[1440, 900], [1180, 720]]) {
+    const d = await b.newPage({ viewport: { width: w, height: h } });
+    await d.goto(url + '?seed=21&coach=1&fast=1');
+    await d.waitForFunction(() => window.__hanabi.G.st.cur === 0, null, { timeout: 20000 });
+    const o = await d.evaluate(() => ({
+      page: document.documentElement.scrollHeight - innerHeight,
+      hands: Math.round(Math.max(...[...document.querySelectorAll('.hand')].map(x => x.lastElementChild.getBoundingClientRect().right - x.getBoundingClientRect().right)))
+    }));
+    if (o.page > 0 || o.hands > 0) errs.push('layout ' + w + 'x' + h + ': page scrolls ' + o.page + 'px, hands overflow ' + o.hands + 'px');
+    await d.close();
+  }
   // phone
   const ph = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   ph.on('pageerror', e => errs.push('phone: ' + e.message));
