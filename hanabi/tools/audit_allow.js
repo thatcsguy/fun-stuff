@@ -8,7 +8,7 @@
 // with `replay_export.js --selfplay --probe ... --playout`; in each one the clue
 // breaks a convention and only plays out because of turn order or a lucky card.
 module.exports = [
-  { levels: [1, 10], reason: /^(Bad|Good) Touch: one of your own clued cards might be X$/, skip: true,
+  { levels: [1, 10], reason: /^(Bad|Good) Touch: .*one of your own clued cards might be X too/, skip: true,
     why: 'the giver cannot see their own clued cards; if one is the same card, the clue is a Bad Touch (Good Touch Principle question 3). Playing out cleanly only means the giver was lucky.' },
   { levels: [1, 10], reason: /^the receiver would not write X on the focused card$/, per100: 60,
     why: 'the receiver reads a different card; it only works out when the misread card happens to wait (e.g. seed 5 turn 7 at level 1: a red 2 read as blue 2).' },

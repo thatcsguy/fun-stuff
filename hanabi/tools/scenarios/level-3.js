@@ -74,5 +74,16 @@ module.exports = [
   // A card wrongly noted r3 is filled in as r4: a Fix Clue (it was about to misplay), but the r4 is good, so it is kept.
   { id: 'l3-regression-fix-clue-keeps-good-card', level: 3, conv: ['fixClue'], source: 'regression',
     pos: { stacks: 'r2', players: ['x x x x', 'x x x x', 'g2 b2 >r4*c{r3} y1', 'x x x x'] }, clue: { from: 0, to: 2, c: '4' },
-    expect: { kind: 'fix', notTrash: [{ seat: 2, slot: 3 }], note: [{ seat: 2, slot: 3, cands: 'r4' }] } }
+    expect: { kind: 'fix', notTrash: [{ seat: 2, slot: 3 }], note: [{ seat: 2, slot: 3, cands: 'r4' }] } },
+  // ---- regression (Patrick's game, deal 228017609 turn 53, 2026-12-22): with the deck empty Bob spent his
+  // last turn on a Sarcastic Discard instead of playing his known yellow 4, and the point was lost.
+  // (His y1 was noted y5 after a bad clue, and Alice holds the real y5.)
+  // (No check could have caught it: bots almost never clue a card twice, so self-play never reached it.)
+  { id: 'l3-regression-last-turn-play-not-sarcastic', level: 3, conv: ['sarcastic'], source: 'regression',
+    pos: { stacks: 'r5 y3 g5 b5 p5', finalTurns: 3, players: ['r1 y1*c{y5} y4*{y4} b1', 'g1 g2 r3 b2', 'r1 y2 p2 b1', 'g1 b3 y5*n{y5} p1'] },
+    expect: { move: { type: 'play', slot: 3 } } },
+  // The other side: the same hand with cards left in the deck still passes the yellow 5 on.
+  { id: 'l3-regression-sarcastic-with-deck-left', level: 3, conv: ['sarcastic'], source: 'regression',
+    pos: { stacks: 'r5 y3 g5 b5 p5', players: ['r1 y1*c{y5} y4*{y4} b1', 'g1 g2 r3 b2', 'r1 y2 p2 b1', 'g1 b3 y5*n{y5} p1'] },
+    expect: { move: { type: 'discard', slot: 2 } } }
 ];

@@ -87,7 +87,7 @@
     var grade = same ? 'match' : probs.length ? 'violation' : 'ok';
     // "engine unsure": a clue graded a slip only because the engine refuses it,
     // which plays out cleanly. Likely an engine gap, so it is not counted as a slip.
-    if (grade === 'violation' && mv.type === 'clue' && ev && !ev.stomp && !H._noUnsure &&
+    if (grade === 'violation' && mv.type === 'clue' && ev && !ev.stomp && !ev.noValue && !H._noUnsure &&
         probs.every(function (p) { return !/^Skipped a needed save|^Missed a|^Played a card|^Discarded|^Early-game|one of your own clued cards might be|^Minimum Clue Value/.test(p.text); }) &&
         playsOutCleanly(st, K, seat, mv, guide, ev)) grade = 'unsure';
     return { grade: grade, problems: probs, guide: guide, ev: ev };
