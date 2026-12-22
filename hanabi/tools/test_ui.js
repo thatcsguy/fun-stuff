@@ -44,6 +44,18 @@ async function playOne(p, seed, coach) {
   for (let i = 0; i < 5; i++) await p.click('.modal [data-m="nextturn"]');
   const vm = await p.$$eval('.modal .vm li', els => els.length);
   if (!vm) throw new Error('review turn shows no valid-moves list');
+  // complex clues: one badge per marked turn, and the detail of a marked turn names it
+  const cx = await p.evaluate(() => {
+    const G = window.__hanabi.G, want = G.review.turns.map((t, i) => t.complex ? i + ':' + t.complex.name : '').filter(Boolean);
+    const got = [...document.querySelectorAll('.modal .tl.cx')].map(b => b.dataset.turn + ':' + b.querySelector('.cxb').textContent.replace('◆ ', ''));
+    return { want, got };
+  });
+  if (JSON.stringify(cx.want) !== JSON.stringify(cx.got)) throw new Error('complex-clue badges ' + cx.got + ', expected ' + cx.want);
+  if (cx.want.length) {
+    await p.click('.modal .tl.cx');
+    const name = await p.textContent('.modal .gradebox > .cxb');
+    if (name !== '◆ ' + cx.want[0].split(':')[1]) throw new Error('turn detail says ' + name + ', expected ' + cx.want[0]);
+  }
   if (shots) await p.screenshot({ path: '/tmp/ui-review-' + seed + '.png' });
   await p.click('.modal [data-m="close"]');
   return score;

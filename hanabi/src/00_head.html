@@ -224,6 +224,12 @@ aside.log { background: var(--panel); border: 1px solid var(--line); border-radi
 }
 .tl { text-align: left; background: var(--panel2); border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; font-size: .8rem; display: flex; gap: 6px; align-items: center; }
 .tl.on { border-color: var(--cyan); }
+.tl.cx { flex-wrap: wrap; row-gap: 2px; border-left: 3px solid #c9a0ff; }
+.tl.cx.on { border-color: var(--cyan); }
+.cxb { color: #d9bcff; font-weight: 600; font-size: .74rem; }
+.tl .cxb { flex-basis: 100%; }
+.gradebox > .cxb { background: rgba(201,160,255,.14); border-radius: 999px; padding: 1px 8px; font-size: .8rem; white-space: nowrap; }
+.cxt { margin-top: 4px; color: #d9bcff; }
 .ent.pick { cursor: pointer; }
 .ent.pick:hover { border-color: rgba(127,227,255,.45); }
 .card.pastmv { box-shadow: 0 0 0 3px #ff9f43, 0 0 18px rgba(255,159,67,.55); transform: translateY(-4px); }

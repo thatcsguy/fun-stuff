@@ -104,10 +104,12 @@
     for (var i = 0; i < moves.length && !st.over; i++) {
       var m = moves[i], seat = st.cur;
       var mv = { type: m.type, seat: seat, order: m.order, target: m.target, clue: m.clue };
+      var clueEv = null;
       var rec = { turn: st.turn, seat: seat, before: { st: H.clone(st), K: H.cloneK(K) } };
       if (seat === humanSeat) {
         var guide = H.chooseMove(st, K, seat);
         var g = gradeMove(st, K, seat, mv, guide);
+        clueEv = g.ev;
         rec.grade = g.grade; rec.problems = g.problems; rec.guide = guide; rec.hint = !!m.hint;
         sum.humanTurns++;
         if (m.hint) sum.hints++;
@@ -116,11 +118,13 @@
         if (mv.type === 'clue') { sum.humanClues++; if (g.ev) sum.humanCardsGotten += g.ev.cardsPlayed + (g.ev.kind === 'save' ? 1 : 0); }
       } else {
         rec.decision = H.chooseMove(st, K, seat);
+        if (mv.type === 'clue') clueEv = H.evalClue(st, K, seat, mv.target, mv.clue);
       }
       var preNote = mv.type !== 'clue' ? H.cloneNote(K.notes[mv.order]) : null;
       var act = H.apply(st, mv);
       var info = H.interpret(st, K, act, { human: humanSeat });
       rec.act = act; rec.info = info;
+      if (act.type === 'clue') rec.complex = H.complexClue(rec.before.st, info, clueEv); // null for a plain Play, Save or 5 Stall
       if (act.type === 'play' && !act.success) {
         var cause = preNote.finessed ? 'blind-played as a Finesse' : preNote.promise ? 'played as a Prompt' : H.touched(preNote) ? 'its note read ' + H.compactIds(H.bits(preNote.cands)) : 'played without a clue';
         sum.strikes.push({ turn: act.turn, seat: seat, id: act.id, cause: cause });

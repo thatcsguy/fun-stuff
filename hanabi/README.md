@@ -46,6 +46,9 @@ Tests (run from `hanabi/`):
 - Review: every turn lists all valid moves in the engine's order (`H.rankedMoves`), marking its pick and the move made.
   A required move (Finesse, Prompt, a chop that must be saved now) leaves only itself on the list (`list.must`), so no listed move is ever graded a slip.
   During play, "Show valid moves" (V, at any coach setting, Off included) shows the same list for your seat and counts as a hint.
+- Complex clues in the review (`H.complexClue` in `src/50_explain.js`): a clue that was more than a plain Play Clue (Delayed included),
+  Save Clue or 5 Stall gets a ◆ badge with its name in the turn list, and one line plus a guide link in the turn detail. Shown at every coach
+  setting, review only (not in Looking back). Any new clue name is marked by default; `node tools/test_complex.js` checks the marks.
 - Looking back: in a live game, clicking a game log entry (or the arrow keys once open) shows the table just before that move,
   with only what you knew then (your cards face down with that moment's notes, coach aids as set), whose turn it was and the move marked.
   The AIs wait while it is open; Esc, the background or "Back to live game" returns.

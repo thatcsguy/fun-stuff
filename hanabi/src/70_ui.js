@@ -628,8 +628,10 @@
     data.turns.forEach(function (tt, i) {
       var who = tt.seat === HUMAN ? 'You' : H.NAMES[tt.seat];
       var what = tt.act.type === 'clue' ? H.clueStr(tt.act.clue) + ' → ' + (tt.act.target === HUMAN ? 'you' : H.NAMES[tt.act.target]) : tt.act.type + ' ' + H.idStr(tt.act.id) + (tt.act.type === 'play' && !tt.act.success ? ' ✕' : '');
-      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + '" data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
-        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') + '</button>';
+      var cx = tt.complex;
+      h += '<button class="tl' + (i === RV.idx ? ' on' : '') + (cx ? ' cx' : '') + '"' + (cx ? ' title="' + esc(cx.name + ': ' + cx.text) + '"' : '') + ' data-turn="' + i + '"><span style="color:var(--faint)">' + (tt.turn + 1) + '</span> ' + who + ': ' + esc(what) +
+        (tt.grade ? '<span class="g ' + tt.grade + '">' + (tt.grade === 'match' ? 'guide' : tt.grade === 'ok' ? 'ok' : tt.grade === 'unsure' ? 'unsure' : 'slip') + '</span>' : '') +
+        (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '') + '</button>';
     });
     h += '</div><div class="rvmain">';
     h += '<div class="rvnav"><button class="btn" data-m="prev" title="Left arrow">◂ Prev</button><button class="btn" data-m="nextturn" title="Right arrow">Next ▸</button>' +
@@ -663,7 +665,11 @@
     h += '<b>Turn ' + (t.turn + 1) + ':</b> ' + esc(H.moveText(st, t.act));
     if (t.act.type === 'clue') {
       var ex = H.explainClue(st, t.info, HUMAN, 2);
-      h += ' – <span class="ctag">' + esc(H.trueName(t.info, st)) + '</span><div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
+      var cx = t.complex;
+      h += ' – ' + (cx ? '<span class="cxb">◆ ' + esc(cx.name) + '</span>' : '<span class="ctag">' + esc(H.trueName(t.info, st)) + '</span>');
+      // the numbered lines keep to what you could see; for a clue to you, add how it really worked
+      if (cx) h += '<div class="cxt">' + esc(cx.text) + (cx.how && t.act.target === HUMAN ? ' ' + esc(cx.how) : '') + ' <a href="' + cx.link + '" target="_blank" rel="noopener">guide ↗</a></div>';
+      h += '<div style="color:var(--dim);margin-top:4px">' + ex.lines.map(esc).join('<br>') + '</div>';
     } else if (t.decision) h += '<div style="color:var(--dim);margin-top:4px">' + esc(t.decision.text) + '</div>';
     if (t.grade) {
       if (t.grade !== 'match') h += '<div style="margin-top:6px">The guide would: ' + esc(describeMove(st, t.guide.move)) + '. <span style="color:var(--dim)">' + esc(t.guide.text) + '</span></div>';
@@ -799,7 +805,7 @@
       '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
       '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes all sound and the slider sets the volume.</li>' +
       '<li><b>Sound effects</b>: a discard, a card played correctly, a strike and the end of the game each have their own sound, for every player.</li>' +
-      '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
+      '<li>After the game, the review grades each of your turns against the guide, and marks with ◆ every clue that was more than a plain Play Clue, Save Clue or 5 Stall.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
       '<kbd>Enter</kbd><span>give the previewed clue</span><kbd>H</kbd><span>what would the guide do?</span><kbd>V</kbd><span>show your valid moves</span><kbd>Space</kbd><span>next AI move in Step mode</span><kbd>Esc</kbd><span>cancel</span></div>';
