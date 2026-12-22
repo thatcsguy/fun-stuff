@@ -16,7 +16,7 @@
   function startGame(opts) {
     opts = opts || {};
     clearTimeout(G && G.timer);
-    H.Voice.stop();
+    H.Voice.stop(); H.Sounds.stop();
     var seed = opts.seed != null ? (opts.seed >>> 0) : ((Math.random() * 1e9) >>> 0);
     var level = H.clampLevel(opts.level != null ? opts.level : S.level);
     var st = H.newGame({ seed: seed, start: opts.start, players: 4, level: level });
@@ -46,7 +46,10 @@
     G.log.push({ act: act, info: info, d: d, seat: seat });
     G.lastClue = act.type === 'clue' ? { touched: act.touched, fresh: info.fresh, focus: info.focus, target: act.target } : null;
     if (!meta.replay) {
-      if (act.type === 'clue' && !document.querySelector('.modal.review')) H.Voice.clue(act.clue); // silent while looking back or reviewing
+      if (!document.querySelector('.modal.review')) { // silent while looking back or reviewing
+        if (act.type === 'clue') H.Voice.clue(act.clue);
+        else H.Sounds.play(act.type === 'discard' ? 'discard' : act.success ? 'play' : 'strike');
+      }
       if (act.type === 'play' && act.success && H.idRank(act.id) === 5) FX.burst(sl(act.id), 1);
       if (act.type === 'play' && !act.success) flashStrike();
     }
@@ -59,6 +62,7 @@
     G.sel = null; G.suggestion = null; G.validMoves = null;
     if (G.st.cur === HUMAN) { meta.hint = G.usedHint; G.usedHint = false; }
     applyMove(m, meta);
+    if (G.st.over) H.Sounds.play('end', 0.5); // after the last move's own sound; the end screen opens now
     persist();
     renderAll();
     schedule();
@@ -121,19 +125,21 @@
     renderVoice();
   }
 
+  function soundOff() { return S.mute || !(S.vol > 0); }
   function renderVoice() {
-    var off = H.Voice.silent(), b = $('b-mute');
-    $('volbox').style.display = H.Voice.ok ? '' : 'none';
+    var off = soundOff(), b = $('b-mute');
+    $('volbox').style.display = H.Voice.ok || H.Sounds.ok ? '' : 'none';
     $('volbox').classList.toggle('silent', off);
     $('vol').value = S.vol;
-    b.title = off ? 'Spoken clues are off: click to turn on' : 'Mute spoken clues';
-    b.setAttribute('aria-label', 'Mute spoken clues');
+    b.title = off ? 'Sound is off: click to turn on' : 'Mute spoken clues and sound effects';
+    b.setAttribute('aria-label', 'Mute sound');
     b.setAttribute('aria-pressed', String(off));
   }
   function setVoice(vol, mute) {
     S.vol = vol; S.mute = mute;
     H.Store.setSetting('vol', vol); H.Store.setSetting('mute', mute);
-    if (H.Voice.silent()) H.Voice.stop();
+    H.Sounds.level();
+    if (soundOff()) { H.Voice.stop(); H.Sounds.stop(); }
     renderVoice();
   }
 
@@ -517,7 +523,7 @@
   // ------------------------------------------------------------------ modals
   function openModal(html, kind) {
     PV.idx = -1; // any other modal (end screen, menu) ends looking back
-    if (kind === 'review') H.Voice.stop();
+    if (kind === 'review') { H.Voice.stop(); H.Sounds.stop(); }
     $('modalroot').innerHTML = '<div class="modal-bg"><div class="modal' + (kind === 'review' ? ' review' : kind ? ' small' : '') + '">' + html + '</div></div>';
   }
   function closeModal() { $('modalroot').innerHTML = ''; PV.idx = -1; }
@@ -791,7 +797,8 @@
       '<li><b>Show valid moves</b> lists every move the conventions allow this turn, best first, from what you can see and know. If a move is required, such as blind-playing a Finesse, it is the only one listed. It counts as a hint.</li>' +
       '<li><b>Copy game for Claude</b> (More menu, end screen and review) copies the whole game as text: every turn, hand, note and the engine\'s reasons. Paste it to Claude with your question. In a game still going, your own unseen cards are kept in a marked block at the end.</li>' +
       '<li>Click any <b>game log</b> entry to look back at the table as it was on that turn: whose turn it was, their move, and only what you knew then. The game waits until you press <b>Back to live game</b> (or Esc); arrow keys step through turns.</li>' +
-      '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes it and the slider sets the volume.</li>' +
+      '<li><b>Spoken clues</b>: every clue is said out loud, just the number or the colour. The speaker button at the top mutes all sound and the slider sets the volume.</li>' +
+      '<li><b>Sound effects</b>: a discard, a card played correctly, a strike and the end of the game each have their own sound, for every player.</li>' +
       '<li>After the game, the review grades each of your turns against the guide.</li></ul>' +
       '<div class="helpgrid"><kbd>1</kbd><span>…<kbd>4</kbd> select your card, then <kbd>P</kbd> play or <kbd>D</kbd> discard</span>' +
       '<kbd>B</kbd><span><kbd>C</kbd> <kbd>D</kbd> pick Bob, Cathy or Donald, then <kbd>R</kbd><kbd>Y</kbd><kbd>G</kbd><kbd>B</kbd><kbd>P</kbd> or <kbd>1</kbd>–<kbd>5</kbd> for a clue preview</span>' +
@@ -885,15 +892,16 @@
     $('coachseg').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; S.coach = +b.dataset.c; H.Store.setSetting('coach', S.coach); closePop(); renderAll(); });
     $('speedseg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; H.Store.setSetting('speed', S.speed); renderHeader(); schedule(); });
     $('b-mute').addEventListener('click', function (e) {
-      if (H.Voice.silent()) setVoice(S.vol || 50, false); else setVoice(S.vol, true);
+      if (soundOff()) setVoice(S.vol || 50, false); else setVoice(S.vol, true);
       if (e.detail) this.blur(); // after a mouse click, Enter must give a clue, not press this again
     });
     $('vol').addEventListener('input', function () { setVoice(+this.value, false); });
-    // letting go of the slider repeats the last clue, so you can hear the new volume
+    // letting go of the slider repeats the last clue (or plays a sound if there is none), so you can hear the new volume
     $('vol').addEventListener('change', function () {
-      for (var i = G.moves.length - 1; i >= 0; i--) if (G.moves[i].type === 'clue') { H.Voice.clue(G.moves[i].clue); return; }
+      if (H.Voice.ok) for (var i = G.moves.length - 1; i >= 0; i--) if (G.moves[i].type === 'clue') { H.Voice.clue(G.moves[i].clue); return; }
+      H.Sounds.play('play');
     });
-    ['click', 'keydown'].forEach(function (t) { document.addEventListener(t, H.Voice.prime, true); });
+    ['click', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { H.Voice.prime(); H.Sounds.prime(); }, true); });
     $('b-new').addEventListener('click', showNewGame);
     $('b-menu').addEventListener('click', showMenu);
     $('b-next').addEventListener('click', function () { if (G.waitingNext) aiStep(); });

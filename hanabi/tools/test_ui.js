@@ -185,6 +185,100 @@ async function spoken(b, errs) {
   await ctx.close();
 }
 
+// Sound effects: records every sound the page starts (name, volume, start time).
+async function sounds(b, errs) {
+  const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+  await ctx.addInitScript(() => {
+    window.__sfx = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    let gain = null;
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode) gain = this; return connect.apply(this, arguments); };
+    AudioBufferSourceNode.prototype.start = function (at) {
+      const bufs = window.__hanabi.H.Sounds.bufs, name = Object.keys(bufs).find(k => bufs[k] === this.buffer);
+      window.__sfx.push({ name, v: +gain.gain.value.toFixed(2), at, dur: this.buffer.duration, review: !!document.querySelector('.modal.review') });
+      return start.apply(this, arguments);
+    };
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push('sounds: ' + e.message));
+  const heard = () => p.evaluate(() => window.__sfx.map(x => x.name));
+  // what the moves from turn n on should sound like
+  const want = n => p.evaluate(n => {
+    const g = window.__hanabi.G, w = g.log.slice(n).map(l => l.act).filter(a => a.type !== 'clue').map(a => a.type === 'discard' ? 'discard' : a.success ? 'play' : 'strike');
+    return g.st.over ? w.concat('end') : w;
+  }, n);
+  const same = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) errs.push('sounds ' + what + ': heard ' + JSON.stringify(a) + ', expected ' + JSON.stringify(b)); };
+  const over = () => p.waitForFunction(() => window.__hanabi.G.st.over, null, { timeout: 60000 });
+  // your own first move of a visit (a blind play) sounds, though that click is also what unlocks the audio
+  await p.goto(url + '?seed=3&coach=0&fast=1&level=' + LEVEL);
+  await p.waitForFunction(() => window.__hanabi.G.st.cur === 0);
+  await p.waitForTimeout(300);
+  const n0 = await p.evaluate(() => { window.__sfx = []; return window.__hanabi.G.log.length; });
+  await p.keyboard.press('1'); await p.keyboard.press('p');
+  await p.waitForFunction(n => window.__hanabi.G.log.length > n && window.__hanabi.G.st.cur === 0, n0, { timeout: 15000 });
+  await p.waitForTimeout(300);
+  const first = await want(n0);
+  if (!/play|strike/.test(first[0])) errs.push('sounds: the first move was not a play');
+  same(await heard(), first, 'own play, then the AIs');
+  // playing blindly to three strikes: the last strike, then the end sound
+  for (let i = 0; i < 20 && !(await p.evaluate(() => window.__hanabi.G.st.over)); i++) {
+    await p.keyboard.press('1'); await p.keyboard.press('p');
+    await p.waitForFunction(() => window.__hanabi.G.st.over || window.__hanabi.G.st.cur === 0, null, { timeout: 15000 });
+    await p.waitForTimeout(100);
+  }
+  const struck = await heard();
+  same(struck, await want(n0), 'three strikes');
+  if (struck.slice(-2).join() !== 'strike,end') errs.push('sounds: a strike-out ended with ' + struck.slice(-2));
+  // reloading replays the moves silently
+  await p.goto(url + '?seed=3&fast=1&level=' + LEVEL);
+  await p.waitForFunction(() => window.__hanabi.G.st.cur === 0);
+  await p.keyboard.press('1'); await p.keyboard.press('p');
+  await p.waitForFunction(() => window.__hanabi.G.st.cur !== 0);
+  await p.waitForFunction(() => window.__hanabi.G.st.cur === 0, null, { timeout: 15000 });
+  await p.goto(url);
+  await p.mouse.click(5, 895);
+  await p.waitForTimeout(200);
+  if (!(await want(0)).length) errs.push('sounds: the resumed game has nothing to replay');
+  same(await heard(), [], 'resumed game');
+  // whole bot games, from the first tap on: every play, discard and strike once, then the end sound after the last of them
+  for (const seed of [21, 22]) {
+    await p.goto(url + '?seed=' + seed + '&auto=1&level=' + LEVEL);
+    await p.mouse.click(5, 895);
+    await p.waitForFunction(() => Object.keys(window.__hanabi.H.Sounds.bufs).length === 4, null, { timeout: 5000 });
+    await p.evaluate(s => { history.replaceState(0, '', '?fast=1'); window.__hanabi.startGame({ seed: s, auto: true }); window.__sfx = []; }, seed);
+    await over();
+    await p.waitForTimeout(100);
+    same(await heard(), await want(0), 'bot game ' + seed);
+    const tail = await p.evaluate(() => window.__sfx.slice(-2));
+    if (tail[1].at < tail[0].at + tail[0].dur - 0.01) errs.push('sounds: the end sound overlaps the last move');
+    if (tail[1].v !== 1) errs.push('sounds: full volume played at ' + tail[1].v);
+  }
+  // volume, looking back, review and mute
+  await p.evaluate(() => { history.replaceState(0, '', '?fast=1'); const v = document.getElementById('vol'); v.value = 40; v.dispatchEvent(new Event('input')); window.__hanabi.startGame({ seed: 23, auto: true }); window.__sfx = []; });
+  await p.waitForFunction(() => window.__sfx.length >= 3, null, { timeout: 20000 });
+  if (await p.evaluate(() => window.__sfx.some(x => x.v !== 0.4))) errs.push('sounds: slider at 40 did not play at volume 0.4');
+  await p.evaluate(() => document.querySelector('#entries [data-li="2"]').click());
+  const n1 = (await heard()).length;
+  for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowRight');
+  await p.waitForTimeout(500);
+  if ((await heard()).length !== n1) errs.push('sounds: played while looking back');
+  await p.keyboard.press('Escape');
+  await p.click('#b-mute');
+  const n2 = (await heard()).length;
+  await over();
+  await p.waitForTimeout(100);
+  if ((await heard()).length !== n2) errs.push('sounds: played while muted');
+  await p.evaluate(() => document.getElementById('b-mute').click()); // sound back on, behind the end screen
+  await p.click('.modal [data-m="review"]');
+  const n3 = (await heard()).length;
+  for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowRight');
+  await p.waitForTimeout(200);
+  if ((await heard()).length !== n3) errs.push('sounds: played in the review');
+  if (await p.evaluate(() => window.__sfx.some(x => x.review))) errs.push('sounds: played with the review layout open');
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
@@ -197,6 +291,7 @@ async function spoken(b, errs) {
   for (let g = 0; g < games; g++) scores.push(await playOne(p, 100 + g, g % 3));
   await lookBack(b, errs);
   await spoken(b, errs);
+  await sounds(b, errs);
   // history
   await p.click('#b-menu');
   await p.click('.modal [data-m="history"]');

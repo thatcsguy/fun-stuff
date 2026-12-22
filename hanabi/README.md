@@ -51,6 +51,9 @@ Tests (run from `hanabi/`):
   The AIs wait while it is open; Esc, the background or "Back to live game" returns.
 - Spoken clues (`src/81_voice.js`, Web Speech API): each clue says only its number or colour, at every coach setting. Silent while
   looking back or reviewing and when moves are replayed; a new clue cuts off the last. Settings `vol` and `mute` in localStorage.
+- Sound effects (`src/82_sounds.js`, Web Audio): discard, correct play, strike and end of game, for every seat. Same volume, mute and
+  silences as the spoken clues; the end sound waits for the last card's sound. The mp3s are in `sounds/` (sources in `sounds/SOURCES.md`)
+  and `build.sh` embeds them, so the page stays one file.
 - `node tools/golden.js` — level 1 lock: the move lists of 500 seeded level-1 games must never change.
 - `node tools/test_scenarios.js` — guide scenarios: `scenarios/guide.js` (beginner, level 1) and
   `scenarios/level-N.js`. Each runs at its level and every higher built level; also checks every
