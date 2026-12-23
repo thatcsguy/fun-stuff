@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdigris</title>
+<meta name="description" content="Verdigris is a steampunk barista game in 3D. You run a night café in a clockwork city: grind beans, pull shots, froth milk, and work out riddle orders for patrons with lamps, gramophones and goldfish bowls for heads. Six nights of cooking rush in the spirit of Overcooked, with mechanical puzzles, acted-out memories in six more places, a mystery and three endings. Dark green, brass and lamplight.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <canvas id="hud"></canvas>
+  <div id="dockets"></div>
+  <div id="hudbar" hidden>
+    <div><div class="plate"><span id="nightname"></span><span id="left"></span></div></div>
+    <div><div class="plate" id="minsw"><span id="mins">0</span><small>minutes</small></div><button class="plate sq" id="bbook">Book</button><button class="plate sq" id="bpause">Pause</button></div>
+  </div>
+  <div id="thirteen" hidden><div class="slip"><b>The Thirteenth Cup</b><span>Everything you wrote in the book.</span><button id="offer">This is it</button></div></div>
+  <div id="pool" hidden><span id="pooln">0</span>minutes, freely given</div>
+  <div id="tip" role="status"></div>
+  <div id="bark" role="status"></div>
+  <div id="incup" hidden><span>In the cup</span><div id="incupi"></div><button id="bdump">Tip it out</button></div>
+  <div id="pz" hidden><header><div id="pzt"></div><div id="pzx"></div></header><div id="pzsay" role="status"></div><button id="pzhelp" class="plate" hidden>Do one step for me</button></div>
+  <div id="dialog" hidden><div id="dname"></div><div id="dbox"><div id="dtext" aria-live="polite"></div></div><i id="dnext"></i><button id="dskip">Skip</button></div>
+  <div id="place" role="status"></div>
+  <div id="ledgerpg" aria-hidden="true"></div>
+  <div id="card" hidden></div>
+  <div id="title" hidden><h1>Verdigris</h1><p>The café at the thirteenth hour</p><div id="menu"></div></div>
+  <div id="load"><h1>Verdigris</h1><div id="loadbar"><i></i></div><div id="loadmsg">Warming the boiler</div></div>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
