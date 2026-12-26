@@ -1,0 +1,13 @@
+// Behind the closing title: the game's own last picture, still running. The camera comes to rest, and over a minute and a half the hole in the storm
+// opens, the other whales show through it, and the clouds take the colour of morning. game.toTitle() starts it; loading another place ends it.
+const V3 = (x, y, z) => ({ x, y, z }), DAWN = { uAmbLo: V3(.225, .135, .115), uAmbHi: V3(.170, .150, .270), uAirLo: V3(.078, .060, .072) }, WIDE = 122, LONG = 90;
+export function hold(game) {
+  const F = game.flight, U = F && F.phase === 'watch' && F.storm && F.storm.u, T = game.cam.track; let t = 0, next = 16;
+  if (T) game.cam.track = (cam, dt, rig) => T(cam, dt * Math.max(0, 1 - t / 30), rig); // it drifts back a little as it goes: it must not go on doing that for an hour
+  const from = U && { hole: U.uHole.value.x, ...Object.fromEntries(Object.keys(DAWN).map((k) => [k, U[k].value.clone()])) };
+  game.hooks.add((dt) => {
+    if (!game.ended) return; t += dt; if (!U) return; const q = Math.min(1, t / LONG), k = 1 - (1 - q) * (1 - q);
+    U.uHole.value.x = from.hole + (WIDE - from.hole) * k; for (const n in DAWN) U[n].value.copy(from[n]).lerp(DAWN[n], k * k);
+    if (t > next) { next = t + 17 + (t * 7) % 9; F.ans = .8; } // now and then the whale brightens, as it does when it is answered. No sound: the music has had its last note
+  });
+}
