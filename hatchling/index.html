@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hatchling</title>
+<meta name="description" content="Hatchling: a small robot, a dead observatory and an egg. A wordless walk through the dark, lighting one lamp at a time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05080f">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hatchling">
+<meta property="og:description" content="A small lamplighter robot, a glass sky whale, and one light between them.">
+<meta property="og:image" content="ui/title-1.webp">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="ui/title-0.webp" fetchpriority="high">
+<link rel="preload" as="font" href="ui/bellota-300.woff2" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<!-- everything js/main.js asks for, all at once instead of one after the other. The map above has to come first -->
+<link rel="modulepreload" href="lib/three.module.js">
+<link rel="modulepreload" href="lib/three.core.js">
+<link rel="modulepreload" href="lib/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="lib/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="lib/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/music.js">
+<link rel="modulepreload" href="js/hint.js">
+<link rel="modulepreload" href="js/zone.js">
+<link rel="modulepreload" href="js/physics.js">
+<link rel="modulepreload" href="js/robot.js">
+<link rel="modulepreload" href="js/pour.js">
+<link rel="modulepreload" href="js/dust.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/projection.js">
+<link rel="modulepreload" href="js/glsl.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/hatchling.js">
+<link rel="modulepreload" href="js/whale.js">
+<link rel="modulepreload" href="js/companion.js">
+<link rel="modulepreload" href="js/merge.js">
+<link rel="modulepreload" href="js/warm.js">
+<link rel="modulepreload" href="js/load.js">
+<link rel="modulepreload" href="js/slice.js">
+<link rel="modulepreload" href="js/bench.js">
+<link rel="modulepreload" href="js/tower-solid.js">
+<link rel="modulepreload" href="js/prepare.js">
+<link rel="modulepreload" href="js/pace.js">
+<link rel="modulepreload" href="js/standins.js">
+<link rel="modulepreload" href="js/testroom.js">
+<link rel="modulepreload" href="js/greybox.js">
+<link rel="modulepreload" href="js/chainfuse.js">
+<link rel="modulepreload" href="js/lens-glass.js">
+<link rel="modulepreload" href="js/whale-fx.js">
+<link rel="modulepreload" href="js/zones/observatory.js">
+<link rel="modulepreload" href="js/zones/city.js">
+<link rel="modulepreload" href="js/zones/tower.js">
+<link rel="modulepreload" href="js/zones/kinds.js">
+<link rel="modulepreload" href="js/zones/common.js">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="title"><img class="still" src="ui/title-0.webp" alt=""><h1 class="name" aria-label="Hatchling"><span aria-hidden="true">Hatchl<b>&#305;</b>ng</span></h1></div>
+<div id="load" role="status" aria-label="Loading"><i></i><div class="lamp"><img src="ui/lamp-0.webp" alt=""><div class="globe"><div class="light"></div></div><img class="lit" src="ui/lamp-1.webp" alt=""><div class="halo"></div></div><p class="say"></p></div>
+<button id="start" class="off"><i></i><span>Begin</span></button>
+<button id="fresh" hidden>Start again</button>
+<button id="again" class="off"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 32a18 18 0 1 1-6-13.4"/><path d="M45 8v11H34"/></svg><span class="say">Part of Hatchling did not arrive. Check your connection, then press to try again.</span></button>
+<div id="pause" class="off" role="dialog" aria-label="Paused">
+  <div class="sheet">
+    <div id="keys"></div>
+    <div class="row"><label for="mus">Music</label><input id="mus" type="range" min="0" max="1" step=".05"></div>
+    <div class="row"><label for="fx">Effects</label><input id="fx" type="range" min="0" max="1" step=".05"></div>
+    <div class="row"><label for="sens">Look speed</label><input id="sens" type="range" min=".3" max="2.5" step=".1"></div>
+    <div class="row"><span id="ql">Graphics</span><div id="tiers" role="radiogroup" aria-labelledby="ql"><button role="radio" data-q="auto">Auto</button><button role="radio" data-q="low">Low</button><button role="radio" data-q="med">Medium</button><button role="radio" data-q="high">High</button></div></div>
+    <p id="later" aria-live="polite"></p>
+    <div class="row two"><button id="inv" role="switch">Invert look</button><button id="full" role="switch">Full screen</button></div>
+    <div class="acts"><button id="resume">Resume</button><button id="redo">Restart this part</button><button id="over">Start from the beginning</button></div>
+    <input id="vol" type="hidden"><input id="q" type="hidden">
+  </div>
+</div>
+<div id="hint" aria-hidden="true"></div>
+<div id="note" hidden></div>
+<pre id="stats" hidden></pre>
+<div id="err" hidden></div>
+<script src="js/ui.js"></script>
+<script>function noStart() { var b = document.querySelector('#again'); document.querySelector('#load').classList.add('off'); b.classList.remove('off'); b.onclick = function () { location.reload(); }; }</script>
+<script type="module" src="js/main.js" onerror="noStart()"></script>
+</body>
+</html>

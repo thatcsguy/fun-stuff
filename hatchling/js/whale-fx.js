@@ -1,0 +1,48 @@
+// Small lights that belong to the whale: the ring that bursts off it when it grows, hot droplets, water shaken off, the mote it plays with, and the stream of light it drinks out of a lamp.
+import * as THREE from 'three';
+
+const ST = 240, FREE = 72, N = FREE + ST + 1, hot = [1, .62, .26], cool = [.42, .66, .86];
+export class WhaleFx {
+  constructor(scene) {
+    const p = this.pos = new Float32Array(N * 3), a = this.dat = new Float32Array(N * 4), g = new THREE.BufferGeometry(); this.v = new Float32Array(N * 3); this.life = new Float32Array(N); this.kind = new Uint8Array(N); this.n = 0; this.live = 0;
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('dat', new THREE.BufferAttribute(a, 4)); this.uH = { value: 720 };
+    this.pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uH: this.uH }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'attribute vec4 dat; uniform float uH; varying vec3 c; varying float k; void main(){ vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; float s = uH * dat.w / max(.05, -m.z), q = clamp(s, 2., 90.); k = min(1., s * s / (q * q)); gl_PointSize = q; c = dat.rgb; }',
+      fragmentShader: 'varying vec3 c; varying float k; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * k * (exp(-d * d * 22.) * 2.4 + exp(-d * d * 4.) * .30) * smoothstep(1., .7, d), 1.); }' }));
+    this.pts.frustumCulled = false; this.pts.renderOrder = 14; this.pts.visible = false; scene.add(this.pts);
+    // the ring: a disc facing the camera, drawn only where the wave has got to. It also carries a soft flash in the middle.
+    this.u = { uK: { value: 0 }, uP: { value: 1 } }; this.ringM = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec2 q; uniform float uK, uP; void main(){ float d = length(q), r = 1. - pow(1. - uK, 2.6), a = atan(q.y, q.x), w = mix(.012, .040, uK); r *= .90 + .012 * sin(a * 5. + uK * 3.) + .008 * sin(a * 11. - uK * 5.); float e = (d - r) / w; float ring = exp(-e * e) + .16 * exp(-abs(e) * .5) * step(d, r); float f = 1. - uK; vec3 c = mix(vec3(1., .42, .13), vec3(1., .78, .50), exp(-e * e * 2.)) * ring * f * f * 1.3 + vec3(1., .60, .28) * exp(-d * d * 22.) * pow(f, 7.) * .5; gl_FragColor = vec4(c * uP * smoothstep(1., .92, d), 1.); }' }));
+    this.ringM.visible = false; this.ringM.frustumCulled = false; this.ringM.renderOrder = 13; scene.add(this.ringM); this.ringT = 0; this.ringL = 1; this.time = 0;
+    // The stream: motes drawn off a lamp in a widening swirl, in at its mouth and on down to the heart. A place in the buffer is kept for each, shared with nothing else, and every one is followed here, so it always runs its whole way and can be counted
+    this.stream = { on: false, rate: 0, size: 1, path: [], len: [0], rec: null, owe: 0, live: 0, i: 0, m: new THREE.Vector3(), h: new THREE.Vector3(), m0: null, t: new Float32Array(ST).fill(-1), T: new Float32Array(ST), r: new Float32Array(ST * 3), who: new Array(ST).fill(null) };
+    this.mote = { on: false, p: new THREE.Vector3(), k: 0, s: 1 };
+  }
+  add(x, y, z, vx, vy, vz, life, size, kind) { const i = this.n; this.n = (i + 1) % FREE; this.pos.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); this.life[i] = life; this.kind[i] = kind; this.dat[i * 4 + 3] = size; this.live = Math.max(this.live, life); }
+  /** glass still running: droplets of light thrown off, falling and cooling */
+  sparks(p, n, r, speed = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, u = Math.random() * 1.7 - .7, s = Math.sqrt(Math.max(0, 1 - Math.min(1, u * u))), v = speed * (.5 + Math.random()); this.add(p.x + Math.cos(a) * s * r, p.y + u * r * .8, p.z + Math.sin(a) * s * r, Math.cos(a) * s * v, u * v + .5 * speed, Math.sin(a) * s * v, .7 + Math.random() * 1.1, .010 + .012 * Math.random() + r * .008, 0); } }
+  drops(p, n, r) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = r * Math.sqrt(Math.random()); this.add(p.x + Math.cos(a) * s, p.y + (Math.random() - .3) * r * .6, p.z + Math.sin(a) * s, Math.cos(a) * (.4 + r), .8 + Math.random() * (1 + r), Math.sin(a) * (.4 + r), .5 + Math.random() * .5, .007 + r * .010, 1); } }
+  ring(p, size, T = 1.15, power = 1) { this.ringM.position.copy(p); this.ringM.scale.setScalar(size); this.ringT = 1e-4; this.ringL = T; this.u.uP.value = power; }
+  /** start: light runs from a (by way of the points in via) to the mouth of pet until stopDrink(). len: how long the whale is. rec: { emitted, reached } is kept up to date */
+  drink(pet, a, via, len, rec) { const S = this.stream; S.pet = pet; S.path = [a.clone(), ...(via || []).map((p) => p.clone()), S.m]; S.on = true; S.owe = 1; S.rec = rec; rec.emitted = rec.emitted || 0; rec.reached = rec.reached || 0; S.rate = (globalThis.game && game.qName === 'low' ? 60 : 95) * (1 + .12 * Math.min(4, len)); S.big = len; }
+  stopDrink() { this.stream.on = false; }
+  flows(dt) {
+    const S = this.stream, P = S.path, n = P.length; S.pet.lips(S.m); S.pet.heart(S.h); S.len.length = 1; for (let i = 1; i < n; i++) S.len[i] = S.len[i - 1] + P[i].distanceTo(P[i - 1]); const D = S.len[n - 1] || .01, at = (d, o, c) => { d = Math.max(0, Math.min(D, d)); let i = 1; while (i < n - 1 && S.len[i] < d) i++; const k = (d - S.len[i - 1]) / Math.max(1e-4, S.len[i] - S.len[i - 1]), a = P[i - 1], b = P[i]; o[0] += (a.x + (b.x - a.x) * k) * c; o[1] += (a.y + (b.y - a.y) * k) * c; o[2] += (a.z + (b.z - a.z) * k) * c; };
+    if (S.on) { S.owe += dt * S.rate; for (let k = 0; k < ST && S.owe >= 1; k++) { const i = S.i = (S.i + 1) % ST; if (S.t[i] >= 0) continue; S.owe--; S.t[i] = 0; S.T[i] = (.75 + .45 * Math.random()) * (1 + .10 * Math.max(0, D - 1.5)); for (let c = 0; c < 3; c++) S.r[i * 3 + c] = Math.random(); S.who[i] = S.rec; S.rec.emitted++; } S.owe = Math.min(S.owe, 4); }
+    const a = P[0], size = 1 + Math.min(1.3, S.big * .16) + Math.min(1.2, D * .12), o = [0, 0, 0], q = [0, 0, 0], up = [0, 0, 0]; S.live = 0;
+    for (let i = 0; i < ST; i++) { const x = (FREE + i) * 3, d = (FREE + i) * 4; let t = S.t[i]; if (t < 0) { this.dat[d] = this.dat[d + 1] = this.dat[d + 2] = 0; continue; } const t0 = t; t = S.t[i] = t + dt / S.T[i]; if (t >= 1 && t0 < 1) S.who[i].reached++; if (t >= 1.28) { S.t[i] = -1; this.dat[d] = this.dat[d + 1] = this.dat[d + 2] = 0; continue; } S.live++;
+      const r0 = S.r[i * 3], r1 = S.r[i * 3 + 1], r2 = S.r[i * 3 + 2], k = Math.min(1, t), e = k * k * (1.6 - .6 * k); o[0] = o[1] = o[2] = 0;
+      if (t > 1) { const u = (t - 1) / .28; o[0] = S.m.x + (S.h.x - S.m.x) * u; o[1] = S.m.y + (S.h.y - S.m.y) * u; o[2] = S.m.z + (S.h.z - S.m.z) * u; }
+      else { const s = n > 2 ? .28 : 0; at(e * D, o, s ? .4 : 1); if (s) { const w = s * Math.min(1, e * D / s, (1 - e) * D / s); at(e * D - w, o, .3); at(e * D + w, o, .3); } /* round the corners */ q[0] = S.m.x - a.x; q[1] = S.m.y - a.y; q[2] = S.m.z - a.z; const l = Math.hypot(q[0], q[2]) || .01, sx = -q[2] / l, sz = q[0] / l, an = r2 * 6.283 + k * k * 7, rad = ((.05 + .16 * r1 * r1) * Math.min(n > 2 ? .8 : 1.2, D * .55 + .15) * Math.sin(Math.min(1, k * 1.02) * 3.1416) * (1 - k * .55) + .05 * (1 - k) * r1) * (1 + .12 * S.big); up[1] = Math.sin(an) * rad; o[0] += sx * Math.cos(an) * rad; o[2] += sz * Math.cos(an) * rad; o[1] += up[1] + (n > 2 ? 0 : Math.sin(e * 3.1416) * Math.min(.6, D * .10)); }
+      const f = Math.min(1, t * 9) * Math.min(1, (1.28 - t) * 9) * (1.1 + .9 * k), c = k * .5 + r0 * .5; this.pos[x] = o[0]; this.pos[x + 1] = o[1]; this.pos[x + 2] = o[2]; this.dat[d] = f; this.dat[d + 1] = f * (.40 + .24 * c); this.dat[d + 2] = f * (.10 + .18 * c); this.dat[d + 3] = (.022 + .040 * r1 * r2 + .008 * r0) * size; }
+  }
+  clear() { this.life.fill(0); this.stream.on = false; this.stream.live = 0; this.stream.t.fill(-1); this.dat.fill(0); this.live = 0; this.ringT = 0; this.mote.on = false; this.mote.k = 0; this.pts.visible = this.ringM.visible = false; }
+  update(dt, cam, h) {
+    this.time += dt; this.uH.value = h; if (this.ringT > 0) { this.ringT += dt / this.ringL; if (this.ringT >= 1) this.ringT = 0; this.u.uK.value = this.ringT; this.ringM.quaternion.copy(cam.quaternion); } this.ringM.visible = this.ringT > 0;
+    const M = this.mote; M.k += ((M.on ? 1 : 0) - M.k) * Math.min(1, dt * 5); const S = this.stream, run = S.on || S.live > 0, show = this.live > 0 || M.k > .02 || run || S.was; S.was = run; this.pts.visible = show; if (!show) return; this.live -= dt;
+    for (let i = 0; i < FREE; i++) { const l = this.life[i] = Math.max(0, this.life[i] - dt), o = i * 3, d = i * 4, w = this.kind[i]; if (l <= 0) { this.dat[d] = this.dat[d + 1] = this.dat[d + 2] = 0; continue; } this.v[o + 1] -= dt * (w ? 6 : 1.5); const f = Math.exp(-dt * (w ? .4 : 1.6)); for (let c = 0; c < 3; c++) { this.v[o + c] *= f; this.pos[o + c] += this.v[o + c] * dt; } const k = Math.min(1, l * 2), C = w ? cool : hot; for (let c = 0; c < 3; c++) this.dat[d + c] = C[c] * k * (w ? .5 : 1.3 * (c ? k : 1)); }
+    if (S.pet) this.flows(dt);
+    { const i = N - 1, k = M.k * (.85 + .15 * Math.sin(this.time * 7)); this.pos.set([M.p.x, M.p.y, M.p.z], i * 3); this.dat.set([hot[0] * k * 1.8, hot[1] * k * 1.8, hot[2] * k * 1.8, .055 * M.s], i * 4); }
+    this.pts.geometry.attributes.position.needsUpdate = this.pts.geometry.attributes.dat.needsUpdate = true;
+  }
+}

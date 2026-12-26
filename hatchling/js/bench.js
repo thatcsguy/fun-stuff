@@ -1,0 +1,28 @@
+// The measurement that picks a quality at the start: a tenth of a second or two of work like the game's. It runs in a worker with a picture of its own, so the page does
+// not stand still for it (js/pace.js asks for it). Where a browser cannot do that it is run on the page as before.
+// the processor on its own: a fixed piece of script like three.js getting its draws ready (small matrices, objects, sorting). The best of a few, in ms
+export function script() {
+  const O = Array.from({ length: 5000 }, (_, i) => ({ e: Float64Array.from({ length: 16 }, (_, k) => Math.sin(i + k)), z: Math.sin(i * 7), id: i })), P = Float64Array.from({ length: 16 }, (_, k) => Math.cos(k)), M = new Map(), t = new Float64Array(16); let b = 1e9, keep = 0;
+  for (let n = 0; n < 14; n++) { const t0 = performance.now(); for (const o of O) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) t[i * 4 + j] = o.e[i * 4] * P[j] + o.e[i * 4 + 1] * P[4 + j] + o.e[i * 4 + 2] * P[8 + j] + o.e[i * 4 + 3] * P[12 + j]; o.z = t[14] + n; M.set(o.id, o); } const L = [...M.values()].sort((x, y) => x.z - y.z || x.id - y.id); keep += L[0].z; b = Math.min(b, performance.now() - t0); if (n > 4 && b > 12) break; } script.keep = keep; return b;
+}
+// A tenth of a second of work like the game's: a heavy full-screen shader, then many small draws. The best of a few goes, in ms each.
+export function measure(cv) {
+  const t0 = performance.now(), gl = cv.getContext('webgl2', { powerPreference: 'high-performance', antialias: false, depth: false }); if (!gl) return { gpu: 'none' };
+  const X = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(X ? X.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), end = (o) => { const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return { ...o, gpu, took: Math.round(performance.now() - t0) }; };
+  if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(gpu)) return end({ soft: true });
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;' + s); gl.compileShader(o); return o; }, prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+  const W = 1280, H = 720, tex = gl.createTexture(), fb = gl.createFramebuffer(), px = new Uint8Array(4); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, W, H);
+  const A = prog('void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0., 1.); }', 'uniform float k; out vec4 o; void main(){ vec3 p = vec3(gl_FragCoord.xy * .01, k), a = vec3(0.); for (int i = 0; i < 40; i++) { p = fract(p * vec3(1.31, 1.17, 1.43) + a.zxy * .1); a += sin(p * 6.3 + float(i)) * inversesqrt(dot(p, p) + .1); } o = vec4(a * .01 + .5, 1.); }'),
+    B = prog('uniform vec4 q; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(p * .01 + q.xy, 0., 1.); }', 'uniform vec4 q; out vec4 o; void main(){ o = q; }'), ka = gl.getUniformLocation(A, 'k'), qb = gl.getUniformLocation(B, 'q'), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const fill = (n) => { gl.useProgram(A); for (let i = 0; i < n; i++) { gl.uniform1f(ka, i); gl.drawArrays(gl.TRIANGLES, 0, 3); } sync(); }, many = () => { gl.useProgram(B); for (let i = 0; i < 1500; i++) { gl.uniform4f(qb, (i % 40) / 20 - 1, (i / 40 | 0) / 20 - 1, .5, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } sync(); };
+  const best = (f, n, cap) => { let b = 1e9, e = performance.now() + cap; for (let i = 0; i < n; i++) { const t = performance.now(); f(); b = Math.min(b, performance.now() - t); if (performance.now() > e) break; } return b; };
+  fill(1); many(); const g = best(() => fill(4), 8, 90) / 4, d = best(many, 5, 70); return end({ fill: +g.toFixed(2), draws: +d.toFixed(2), script: +script().toFixed(2) });
+}
+if (typeof document === 'undefined' && typeof self !== 'undefined') self.onmessage = (e) => { let r; if (e.data === 'wake') { try { const gl = new OffscreenCanvas(8, 8).getContext('webgl2', { powerPreference: 'high-performance' }); gl.clear(16384); gl.finish(); gl.getExtension('WEBGL_lose_context').loseContext(); } catch { /* then the page does it */ } self.postMessage(1); return; } try { r = measure(new OffscreenCanvas(16, 16)); } catch (e) { r = { failed: e.message }; } self.postMessage(r); };
+// Chrome starts its graphics process at the first request, and whoever asked stands still for it, 140 to 190 ms: let that be a worker
+export const wake = () => new Promise((ok) => { setTimeout(ok, 3000); try { const w = new Worker(new URL('./bench.js', import.meta.url), { type: 'module' }); w.onmessage = w.onerror = () => { w.terminate(); ok(); }; w.postMessage('wake'); } catch { ok(); } });
+// from the page: the worker's answer, or the page's own if there is none within a few seconds
+export async function ask() {
+  if (window.OffscreenCanvas && window.Worker) { let w; const r = await new Promise((ok) => { const t = setTimeout(ok, 8000); try { w = new Worker(new URL('./bench.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => { clearTimeout(t); ok(e.data); }; w.onerror = () => { clearTimeout(t); ok(null); }; w.postMessage(0); } catch { clearTimeout(t); ok(null); } }); if (w) w.terminate(); if (r && !r.failed && r.gpu !== 'none') return r; }
+  return measure(document.createElement('canvas'));
+}

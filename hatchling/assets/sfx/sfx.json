@@ -1,0 +1,1403 @@
+{
+ "version": 1,
+ "about": "Effects and ambience. gain: level in the game, wet: share sent to the reverb, vary: random pitch either way, slices: [start, seconds] of each variant.",
+ "sounds": {
+  "step_stone": {
+   "file": "step_stone.ogg",
+   "slices": [
+    [
+     0.0,
+     0.1306
+    ],
+    [
+     0.1606,
+     0.13179
+    ],
+    [
+     0.3224,
+     0.13323
+    ],
+    [
+     0.48562,
+     0.13231
+    ],
+    [
+     0.64794,
+     0.13487
+    ],
+    [
+     0.81281,
+     0.13235
+    ]
+   ],
+   "gain": 0.1309,
+   "wet": 0.3,
+   "vary": 0.05,
+   "about": "small brass feet on stone"
+  },
+  "step_metal": {
+   "file": "step_metal.ogg",
+   "slices": [
+    [
+     0.0,
+     0.53633
+    ],
+    [
+     0.56633,
+     0.475
+    ],
+    [
+     1.07133,
+     0.50098
+    ],
+    [
+     1.60231,
+     0.4931
+    ],
+    [
+     2.12542,
+     0.54652
+    ],
+    [
+     2.70194,
+     0.54421
+    ]
+   ],
+   "gain": 0.1421,
+   "wet": 0.42,
+   "vary": 0.05,
+   "about": "on metal grating: the bars ring and rattle"
+  },
+  "step_wood": {
+   "file": "step_wood.ogg",
+   "slices": [
+    [
+     0.0,
+     0.25
+    ],
+    [
+     0.28,
+     0.25194
+    ],
+    [
+     0.56194,
+     0.24873
+    ],
+    [
+     0.84067,
+     0.24335
+    ],
+    [
+     1.11402,
+     0.24929
+    ],
+    [
+     1.39331,
+     0.24617
+    ]
+   ],
+   "gain": 0.1425,
+   "wet": 0.3,
+   "vary": 0.05,
+   "about": "on boards"
+  },
+  "step_wet": {
+   "file": "step_wet.ogg",
+   "slices": [
+    [
+     0.0,
+     0.20021
+    ],
+    [
+     0.23021,
+     0.15348
+    ],
+    [
+     0.41369,
+     0.19481
+    ],
+    [
+     0.6385,
+     0.19925
+    ],
+    [
+     0.86775,
+     0.2136
+    ],
+    [
+     1.11135,
+     0.15765
+    ]
+   ],
+   "gain": 0.1473,
+   "wet": 0.35,
+   "vary": 0.05,
+   "about": "on wet stone and in shallow water"
+  },
+  "land_stone": {
+   "file": "land_stone.ogg",
+   "slices": [
+    [
+     0.0,
+     0.26858
+    ],
+    [
+     0.29858,
+     0.27904
+    ],
+    [
+     0.60762,
+     0.26367
+    ]
+   ],
+   "gain": 0.4001,
+   "wet": 0.4,
+   "vary": 0.04,
+   "about": "coming down from a hop, on stone"
+  },
+  "land_metal": {
+   "file": "land_metal.ogg",
+   "slices": [
+    [
+     0.0,
+     0.56233
+    ],
+    [
+     0.59233,
+     0.53183
+    ],
+    [
+     1.15417,
+     0.53656
+    ]
+   ],
+   "gain": 0.4467,
+   "wet": 0.4,
+   "vary": 0.04,
+   "about": "coming down from a hop, on metal"
+  },
+  "land_wood": {
+   "file": "land_wood.ogg",
+   "slices": [
+    [
+     0.0,
+     0.32175
+    ],
+    [
+     0.35175,
+     0.35577
+    ],
+    [
+     0.73752,
+     0.3
+    ]
+   ],
+   "gain": 0.3981,
+   "wet": 0.4,
+   "vary": 0.04,
+   "about": "coming down from a hop, on wood"
+  },
+  "land_wet": {
+   "file": "land_wet.ogg",
+   "slices": [
+    [
+     0.0,
+     0.26958
+    ],
+    [
+     0.29958,
+     0.32958
+    ],
+    [
+     0.65917,
+     0.3149
+    ]
+   ],
+   "gain": 0.4038,
+   "wet": 0.4,
+   "vary": 0.04,
+   "about": "coming down from a hop, on wet"
+  },
+  "hop": {
+   "file": "hop.ogg",
+   "slices": [
+    [
+     0.0,
+     0.22
+    ],
+    [
+     0.25,
+     0.22
+    ],
+    [
+     0.5,
+     0.22
+    ],
+    [
+     0.75,
+     0.22
+    ]
+   ],
+   "gain": 0.1256,
+   "wet": 0.3,
+   "vary": 0.05,
+   "about": "springs in the legs let go"
+  },
+  "pour_loop": {
+   "file": "pour_loop.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 8.12,
+   "gain": 0.3981,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the pour of light, sustained"
+  },
+  "pour_start": {
+   "file": "pour_start.ogg",
+   "slices": [
+    [
+     0.0,
+     1.49442
+    ]
+   ],
+   "gain": 0.3162,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the shutter opens and the light runs out"
+  },
+  "pour_end": {
+   "file": "pour_end.ogg",
+   "slices": [
+    [
+     0.0,
+     1.1305
+    ]
+   ],
+   "gain": 0.1995,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "the light stops"
+  },
+  "pour_miss": {
+   "file": "pour_miss.ogg",
+   "slices": [
+    [
+     0.0,
+     1.62025
+    ],
+    [
+     1.65025,
+     1.6
+    ],
+    [
+     3.28025,
+     1.62771
+    ]
+   ],
+   "gain": 0.1995,
+   "wet": 0.7,
+   "vary": 0.03,
+   "about": "a little light leaps for a lamp that is too far: a soft shimmer rises, and fizzles out"
+  },
+  "lit_small": {
+   "file": "lit_small.ogg",
+   "slices": [
+    [
+     0.0,
+     1.70394
+    ],
+    [
+     1.73394,
+     1.7415
+    ],
+    [
+     3.50544,
+     1.83658
+    ],
+    [
+     5.37202,
+     1.80217
+    ],
+    [
+     7.20419,
+     1.78498
+    ]
+   ],
+   "gain": 0.631,
+   "wet": 0.55,
+   "vary": 0.0,
+   "about": "a small lamp catches"
+  },
+  "lit_key": {
+   "file": "lit_key.ogg",
+   "slices": [
+    [
+     0.0,
+     3.10185
+    ],
+    [
+     3.13185,
+     3.11002
+    ]
+   ],
+   "gain": 0.8913,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "a key lamp catches: brass, a deeper breath, four notes rising"
+  },
+  "lit_big": {
+   "file": "lit_big.ogg",
+   "slices": [
+    [
+     0.0,
+     4.87556
+    ],
+    [
+     4.90556,
+     4.9764
+    ]
+   ],
+   "gain": 1.2589,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "one of the great lamps catches: the air itself moves"
+  },
+  "lit_tick": {
+   "file": "lit_tick.ogg",
+   "slices": [
+    [
+     0.0,
+     1.44396
+    ],
+    [
+     1.47396,
+     1.43981
+    ],
+    [
+     2.94377,
+     1.43098
+    ]
+   ],
+   "gain": 0.3162,
+   "wet": 0.7,
+   "vary": 0.0,
+   "about": "chain lamps, one note each; pitched by the player"
+  },
+  "denied": {
+   "file": "denied.ogg",
+   "slices": [
+    [
+     0.0,
+     0.5735
+    ],
+    [
+     0.6035,
+     0.58721
+    ],
+    [
+     1.22071,
+     0.59273
+    ]
+   ],
+   "gain": 0.3548,
+   "wet": 0.4,
+   "vary": 0.0,
+   "about": "the lamp will not take: a dull glass knock and the light slipping off"
+  },
+  "sputter": {
+   "file": "sputter.ogg",
+   "slices": [
+    [
+     0.0,
+     0.4689
+    ],
+    [
+     0.4989,
+     0.34294
+    ],
+    [
+     0.87183,
+     0.3
+    ],
+    [
+     1.20183,
+     0.3
+    ],
+    [
+     1.53183,
+     0.3
+    ],
+    [
+     1.86183,
+     0.3
+    ]
+   ],
+   "gain": 0.4749,
+   "wet": 0.55,
+   "vary": 0.0,
+   "about": "a lamp guttering: one flicker each"
+  },
+  "gate_open": {
+   "file": "gate_open.ogg",
+   "slices": [
+    [
+     0.0,
+     3.61137
+    ],
+    [
+     3.64138,
+     3.61135
+    ],
+    [
+     7.28273,
+     3.61142
+    ]
+   ],
+   "gain": 0.7943,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "a gate opens, about 2.6 s"
+  },
+  "gate_big": {
+   "file": "gate_big.ogg",
+   "slices": [
+    [
+     0.0,
+     5.00377
+    ],
+    [
+     5.03377,
+     5.01142
+    ]
+   ],
+   "gain": 1.0,
+   "wet": 0.55,
+   "vary": 0.0,
+   "about": "a great gate or bridge, about 4 s"
+  },
+  "gate_close": {
+   "file": "gate_close.ogg",
+   "slices": [
+    [
+     0.0,
+     1.09652
+    ],
+    [
+     1.12652,
+     1.02713
+    ]
+   ],
+   "gain": 0.7943,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "a gate comes to rest"
+  },
+  "lift_start": {
+   "file": "lift_start.ogg",
+   "slices": [
+    [
+     0.0,
+     2.09013
+    ]
+   ],
+   "gain": 0.7943,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the lift lets go of the floor"
+  },
+  "lift_loop": {
+   "file": "lift_loop.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 8.12,
+   "gain": 0.5623,
+   "wet": 0.35,
+   "vary": 0.0,
+   "about": "the lift running: chain over the wheel, weights passing"
+  },
+  "lift_stop": {
+   "file": "lift_stop.ogg",
+   "slices": [
+    [
+     0.0,
+     1.91917
+    ]
+   ],
+   "gain": 0.9004,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the lift arrives"
+  },
+  "latch": {
+   "file": "latch.ogg",
+   "slices": [
+    [
+     0.0,
+     0.22448
+    ],
+    [
+     0.25448,
+     0.22598
+    ],
+    [
+     0.51046,
+     0.22956
+    ],
+    [
+     0.77002,
+     0.22777
+    ]
+   ],
+   "gain": 0.3182,
+   "wet": 0.45,
+   "vary": 0.04,
+   "about": "small brass parts: a lens nudged, a catch set"
+  },
+  "conduit": {
+   "file": "conduit.ogg",
+   "slices": [
+    [
+     0.0,
+     3.11419
+    ],
+    [
+     3.14419,
+     3.12277
+    ]
+   ],
+   "gain": 0.5012,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "light running away down a pipe"
+  },
+  "dome_open": {
+   "file": "dome_open.ogg",
+   "slices": [
+    [
+     0.0,
+     8.00375
+    ]
+   ],
+   "gain": 1.1345,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "the dome opens, 7 s: teeth, chain, plates of copper, night air coming in"
+  },
+  "projector_start": {
+   "file": "projector_start.ogg",
+   "slices": [
+    [
+     0.0,
+     9.27367
+    ]
+   ],
+   "gain": 0.8913,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the star projector wakes, 9 s: relays, a flywheel gathering speed, lenses ringing"
+  },
+  "projector_loop": {
+   "file": "projector_loop.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 8.12,
+   "gain": 0.1585,
+   "wet": 0.4,
+   "vary": 0.0,
+   "about": "the projector turning over quietly"
+  },
+  "shutter": {
+   "file": "shutter.ogg",
+   "slices": [
+    [
+     0.0,
+     3.08729
+    ],
+    [
+     3.11729,
+     3.06862
+    ],
+    [
+     6.21592,
+     3.0626
+    ]
+   ],
+   "gain": 0.3981,
+   "wet": 0.7,
+   "vary": 0.0,
+   "about": "the Call's shutter: slats of brass, then the lantern ringing on"
+  },
+  "egg_tap": {
+   "file": "egg_tap.ogg",
+   "slices": [
+    [
+     0.0,
+     0.34977
+    ],
+    [
+     0.37977,
+     0.46502
+    ],
+    [
+     0.87479,
+     0.34756
+    ],
+    [
+     1.25235,
+     0.45475
+    ],
+    [
+     1.7371,
+     0.56379
+    ],
+    [
+     2.3309,
+     0.3419
+    ]
+   ],
+   "gain": 0.3548,
+   "wet": 0.5,
+   "vary": 0.04,
+   "about": "something inside, knocking"
+  },
+  "egg_crack": {
+   "file": "egg_crack.ogg",
+   "slices": [
+    [
+     0.0,
+     0.77263
+    ],
+    [
+     0.80263,
+     0.85027
+    ],
+    [
+     1.6829,
+     0.79035
+    ],
+    [
+     2.50325,
+     0.76694
+    ],
+    [
+     3.30019,
+     0.78729
+    ]
+   ],
+   "gain": 0.631,
+   "wet": 0.55,
+   "vary": 0.0,
+   "about": "the shell gives"
+  },
+  "egg_hatch": {
+   "file": "egg_hatch.ogg",
+   "slices": [
+    [
+     0.0,
+     4.24771
+    ]
+   ],
+   "gain": 1.2589,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "the shell bursts into light"
+  },
+  "growth": {
+   "file": "growth.ogg",
+   "slices": [
+    [
+     0.0,
+     4.73513
+    ],
+    [
+     4.76513,
+     5.63788
+    ]
+   ],
+   "gain": 0.8913,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "the glassblower: a breath into hot glass, it swells, the pitch opens upward"
+  },
+  "glass_settle": {
+   "file": "glass_settle.ogg",
+   "slices": [
+    [
+     0.0,
+     2.84888
+    ],
+    [
+     2.87887,
+     2.91435
+    ],
+    [
+     5.82323,
+     2.73133
+    ]
+   ],
+   "gain": 0.2239,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "new glass cooling: ticks and tiny rings"
+  },
+  "lens_ring": {
+   "file": "lens_ring.ogg",
+   "slices": [
+    [
+     0.0,
+     5.13567
+    ],
+    [
+     5.16567,
+     5.08529
+    ],
+    [
+     10.28096,
+     5.13169
+    ]
+   ],
+   "gain": 0.631,
+   "wet": 0.7,
+   "vary": 0.0,
+   "about": "lightning goes through the great lens and it rings"
+  },
+  "drip": {
+   "file": "drip.ogg",
+   "slices": [
+    [
+     0.0,
+     0.12354
+    ],
+    [
+     0.15354,
+     0.1209
+    ],
+    [
+     0.30444,
+     0.13
+    ],
+    [
+     0.46444,
+     0.13521
+    ],
+    [
+     0.62965,
+     0.13565
+    ],
+    [
+     0.79529,
+     0.06829
+    ],
+    [
+     0.89358,
+     0.06827
+    ],
+    [
+     0.99185,
+     0.06844
+    ]
+   ],
+   "gain": 0.1038,
+   "wet": 0.9,
+   "vary": 0.08,
+   "about": "one drop into still water, or onto stone"
+  },
+  "water_lap": {
+   "file": "water_lap.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 22.12,
+   "gain": 0.2308,
+   "wet": 0.3,
+   "vary": 0.0,
+   "about": "harbour water against stone"
+  },
+  "water_dip": {
+   "file": "water_dip.ogg",
+   "slices": [
+    [
+     0.0,
+     1.63198
+    ],
+    [
+     1.66198,
+     1.76465
+    ],
+    [
+     3.45662,
+     1.67558
+    ]
+   ],
+   "gain": 0.5012,
+   "wet": 0.4,
+   "vary": 0.05,
+   "about": "the whale goes under"
+  },
+  "water_surface": {
+   "file": "water_surface.ogg",
+   "slices": [
+    [
+     0.0,
+     2.15104
+    ],
+    [
+     2.18104,
+     2.142
+    ],
+    [
+     4.35304,
+     2.14265
+    ]
+   ],
+   "gain": 0.4627,
+   "wet": 0.4,
+   "vary": 0.05,
+   "about": "the whale comes up, water running off it"
+  },
+  "city_night": {
+   "file": "city_night.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 24.12,
+   "gain": 0.1585,
+   "wet": 0.15,
+   "vary": 0.0,
+   "about": "the drowned city at night: open air, far water, moored things, small lives in the forest"
+  },
+  "obs_room": {
+   "file": "obs_room.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 16.12,
+   "gain": 0.1259,
+   "wet": 0.2,
+   "vary": 0.0,
+   "about": "the observatory: a big still room of brass and plaster"
+  },
+  "tower_room": {
+   "file": "tower_room.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 20.12,
+   "gain": 0.2818,
+   "wet": 0.15,
+   "vary": 0.0,
+   "about": "inside the tower: the storm through two metres of stone, the shaft humming like a bottle"
+  },
+  "wind_low": {
+   "file": "wind_low.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 20.12,
+   "gain": 0.1995,
+   "wet": 0.15,
+   "vary": 0.0,
+   "about": "a light wind"
+  },
+  "wind_mid": {
+   "file": "wind_mid.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 20.12,
+   "gain": 0.4467,
+   "wet": 0.15,
+   "vary": 0.0,
+   "about": "a strong wind"
+  },
+  "wind_high": {
+   "file": "wind_high.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 20.12,
+   "gain": 0.9185,
+   "wet": 0.12,
+   "vary": 0.0,
+   "about": "a gale on the open tower"
+  },
+  "rain_stone": {
+   "file": "rain_stone.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 14.12,
+   "gain": 0.4866,
+   "wet": 0.12,
+   "vary": 0.0,
+   "about": "hard rain on stone"
+  },
+  "rain_glass": {
+   "file": "rain_glass.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 16.12,
+   "gain": 0.3162,
+   "wet": 0.25,
+   "vary": 0.0,
+   "about": "rain on the panes, heard from inside"
+  },
+  "sea_rock": {
+   "file": "sea_rock.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 28.12,
+   "gain": 0.4467,
+   "wet": 0.15,
+   "vary": 0.0,
+   "about": "a heavy sea against the rock under the tower"
+  },
+  "thunder_near": {
+   "file": "thunder_near.ogg",
+   "slices": [
+    [
+     0.0,
+     6.43131
+    ],
+    [
+     6.46131,
+     6.60652
+    ],
+    [
+     13.09783,
+     6.60554
+    ]
+   ],
+   "gain": 1.9953,
+   "wet": 0.25,
+   "vary": 0.0,
+   "about": "close: the crack tears, then the sky falls in"
+  },
+  "thunder_mid": {
+   "file": "thunder_mid.ogg",
+   "slices": [
+    [
+     0.0,
+     7.2864
+    ],
+    [
+     7.3164,
+     7.94821
+    ],
+    [
+     15.2946,
+     7.86062
+    ],
+    [
+     23.18523,
+     7.01256
+    ]
+   ],
+   "gain": 1.0,
+   "wet": 0.3,
+   "vary": 0.0,
+   "about": "a mile off: it breaks, then rolls"
+  },
+  "thunder_far": {
+   "file": "thunder_far.ogg",
+   "slices": [
+    [
+     0.0,
+     8.71858
+    ],
+    [
+     8.74858,
+     8.1524
+    ],
+    [
+     16.93098,
+     7.99417
+    ],
+    [
+     24.95515,
+     8.01858
+    ]
+   ],
+   "gain": 0.4798,
+   "wet": 0.3,
+   "vary": 0.0,
+   "about": "far away: only the roll"
+  },
+  "air_slow": {
+   "file": "air_slow.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 12.12,
+   "gain": 0.4467,
+   "wet": 0.1,
+   "vary": 0.0,
+   "about": "air over the whale at an easy speed"
+  },
+  "air_fast": {
+   "file": "air_fast.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 12.12,
+   "gain": 1.304,
+   "wet": 0.1,
+   "vary": 0.0,
+   "about": "air at full speed: a roar with a beat in it"
+  },
+  "cloud_pass": {
+   "file": "cloud_pass.ogg",
+   "slices": [
+    [
+     0.0,
+     1.43994
+    ],
+    [
+     1.46994,
+     1.83548
+    ],
+    [
+     3.33542,
+     1.23467
+    ],
+    [
+     4.60008,
+     2.24469
+    ]
+   ],
+   "gain": 0.733,
+   "wet": 0.35,
+   "vary": 0.08,
+   "about": "a wall of cloud goes by"
+  },
+  "whiteout": {
+   "file": "whiteout.ogg",
+   "slices": [
+    [
+     0.0,
+     4.40417
+    ]
+   ],
+   "gain": 1.4125,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "through the last cloud: everything rushes to white, then there is only air"
+  },
+  "beam_loop": {
+   "file": "beam_loop.ogg",
+   "loop": true,
+   "loopStart": 0.12,
+   "loopEnd": 10.12,
+   "gain": 0.631,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "the sunbeam: the pour, grown to the size of the sky"
+  },
+  "beam_start": {
+   "file": "beam_start.ogg",
+   "slices": [
+    [
+     0.0,
+     5.29833
+    ]
+   ],
+   "gain": 1.0,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "sunlight comes down through the hole"
+  },
+  "beam_land": {
+   "file": "beam_land.ogg",
+   "slices": [
+    [
+     0.0,
+     5.34825
+    ]
+   ],
+   "gain": 1.122,
+   "wet": 0.6,
+   "vary": 0.0,
+   "about": "it reaches the lamp"
+  },
+  "boom": {
+   "file": "boom.ogg",
+   "slices": [
+    [
+     0.0,
+     3.69902
+    ],
+    [
+     3.72902,
+     3.71283
+    ]
+   ],
+   "gain": 1.2682,
+   "wet": 0.7,
+   "vary": 0.0,
+   "about": "something very large, once"
+  },
+  "robot_effort": {
+   "file": "robot_effort.ogg",
+   "slices": [
+    [
+     0.0,
+     0.53919
+    ],
+    [
+     0.56919,
+     0.53419
+    ],
+    [
+     1.13338,
+     0.53992
+    ],
+    [
+     1.70329,
+     0.53919
+    ]
+   ],
+   "gain": 0.3162,
+   "wet": 0.4,
+   "vary": 0.03,
+   "about": "heaving at something"
+  },
+  "robot_curious": {
+   "file": "robot_curious.ogg",
+   "slices": [
+    [
+     0.0,
+     0.55875
+    ],
+    [
+     0.58875,
+     0.67658
+    ],
+    [
+     1.29533,
+     0.63083
+    ],
+    [
+     1.95617,
+     0.61113
+    ]
+   ],
+   "gain": 0.2818,
+   "wet": 0.45,
+   "vary": 0.03,
+   "about": "what is that?"
+  },
+  "robot_tired": {
+   "file": "robot_tired.ogg",
+   "slices": [
+    [
+     0.0,
+     1.07183
+    ],
+    [
+     1.10183,
+     1.33133
+    ],
+    [
+     2.46317,
+     0.98754
+    ]
+   ],
+   "gain": 0.2512,
+   "wet": 0.45,
+   "vary": 0.03,
+   "about": "running low"
+  },
+  "robot_happy": {
+   "file": "robot_happy.ogg",
+   "slices": [
+    [
+     0.0,
+     0.58494
+    ],
+    [
+     0.61494,
+     0.7666
+    ],
+    [
+     1.41154,
+     0.55875
+    ],
+    [
+     2.00029,
+     0.63729
+    ]
+   ],
+   "gain": 0.3548,
+   "wet": 0.45,
+   "vary": 0.03,
+   "about": "pleased"
+  },
+  "whale_chirp": {
+   "file": "whale_chirp.ogg",
+   "slices": [
+    [
+     0.0,
+     0.26406
+    ],
+    [
+     0.29406,
+     0.42148
+    ],
+    [
+     0.74554,
+     0.24513
+    ],
+    [
+     1.02067,
+     0.49956
+    ],
+    [
+     1.55023,
+     0.36608
+    ],
+    [
+     1.94631,
+     0.40608
+    ]
+   ],
+   "gain": 0.3981,
+   "wet": 0.7,
+   "vary": 0.05,
+   "about": "small talk"
+  },
+  "whale_curious": {
+   "file": "whale_curious.ogg",
+   "slices": [
+    [
+     0.0,
+     0.46525
+    ],
+    [
+     0.49525,
+     0.54279
+    ],
+    [
+     1.06804,
+     0.62296
+    ]
+   ],
+   "gain": 0.3548,
+   "wet": 0.7,
+   "vary": 0.05,
+   "about": "a rising question"
+  },
+  "whale_joy": {
+   "file": "whale_joy.ogg",
+   "slices": [
+    [
+     0.0,
+     0.92342
+    ],
+    [
+     0.95342,
+     0.68104
+    ],
+    [
+     1.66446,
+     0.80363
+    ]
+   ],
+   "gain": 0.5012,
+   "wet": 0.7,
+   "vary": 0.04,
+   "about": "a spill of delight"
+  },
+  "whale_first": {
+   "file": "whale_first.ogg",
+   "slices": [
+    [
+     0.0,
+     1.00017
+    ]
+   ],
+   "gain": 0.5012,
+   "wet": 0.7,
+   "vary": 0.0,
+   "about": "its first sound: it does not know how yet"
+  },
+  "whale_purr": {
+   "file": "whale_purr.ogg",
+   "slices": [
+    [
+     0.0,
+     2.1416
+    ],
+    [
+     2.1716,
+     2.62615
+    ]
+   ],
+   "gain": 0.1995,
+   "wet": 0.5,
+   "vary": 0.0,
+   "about": "content, up close"
+  },
+  "whale_sad": {
+   "file": "whale_sad.ogg",
+   "slices": [
+    [
+     0.0,
+     2.48996
+    ],
+    [
+     2.51996,
+     2.69646
+    ]
+   ],
+   "gain": 0.3981,
+   "wet": 0.8,
+   "vary": 0.0,
+   "about": "a low note that sinks"
+  },
+  "whale_flinch": {
+   "file": "whale_flinch.ogg",
+   "slices": [
+    [
+     0.0,
+     0.20333
+    ],
+    [
+     0.23333,
+     0.30333
+    ],
+    [
+     0.56667,
+     0.26017
+    ]
+   ],
+   "gain": 0.5257,
+   "wet": 0.6,
+   "vary": 0.05,
+   "about": "startled"
+  },
+  "far_city": {
+   "file": "far_city.ogg",
+   "slices": [
+    [
+     0.0,
+     4.10321
+    ],
+    [
+     4.13321,
+     4.10583
+    ],
+    [
+     8.26904,
+     3.8956
+    ],
+    [
+     12.19465,
+     3.9671
+    ],
+    [
+     16.19175,
+     2.34458
+    ],
+    [
+     18.56633,
+     1.39004
+    ]
+   ],
+   "gain": 0.1002,
+   "wet": 1.0,
+   "vary": 0.05,
+   "about": "far sounds over the city: a buoy bell, hanging glass, a settling roof"
+  }
+ }
+}
