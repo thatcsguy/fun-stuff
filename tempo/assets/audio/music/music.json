@@ -1,0 +1,75 @@
+{
+ "machine": {
+  "file": "machine.ogg",
+  "title": "The Machine",
+  "about": "Relentless. Low strings turn like gears, a clock ticks inside the rhythm, horns and trombones carry a heavy theme that always starts with a falling fourth. It climbs to a full-orchestra peak, breaks into hammer blows, drops to almost nothing but the clock, and winds itself up again.",
+  "key": "G minor",
+  "metre": "12/8",
+  "pulse": 126,
+  "loopStart": 13.548458,
+  "loopEnd": 135.338854,
+  "lufs": -16.09,
+  "length": 135.802
+ },
+ "requiem": {
+  "file": "requiem.ogg",
+  "title": "The Requiem",
+  "about": "Weight and dread. A tolling bell and a low brass chorale, then a broad, tragic melody over a bass that keeps walking down, as in an old lament. Cellos have it first, then the violins; a brass chorale with organ turns briefly to the light, and the whole orchestra brings the lament back at full height before it sinks to a bell and a ticking clock.",
+  "key": "C minor",
+  "metre": "4/4",
+  "pulse": 76,
+  "loopStart": 16.038,
+  "loopEnd": 161.953833,
+  "lufs": -16.07,
+  "length": 162.448
+ },
+ "duel": {
+  "file": "duel.ogg",
+  "title": "The Duel",
+  "about": "Agile and heroic. The boss speaks in heavy four-square bars with a low falling call; the hero answers in quick, uneven sevens with the same interval turned upward. Darting strings and woodwinds, a bright theme that comes back in D major with the whole orchestra while the low brass still calls beneath it, a clash in changing metre, and then the two circle each other over a ticking clock.",
+  "key": "D minor, D major at the peak",
+  "metre": "7/8 against 8/8, with bars of 5/8",
+  "pulse": 148,
+  "loopStart": 13.583875,
+  "loopEnd": 125.729229,
+  "lufs": -16.08,
+  "length": 126.413
+ },
+ "charge-first-mix": {
+  "file": "charge-first-mix.ogg",
+  "title": "The Charge",
+  "about": "Up-tempo and driven from the first bar: hard, short low strings that never stop, big drums, and the whole orchestra striking together, on the beat and just before it. Each time round adds a layer: drums, then horns with a broad tune in long notes, then full brass and high strings. The floor drops out for four bars, and it all comes back bigger.",
+  "key": "E minor",
+  "metre": "12/8",
+  "pulse": 140,
+  "loopStart": 13.807458,
+  "loopEnd": 157.082542,
+  "lufs": -16.14,
+  "length": 157.699,
+  "letter": "D (first mix)"
+ },
+ "charge": {
+  "file": "charge.ogg",
+  "letter": "D",
+  "title": "The Charge",
+  "about": "Up-tempo and driven from the first bar: hard, short low strings that never stop, big drums, and the whole orchestra striking together, on the beat and just before it. Each time round adds a layer: drums, then horns with a broad tune in long notes, then full brass and high strings. The floor drops out for four bars, and it all comes back bigger.",
+  "key": "E minor",
+  "metre": "12/8",
+  "pulse": 140,
+  "loopStart": 13.715271,
+  "loopEnd": 156.990354,
+  "lufs": -16.13,
+  "length": 157.699
+ },
+ "thrash": {
+  "file": "thrash.mp3",
+  "title": "Thrash Metal (stand-in for boss two)",
+  "about": "Not ours: \"Thrash Metal\" by Alex Morgan, downloaded from Pixabay by Patrick on 2026-12-27 and used as it came. It plays when the second boss is whole, until that boss has music of its own. gain: dB, it is mastered about 6 dB hotter than our pieces.",
+  "loopStart": 0,
+  "loopEnd": 181.1,
+  "length": 182.184,
+  "gain": -5,
+  "standin": true,
+  "else": "machine"
+ }
+}

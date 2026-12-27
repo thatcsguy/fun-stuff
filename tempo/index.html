@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three/three.webgpu.js",
+  "three/webgpu": "./lib/three/three.webgpu.js",
+  "three/tsl": "./lib/three/three.tsl.js",
+  "three/addons/": "./lib/three/addons/"
+} }
+</script>
+<style>
+  :root {
+    --gold: #e9c77b; --gold-dim: #9d8450; --gold-bright: #fff1c9; --line: rgba(233, 199, 123, 0.38);
+    --sans: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;      /* the one typeface of all words and numbers: light for names, semibold for what counts */
+  }
+  html, body { margin: 0; height: 100%; background: #05060a; overflow: hidden; color: #e8e2d2; font-family: var(--sans); user-select: none; -webkit-user-select: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: crosshair; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud > * { position: absolute; }
+  /* boss frame ("Edge"): all of it in one line of words over one hairline bar, as high as it will go, for his head is right under it. Nothing is added below the bar but the stagger line */
+  #boss { top: 7px; left: 50%; transform: translateX(-50%); width: min(660px, 56vw); height: 44px; color: #f4f2ec; text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9); font-variant-numeric: tabular-nums; }
+  /* the plate behind the words: from the edge of the screen down to the bar */
+  #boss::before { content: ""; position: absolute; left: -230px; right: -230px; top: -7px; height: 50px; background: radial-gradient(farthest-side at 50% 0, rgba(4, 5, 9, 0.82) 62%, rgba(4, 5, 9, 0)); }
+  #boss .words { position: absolute; left: 0; right: 0; top: 0; height: 19px; display: flex; align-items: center; line-height: 19px; }
+  #boss-name { font-weight: 300; font-size: 16px; letter-spacing: 0.3em; text-transform: uppercase; }
+  #boss-took { margin-left: auto; font-weight: 600; font-size: 15px; color: #ffd9a0; opacity: 0; transition: opacity 0.35s; } #boss-took.on { opacity: 1; transition: none; }
+  /* how many passes of his attacks are over: the last one lit is the enrage */
+  #boss-passes { display: flex; gap: 4px; margin-left: 12px; } #boss-passes i { width: 13px; height: 3px; background: rgba(255, 255, 255, 0.3); } #boss-passes i.on { background: #ff8a3c; box-shadow: 0 0 6px #ff5a1c; }
+  #boss-share { width: 54px; text-align: right; font-size: 14px; }
+  .hair { position: relative; overflow: hidden; background: rgba(6, 7, 10, 0.82); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 7px rgba(0, 0, 0, 0.6); }
+  /* A fill is painted once at full size and slid sideways under the bar's clip. Scaling it instead made the browser paint it again at
+     each new size, and the first paint of a near-zero-width gradient cost a 150 ms pipeline build mid-fight (see docs/notes/foundation.md). */
+  .hair > i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; display: block; will-change: transform; transform: translateX(-100%); }
+  #boss-hp { position: absolute; left: 0; right: 0; top: 24px; height: 6px; }
+  #boss-hp > .lag { background: #ffd9a0; } #boss-hp > .fill { background: linear-gradient(90deg, #a51a22, #e2402f 70%, #ff6a48); } .hair > .fill::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: #fff6ea; }
+  #boss.counter #boss-hp { box-shadow: 0 0 0 1px #9fd8ff, 0 0 14px 2px rgba(70, 150, 255, 0.95); }
+  #boss.enraged #boss-hp { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 15px 2px rgba(255, 90, 20, 0.85); } #boss.enraged #boss-hp > .fill { background: linear-gradient(90deg, #ff4a14, #ffb24a); } #boss.enraged #boss-name { color: #ffbe94; }
+  /* there only while it can be filled: it closes from both ends to the middle, and is gone soon after it breaks */
+  #boss-stagger { position: absolute; left: 0; right: 0; top: 34px; height: 4px; opacity: 0; transition: opacity 0.25s; background: rgba(6, 7, 10, 0.82); box-shadow: 0 0 0 1px rgba(190, 140, 255, 0.7), 0 0 12px rgba(150, 90, 255, 0.8); } #boss-stagger.open, #boss-stagger.broken { opacity: 1; }
+  #boss-stagger div { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; overflow: hidden; } #boss-stagger div + div { left: 50%; transform: scaleX(-1); } #boss-stagger i { position: absolute; inset: 0; background: linear-gradient(90deg, #8b4bf2, #e3d0ff); will-change: transform; transform: translateX(-100%); }
+  #boss-stagger.broken i { background: #fff; } #boss-stagger.broken { animation: gone 0.9s 0.7s forwards; } @keyframes gone { to { opacity: 0; } }
+  /* what he is casting: in the same line as his name, with its time as a hairline of its own on top of the bar */
+  #boss-cast { position: absolute; left: 50%; top: 0; transform: translateX(-50%); min-width: 190px; text-align: center; white-space: nowrap; opacity: 0; font-size: 13px; line-height: 19px; letter-spacing: 0.16em; text-indent: 0.16em; text-transform: uppercase; transition: opacity 0.12s; } #boss-cast.on { opacity: 1; }
+  #boss-cast .hair { height: 2px; margin-top: 1px; box-shadow: none; background: rgba(255, 255, 255, 0.2); } #boss-cast .hair i { background: #ffb35c; }
+  #boss-cast.counter { font-weight: 600; font-size: 15px; color: #bfe4ff; text-shadow: 0 0 10px #2f7dff, 0 0 3px #000, 0 1px 3px #000; } #boss-cast.counter .hair i { background: #7fcaff; } #boss-cast.check { font-weight: 600; color: #e6d6ff; } #boss-cast.check .hair i { background: #c39bff; }
+  /* how much more damage he takes, and how long still. Shown by opacity, not visibility: it goes with the rest of the HUD in a cut-in */
+  #boss-exposed { position: absolute; left: calc(100% + 12px); top: 3px; padding: 0 26px 0 8px; opacity: 0; font-weight: 600; font-size: 20px; line-height: 24px; color: #ffe07a; background: linear-gradient(90deg, rgba(4, 5, 9, 0), rgba(4, 5, 9, 0.8) 10% 60%, rgba(4, 5, 9, 0)); } #boss-exposed.on { opacity: 1; }
+  #boss-exposed .hair { height: 3px; box-shadow: none; } #boss-exposed .hair i { background: #ffe07a; }
+
+  /* The player's block at the bottom: his health, a hairline, over one row of abilities, the potion and the dodge, in groups like the keys they stand for.
+     --hud (set in hud.js) scales it, and the rest of the HUD, with the window. */
+  #boss, #deck, #namecard, #skip, #again, #callout, #notice, #fps, #open-binds, #banner > div { zoom: var(--hud, 1); }
+  #deck { bottom: 11px; left: 50%; transform: translateX(-50%); color: #f4f2ec; text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9); font-variant-numeric: tabular-nums; }
+  #deck::before { content: ""; position: absolute; left: -90px; right: -90px; top: -26px; bottom: -40px; background: radial-gradient(closest-side, rgba(4, 5, 9, 0.8) 45%, rgba(4, 5, 9, 0)); }
+  #me { position: relative; height: 32px; } #me-hp { position: absolute; left: 0; right: 0; top: 20px; height: 6px; } #me-hp > .lag { background: #ff5a3c; } #me-hp > .fill { background: linear-gradient(90deg, #cfd8d6, #fff); }
+  #me-text { position: absolute; left: 0; bottom: 13px; font-weight: 600; font-size: 16px; line-height: 18px; opacity: 0; transition: opacity 0.4s; } #me-text.on { opacity: 1; transition: none; }      /* only while he is hurt */
+  #me.low { animation: throb 0.65s ease-in-out infinite alternate; } @keyframes throb { to { opacity: 0.72; } } #me.low #me-hp { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 14px 3px rgba(255, 40, 30, 0.85); } #me.low #me-hp > .fill { background: linear-gradient(90deg, #ff2f2a, #ff7a5c); } #me.low #me-hp > .lag { background: #8a4038; } #me.low #me-text { font-size: 24px; line-height: 24px; color: #ff9a86; }
+
+  /* ability bar: pictures with two corners cut, in a hairline of the same shape, each over its key */
+  #abilities { display: flex; gap: 16px; }
+  #abilities .group { display: flex; gap: 6px; }
+  .slot { --cd: 0; --edge: rgba(216, 228, 240, 0.5); position: relative; isolation: isolate; width: 48px; height: 65px; } .slot.dodge { width: 86px; }
+  .slot::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 50px; background: var(--edge); }
+  .slot .pane { position: absolute; left: 0; right: 0; top: 0; height: 48px; background: #0a0e17; } .slot::before, .slot .pane { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+  /* the picture (ui/icons.js); a wide slot has it at its right end, faded out to the left */
+  .slot .icon { position: absolute; inset: 0; } .slot .icon > * { position: absolute; right: 0; top: 0; width: 48px; height: 48px; } .slot .icon > .off { opacity: 0; }
+  .slot .name { display: none; }      /* the Esc page has the names */
+  .slot .sweep { position: absolute; inset: 0; background: conic-gradient(rgba(0, 0, 0, 0) calc((1 - var(--cd)) * 360deg), rgba(3, 4, 8, 0.6) 0); } .slot:not(.cooling) .sweep { visibility: hidden; }      /* at 0 it could leave a hairline from the middle to the top */
+  .slot .secs { position: absolute; left: 0; right: 0; top: 0; height: 48px; display: grid; place-items: center; font-size: 20px; color: #fff; text-shadow: 0 0 3px #000, 0 0 5px #000, 0 1px 3px #000; }
+  .slot .key { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 13px; } .slot .key.none { color: #a7a294; }
+  .slot .count { position: absolute; right: 7px; top: 30px; font-weight: 600; font-size: 14px; line-height: 16px; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 3px #000; } .slot.empty .count { color: #ff9a86; }
+  .slot.cooling { --edge: rgba(216, 228, 240, 0.24); } .slot.cooling .icon { opacity: 0.72; } .slot.unusable { --edge: rgba(216, 228, 240, 0.2); } .slot.unusable .icon { opacity: 0.3; }
+  /* needs an enemy under the cursor: an empty ring = there is none, two orange strokes = it is out of reach. Not the sweep of a cooldown */
+  .slot .aim { position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; box-sizing: border-box; display: none; }
+  .slot.notarget .aim { display: block; border: 1.5px dashed #c3ced6; border-radius: 50%; } .slot.far .aim { display: block; width: 14px; background: linear-gradient(45deg, transparent 6px, #ff9a4d 6px 8px, transparent 8px) 0 0 / 7px 100%; }
+  .slot.notarget { --edge: rgba(216, 228, 240, 0.2); } .slot.far { --edge: rgba(255, 154, 77, 0.6); } .slot.notarget .icon { opacity: 0.36; } .slot.far .icon { opacity: 0.55; }
+  .slot.no { animation: slotno 0.24s ease-out; }
+  @keyframes slotno { 0% { transform: translateX(0); filter: brightness(1.9); } 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 100% { transform: none; filter: none; } }
+  .slot.flash { animation: slotflash 0.18s ease-out; }
+  /* F after a Recoil: it is Engage, for as long as the strip at its foot lasts */
+  .slot .window { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; overflow: hidden; display: none; background: rgba(0, 0, 0, 0.7); }
+  .slot .window > i { position: absolute; inset: 0; display: block; background: #bdf0ff; will-change: transform; transform: translateX(-100%); }
+  .slot.follow .window { display: block; } .slot.follow { --edge: #d7f6ff; } .slot.follow::after { content: ""; position: absolute; left: -9px; right: -9px; top: -9px; height: 66px; z-index: -1; background: radial-gradient(closest-side, rgba(110, 210, 255, 0.95) 55%, rgba(90, 200, 255, 0)); } .slot.follow .key { color: #d7f6ff; font-weight: 700; }
+  @keyframes slotflash { from { filter: brightness(2.6); transform: scale(0.94); } to { filter: none; transform: none; } }
+
+
+  /* which way the boss is, when it is off the screen */
+  #boss-way { left: 0; top: 0; opacity: 0; transition: opacity 0.25s; will-change: transform; }
+  #boss-way.on { opacity: 0.9; }
+  #boss-way svg { display: block; }
+
+  /* centre text: light capitals on a band that fades out to both sides, below his core and above the hero */
+  #callout { top: 37%; left: 50%; transform: translate(-50%, -50%); padding: 5px 110px; font-weight: 300; font-size: 27px; line-height: 38px; letter-spacing: 0.5em; text-indent: 0.5em; text-transform: uppercase; color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9); background: linear-gradient(90deg, rgba(4, 5, 9, 0), rgba(4, 5, 9, 0.78) 26% 74%, rgba(4, 5, 9, 0)); opacity: 0; white-space: nowrap; }
+  #callout.hype { font-size: 42px; line-height: 54px; }
+  #callout.show { animation: callout 1.1s ease-out forwards; }
+  @keyframes callout { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.14); } 14% { opacity: 1; transform: translate(-50%, -50%); } 72% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%); } }
+  /* his death: the picture darkens first, then the word rises on the same kind of band, then how to go on. The blow itself is seen without them */
+  #banner { inset: 0; box-sizing: border-box; padding-bottom: 24vh; display: none; place-items: center; background: radial-gradient(rgba(4, 5, 9, 0.3), rgba(4, 5, 9, 0.8)); text-align: center; }
+  #banner.show { display: grid; animation: appear 0.9s 0.25s ease-out both; }
+  #banner > div { padding: 20px 190px 18px; background: linear-gradient(90deg, rgba(4, 5, 9, 0), rgba(4, 5, 9, 0.8) 28% 72%, rgba(4, 5, 9, 0)); }
+  #banner h1 { font-weight: 300; letter-spacing: 0.5em; text-indent: 0.5em; font-size: 46px; line-height: 56px; margin: 0 0 4px; color: #fff; }
+  #banner p { letter-spacing: 0.2em; text-indent: 0.2em; font-size: 13px; color: #d8d3c6; margin: 0; }
+  #banner.show h1 { animation: rise 0.8s 0.6s ease-out both; } #banner.show p { animation: appear 0.5s 1.3s ease-out both; }
+  @keyframes appear { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  #hud.warming #banner, #hud.warming #banner * { animation: none; }      /* the warm-up has to paint it at once */
+  /* the opening shot: the boss's name, in the manner of the banner, and how to skip */
+  #namecard { left: 50%; top: 73%; transform: translate(-50%, -50%); opacity: 0; will-change: opacity; text-align: center; white-space: nowrap; padding: 26px 90px; background: radial-gradient(closest-side, rgba(4, 5, 9, 0.72), rgba(4, 5, 9, 0)); }
+  #namecard.next { top: 79%; }
+  #namecard .line { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  #namecard .line i { width: 60px; height: 11px; border: solid var(--gold); border-width: 2.5px 0; box-sizing: border-box; -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); } #namecard .line i:last-child { transform: scaleX(-1); }
+  #namecard h2 { margin: 0; padding-left: 0.4em; font-weight: 300; font-size: 54px; line-height: 1.1; letter-spacing: 0.4em; color: var(--gold); text-shadow: 0 0 30px rgba(233, 199, 123, 0.5), 0 2px 6px #000; }
+  #namecard p { margin: 4px 0 0; padding-left: 0.34em; font-weight: 300; font-size: 21px; letter-spacing: 0.34em; color: var(--gold-bright); text-shadow: 0 0 12px rgba(233, 199, 123, 0.4), 0 1px 4px #000; }
+  #namecard small { display: block; margin: 11px 0 0; padding-left: 0.2em; font-size: 14px; letter-spacing: 0.2em; color: #d3ccba; text-shadow: 0 1px 4px #000; } #namecard small:empty { display: none; }
+  #again { left: 50%; bottom: 3vh; transform: translateX(-50%); opacity: 0; will-change: opacity; font-size: 12px; letter-spacing: 0.2em; color: #b9b3a2; white-space: nowrap; }
+  #skip { right: 26px; bottom: 18px; opacity: 0; will-change: opacity; font-size: 12px; letter-spacing: 0.2em; color: #b9b3a2; text-transform: uppercase; }
+  #vignette { inset: 0; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(200, 20, 30, 0.55) 100%); opacity: 0; }
+  #flash { inset: 0; background: #fff; opacity: 0; }
+  #letterbox { inset: 0; box-shadow: inset 0 0 0 0 #000; transition: box-shadow 0.25s; }
+  #letterbox.on { box-shadow: inset 0 9vh 0 0 #000, inset 0 -9vh 0 0 #000; }
+  #floaters { inset: 0; overflow: hidden; }
+  .floater { position: absolute; left: 0; top: 0; font-weight: 800; font-size: calc(20px * var(--hud, 1)); color: #fff; text-shadow: 0 0 4px #000, 0 2px 2px #000; white-space: nowrap; will-change: transform, opacity; font-variant-numeric: tabular-nums; }
+  .floater.crit { color: #ffd76a; font-size: calc(30px * var(--hud, 1)); }
+  .floater.big { color: #bdf0ff; font-size: calc(46px * var(--hud, 1)); text-shadow: 0 0 18px #49d6ff, 0 2px 3px #000; }
+  .floater.hurt { color: #ff5a52; font-size: calc(24px * var(--hud, 1)); }
+  .floater.heal { color: #7af0a2; }
+  .floater.note { color: #bdf0ff; font-size: calc(15px * var(--hud, 1)); letter-spacing: 0.18em; }
+
+  #fps { top: 8px; left: 10px; font: 12px/1.35 ui-monospace, Consolas, monospace; color: #9fe8b0; background: rgba(0, 0, 0, 0.55); padding: 5px 8px; white-space: pre; display: none; }
+  #fps.on { display: block; }
+  #notice { top: 8px; right: 10px; font-size: 12px; color: #ffd76a; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border: 1px solid rgba(255, 215, 106, 0.4); display: none; max-width: 40vw; }
+  #notice.on { display: block; }
+  #open-binds { right: 10px; bottom: 10px; pointer-events: auto; font: 400 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #d8d3c6; background: rgba(4, 5, 9, 0.6); border: 0; padding: 6px 8px 6px 11px; cursor: pointer; }
+  #open-binds:hover { background: rgba(4, 5, 9, 0.9); color: #fff; }
+  #open-binds span { font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: #fff; box-shadow: inset 0 0 0 1px rgba(216, 228, 240, 0.45); padding: 1px 5px; margin-left: 7px; }
+  #toast { left: 50%; top: 116px; transform: translateX(-50%); opacity: 0; font: 400 14px var(--sans); letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase; color: #fff; padding: 5px 50px; background: linear-gradient(90deg, rgba(4, 5, 9, 0), rgba(4, 5, 9, 0.78) 26% 74%, rgba(4, 5, 9, 0)); }
+  #toast.show { animation: toast 1.2s ease-out; } @keyframes toast { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  #fatal { inset: 0; display: none; place-items: center; background: #05060a; color: #ffb4a8; padding: 40px; font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; pointer-events: auto; }
+  #fatal.on { display: grid; }
+  /* The title (src/ui/title.js). Every pixel of it is opaque; the gradient, which would fade out below the window, keeps the browser painting the HUD that is warmed up under it. */
+  #loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: linear-gradient(#05060a 150%, rgba(5, 6, 10, 0) 200%); text-align: center; cursor: default; }
+  #loading.ready { cursor: pointer; }
+  #loading.done { opacity: 0; pointer-events: none; transition: opacity 0.7s ease-in; }
+  #loading.done > div { opacity: 0; transition: opacity 0.12s; }
+  #loading h1 { font-weight: 300; letter-spacing: 0.6em; font-size: 46px; margin: 0 0 12px; padding-left: 0.6em; color: var(--gold); }
+  #loading p { letter-spacing: 0.4em; font-size: 11px; line-height: 16px; color: var(--gold-dim); margin: 0; padding-left: 0.4em; }
+  #loading .load { width: 220px; height: 1px; margin: 18px auto 0; background: rgba(233, 199, 123, 0.16); transition: opacity 0.4s; }
+  #loading .load i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.35s ease-out; }
+  #loading.ready p { font-size: 14px; color: var(--gold-bright); animation: ask 1.5s ease-in-out infinite alternate; }
+  #loading.ready .load { opacity: 0; }
+  @keyframes ask { from { opacity: 1; } to { opacity: 0.45; } }
+  #hud.cine #boss, #hud.cine #deck, #hud.cine #boss-way, #hud.cine #open-binds, #hud.over #boss, #hud.over #deck, #hud.over #boss-way, #hud.over #open-binds { opacity: 0; transition: opacity 0.2s; }
+  #boss, #deck { transition: opacity 0.4s; }
+  #boss.asleep { opacity: 0; }
+
+  /* key bindings page (src/ui/bindsPage.js). Sized in em, so one font size scales all of it */
+  #binds { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; background: rgba(4, 5, 9, 0.72); font-size: 13px; }
+  #binds.on { display: grid; }
+  @media (min-width: 1900px) and (min-height: 1000px) { #binds { font-size: 15px; } }
+  @media (min-width: 2400px) and (min-height: 1300px) { #binds { font-size: 17px; } }
+  #binds .panel { box-sizing: border-box; width: min(128em, 100vw - 48px); max-height: min(84em, 100vh - 40px); display: flex; flex-direction: column; background: rgba(9, 10, 16, 0.965); border: 1px solid var(--line); box-shadow: 0 0 0 1px #000, 0 12px 60px rgba(0, 0, 0, 0.8); }
+  #binds header { display: flex; align-items: center; gap: 0.8em; padding: 1.1em 1.6em 0.9em; }
+  #binds .title { flex: 1; }
+  #binds h1 { margin: 0; font: 300 1.5em var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 12px rgba(233, 199, 123, 0.35); }
+  #binds .title p { margin: 0.25em 0 0; color: #b9b3a2; }
+  #binds button { font-family: inherit; font-size: 1em; cursor: pointer; color: var(--gold-bright); background: linear-gradient(160deg, rgba(48, 50, 64, 0.95), rgba(16, 17, 24, 0.95)); border: 1px solid var(--line); border-radius: 0; }
+  #binds button:hover { border-color: var(--gold); }
+  #binds button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  #binds .act { padding: 0.6em 1.1em; white-space: pre; }
+  #binds .act.main { color: #14110a; background: linear-gradient(#f6dc9c, #cfa956); border-color: #f6dc9c; font-weight: 600; }
+  #binds .act.armed { border-color: #ff8b7b; color: #ffb4a8; }
+  #binds .status { padding: 0.6em 1.6em; min-height: 1.4em; display: flex; flex-wrap: wrap; gap: 0.2em 1.6em; border: solid var(--line); border-width: 1px 0; background: rgba(233, 199, 123, 0.05); }
+  #binds .status p { margin: 0; color: #e8e2d2; }
+  #binds .status .say.bad { color: #ffd76a; }
+  #binds .status .warn { color: #ff9d8f; font-weight: 600; }
+  #binds .status .warn:empty { display: none; }
+  #binds .body { flex: 1; overflow-y: auto; padding: 0 1.6em 1.4em; scrollbar-color: #6d5c36 transparent; }
+  #binds h2 { margin: 1.3em 0 0.5em; font: 400 1.05em var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+  #binds .row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; gap: 0 0.9em; align-items: start; padding: 0.7em 0.5em 0.7em 0; border-top: 1px solid rgba(233, 199, 123, 0.16); }
+  #binds .row.plain { grid-template-columns: minmax(0, 1fr) auto; }
+  #binds .row.unbound { background: rgba(200, 50, 58, 0.13); box-shadow: inset 2px 0 0 #ff8b7b; }
+  #binds .icons { display: flex; flex-direction: column; gap: 0.35em; } #binds .icons img { display: block; width: 3.4em; height: 3.4em; box-sizing: border-box; border: 1px solid var(--line); background: linear-gradient(160deg, rgb(40, 42, 54), rgb(10, 11, 16)); }
+  #binds .line { line-height: 1.42; }
+  #binds h3 { display: inline; margin: 0 0.75em 0 0; font-size: 1.08em; font-weight: 600; color: var(--gold-bright); }
+  #binds .what { display: inline; margin: 0; color: #ddd6c4; }
+  #binds dl { margin: 0.25em 0 0; display: flex; flex-wrap: wrap; gap: 0.15em 1.5em; line-height: 1.42; }
+  #binds dl div { display: flex; gap: 0.45em; }
+  #binds dt { color: #b39a62; white-space: nowrap; }
+  #binds dd { margin: 0; color: #f0ead9; }
+  #binds dl .quiet dd { color: #8d8777; }
+  #binds dl:empty { display: none; }
+  #binds .fixed { display: grid; grid-template-columns: 1fr; gap: 0.3em; }
+  #binds .fixed dt { min-width: 11em; }
+  #binds .sound { display: flex; align-items: center; gap: 0.7em; margin-right: 1.2em; } #binds .sound h3 { margin: 0; } #binds .sound .pct { width: 2.8em; font-variant-numeric: tabular-nums; } #binds .sound input { width: 11em; accent-color: #e9c77b; } #binds .sound .act { min-width: 6em; }
+  #binds .keys { display: flex; gap: 0.5em; }
+  #binds .bind { position: relative; width: 8.2em; height: 2.5em; }
+  #binds .cap { width: 100%; height: 100%; padding: 0 1.5em 0 0.6em; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; }
+  #binds .bind.empty .cap { color: #8d8777; font-weight: 400; }
+  #binds .bind.on .cap { padding: 0; text-align: center; color: #d7f6ff; border-color: #bdf0ff; box-shadow: 0 0 14px rgba(73, 214, 255, 0.7); font-weight: 600; }
+  #binds .pick { display: flex; }
+  #binds .pick .act { padding: 0.6em 0.9em; }
+  #binds .pick .act + .act { border-left: 0; }
+  #binds .aside { margin: 0.25em 0 0; color: #b9b3a2; }
+  #binds .clear { position: absolute; right: 1px; top: 1px; bottom: 1px; width: 1.7em; padding: 0; border: 0; background: none; color: #9a937f; line-height: 1; }
+  #binds .clear:hover { color: #ffb4a8; }
+  #binds .clear[hidden] { display: none; }
+  @media (min-width: 1700px) { #binds .body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0 2.6em; } }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="hud">
+  <div id="vignette"></div>
+  <div id="floaters"></div>
+  <div id="boss">
+    <div id="boss-hp" class="hair"><i class="lag"></i><i class="fill"></i></div>
+    <div id="boss-stagger"><div><i></i></div><div><i></i></div></div>
+    <div class="words"><div id="boss-name">Vortex-9</div><div id="boss-took"></div><div id="boss-passes"></div><div id="boss-share"></div></div>
+    <div id="boss-cast"><span></span><div class="hair"><i></i></div></div>
+    <div id="boss-exposed"><span></span><div class="hair"><i></i></div></div>
+  </div>
+  <div id="boss-way"><svg width="54" height="35" viewBox="0 0 34 22"><path d="M3 19 L17 4 L31 19 L17 13 Z" fill="#ff6a5e" stroke="#0a0203" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+  <div id="callout"></div>
+  <div id="deck">
+    <div id="me"><div id="me-text"></div><div id="me-hp" class="hair"><i class="lag"></i><i class="fill"></i></div></div>
+    <div id="abilities"></div>
+  </div>
+  <button id="open-binds" type="button" tabindex="-1">Key bindings<span>Esc</span></button>
+  <div id="fps"></div>
+  <div id="notice"></div>
+  <div id="toast" role="status"></div>
+  <div id="letterbox"></div>
+  <div id="namecard"><div class="line"><i></i><h2></h2><i></i></div><p></p><small></small></div>
+  <div id="skip">Enter to skip</div>
+  <div id="again"></div>
+  <div id="flash"></div>
+  <div id="banner"><div><h1></h1><p></p></div></div>
+  <div id="fatal"></div>
+</div>
+<div id="binds"></div>
+<div id="loading"><div><h1>TEMPO</h1><p>LOADING</p><div class="load"><i></i></div></div></div>
+<script>
+  // A module that fails to load (a syntax error, a missing file) never reaches main.js's own error handling: say so instead of loading forever.
+  window.addEventListener('error', (e) => {
+    if (window.__tempo && (window.__tempo.ready || window.__tempo.title.state !== 'loading')) return;
+    const msg = 'Tempo could not start.\n\n' + (e.message || 'A script failed to load') + (e.filename ? '\n' + e.filename + ':' + e.lineno : (e.target && e.target.src ? '\n' + e.target.src : ''));
+    window.__tempoError = window.__tempoError || msg;
+    const f = document.getElementById('fatal'), l = document.getElementById('loading'); if (l) l.remove(); if (f && !f.classList.contains('on')) { f.textContent = msg; f.classList.add('on'); }
+  }, true);
+</script>
+<script type="module" src="./src/core/main.js"></script>
+</body>
+</html>
