@@ -11,7 +11,8 @@ export class Input {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; if (!this.locked && this.onUnlock) this.onUnlock(); });
   }
-  lock() { try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* drag still works */ } }
+  // freed: the story is over, the mouse belongs to the player again and nothing may take it
+  lock() { if (this.freed) return; try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* drag still works */ } }
   poll(dt) {
     const o = { x: 0, y: 0, lx: 0, ly: 0, run: false, light: false, call: false, hop: false, pause: false, any: this.any }, k = this.k, h = this.hit;
     if (k.has('KeyW')) o.y += 1; if (k.has('KeyS')) o.y -= 1; if (k.has('KeyA')) o.x -= 1; if (k.has('KeyD')) o.x += 1;

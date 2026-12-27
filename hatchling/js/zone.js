@@ -141,7 +141,7 @@ export class Zone {
   // finish one step at once, as a debug jump needs
   complete(id) {
     if (this.stepDone(id)) return; const L = this.light[id], g = this.gates[id], b = this.bridges[id];
-    if (L) { this.lit(L, true); L.state = 1; this.conduit(L, true); for (const q of this.keyed(id)) if (!q.lift) this.openGate(q, true); this.chain(id, 0, true); this.game.drain(L.def.drain || 0, true); }
+    if (L) { this.lit(L, true); L.state = 1; this.conduit(L, true); for (const q of this.keyed(id)) if (!q.lift) this.openGate(q, true); { const W = this.def.wakes || {}; if (!Object.values(W).flat().includes(id)) this.chain(id, 0, true); for (const k of W[id] || []) this.chain(k, 0, true); } this.game.drain(L.def.drain || 0, true); }
     else if (g) { g.open = true; this.setGate(g, 1); g.done = true; } else if (b) b.crossed = true; else this.flags[id] = true;
     if (this.def.completed) this.def.completed(this, id);
   }

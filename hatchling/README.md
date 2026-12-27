@@ -46,7 +46,7 @@ The pause sheet shows these as pictures and has the settings. In the menus: mous
 `js/ui.js` (a plain script, before the modules) and `css/ui.css` do everything round the game; `body[data-at]` says which screen it is: `title`, `between`, `play`, `paused`, `end`, `trouble`. They watch `#load`, `#start`, `#pause` and `#again`, which the game switches with the class `off`, and need nothing else from it except these events on `window`: `hatchling:bytes` and `hatchling:load` (how far loading has come), `hatchling:end`, `hatchling:trouble`.
 
 - **Title picture:** `js/title.js`, in a worker, so it moves while the page is busy loading. `ui/title-*` are photographs of the game. After changing the robot or the hall, take them again: `node hatchling/ui/scratch/plates.cjs`, then `depth.cjs`, and `lamp.cjs -3.6 1.4` for the loading lamp.
-- **The end** has no picture of its own: `game.toTitle()` leaves the last shot running, `js/closing.js` settles the camera and brings the morning over a minute and a half, and the name comes up over it. The Observatory is loaded only when somebody presses Play again (`game.replay()`). To see it: `?zone=tower&beat=sun`, about 85 seconds.
+- **The end** has no picture of its own: `game.toTitle()` leaves the last shot running, `js/closing.js` settles the camera and brings the morning over a minute and a half, and the name comes up over it. Then it stays until the tab is closed: no key, click or button leads on, the mouse is free and is never taken again, and Esc does nothing (in full screen it leaves that). The clouds, the whales and the light keep moving. It is drawn at most 60 times a second, 30 once the morning is there. If the graphics card is lost here, a still picture stands in and the page does not load again. To see it: `?zone=tower&beat=sun`, about 85 seconds.
 - **Progress:** the zone reached is kept in `localStorage` (`hatchling.place`) and offered as Continue. Any of `zone= beat= grey= room= nomenu=` leaves it alone.
 - **Settings:** `hatchling.music`, `effects`, `sens`, `invert`, `q` in `localStorage`.
 - **Losing focus** pauses the game and silences it, except with `beat=` or `nomenu=1`.
@@ -57,7 +57,7 @@ The pause sheet shows these as pictures and has the settings. In the menus: mous
 1. Press Esc in play. The pointer should come back and the pause sheet open. Resume with the button, then again with Esc, then with P. Chrome refuses the mouse for about a second after Esc; the view should follow the mouse again within two seconds, or at the next key or click.
 2. Pause, Full screen, Resume. In Chrome, Esc should pause and leave the game full screen; holding Esc leaves full screen. In Firefox, one Esc leaves full screen and pauses.
 3. Alt-Tab away during play and during the end. In play it should pause and go quiet. At the end nothing should open.
-4. With a real gamepad: begin, pause, change a slider, resume, and Play again at the end.
+4. With a real gamepad: begin, pause, change a slider, resume. On the last picture no button may do anything.
 
 ## Debug URL parameters
 
@@ -118,7 +118,7 @@ A new zone is a new file like `js/zones/city.js`, added to `ZONES` in `js/main.j
 - **Never run a test under Git Bash's `timeout`:** it kills the browser from outside, which looks like a page crash with code -1073741819.
 - **Getting stuck:** `help()` in `js/physics.js` slides the robot round posts and sitting robots, lets it climb a lip of up to 0.37 m after half a second of pushing, and after six seconds of pushing in four directions without getting a metre away puts it back on the last good floor. `node tools/test/walk.cjs` checks all of it.
 - **Shadows:** `js/warm.js` gives every caster one of a few shared shadow materials. In the Observatory the projector's six-sided shadow is drawn from the `shadowproxy_*` shapes, and the sun's and the lamp's shadows take turns.
-- **Lost graphics card:** the place is kept in `sessionStorage`, the page loads again, and the start lamp goes on from there.
+- **Lost graphics card:** the place is kept in `sessionStorage`, the page loads again, and the start lamp goes on from there. Not on the last picture: see The end.
 - **The flight runs by the music.** Climb, break and everything up to the beam are one length, whatever the player does: `js/flight.js` asks `game.music.pos('flight')` where the music is and places the whale, the cuts and the cues by that. The times are the `markers` of `flight` in `assets/music/cues.json` (`hit` is the break). Steering only moves and tilts her: nothing in `simClimb` may change `now`, `s` or `T`. Without sound the game's own clock counts and it takes just as long. `flight.progress` is 0 to 1 over the climb. A pause stops the sound clock too (`mute` in `js/audio.js`), so nothing that must be heard in the pause menu can go through `game.audio`.
 - **What the whale eats:** only lamps the robot lit itself, in the order they were lit (`note` in `js/companion.js`). A light that comes on as a consequence is never food. A lamp waits in the queue until she has had it, and each meal has its own stream of motes. `eatsFirst` in a zone file names the lamps whose scene waits until she has drunk (at most 8 s).
 - **The last scene on the tower** is in `js/zones/vigil.js`: `Limp` is the robot with no light, `vigil` keeps the whale's skin clear of the rail, the floor and the robot's hat every frame.
@@ -228,7 +228,7 @@ If a required Observatory object is missing (`keylamp_01`, `gate_01`, `gate_02`,
 
 ## Tests
 
-    node hatchling/tools/test/playthrough.cjs          the whole game from the start screen to the ending and back, with real key events. Fails on any missing file, on a script error, and if the music is silent before the break or (at speed=1) more than 60 ms off the picture
+    node hatchling/tools/test/playthrough.cjs          the whole game from the start screen to the last picture, with real key events, and then every key and button to see that it holds. Fails on any missing file, on a script error, and if the music is silent before the break or (at speed=1) more than 60 ms off the picture
     node hatchling/tools/test/playthrough.cjs grey=1   the same on plain blocks
     node hatchling/tools/test/playthrough.cjs "speed=1&q=high" --size 1920x1080   at real speed and full quality (17 minutes); its first line says what it really ran at
     node hatchling/tools/test/gates.cjs                tries to get past every required step of every zone without doing it

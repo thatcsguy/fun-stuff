@@ -12,7 +12,6 @@ html,body{height:100%;background:#000;overflow:hidden;color:#d9d2c3;font:16px/1.
 #start i{width:44px;height:44px;box-shadow:0 0 0 7px #1a1510,0 0 0 9px #8a6a38,0 0 70px 26px #ff9a3c4d;transition:transform .3s}
 #start:hover i,#start:focus-visible i{transform:scale(1.14)}
 #start:focus{outline:none}
-#start.again i{animation-duration:3.6s}
 @keyframes b{50%{opacity:.45}}
 #hint{position:fixed;left:50%;bottom:11%;transform:translate(-50%,8px);opacity:0;transition:opacity .7s,transform .7s;pointer-events:none;filter:drop-shadow(0 2px 8px #000a)}
 #hint.on{opacity:.92;transform:translate(-50%,0)}
