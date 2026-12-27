@@ -9,9 +9,18 @@ import { WhaleFx } from './whale-fx.js';
 
 // where the body is and how thick, nose to tail, for a hatchling and grown: [along, radius when small, radius when grown], in lengths
 const BODY = [[.42, .15, .055], [.30, .23, .095], [.15, .24, .115], [0, .22, .095], [-.15, .14, .06], [-.30, .07, .035], [-.45, .04, .02]];
+// its underside as measured from the mesh in every clip: [along, how far down, how far the fins reach out], in lengths. The fins hang lower in some clips: above()
+const UNDER = [[.52, .13], [.38, .16], [.24, .17, .27], [.10, .26, .42], [-.03, .26, .42], [-.15, .24, .40], [-.32, .10], [-.46, .09, .21]];
+/** Some 250 points of her real skin, the furthest out of every bone's share in 14 directions, as they are before the bones move them: at her present growth, with the bones that pull on each. For feel() */
+function feelers(W, growth) {
+  const K = { W, growth, n: 0, p: [], j: [], w: [], sk: null }; let o = null; W.group.traverse((q) => { if (!o && q.isSkinnedMesh && q.name === 'glass') o = q; }); if (!o) return K; const n = o.geometry.attributes.position.count, J = o.geometry.attributes.skinIndex, S = o.geometry.attributes.skinWeight, v = new THREE.Vector3(), best = new Map(), P = new Float32Array(n * 3);
+  const D = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) { const q = Math.abs(a) + Math.abs(b) + Math.abs(c); if (q === 1 || q === 3) D.push([a, b, c]); }
+  for (let i = 0; i < n; i++) { THREE.Mesh.prototype.getVertexPosition.call(o, i, v).applyMatrix4(o.bindMatrix); v.toArray(P, i * 3); let k = 0; for (let q = 1; q < 4; q++) if (S.getComponent(i, q) > S.getComponent(i, k)) k = q; const b = J.getComponent(i, k); let B = best.get(b); if (!B) best.set(b, B = D.map(() => [-1e9, 0])); for (let q = 0; q < D.length; q++) { const d = v.x * D[q][0] + v.y * D[q][1] + v.z * D[q][2]; if (d > B[q][0]) { B[q][0] = d; B[q][1] = i; } } }
+  for (const i of new Set([...best.values()].flat().map((q) => q[1]))) { K.p.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); for (let q = 0; q < 4; q++) { K.j.push(J.getComponent(i, q)); K.w.push(S.getComponent(i, q)); } K.n++; } K.sk = o.skeleton; return K;
+}
 const _a = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
 export const lengthOf = (g) => .4 * Math.pow(30, clamp(g)), growthOf = (len) => clamp(Math.log(len / .4) / Math.log(30));
-import { around, clearOf } from './tower-solid.js';
+import { around, clearOf, towerR } from './tower-solid.js';
 
 export const STAGE = { hatched: 0, first: growthOf(1.6), second: growthOf(5), full: 1 };
 
@@ -21,7 +30,7 @@ export class Hatchling {
     this.col = col; this.p = new THREE.Vector3(); this.v = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.sfx = () => {}; this.fx = new WhaleFx(scene); this.mind = null; this.bumps = 0; this.reset();
   }
   reset() {
-    this.g.visible = false; this.v.set(0, 0, 0); this.growth = 0; this.len = .4; this.lenT = .4; this.lenV = 0; this.yaw = 0; this.pitch = 0; this.roll = 0; this.ph = 0; this.mode = 'none'; this.arg = null; this.t = 0; this.wander = new THREE.Vector3(); this.wT = 0; this.blink = 2;
+    this.g.visible = false; this.v.set(0, 0, 0); this.growth = 0; this.len = .4; this.lenT = .4; this.lenV = 0; this.yaw = 0; this.pitch = 0; this.roll = 0; this.ph = 0; this.noseT = -9; this.upT = 0; this.mode = 'none'; this.arg = null; this.t = 0; this.wander = new THREE.Vector3(); this.wT = 0; this.blink = 2;
     this.glow = 1; this.glowT = 1; this.heat = 0; this.excite = 0; this.look = null; this.spin = 0; this.side = 1; this.boop = 0; this.called = 0; this.answerIn = 0; this.swellS = null; this.mood = 1; this.clip = ''; this.path = null; this.forceLook = 0; this.singT = 0; this.shy = 0; this.glowB = 0; this.flow = 0; this.hush = 0; this.gazeAt = null; this.clipT = null; this.st = 1; this.stV = 0; this.nsign = 0; this.look2 = { y: 0, p: 0 }; this.fx.clear(); if (this.mind) this.mind.drop(); if (this.w.setPulse) this.w.setPulse(0, 0); if (this.w.setGrown) this.w.setGrown(0);
   }
   // Real model: nose toward +Z. With js/whale-glass.js it arrives dressed (1 unit long, centred); without it, any length is scaled to 1.
@@ -107,9 +116,30 @@ export class Hatchling {
   }
   // The tower is solid for it, whatever it is doing (js/tower-solid.js). Its body is carried straight out from the axis by exactly as much as it is in; there is no way through
   outside(over) {
-    const L = this.len, g = this.growth, cp = Math.cos(this.pitch), fx = Math.sin(this.yaw) * cp, fy = Math.sin(this.pitch), fz = Math.cos(this.yaw) * cp; let m = 0, nx = 0, nz = 0;
-    for (const [s, r0, r1] of BODY) { const r = (r0 + (r1 - r0) * g) * L, x = this.p.x + fx * s * L, z = this.p.z + fz * s * L, d = Math.hypot(x, z) || .01, n = clearOf(this.p.y + fy * s * L, r, over, this.gapK) - d; if (n > m) { m = n; nx = x / d; nz = z / d; } }
+    const L = this.len, g = this.growth, cp = Math.cos(this.pitch), fx = Math.sin(this.yaw) * cp, fy = Math.sin(this.pitch), fz = Math.cos(this.yaw) * cp; let m = 0, nx = 0, nz = 0; const wide = this.mode === 'follow' && L > 3 ? .15 * L : 0; /* at the foot of it, beside the robot: her flukes too */
+    for (const [s, r0, r1] of BODY) { const r = s < -.2 ? Math.max(wide, (r0 + (r1 - r0) * g) * L) : (r0 + (r1 - r0) * g) * L, x = this.p.x + fx * s * L, z = this.p.z + fz * s * L, d = Math.hypot(x, z) || .01, n = clearOf(this.p.y + fy * s * L, r, over, this.gapK) - d; if (n > m) { m = n; nx = x / d; nz = z / d; } }
     if (m <= 0) return; if (Math.hypot(this.p.x, this.p.z) < 1) { nx = Math.sin(this.yaw); nz = Math.cos(this.yaw); } this.p.x += nx * m; this.p.z += nz * m; const vn = this.v.x * nx + this.v.z * nz; if (vn < 0) { this.v.x -= nx * vn; this.v.z -= nz * vn; }
+  }
+  /** The ground is solid for it too, where the zone has a map of it (js/tower-solid.js, groundMap): belly, chin, tail and the tips of its fins stay over whatever stands there. */
+  above(F, dt) {
+    { const q = .3, m = this.need(F, this.p.x + this.v.x * q, this.p.y + this.v.y * q, this.p.z + this.v.z * q, dt); if (m > 0 && this.mode !== 'path') this.v.y += m / q * (1 - Math.exp(-dt * 12)); } /* what she is coming to: she is on her way up before she is there */
+    const m = this.need(F, this.p.x, this.p.y, this.p.z, 0); if (m > 0) { this.upT = .6; this.p.y += Math.min(m, dt * 6) /* this keeps her well clear; that she touches nothing is up to feel() */; if (this.v.y < 0) this.v.y = 0; } return m;
+  }
+  /** its nose is in the tower's door: the cones would keep it well above that */
+  inDoor() { return !!this.mind && this.mind.t - this.noseT < .1; }
+  /** how much higher she would have to be at x y z */
+  need(F, px, py, pz, dt) {
+    const L = this.len, cp = Math.cos(this.pitch), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), fy = Math.sin(this.pitch) * L, tip = .16 * Math.min(1, Math.abs(this.roll) * 2.2); let m = 0;
+    this.finK = damp(this.finK ?? .26, /shelter|play|eat|flinch/.test(this.clip) || this.jolt ? .42 : this.clip === 'carry' ? .21 : .26, 5, dt); const out = this.clip === 'carry' ? .85 : 1; for (const [s, r, w] of UNDER) { const d = (w ? this.finK + tip : r + .02) * L + .08, y = py + s * fy - d; for (const k of w ? [-w * out, -w / 2, 0, w / 2, w * out] : [-.1, .1]) { const h = F.at(px + (sy * cp * s + cy * k) * L, pz + (cy * cp * s - sy * k) * L) - y; if (h > m) m = h; } }
+    return m;
+  }
+  /** The last word, once the pose of this frame is known: the points of her skin that are furthest out, as the bones have them now, against the ground. Whatever she is doing, a flinch, a turn, a clip nobody has thought of. wall: and against the tower's wall */
+  feel(F, wall) {
+    let K = this.skin; if (!K || K.W !== this.w || Math.abs(K.growth - this.growth) > .02) K = this.skin = feelers(this.w, this.growth); if (!K.n) return 0; this.g.updateMatrixWorld(true); K.sk.update(); const B = K.sk.boneMatrices, Q = K.q || (K.q = new Float32Array(K.n * 3)); let m = 0, o = 0, ox = 0, oz = 0;
+    for (let i = 0; i < K.n; i++) { const a = K.p[i * 3], b = K.p[i * 3 + 1], c = K.p[i * 3 + 2]; let x = 0, y = 0, z = 0; for (let q = i * 4; q < i * 4 + 4; q++) { const w = K.w[q]; if (!w) continue; const o = K.j[q] * 16; x += w * (B[o] * a + B[o + 4] * b + B[o + 8] * c + B[o + 12]); y += w * (B[o + 1] * a + B[o + 5] * b + B[o + 9] * c + B[o + 13]); z += w * (B[o + 2] * a + B[o + 6] * b + B[o + 10] * c + B[o + 14]); }
+      Q[i * 3] = x; Q[i * 3 + 1] = y; Q[i * 3 + 2] = z; if (wall) { const d = Math.hypot(x, z) || .01, h = towerR(y) + .08 - d; if (h > o) { o = h; ox = x / d * h; oz = z / d * h; } } }
+    for (let i = 0; i < K.n; i++) { const h = F.top(Q[i * 3] + ox, Q[i * 3 + 2] + oz) + .06 - Q[i * 3 + 1]; if (h > m) m = h; }
+    if (m > 0 || o > 0) { _a.set(ox, m, oz); this.p.add(_a); this.g.position.add(_a); if (m > 0 && this.v.y < 0) this.v.y = 0; this.g.updateMatrixWorld(true); } return m;
   }
   /** A bolt struck close: it shies, whatever it is doing, even in the middle of a path with the robot on its back. k: 1 a start, 2 a bad one. It drops (about .8 k metres at 5 m long) and rolls to one side, and is over it in 2.7 s. floor: a height it does not drop below */
   fright(k = 1, { side = Math.random() < .5 ? 1 : -1, floor = -1e9 } = {}) { this.jolt = { k, side, floor, t: 0, e: 0, s: 0 }; this.shy = Math.max(this.shy, .9 * k); this.sfx('flinch'); if (this.clip === 'flinch') this.clip = ''; if (this.mode !== 'path') this.v.y -= 1.6 * k; }
@@ -158,8 +188,9 @@ export class Hatchling {
     let wy, wp; if (wantYaw !== null && wantYaw !== undefined) { wy = wantYaw; wp = this.mode === 'path' ? this.pathPitch : still || sp < .5 ? (wish && wish.nod || 0) : clamp(this.v.y * .3 / (1 + big * .3), -.5, .5); } else if (face && sp < 1.8 + big * .3) { _d.subVectors(face, this.p); wy = Math.atan2(_d.x, _d.z); wp = clamp(Math.atan2(_d.y, Math.hypot(_d.x, _d.z)), -.9, .9); } else if (sp > .22) { wy = Math.atan2(this.v.x, this.v.z); wp = clamp(this.v.y * .45 / (1 + big * .3), -.7, .7); } else { wy = this.lastWy ?? yaw; wp = 0; }
     // its eyes are on the sides of its head: held in the lens nose-on it has no face. Turn enough that one eye is on us; the head makes up the rest
     if (GM && GM.stage && sp < 1.6 + big * .3 && wantYaw === null && !/free|path/.test(this.mode)) { const c = GM.stage.camera.position, ac = Math.atan2(c.x - this.p.x, c.z - this.p.z), d = angDelta(ac, wy); if (Math.abs(d) < .66) { if (!this.nsign || Math.abs(d) > .3) this.nsign = d < 0 ? -1 : 1; wy = ac + this.nsign * .66; } else { this.nsign = 0; if (GM.cam.shot && Math.abs(d) > 1.85 && this.mode !== 'awe') wy = ac + Math.sign(d) * 1.85; } this.eyeA = GM.cam.shot ? ac : null; } else this.eyeA = null;   // nor its back, while a shot is held
+    if (this.upT > 0) { this.upT -= dt; wp = clamp(wp, -.15, .15); } // over a rail she lies flat: tilted, one end of her would be in it
     if (this.mode !== 'free') { this.lastWy = wy; const dy = angDelta(this.yaw, wy), k = 1 - Math.exp(-dt * (3.4 + sp * .5) / (1 + big * .25)); this.yaw += dy * k; this.pitch = damp(this.pitch, wp, 4 / (1 + big * .1), dt); this.roll = damp(this.roll, clamp(-dy * .75, -.7, .7) + tilt, 4, dt); }
-    if (GM && GM.zone && GM.zone.def.id === 'tower' && this.mode !== 'free') { const b = GM.zone.bridges.whale_bridge_01; this.gapK = damp(this.gapK || 0, b && (b.busy || b.on) ? 1 : 0, b && b.busy ? 6 : 1.4, dt); this.outside(/pose|hover|path/.test(this.mode)); }
+    if (GM && GM.zone && GM.zone.def.id === 'tower' && this.mode !== 'free') { const b = GM.zone.bridges.whale_bridge_01; this.gapK = damp(this.gapK || 0, b && (b.busy || b.on) ? 1 : 0, b && b.busy ? 6 : 1.4, dt); this.outside(/pose|hover|path/.test(this.mode)); if (GM.zone.floorMap && this.p.y < 20) { const F = GM.zone.floorMap; if (!this.inDoor()) this.above(F, dt); } }
     { const L = this.look2, q = this.gazeAt || gaze || (sp < 1.8 ? face : null); let y = 0, p = 0; if (q && this.mode !== 'free' && !this.swellS) { _d.subVectors(q, this.p); y = angDelta(this.yaw, Math.atan2(_d.x, _d.z)); y = Math.abs(y) > 2.4 ? 0 : clamp(y, -.75, .75); p = clamp(this.pitch - Math.atan2(_d.y, Math.hypot(_d.x, _d.z)), -.55, .45); if (this.eyeA != null) { const d = angDelta(this.eyeA, this.yaw), e = d + y; if (Math.abs(e) > 2) y = Math.sign(e) * 2 - d; y = clamp(y, -.75, .75); } } const k = 2.6 / (1 + big * .1); L.y = damp(L.y, y, k, dt); L.p = damp(L.p, p, k, dt); if (this.w.look) { this.w.look.yaw = L.y; this.w.look.pitch = L.p; } }
     if (this.spin > 0 && !this.swellS && this.heat < .16) this.spin = Math.max(0, this.spin - dt / 1.2); /* the happy roll waits until the glass has set */ const barrel = this.spin > 0 ? (1 - this.spin) * Math.PI * 2 : 0; this.stV += ((this.stT - this.st) * 90 - this.stV * 7) * dt; this.st = clamp(this.st + this.stV * dt, .8, 1.25);
     // growth is a springy swell, not a fade
@@ -169,7 +200,7 @@ export class Hatchling {
     this.glow = damp(this.glow, Math.max(.05, this.glowT + this.glowB - .55 * Math.min(1, this.shy)) + this.excite * .7 + this.heat * 3.2, 4, dt); this.blink -= dt; if (this.blink < 0) this.blink = 2 + Math.random() * 4; const shut = this.blink < .14, W = this.w;
     if (W.dressed) { // the glass whale does its own shading; it only needs to know how it feels
       if (W.setLight) W.setLight(clamp((.68 + .20 * this.growth) * (.28 + .72 * Math.min(1, this.glow) + .40 * Math.max(0, this.glow - 1)), 0, 1.25)); if (W.setHeat) W.setHeat(this.heat, this.reach, this.cooled); if (W.setBlink) W.setBlink(shut ? 1 : 0); if (W.setFlow) W.setFlow(this.flow); if (W.setMouth) { this.mouth = damp(this.mouth || 0, this.mode === 'feed' || this.fx && this.fx.stream.live > 6 ? (this.mode === 'feed' ? .5 : .72) + (this.mode === 'feed' ? .5 : .22) * Math.sin(t * 2.2) : this.singT > 0 ? .42 + .22 * Math.sin(t * 9) : 0, 12, dt); W.setMouth(this.mouth); }
-      this.play(this.clipT || clip || (this.rider ? 'carry' : this.excite > .6 ? 'joy' : sp > .5 + big * .1 ? 'swim' : 'hover')); if (W.update) W.update(dt * (this.mode === 'free' ? 1 : 1 + Math.min(.6, sp * .12 / (1 + big * .2)))); if (GM && GM.stage) this.fx.update(dt, GM.stage.camera, GM.stage.h);
+      this.play(this.clipT || clip || (this.rider ? 'carry' : this.excite > .6 ? 'joy' : sp > .5 + big * .1 ? 'swim' : 'hover')); if (W.update) W.update(dt * (this.mode === 'free' ? 1 : 1 + Math.min(.6, sp * .12 / (1 + big * .2)))); if (this.mode !== 'free' && this.p.y < 20 && GM && GM.zone && GM.zone.floorMap) this.feel(GM.zone.floorMap, /follow|orbit|hover/.test(this.mode) && !this.inDoor()); if (GM && GM.stage) this.fx.update(dt, GM.stage.camera, GM.stage.h);
     } else {
       W.setPhase(this.ph); if (W.mix) W.mix.update(dt * (1 + sp * .4)); W.u.uGlowK.value = this.glow; if (W.gm) for (const m of W.gm) m.emissiveIntensity = m.userData.base * this.glow;
       if (W.u.uFlow.value > 0) { W.u.uFlow.value += dt * .8; if (this.mode !== 'feed' && W.u.uFlow.value % 1 > .95) W.u.uFlow.value = 0; } for (const e of W.eyes) e.scale.y += ((shut ? .12 : e.userData.s || 1) - e.scale.y) * Math.min(1, dt * 30);

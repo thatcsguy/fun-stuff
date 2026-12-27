@@ -3,12 +3,9 @@ import * as THREE from 'three';
 import { greyCity } from '../greybox.js';
 import { STAGE } from '../hatchling.js';
 import { V, stageShot, glance, nibble, whaleLight, outdoors, mount, chase, smooth, grow, vista, look, act, compose, aimed, release, bars } from './common.js';
-// The trail of lamps after the first one: each group comes on ahead of the robot, and only when it can be seen coming on. One that has been walked right up to unseen comes on anyway
-function trail(z, dt) {
-  if ((z.trailT = (z.trailT || 0) - dt) > 0) return false; z.trailT = .12; const g = z.game, p = g.player.p, cam = g.stage.camera, e = cam.position, q = V(); cam.updateMatrixWorld();
-  for (const k of z.chainGroups('keylamp_01')) { const L = z.chains[k]; if (L.on) continue; let near = 99, seen = 0; for (const c of L) { near = Math.min(near, c.p.distanceTo(p)); q.copy(c.p).project(cam); if (q.z > 0 && /* depth is reversed: behind the camera it is below 0 */ q.z < 1 && Math.abs(q.x) < .92 && Math.abs(q.y) < .92 && !g.cam.shot) { q.subVectors(c.p, e); const l = q.length(); q.divideScalar(l); if (!z.col.ray(e.x, e.y, e.z, q.x, q.y, q.z, l - .6)) seen++; } }
-    if (near < 5 || (near < 19 && seen >= Math.ceil(L.length / 2))) z.chain(k, .32 * L.length); return false; } // in their order, one group at a time
-  return true;
+// The street lamps between the first gate and the gardens. They are dark for as long as the two walk among them, and come on with the rest of the city when the beacon does: from the lamp hall back to the gate, without the notes the avenue's lamps have
+function* wakes(z, id) {
+  for (const k of (z.def.wakes[id] || []).flatMap((w) => (z.chains[w] ? [w] : z.chainGroups(w).reverse()))) { const L = z.chains[k]; if (L.on) continue; L.on = true; for (const c of [...L].reverse()) { c.lit = true; c.flick = 1; yield .09; } }
 }
 
 // over the bridge: the robot looks to the great lamp hall, then down to the lamp that opens the way there, and the whale swims ahead to it. The view stays the player's
@@ -26,6 +23,7 @@ export default {
   required: ['spawn_player', 'keylamp_01', 'keylamp_02', 'keylamp_03', 'biglamp_01', 'biglamp_02', 'gate_01', 'gate_02', 'gate_03', 'gate_04', 'shadowplay_01', 'shadowplay_02', 'cam_reveal', 'trigger_exit'],
   // used only where the glb forgot the property
   gates: { gate_01: { key: 'keylamp_01', time: 4 }, gate_02: { key: 'keylamp_02' }, gate_03: { key: 'biglamp_01' }, gate_04: { key: 'keylamp_03' }, gate_05: { key: 'biglamp_02' } },
+  wakes: { biglamp_02: ['keylamp_01'] }, // lamps that come on with another lamp than the one they are named after
   sun: { dir: [-.45, .8, .35], size: 34, color: 0x8fb2e0, power: .55 },
   haze: [.0014, .012, 0, 1],
   eatsFirst: ['keylamp_01', 'keylamp_03'], // their shadow-plays take the view and her with it
@@ -46,7 +44,7 @@ export default {
       const g = z.game; g.beat = L.id; g.pet.excite = 1; const play = Object.values(z.plays).find((p) => p.key === L.id), B = bones(z);
       if (L.id === 'keylamp_03') yield* z.eaten(L.id); /* the music belongs to the scene, so it waits with it */ if (L.id === 'keylamp_03') g.cue('city_bones', { then: 'city_hold_b' }); void play; void B;
       // the way that has just opened
-      const G = Object.values(z.gates).filter((q) => q.key === L.id && q.slide)[0]; if (G) { yield () => G.open; if (L.id === 'keylamp_01') { if (z.chainGroups('keylamp_01').length) z.flags.trail = true; else z.chain('keylamp_01', 8); } /* small lamps show the way on, over the bridge and up to the gardens, each stretch as the robot comes to it (update) */ const p = G.p.clone(); look(z, p, 3); yield .2; if (g.control) yield* glance(z, p, 2.4); }
+      const G = Object.values(z.gates).filter((q) => q.key === L.id && q.slide)[0]; if (G) { yield () => G.open; const p = G.p.clone(); look(z, p, 3); yield .2; if (g.control) yield* glance(z, p, 2.4); }
     },
     'lit:biglamp': function* (z, L) {
       const g = z.game; g.beat = L.id; z.busy = true;
@@ -55,7 +53,7 @@ export default {
         const P = g.player.p.clone(), d = V().subVectors(L.p, P).setY(0).normalize(), s = V(-d.z, 0, d.x), at = [[1.9, .5], [-1.9, .5], [2.2, -.2], [-2.2, -.2], [1.6, 1.4], [-1.6, 1.4]].map(([k, f]) => P.clone().addScaledVector(s, k).addScaledVector(d, f).add(V(0, 1.75, 0))), eyes = []; for (const [b, k, h] of [[3.1, -.4, .5], [3.1, .4, .5], [3.1, -1.2, .55], [3.1, 1.2, .55], [2.6, 0, .6], [3.6, -.6, .9], [3.6, .6, .9], [4.2, 0, 1.2], [2.4, -1.8, .8], [2.4, 1.8, .8]]) eyes.push(P.clone().addScaledVector(d, -b).addScaledVector(s, k).add(V(0, h, 0)));
         yield* grow(z, L, STAGE.first, { at, eyes, extra: [[L.p, 2.4, 1]], lead: .5, toward: z.gates.gate_03 ? z.gates.gate_03.p : L.p }); z.busy = false; return; }
       // the beacon: lamps come on one after another, all the way back down the avenue
-      g.cue('city_reveal_2', { then: 'city_hold_b' }); g.control = false; yield .8; const S = z.shot('cam_reveal', null, 52); if (S) g.cam.cut({ ...S, push: .12 }); const T = z.chain('biglamp_02', 8.5) || 1; yield Math.min(T, 8.5) + .3;
+      g.cue('city_reveal_2', { then: 'city_hold_b' }); g.control = false; yield .8; const S = z.shot('cam_reveal', null, 52); if (S) g.cam.cut({ ...S, push: .12 }); const T = z.chain('biglamp_02', 8.5) || 1; z.run((function* () { yield Math.max(0, T - 1.4); yield* wakes(z, 'biglamp_02'); })()); yield Math.min(T, 8.5) + .3;
       { // it grows over the water with the whole lit avenue behind it
         const P = g.player.p.clone(), back = z.light.biglamp_01 ? z.light.biglamp_01.p : P.clone().add(V(0, 0, 50)), d = V().subVectors(back, P).setY(0).normalize(), s = V(-d.z, 0, d.x), at = P.clone().addScaledVector(d, 6.2).addScaledVector(s, 3).add(V(0, 3.6, 0)), eyes = []; for (const m of [1, -1]) for (const [b, k, h] of [[4.4, -1.6, 1], [4.4, -1.6, 1.8], [3.6, -.6, 1.4], [5.2, 0, 2], [3, -2.4, 1.6], [6, -1, 2.6]]) eyes.push(P.clone().addScaledVector(d, -b).addScaledVector(s, k * m).add(V(0, h, 0)));
         g.face(at); yield* grow(z, L, STAGE.second, { at, eyes, lead: .9, toward: z.triggers.trigger_exit.getCenter(V()) }); } z.busy = false; g.beat = 'pier'; g.prefetch('tower');
@@ -77,7 +75,7 @@ export default {
       g.control = false; if (T) { const f = V(0, 0, -1).applyQuaternion(S.quat).setY(0).normalize(), p = V(T[0], (z.waterY ?? 0) + 1.3, T[2]); pet.set('hover', { p: p.clone().addScaledVector(f, 1.5), yaw: Math.atan2(-f.x, -f.z), k: 1.6, v: 10 }); pet.gazeAt = p.clone().addScaledVector(f, -6).setY(p.y - 5); look(z, p, 6); }
       yield .5; g.cam.cut({ ...S, push: .3 }); yield .9; z.chain('keylamp_03', 3.4); yield 5.4; pet.gazeAt = null; const P = Object.values(z.plays).find((p) => p.key === 'keylamp_03'); if (!(P && P.fx && P.mesh)) release(z, { T: 0 }); else { yield 0; } return; }
     z.chain('keylamp_03', 4); if (B) { yield .6; yield* glance(z, B, 3.4); } } },
-  update(z, dt) { const g = z.game; bars(z); if (z.flags.trail && trail(z, dt)) z.flags.trail = false;
+  update(z, dt) { const g = z.game; bars(z);
     // the first plaza, over the footbridge: the way on is behind a tree and to the right, so the whale points it out once
     if (!z.flags.plaza && z.light.keylamp_01.lit && !z.light.keylamp_02.lit && g.control && !g.cam.focus && !g.cam.shot && z.gates.gate_01 && g.player.p.x > z.gates.gate_01.box.max.x + 15) { z.flags.plaza = true; z.run(plaza(z)); } outdoors(z, dt, { amb: g.realEnv ? 1.2 : 1.1, exposure: 1.25, wind: .45 }); whaleLight(z); void dt; },
   completed(z, id) { const p = z.game.pet; if (id === 'biglamp_01') p.setGrowth(STAGE.first); if (id === 'biglamp_02') p.setGrowth(STAGE.second); },

@@ -20,7 +20,7 @@
   "loop": true,
   "loopStart": 26.678687,
   "loopEnd": 53.345354,
-  "gain": 0.7079,
+  "gain": 0.5012,
   "quantize": "now",
   "next": "obs_hatch",
   "bars": 14,
@@ -35,7 +35,7 @@
   "loop": false,
   "loopStart": 0,
   "loopEnd": 35.6215,
-  "gain": 0.7499,
+  "gain": 0.5309,
   "quantize": "now",
   "next": null,
   "bars": 9,
@@ -54,21 +54,21 @@
   "next": "city_hold_a",
   "bars": 9,
   "length": 35.22,
-  "about": "The roof opens. A brass chorale lifts the strings into real sky, and the last chord is mostly air."
+  "about": "The roof opens on the storm. The whole orchestra strikes once, in B minor, and then does not dare: G minor, E minor, a bare fourth, low brass and a far drum under shivering strings. Two horns try the tune with its flattened step and fall back; the last chord is empty and waits."
  },
  "city_hold_a": {
   "file": "city_hold_a.ogg",
   "bpm": 72,
   "beatsPerBar": 4,
   "loop": true,
-  "loopStart": 6.684021,
-  "loopEnd": 126.684021,
-  "gain": 0.7499,
+  "loopStart": 7.011854,
+  "loopEnd": 127.011854,
+  "gain": 0.7079,
   "quantize": "bar",
   "next": null,
   "bars": 36,
   "length": 127.067,
-  "about": "Walking through water at night. Harp and plucked cellos under woodwinds that keep starting the tune; then the cellos find a second strain and the violins join it; then nearly nothing, glass and one bell; then the harp again."
+  "about": "Two small lights in a dead city. One chord every four bars, open or minor, low strings and a lot of hall; a plucked figure that goes three steps, stops and looks; clarinet and bassoon start the tune and leave it. Then the cellos alone, over a bass that sinks B, B flat, A; then nearly nothing, a small bell and the storm far off. No violins at all."
  },
  "city_reveal_1": {
   "file": "city_reveal_1.ogg",
@@ -133,12 +133,12 @@
   "loop": false,
   "loopStart": 0,
   "loopEnd": 38.3333,
-  "gain": 0.6683,
+  "gain": 0.7499,
   "quantize": "beat",
   "next": "tower_hold",
   "bars": 10,
   "length": 38.333,
-  "about": "Riding out over the water at night: long lines, wide open, with weather gathering underneath."
+  "about": "Out over black water towards the tower. It sets off in D minor with a drum under it and keeps climbing by the bass, D, G, E, F, A: the horns call the first two notes and get no answer, the violins come up from the bottom of the G string, and it opens into the storm shape of the tune, D A B flat E."
  },
  "tower_hold": {
   "file": "tower_hold.ogg",
@@ -204,12 +204,12 @@
   "loop": false,
   "loopStart": 0,
   "loopEnd": 115.2667,
-  "gain": 1,
+  "gain": 1.0,
   "quantize": "now",
   "next": "above",
   "bars": 52,
   "length": 115.267,
-  "about": "Up through the storm in D minor, 52 bars, and on into the break without a stop: one file, a fixed length, and the picture follows its clock. Bars 37 to 48 circle at full height without resolving; the last four rise to an A7 that has nowhere to go but the blow. From there it is the breakthrough, note for note.",
+  "about": "Up through the storm in D minor, 52 bars, and on into the break without a stop: one file, a fixed length, and the picture follows its clock. Bars 37 to 48 circle at full height without resolving; the last four rise to an A7 that has nowhere to go but the blow, the last two in twelve short, hard strokes of the whole orchestra with every drum in it, growing all the way; the blow is the thirteenth. From there it is the breakthrough, note for note.",
   "attack": true,
   "phrase": 4,
   "holds": [
@@ -221,10 +221,10 @@
    "tune": 13.333,
    "climb": 33.333,
    "dominant": 53.333,
-   "height": 60,
+   "height": 60.0,
    "second": 66.667,
    "third": 73.333,
-   "rise": 80,
+   "rise": 80.0,
    "hit": 86.667,
    "song_grown": 105.267,
    "song_pod": 107.267,
@@ -248,12 +248,12 @@
   "loop": false,
   "loopStart": 0,
   "loopEnd": 28.6,
-  "gain": 1,
+  "gain": 1.0,
   "quantize": "now",
   "next": "above",
   "bars": 8,
   "length": 28.6,
-  "about": "The summit of the whole score, and nothing else may be as loud. One blow with everybody in it, after a silence; the storm breaks on the B natural; the tune in four octaves over trombones, tuba and drums; it lands on G with the whole sky in it, and then the bottom falls away and only height is left. From bar 6 there is room for the whales."
+  "about": "The summit of the whole score, and nothing else may be as loud. One blow with everybody in it; the storm breaks on the B natural; the tune in four octaves over trombones and tuba, with bass drums, timpani and toms striking on its notes and a crash at the head of bars 2, 3 and 5; it lands on G with the whole sky in it, and then the bottom falls away and only height is left. From bar 6 there is room for the whales."
  },
  "above": {
   "file": "above.ogg",

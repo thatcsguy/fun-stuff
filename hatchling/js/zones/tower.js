@@ -6,6 +6,8 @@ import { G, clamp, damp, lerp } from '../glsl.js';
 import { greyTower } from '../greybox.js';
 import { STAGE } from '../hatchling.js';
 import { LENS } from '../lens-glass.js';
+import { groundMap } from '../tower-solid.js';
+import { run } from '../slice.js';
 import { V, autoShot, aimed, forwardOf, glance, nibble, whaleLight, outdoors, mount, dismount, chase, bridge, settled, smooth, look, act, compose, sees, release, vista, bars, hold } from './common.js';
 
 const AXIS = V(0, 0, 0), RI = 9.6; void mount; void AXIS;
@@ -25,14 +27,14 @@ export default {
   // She comes in low over the water, under the cloud: it is as near to the storm as she will go of her own will. A bolt goes into the sea right ahead of them, she shies and drops, and sets the robot down at the first
   // stone there is. From here it is on foot, and the job is inside: the great lamp is fed from below.
   *enter(z) {
-    const g = z.game, pet = g.pet, p = g.player.p.clone(), f = V(Math.sin(z.spawnYaw), 0, Math.cos(z.spawnYaw)), s = V(-f.z, 0, f.x), land = p.clone().addScaledVector(s, 2.6).addScaledVector(f, -1).setY(p.y - pet.backY + .5), wy = z.waterY ?? 0, low = wy + 1.9 + pet.len * .12; g.beat = 'arrival'; g.fades.main = 1; g.fades.end = 0; g.riding = true; g.robot.sit = 1;
+    const g = z.game, pet = g.pet, p = g.player.p.clone(), f = V(Math.sin(z.spawnYaw), 0, Math.cos(z.spawnYaw)), s = V(-f.z, 0, f.x), /* she does not land: she lies alongside the quay like a boat, outside the rail, her back level with the top of it, and the robot leaps ashore */ land = p.clone().addScaledVector(s, 6.4).addScaledVector(f, 3).setY(p.y + 1.1), to = p.clone().addScaledVector(s, 2.2).addScaledVector(f, 2.4), wy = z.waterY ?? 0, low = wy + 1.9 + pet.len * .12; g.beat = 'arrival'; g.fades.main = 1; g.fades.end = 0; g.riding = true; g.robot.sit = 1;
     const at = (b, k, y) => land.clone().addScaledVector(f, -b).addScaledVector(s, k).setY(y); pet.put(at(100, 7, low + 1.5), z.spawnYaw); pet.carry(g.robot); g.cam.track = chase(g, { back: 1.35, side: .55, up: .3, k: 5 }); pet.set('path', { T: 8, ease: (k) => k < .5 ? 1.18 * k : 1 - .41 * Math.pow((1 - k) / .5, 1.44), pts: [pet.p.clone(), at(74, 4, low + .5), at(50, 1, low + .3), at(26, -.5, low + .2), at(9, 0, Math.max(low, land.y - .2)), land] }); g.cue('tower_hold');
     yield* z.tween(1.6, (k) => { g.fades.end = smooth(0, 1, k); }); g.audio.chirp('curious', 0, pet.len); yield 1.15;
     nearBolt(z, pet.p.clone().addScaledVector(f, 30).addScaledVector(s, 5).setY(wy)); look(z, pet.p.clone().addScaledVector(f, 30).setY(wy + 9), 1.2); yield .08; pet.fright(2, { floor: wy + 1.2, side: -1 }); yield 2.6;
     { /* from the water: the whole height of it, and how small they are */ const S = z.shot('cam_arrive'); if (S) { g.cam.track = null; g.cam.cut({ ...aimed(S.pos, V(4, 27, 0), 70), push: .25 }); } } yield () => pet.pt >= .985 || pet.mode !== 'path'; pet.set('hover', { p: land, yaw: z.spawnYaw, k: 2.4 }); yield .35;
-    g.cam.track = null; g.cam.cut(null); g.cam.snap(p, z.spawnYaw); g.cam.focus = null; yield* dismount(z, p); g.robot.yaw = z.spawnYaw; g.control = true;
+    g.cam.track = null; g.cam.cut(null); g.cam.snap(to, z.spawnYaw); g.cam.focus = null; yield* dismount(z, to, 1.2, 1.2); g.robot.yaw = z.spawnYaw; g.control = true;
     // the player has the controls again. The robot looks up at the top of the tower and what is over it, then at her; she goes no nearer
-    const back = land.clone().addScaledVector(f, 2.4).addScaledVector(s, 2).setY(land.y + .15); /* off the edge of the quay, where the view still has her */ pet.set('hover', { p: back, look: V(0, 40, 0), k: 1.3 }); pet.gazeAt = V(0, 52, 0); look(z, V(0, 58, 0), 2.6); act(z, 'awe', 2.4); yield 1.5; g.sky.strike(g.stage.camera.position, 1.3); yield .1; if (pet.mode === 'hover') pet.fright(.8, { floor: land.y - .6 }); yield 1.2; look(z, () => pet.p, 2.6); pet.gazeAt = g.player.p; g.audio.chirp('sigh', 0, pet.len); yield 2.6; pet.gazeAt = null; if (pet.mode === 'hover') pet.set('follow');
+    const back = p.clone().addScaledVector(f, 7.2).addScaledVector(s, 5.6).setY(p.y + 1.5); /* she glides on to the open water ahead, outside the rail, side-on to the view, and turns only her head up: tilted back, her tail would be in the quay */ pet.set('hover', { p: back, yaw: Math.atan2(f.x * .6 - s.x * .8, f.z * .6 - s.z * .8), k: 1.3 }); pet.gazeAt = V(0, 52, 0); look(z, V(0, 58, 0), 2.6); act(z, 'awe', 2.4); yield 1.5; g.sky.strike(g.stage.camera.position, 1.3); yield .1; if (pet.mode === 'hover') pet.fright(.8, { floor: p.y + .8 }); yield 1.2; look(z, () => pet.p, 2.6); pet.gazeAt = g.player.p; g.audio.chirp('sigh', 0, pet.len); yield 2.6; pet.gazeAt = null; if (pet.mode === 'hover') pet.set('follow');
   },
   on: {
     'lit:snack': (z, L) => nibble(z, L, STAGE.second + .06),
@@ -63,7 +65,7 @@ export default {
       if (g.pourOn && !z.twoUp && g.control) { /* it turns to the robot to drink, so the lens has it in profile */ if (pet.mode === 'hover' && pet.arg && pet.arg.yaw !== undefined) pet.arg.yaw = Math.atan2(g.player.p.x - pet.arg.p.x, g.player.p.z - pet.arg.p.z) - .25; const S = twoShot(z); if (S) { z.twoUp = true; g.cam.ease(S, 2.2); } } z.letGo = g.pourOn ? 0 : (z.letGo || 0) + dt; if (z.twoUp && z.letGo > .7 && g.control) { z.twoUp = false; release(z, { T: 1.2, toward: pet.p }); }
        g.robot.levelT = Math.min(g.robot.levelT, lerp(z.level0, .02, k)); { const q = clamp((k - .5) / .5); pet.heat = Math.max(pet.heat, q * q * (3 - 2 * q) * .8); } /* it fills with light first, and only then begins to glow through */ pet.glowT = 1 + k * 1.6; } }
   },
-  async setup(z) { const p = z.pos('greatlamp') || V(); z.addLight('whale', 'whale', p.clone()).off = true; climbLight(z); try { z.weather = (await import('../towerfx.js')).dressTower(z); } catch (e) { console.warn('[tower fx]', e); } },
+  async setup(z) { z.floorMap = await run(groundMap(z)); const p = z.pos('greatlamp') || V(); z.addLight('whale', 'whale', p.clone()).off = true; climbLight(z); try { z.weather = (await import('../towerfx.js')).dressTower(z); } catch (e) { console.warn('[tower fx]', e); } },
   completed(z, id) { const g = z.game; if (id === 'whale_bridge_01' || id === 'keylamp_02') g.pet.set('orbit', orbit); if (id === 'greatlamp') { z.light.greatlamp.mul = .02; } },
   beats: [
     { id: 'arrival', at: 'spawn_player' }, { id: 'base', at: 'keylamp_01', upto: 'keylamp_01' }, { id: 'spiral', at: 'gate_01', upto: 'whale_bridge_01', far: 2 }, { id: 'gap', at: 'trigger_gap', upto: 'whale_bridge_01', far: .6 }, { id: 'lens', at: 'keylamp_02', upto: 'keylamp_02' }, { id: 'lift', at: 'lift_01', upto: 'lift_01', far: .6 },

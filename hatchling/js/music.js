@@ -10,6 +10,9 @@ const NEXT = {
   tower_hold: ['tower_lift', 'tower_dead'], tower_lift: ['tower_dead'], tower_dead: ['tower_give'], tower_give: ['flight'], flight: ['breakthrough', 'song_rise', 'song_pod_far', 'song_pod'], breakthrough: ['song_pod', 'above'], above: ['relight', 'song_pod', 'song_pod_2'], relight: ['answer', 'song_pod'], answer: ['song_pod'],
 };
 
+// How loud the score sits in the game: -4 dB on every cue, whatever the player's own music slider says. `gain` in cues.json is the level of one cue against the others.
+const LEVEL = .631;
+
 export class Music {
   constructor(audio) { this.a = audio; this.defs = {}; this.files = new Map(); this.bufs = new Map(); this.on = []; this.clock = null; this.log = []; this.want = this.here = this.done = null; this.list = this.soon = []; this.size = new Map(); this.duckK = 1; }
   async load() { try { const r = await fetch(DIR + 'cues.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); this.defs = j.cues || j; } } catch { /* no score yet */ } return this; }
@@ -52,7 +55,7 @@ export class Music {
     this.buffer(n).then((b) => { note.wait = Math.round((performance.now() / 1000 - note.t) * 1000); if (!b || !this.c || (!voice && this.want !== n) || (!this.defs[n].loop && !tied && this.c.currentTime - t0 > (o.late ?? 3))) return; this.start(n, b, o, voice, tied ? run : null); }); return true;
   }
   start(n, b, o, voice, run) {
-    const c = this.c, d = this.defs[n], T = run ? Math.max(run.T, c.currentTime + .03) : voice && !d.quantize ? c.currentTime + .02 : this.at(o.quantize || d.quantize), s = c.createBufferSource(), g = c.createGain(), v = (d.gain ?? 1) * (o.gain ?? 1), loop = !!d.loop, first = !this.on.some((t) => !t.voice);
+    const c = this.c, d = this.defs[n], T = run ? Math.max(run.T, c.currentTime + .03) : voice && !d.quantize ? c.currentTime + .02 : this.at(o.quantize || d.quantize), s = c.createBufferSource(), g = c.createGain(), v = LEVEL * (d.gain ?? 1) * (o.gain ?? 1), loop = !!d.loop, first = !this.on.some((t) => !t.voice);
     if (!voice && loop && this.on.some((t) => t.name === n && !t.dying)) return; s.buffer = b; if (loop) { s.loop = true; s.loopStart = d.loopStart || 0; s.loopEnd = d.loopEnd || b.duration; }
     const off0 = run ? T - run.T : 0, rise = voice ? .01 : loop && !d.attack ? (o.fade ?? (first ? 1.5 : 1.2)) : .012; g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + (off0 > .1 ? .06 : rise)); s.connect(g).connect(this.bus()); const off = Math.max(0, off0); s.start(T, off);
     const tr = { name: n, d, s, g, v, voice, T, end: loop ? Infinity : T + b.duration - off, then: o.then }; s.onended = () => { this.on = this.on.filter((t) => t !== tr); if (!voice && this.here === n && !this.on.some((t) => t.name === n)) this.done = n; s.disconnect(); g.disconnect(); this.plan(); };
