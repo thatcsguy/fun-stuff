@@ -1,0 +1,14 @@
+# Raw Mixamo downloads: free to use in the game, not to redistribute as files.
+art/mixamo-src/
+# raw downloaded sound files (about 72 MB); only the trimmed versions in assets/audio/ are committed
+art/audio-src/
+*.blend1
+assets/player/standin.glb
+# assets/player/hero.glb IS committed (our own character with the 72 Mixamo clips baked in): the game cannot be played from this
+# repository without it. Patrick, 2026-12-27: "get a playable version of this merged in github".
+# music: rendered intermediates (wav, stems, compiled scores); the three finished loops are in assets/audio/music/
+music/scratch/
+# test-only dependency (playwright-core), installed with npm, never committed
+node_modules/
+# assets/audio/music/thrash.mp3 IS committed: the Pixabay stand-in for boss two (royalty free, not CC0; see its CREDITS.md).
+# Patrick, 2026-12-27: "Add the thrash track, its royalty free".
