@@ -28,7 +28,7 @@ export function createAtmos(pal, fog, uTime, opts = {}) {
     const axis = pal.U.sunDir, along = uv().y.sub(0.78).mul(aShape.x);               // most of the shaft lies down-light of its arch
     const centre = aAnchor.add(axis.mul(along));
     const side = normalize(cross(axis, cameraPosition.sub(centre)));
-    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending });
     mat.name = 'env-shafts';
     mat.positionNode = centre.add(side.mul(uv().x.sub(0.5).mul(aShape.y)));
     const facing = smoothstep(0.15, 0.75, dot(normalize(aAnchor.xz), normalize(axis.xz.add(vec2(1e-4, 0))))).mul(smoothstep(0.95, 0.6, axis.y)).add(smoothstep(0.6, 0.95, axis.y).mul(0.6));   // arches towards the sun carry the light; when the light is overhead, all do
@@ -69,7 +69,7 @@ export function createAtmos(pal, fog, uTime, opts = {}) {
     const size = vec2(0.014, 0.85).mul(isRain).add(vec2(0.045, 0.045).mul(isEmber)).add(vec2(0.03, 0.03).mul(isMote)).mul(s.z.mul(0.8).add(0.6));
     const dist = length(cameraPosition.sub(centre));
     const wide = max(size.x, dist.mul(0.0009));                                       // never thinner than about a pixel
-    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending });
     mat.name = 'env-weather';
     mat.positionNode = centre.add(right.mul(uv().x.sub(0.5).mul(wide))).add(upv.mul(uv().y.sub(0.5).mul(max(size.y, wide)))).mul(step(0.001, show)).add(vec3(0, -1000, 0).mul(step(show, 0.001)));
     const d = uv().sub(0.5).length().mul(2);

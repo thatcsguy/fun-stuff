@@ -11,7 +11,7 @@ export function createMist(pal, fog, uTime, opts = {}) {
   const U = { amount: uniform(1) };
   const d = normalize(positionWorld.sub(cameraPosition)), haze = fog.hazeColor(d), rW = length(positionWorld.xz);
   const mk = (geo, color, alpha, order, name) => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }); m.name = name; m.colorNode = color; m.opacityNode = alpha;
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true }); m.name = name; m.colorNode = color; m.opacityNode = alpha;
     const o = new THREE.Mesh(geo, m); o.name = name; o.renderOrder = order; o.frustumCulled = false; root.add(o); return o;
   };
   // the sea: two decks, the upper one torn

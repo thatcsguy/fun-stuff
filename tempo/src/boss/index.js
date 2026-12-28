@@ -66,7 +66,7 @@ export class Quorum {
     const o = this.o, data = this.data, L = this.L = createLook(this.scale);
     this.rigs = {}; for (const id of FORM_IDS) this.rigs[id] = new Rig(data.forms[id]);
     this._setupRigs();
-    if (this.webgpu) { this.shards = createShards(this.sim, data, L); this.root.add(this.shards.group); } else { console.warn('[quorum] no WebGPU: drawing the hit volumes instead of the shards'); this.blocks = new THREE.Group(); this.root.add(this.blocks); this.blockMat = new THREE.MeshStandardNodeMaterial({ color: 0x15171d, roughness: 0.35, metalness: 0.7, flatShading: true }); this.blockGeo = [new THREE.CylinderGeometry(1, 1, 1, 9, 1, true), new THREE.IcosahedronGeometry(1, 1)]; }
+    if (this.webgpu) { this.shards = createShards(this.sim, data, L, this.camera); this.root.add(this.shards.group); } else { console.warn('[quorum] no WebGPU: drawing the hit volumes instead of the shards'); this.blocks = new THREE.Group(); this.root.add(this.blocks); this.blockMat = new THREE.MeshStandardNodeMaterial({ color: 0x15171d, roughness: 0.35, metalness: 0.7, flatShading: true }); this.blockGeo = [new THREE.CylinderGeometry(1, 1, 1, 9, 1, true), new THREE.IcosahedronGeometry(1, 1)]; }
     this.core = createCore(L, { light: o.light }); this.root.add(this.core.group, this.core.pool, this.core.eye);
     this.fil = createFilaments(L); this.root.add(this.fil.mesh);
     this.doomShadow = createDoomShadow(); this.root.add(this.doomShadow.mesh); this.glow = createBackGlow(L); this.root.add(this.glow.mesh); this.glowGain = o.backGlow ?? 1; this.coreWorld = V(0, 7, 0); this.eyeWorld = V(0, 11, 1); this._pal = {}; for (const k in PALETTES.conductor) this._pal[k] = V(...PALETTES.conductor[k]);

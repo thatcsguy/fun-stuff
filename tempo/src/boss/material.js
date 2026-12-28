@@ -30,9 +30,11 @@ export function createLook(scale = 1) {
 }
 
 /** One InstancedBufferGeometry per cut and level of detail, each drawing the shards of that cut. */
-export function createShards(sim, data, L) {
+export function createShards(sim, data, L, camera) {
   const N = data.shardCount, rows = data.forms.conductor.data, lists = [[], [], [], [], []];
   for (let i = 0; i < N; i++) lists[Math.min(4, Math.max(0, Math.round(rows[i * 20 + 8])))].push(i);
+  // in no order, so that the first so many of a list are a fair share of every part of him: the floor's mirror can do with fewer (api.echo)
+  for (const l of lists) for (let i = l.length - 1, s = 0x9e3779b9; i > 0; i--) { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; const j = s % (i + 1), t = l[i]; l[i] = l[j]; l[j] = t; }
   let MAX_LEN = 0; for (const id in data.forms) { const d = data.forms[id].data; for (let i = 0; i < N; i++) MAX_LEN = Math.max(MAX_LEN, d[i * 20 + 7]); }
   const out = storage(sim.out.value, 'vec4', N * 5).toReadOnly();
   const sid = attribute('sid', 'float'), matId = attribute('matId', 'float'), b = int(sid).mul(int(5));
@@ -101,7 +103,8 @@ export function createShards(sim, data, L) {
   const mk = (geo, list, name, mat) => {
     const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
     g.setAttribute('sid', new THREE.InstancedBufferAttribute(new Float32Array(list), 1)); g.instanceCount = list.length;
-    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = name; m.castShadow = false; m.receiveShadow = false; return m;
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = name; m.castShadow = false; m.receiveShadow = false;
+    m.onBeforeRender = (r, s, cam) => { g.instanceCount = cam === camera ? list.length : Math.ceil(list.length * api.echo); }; return m;
   };
   const lod0 = [], lod1 = [];
   for (let k = 0; k < 5; k++) {
@@ -111,13 +114,15 @@ export function createShards(sim, data, L) {
     const c = mk(data.cuts.lod1[k], lists[k], 'quorum:cut' + k + '_lod1', small); c.visible = false; lod1.push(c); group.add(c);
   }
   let lod = 0;
-  return {
+  const api = {
+    echo: 1,      // the share of the shards that any other camera than the game's draws, which is the mirror's
     group, small, large, lod0, lod1, maxLen: MAX_LEN, counts: lists.map((l) => l.length),
     get lod() { return lod; },
     setLod(n) { if (n === lod) return; lod = n; for (const m of lod0) m.visible = n === 0; for (const m of lod1) m.visible = n === 1; if (n === 0) for (const m of lod0) m.visible = true; },
     triangles() { let t = 0; for (const m of lod ? lod1 : lod0) t += m.geometry.instanceCount * m.geometry.index.count / 3; return t; },
     dispose() { small.dispose(); large.dispose(); for (const m of new Set([...lod0, ...lod1])) m.geometry.dispose(); },
   };
+  return api;
 }
 
 const additive = (o = {}) => ({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, ...o });

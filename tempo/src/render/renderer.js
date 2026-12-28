@@ -20,7 +20,8 @@ export async function createRenderer(canvas, onLost = () => {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const state = { renderer, backend, builder: createBuilder(renderer), pipeline: null, post: null, scene: null, camera: null, stage: null, pixelRatio: 1 };   // stage: the cut-in stage (cutin.js). While it is live its picture is drawn instead of the fight's
+  const state = { renderer, backend, builder: createBuilder(renderer), pipeline: null, post: null, scene: null, camera: null, stage: null, pixelRatio: 1, share: 1 };   // share: of the pixels in either direction that is drawn (core/quality.js); the canvas is stretched to the window
+    // stage: the cut-in stage (cutin.js). While it is live its picture is drawn instead of the fight's
 
   // Called once the scene and camera exist. With the VFX library, its own post stack is used (createPost from src/vfx/post.js):
   // scene -> heat and shockwave distortion -> speed lines / impact frames -> bloom -> vignette -> tone mapping.
@@ -43,7 +44,7 @@ export async function createRenderer(canvas, onLost = () => {}) {
 
   state.resize = () => {
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-    state.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    state.pixelRatio = Math.min(window.devicePixelRatio || 1, 2) * state.share;
     renderer.setPixelRatio(state.pixelRatio);
     renderer.setSize(w, h, false);
     if (state.camera) { state.camera.aspect = w / h; state.camera.updateProjectionMatrix(); } if (state.stage) state.stage.resize(w, h);
@@ -52,7 +53,9 @@ export async function createRenderer(canvas, onLost = () => {}) {
 
   state.render = () => {
     if (state.stage && state.stage.live) return state.stage.render();
-    if (state.pipeline) state.pipeline.render(); else renderer.render(state.scene, state.camera);
+    // the scene is drawn twice, once for the floor's mirror: its matrices are worked out once, here
+    const scene = state.scene, own = scene.matrixWorldAutoUpdate; scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false;
+    try { if (state.pipeline) state.pipeline.render(); else renderer.render(scene, state.camera); } finally { scene.matrixWorldAutoUpdate = own; }
   };
 
   return state;

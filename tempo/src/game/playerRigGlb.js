@@ -69,7 +69,7 @@ function buildRig(model, animations, url, map) {
   model.rotation.order = 'YXZ'; root.add(model);
   // A morphing mesh (the hero's eyes) sends the after-image bake down its slow path, normals of the whole figure included: 39 ms on
   // the first leap of Last Light. Left out of the after-image; it is a few slits in a mask.
-  model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.morphTargetInfluences) o.userData.noGhost = true; } });
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = !/^light_(spine|dodge|dock|trim|mask)/.test(o.material.name); /* small lamps, flat on what throws the shadow */ o.frustumCulled = false; if (o.morphTargetInfluences) o.userData.noGhost = true; } });
 
   const find = (re) => { let hit = null; model.traverse((o) => { if (!hit && o.isBone && re.test(o.name)) hit = o; }); return hit; };
   const hips = find(/Hips$/), handR = find(/RightHand$/), handL = find(/LeftHand$/);

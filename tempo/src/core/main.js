@@ -16,7 +16,8 @@ import { createBossFacing } from '../render/bossFacing.js';
 import { createPlayer } from '../game/player.js';
 import { createStandInRig } from '../game/playerRig.js';
 import { loadGlbRig } from '../game/playerRigGlb.js';
-import { createHeroLights } from '../game/heroLights.js';
+import { createQuality } from './quality.js';
+import { createHeroLights, mergeLamps } from '../game/heroLights.js';
 import { createBoss } from '../game/boss.js';
 import { createEnding } from '../game/ending.js';
 import { createTargeting } from '../game/targeting.js';
@@ -92,9 +93,16 @@ async function boot() {
   boss.reset();
   // the stage of the counter's cut-in. The stand-in figure has no twin, so there the counter is the plain flash
   if (CFG.counter.cutin) { try { world.cutin = R.stage = createCutin({ renderer: R.renderer, scene, rig: player.rig, bus }); } catch (e) { console.warn('No cut-in stage: a counter is the plain flash.', e); } }
+  const lamps = rig ? mergeLamps(rig.model) : null;
   const cutin = world.cutin || null; if (cutin) bus.on('cutin:start', () => hud.hide(true)), bus.on('cutin:end', () => hud.hide(false));
 
   R.setup(scene, cam.camera, vfx, createPost, world.arena, boss.view.createShafts); R.resize();
+  // what a step of quality.js means for each of the things it touches
+  const quality = createQuality({ R, apply(s, pixels) {
+    const env = world.arena.env, Q = boss.view.quorum; if (R.share !== pixels) { R.share = pixels; R.resize(); }
+    if (env) { if (env.mirror) env.mirror.reflector.resolutionScale = s.mirror; env.shadowEvery = s.shadows; } if (Q && Q.shards) Q.shards.echo = s.drones;
+    if (vfx) for (const p of Object.values(vfx.pools)) if (p.mesh) { p.share = s.sparks; if (s.echo) p.mesh.layers.set(0); else p.mesh.layers.set(3); }      // 3: the arena's layer for what its mirror leaves out
+  } });
   if (rigNote) hud.notice(rigNote);
   if (vfxNote) hud.notice(vfxNote);
   if (arenaNote) hud.notice(arenaNote);
@@ -128,7 +136,7 @@ async function boot() {
   const info = { fps: 0, ms: 0, worst: 0, backend: R.backend, size: '', calls: 0, tris: 0, vfx: vfx ? 0 : null };
 
   // the arena's light for the fight's view: gone as far as the camera is in an authored shot, its pool between the boss and the hero
-  const pool = { x: 0, z: 0 }, light = (dt) => { const A = world.arena, Q = boss.view.quorum, w = Math.min(1, cam.director.weight), fight = 1 - w * w * (3 - 2 * w); if (Q) { Q.fight = fight; Q.swarmQuiet = CFG.arena.stage.calm; } if (!A.setStage) return; const o = CFG.arena.stage, k = 1 - Math.exp(-2.5 * dt); for (const c of ['x', 'z']) pool[c] += (boss.pos[c] + (player.pos[c] - boss.pos[c]) * o.follow - pool[c]) * k; A.setStage(fight, pool.x, pool.z, o); };
+  const pool = { x: 0, z: 0 }, light = (dt) => { const A = world.arena, Q = boss.view.quorum, w = Math.min(1, cam.director.weight), fight = 1 - w * w * (3 - 2 * w); if (Q) { Q.fight = fight; Q.swarmQuiet = CFG.arena.stage.calm; } if (A.env && A.env.cull) A.env.cull.on = window.__tempo.ready; /* not while loading: there everything is to be drawn once */ if (!A.setStage) return; const o = CFG.arena.stage, k = 1 - Math.exp(-2.5 * dt); for (const c of ['x', 'z']) pool[c] += (boss.pos[c] + (player.pos[c] - boss.pos[c]) * o.follow - pool[c]) * k; A.setStage(fight, pool.x, pool.z, o); };
   const beat = world.beat = { t: 0, n: 0 }; let dieNow = DEBUG.pattern === 'ending';      // once, as soon as the game has begun
   let last = performance.now();
   const frame = () => {
@@ -161,7 +169,7 @@ async function boot() {
     const pictures = cam.director.pictures, figure = pictures != null && step.world > realDt * 0.01 ? Math.max(step.world, realDt * pictures) : step.world;
     const t1 = performance.now(); if (intro) shape(intro); ending.update(realDt); if (dieNow && window.__tempo.ready && !cam.director.shot && !(cam.director.weight > 0)) window.__tempo.debug.ending();
     player.update(step.player, realDt);
-    if (heroLights) heroLights.update(realDt, player, cam.director.weight);
+    if (heroLights) heroLights.update(realDt, player, cam.director.weight); if (lamps) lamps.update();
     const t2 = performance.now();
     boss.update(step.world, player.state === 'cine' ? realDt * 0.4 : figure);
     hazards.update(step.world);
@@ -176,13 +184,13 @@ async function boot() {
     floaters.update(realDt); if (intro) { hud.opening(intro.h.done ? -1 : intro.h.t * intro.speed); if (intro.h.done) formed(true); }
     const t3 = performance.now();
 
-    info.fps = perf.fps; info.ms = perf.ms; info.worst = perf.worst; info.size = `${canvas.width}x${canvas.height}`;
+    info.fps = perf.fps; info.ms = perf.ms; info.worst = perf.worst; info.size = `${canvas.width}x${canvas.height}${quality.step ? '  ' + quality.name : ''}`;
     hud.update(realDt, info);
     input.end();
     const t4 = performance.now();
     R.render();
     const t5 = performance.now();
-    perf._end = t5; perf._work = { player: +(t2 - t1).toFixed(1), world: +(t3 - t2).toFixed(1), hud: +(t4 - t3).toFixed(1), render: +(t5 - t4).toFixed(1) };
+    perf._end = t5; perf._work = { player: +(t2 - t1).toFixed(1), world: +(t3 - t2).toFixed(1), hud: +(t4 - t3).toFixed(1), render: +(t5 - t4).toFixed(1) }; if (window.__tempo.ready) quality.frame(rawDt, t5 - now);
     const ri = R.renderer.info && R.renderer.info.render;
     if (ri) { info.calls = ri.drawCalls ?? 0; info.tris = ri.triangles ?? 0; }
     if (vfx && perf.frames % 20 === 0) info.vfx = fx.particles();
@@ -220,7 +228,7 @@ async function boot() {
   // ---- debug handle
   const snap = (v) => ({ x: +v.x.toFixed(3), y: +v.y.toFixed(3), z: +v.z.toFixed(3) });
   window.__tempo = {
-    ready: false, title, backend: R.backend, revision: THREE.REVISION, world, player, boss, cam, time, bus, hazards, fx, vfx, cutin, perf, audio, sound, heroLights, heroMark, engageRing, bossFacing, cursor, input, binds, page, CFG, DEBUG, PATTERNS, LOOP, ABILITIES, params,
+    ready: false, quality, title, backend: R.backend, revision: THREE.REVISION, world, player, boss, cam, time, bus, hazards, fx, vfx, cutin, perf, audio, sound, heroLights, heroMark, engageRing, bossFacing, cursor, input, binds, page, CFG, DEBUG, PATTERNS, LOOP, ABILITIES, params,
     // A plain snapshot, safe to pass out of the page.
     state() {
       return {
@@ -257,9 +265,13 @@ async function boot() {
   // The pipelines are built on other threads, and what is not built yet is not drawn (render/build.js). So the warm-up is played again until a round of it finds everything there.
   const bar = (round) => { const n = Math.max(SHADERS, B.asked); title.part('warm', Math.min(0.99, 0.9 * B.built / n + 0.09 * round)); if (performance.now() > 6000 && B.busy) title.say(`BUILDING SHADERS  \u00b7  ${B.left} LEFT  \u00b7  ${Math.round(performance.now() / 1000)} S`); };      // the long ones take seconds each: the clock shows that it is not stuck
   // What is made once and kept came out empty while its pipelines were missing: the boss's first step, the clouds, what metal reflects
-  const again = () => { const q = boss.view.quorum, e = world.arena.env; if (q) q.prime(); if (e) { e.clouds.refresh(); e.bakeEnvironment(); } };
   // Nothing is drawn while it only waits: on a slow machine the frames would take the processor away from the building
   const built = async () => { if (!B.busy) return; await R.renderer.setAnimationLoop(null); for (let n = -1, at = 0; B.busy; await drawn()) { bar(0); if (B.built !== n) { n = B.built; at = performance.now(); } else if (performance.now() - at > 120000) { console.warn('A pipeline is still not built after two minutes: going on without it.'); break; } } await R.renderer.setAnimationLoop(frame); };
+  // The reflections have half a dozen shaders of their own, and on a slow machine only one new thing gets into a frame: so these are made over and over until nothing is missing, and not once in every round, which took five rounds more
+  const again = async () => {
+    const q = boss.view.quorum, e = world.arena.env; if (e) e.clouds.refresh();      // first: they are in what is reflected
+    for (let i = 0; i < 16; i++) { const had = B.news; B.frame(); if (q) q.prime(); if (e) e.bakeEnvironment(); if (B.news === had) break; await built(); await drawn(); }
+  };
   const warmUp = async (round) => {
     const t0 = perf.frames; let cut = 0;
     fx.warm(true, player.rig.root); hazards.warm(true); if (!round) hud.warm(true); for (const m of marks) m.warm(true); boss.view.warm?.(true);
@@ -274,15 +286,15 @@ async function boot() {
   // Behind the title, in turn: the warm-up; the opening shot, quickly, so that what it is first to show is built as well; then its first view, held until the frames run
   // evenly. Only then does the title ask for the click, and nothing but the click starts the game. ?intro=0 (the tests) does without all but the warm-up.
   const t0 = perf.frames, rounds = window.__tempo.rounds = [];      // rounds: how many new things each asked for
-  for (let n = 0; n < 8; n++) { B.news = 0; if (n) again(); await warmUp(n); rounds.push(B.news); if (!B.news) break; }
+  for (let n = 0; n < 8; n++) { if (n) await again(); B.news = 0; await warmUp(n); rounds.push(B.news); if (!B.news) break; }
   title.say('LOADING'); window.__tempo.warmFrames = perf.frames - t0; title.part('warm');
   fx.warm(false); hazards.warm(false); hud.warm(false); for (const m of marks) m.warm(false); boss.view.warm?.(false); floaters.clear(); fx.ambience(); if (DEBUG.engaged) boss.engage('test');
   if (!DEBUG.intro) { B.finish(); title.leave(); sound.begin(); setTimeout(() => { input.shut = false; window.__tempo.ready = true; }, 340); return; }
-  for (let n = 0; n < 4; n++) { B.news = 0; opening(8); while (cam.director.shot || cam.director.weight > 0) await drawn(); await built(); rounds.push(B.news); if (!B.news) break; again(); }
+  for (let n = 0; n < 4; n++) { B.news = 0; opening(8); while (cam.director.shot || cam.director.weight > 0) await drawn(); await built(); rounds.push(B.news); if (!B.news) break; await again(); }
   B.finish();
   for (let i = 0; i < 6; i++) await drawn();
   opening(1e-4);                                                                    // as good as standing still
-  for (let even = 0, last = performance.now(), from = last; even < 45 && last - from < 6000;) { await drawn(); const now = performance.now(); even = now - last < 21 ? even + 1 : 0; last = now; }      // a slower machine never gets there: six seconds, then it is as even as it will be
+  for (let even = 0, last = performance.now(), from = last; even < 45 && last - from < (quality.log.length ? 9000 : 6000);) { await drawn(); const now = performance.now(), w = perf._work; even = now - last < 21 ? even + 1 : 0; if (w && quality.frame((now - last) / 1000, w.player + w.world + w.hud + w.render)) even = 0; last = now; }      // a machine too slow for this picture is given a lighter one here. One that is still not even after six seconds, or nine if there was something to try, never will be
   title.part('opening'); await title.ask(); await start();
 }
 

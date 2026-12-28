@@ -2,11 +2,30 @@
 // piping flares on a dash, the eyes on a counter and in Last Light, the blade's edge on a strike. A model without these
 // materials gets null and nothing happens. Runs on real time, so a flare plays through a hit-stop.
 
-import { float, uniform, vec3, normalViewGeometry, positionViewDirection, materialEmissive, saturate, smoothstep, mix } from 'three/tsl';
+import * as THREE from 'three';
+import { attribute, float, uniform, uniformArray, vec3, normalViewGeometry, positionViewDirection, materialEmissive, saturate, smoothstep, mix } from 'three/tsl';
 import { CFG } from '../core/config.js';
 
 const damp = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 const NAMES = [0, 1, 2, 3, 4].map((i) => 'light_spine_' + i).concat('light_dodge_0', 'light_dodge_1', 'light_tail_piping', 'light_blade_edge', 'light_mask_line');
+
+/**
+ * The small lamps on his body are nine meshes, a few triangles each, and every mesh costs as much to hand to the graphics card as his whole coat does, twice over with the mirror. Drawn as one here: the same
+ * triangles, each with the number of the lamp it belongs to. The nine stay in the model, hidden, and their materials stay what everything else sets. To be called once everybody who wants the model as it was loaded has had it (the cut-in's copy).
+ */
+export function mergeLamps(model) {
+  const parts = []; model.traverse((o) => { if (o.isSkinnedMesh && o.visible && /^light_(spine|dodge|dock|trim)/.test(o.material.name)) parts.push(o); }); const a = parts[0];
+  const alike = (o) => { const m = o.material, n = a.material; return o.parent === a.parent && o.skeleton === a.skeleton && o.bindMatrix.equals(a.bindMatrix) && o.geometry.index && !o.morphTargetInfluences && m.emissive.equals(n.emissive) && m.color.equals(n.color) && m.roughness === n.roughness && m.metalness === n.metalness && m.side === n.side && !m.map && !m.emissiveMap; };
+  if (parts.length < 2 || !parts.every(alike)) return null;
+  const verts = parts.reduce((n, o) => n + o.geometry.attributes.position.count, 0), g = new THREE.BufferGeometry(), lamp = new Float32Array(verts), index = []; let at = 0;
+  for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) { const src = a.geometry.attributes[k], out = new THREE.BufferAttribute(new src.array.constructor(verts * src.itemSize), src.itemSize); let o = 0; for (const q of parts) { const b = q.geometry.attributes[k]; for (let i = 0; i < b.count; i++, o++) for (let j = 0; j < b.itemSize; j++) out.setComponent(o, j, b.getComponent(i, j)); } g.setAttribute(k, out); }
+  parts.forEach((o, n) => { const q = o.geometry, c = q.attributes.position.count; lamp.fill(n, at, at + c); for (let i = 0; i < q.index.count; i++) index.push(at + q.index.getX(i)); at += c; });
+  g.setAttribute('lamp', new THREE.BufferAttribute(lamp, 1)); g.setIndex(index);
+  const m = a.material.clone(), U = uniformArray(parts.map((o) => o.material.emissiveIntensity), 'float'), c = a.material.emissive; m.name = 'hero_lamps'; m.emissiveNode = uniform(new THREE.Color().copy(c)).mul(U.element(attribute('lamp', 'float').add(0.5).toInt()));
+  const o = new THREE.SkinnedMesh(g, m); o.name = 'hero_lamps'; o.bindMode = a.bindMode; o.bind(a.skeleton, a.bindMatrix); o.position.copy(a.position); o.quaternion.copy(a.quaternion); o.scale.copy(a.scale); o.frustumCulled = false; o.castShadow = false; o.receiveShadow = a.receiveShadow; o.renderOrder = a.renderOrder; o.layers.mask = a.layers.mask;
+  a.parent.add(o); for (const q of parts) q.visible = false;
+  return { mesh: o, update() { for (let i = 0; i < parts.length; i++) U.array[i] = parts[i].material.emissiveIntensity; } };
+}
 
 export function createHeroLights(model, bus) {
   const L = {}; model.traverse((o) => { if (o.isMesh && NAMES.includes(o.material.name) && !L[o.material.name]) L[o.material.name] = { m: o.material, full: o.material.emissiveIntensity, k: 1 }; });

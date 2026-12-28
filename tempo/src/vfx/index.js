@@ -39,8 +39,8 @@ export function createVfx(renderer, scene, camera, opts = {}) {
   const pools = !gpu ? { smoke: new NullPool(), debris: new NullPool(), glow: new NullPool(), sparks: new NullPool() } : {
     smoke: new ParticlePool(renderer, { name: 'smoke', capacity: cap(16384), kind: 'billboard', look: 'smoke', blend: 'premult', minPixels: 0, soft: 0.9, spin: 0.35, fadeIn: 0.12, fadeOut: 1.3, colorCurve: 0.3, turbFreq: 0.25, turbSpeed: 0.3 }),
     debris: new ParticlePool(renderer, { name: 'debris', capacity: cap(2048), kind: 'mesh', collide: true }),
-    glow: new ParticlePool(renderer, { name: 'glow', capacity: cap(131072), kind: 'billboard', look: 'glow', fadeIn: 0.06, fadeOut: 1.4, turbFreq: 0.45, turbSpeed: 0.6 }),
-    sparks: new ParticlePool(renderer, { name: 'sparks', capacity: cap(131072), kind: 'stretch', look: 'spark', collide: true, stretch: 0.03, maxStretch: 2.6, fadeIn: 0.02, fadeOut: 1.2 }),
+    glow: new ParticlePool(renderer, { name: 'glow', capacity: cap(131072), ambient: 8192, kind: 'billboard', look: 'glow', fadeIn: 0.06, fadeOut: 1.4, turbFreq: 0.45, turbSpeed: 0.6 }),
+    sparks: new ParticlePool(renderer, { name: 'sparks', capacity: cap(131072), ambient: 1024, kind: 'stretch', look: 'spark', collide: true, stretch: 0.03, maxStretch: 2.6, fadeIn: 0.02, fadeOut: 1.2 }),
   };
   pools.smoke.mesh.renderOrder = 10; pools.glow.mesh.renderOrder = 30; pools.sparks.mesh.renderOrder = 31;
   for (const k in pools) root.add(pools[k].mesh);

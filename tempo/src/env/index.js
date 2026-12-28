@@ -24,6 +24,7 @@ import { createFloor, RADIUS } from './floor.js';
 import { createStructures, NO_MIRROR_LAYER } from './structures.js';
 import { createAtmos } from './atmos.js';
 import { createMist } from './mist.js';
+import { createCull } from './cull.js';
 
 export { PHASES, NO_MIRROR_LAYER, RADIUS };
 
@@ -65,9 +66,11 @@ export function createArena(renderer, scene, camera, opts = {}) {
   if (opts.background !== false) scene.background = new THREE.Color(0x000000);
 
   // things that must not appear in the floor's mirror live on their own layer; the mirror's camera does not see it
+  // what is beyond the platform is left out when it cannot be seen (cull.js)
+  const beyond = [sky.mesh, mist.root, ...structures.root.children.filter((o) => o.name !== 'env-rim')], cull = createCull(beyond, [...mist.root.children, ...['env-city', 'env-city-spikes'].map((n) => root.getObjectByName(n))], sc);
   const useCamera = (cam) => {
-    cam.layers.enable(NO_MIRROR_LAYER);
-    if (floor.mirror) floor.mirror.reflector.getVirtualCamera(cam).layers.disable(NO_MIRROR_LAYER);
+    const mirrored = floor.mirror && floor.mirror.reflector.getVirtualCamera(cam); cam.layers.enable(NO_MIRROR_LAYER);
+    if (mirrored) mirrored.layers.disable(NO_MIRROR_LAYER); cull.see(cam, mirrored);
   };
   useCamera(camera);
 
@@ -133,7 +136,9 @@ export function createArena(renderer, scene, camera, opts = {}) {
     rim.color.setRGB(n.rimColor.x, n.rimColor.y, n.rimColor.z); rim.intensity = n.rimIntensity * (1 + 0.5 * flash);
   };
 
+  let turn = 0;
   const update = (dt) => {
+    { const n = arena.shadowEvery || 1, s = key.shadow; s.autoUpdate = n < 2; if (n > 1 && turn++ % n === 0) s.needsUpdate = true; }      // a slow machine draws the shadows every other frame (core/quality.js)
     dt = Math.max(0, Math.min(dt, 0.1)); clock += dt; uTime.value = clock;
     const busy = pal.update(dt);
     // beat
@@ -154,7 +159,7 @@ export function createArena(renderer, scene, camera, opts = {}) {
   };
 
   /** Once a frame, after the camera: how much of the picture is the fight's own view (1; 0 in an authored shot, which keeps its own light), where the middle of what matters is, and CFG.arena.stage. */
-  const setStage = (k, x, z, opt) => { lit.k = k; lit.x = x; lit.z = z; if (opt) lit.opt = opt; applyLights(Math.min(1.5, bolt.level)); };
+  const setStage = (k, x, z, opt) => { lit.k = k; lit.x = x; lit.z = z; if (opt) lit.opt = opt; applyLights(Math.min(1.5, bolt.level)); cull.update(camera); };
   /** How dark the key light's shadows are, 0 to 1. */
   const setShade = (k) => { lit.shade = k; };
 
@@ -164,7 +169,7 @@ export function createArena(renderer, scene, camera, opts = {}) {
   const arena = {
     root, radius: RADIUS, quality,
     floor: floor.mesh, mirror: floor.mirror, sky: sky.mesh, clouds, structures, atmos,
-    lights, palette: pal, fog, fogNode: scene.fogNode,
+    cull, shadowEvery: 1, lights, palette: pal, fog, fogNode: scene.fogNode,
     grade, applyGrade,
     uniforms: { time: uTime, floor: floor.U, fog: fog.U, sky: sky.U, atmos: atmos.U },
     eyeFollows: opts.eyeFollows !== false,                 // the great eye glides round to stay behind the boss as the camera sees it

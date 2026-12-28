@@ -133,7 +133,7 @@ function installClear(api, ctx) {
   ctx.after = (delay, fn) => { const mine = age; make.after(delay, (k, dt) => { if (mine === age) fn(k, dt); }); };
   ctx.closing = new Set();                      // functions to call at a clear, for what is not from the pools
   ctx.ambient = { stream: (s) => flows.delete(s), updater: (f) => { f.ambient = true; updaters.push(f); }, refill: (f) => refills.add(f), drop: (f) => refills.delete(f) };
-  const wipes = Object.values(pools).filter((p) => p.posAge).map((p) => Fn(() => { p.posAge.element(instanceIndex).assign(vec4(0, -100, 0, 1e9)); })().compute(p.capacity));
+  const wipes = Object.values(pools).filter((p) => p.posAge).map((p) => Fn(() => { p.posAge.element(instanceIndex).assign(vec4(0, -100, 0, 1e9)); })().compute(p.slots));
   api.clear = () => {
     age++; for (const f of [...ctx.closing]) f(); ctx.closing.clear();
     for (let i = updaters.length - 1; i >= 0; i--) if (!updaters[i].ambient) updaters.splice(i, 1);
@@ -141,7 +141,7 @@ function installClear(api, ctx) {
     for (const r of ribbons) if (r.live) { r.hold = false; r.clear(); }
     for (const s of [...flows]) s.stop(); for (const l of lights) if (l.held) l.release(); lights.clear();
     const U = ctx.screen.uniforms; U.lines.value = U.impact.value = U.dim.value = 0;
-    for (const w of wipes) renderer.compute(w); for (const k in pools) if (pools[k].posAge) pools[k].restart(); else if (pools[k].log) pools[k].log.length = 0; for (const f of refills) f();
+    for (const w of wipes) renderer.compute(w); for (const k in pools) if (pools[k].posAge) pools[k].restart(); for (const f of refills) f();
   };
 }
 
@@ -480,14 +480,14 @@ export function installEffects(api, ctx) {
   // =========================================================================
   api.embers = (o = {}) => {
     const C = (o.center || _a.set(0, 0, 0)).clone(), R = o.radius ?? 32, H = o.height ?? 14, rate = o.rate ?? 140, col = hdr(o.color ?? 0xffa050);
-    const vol = { shape: 'ring', position: C.clone().setY(C.y + H * 0.45), axis: UP, radius: [0, R], height: H * 0.9 };
+    const vol = { ambient: true, shape: 'ring', position: C.clone().setY(C.y + H * 0.45), axis: UP, radius: [0, R], height: H * 0.9 };
     const mid = { ...vol, axial: [0.15, 1.3], speed: [0, 0.6], life: [4, 9], size: [0.05, 0.13], sizeEnd: 0.4, color: mul(col, 5), colorEnd: cooled(col, 2.2), drag: 0.5, gravity: -0.015, turbulence: 2.6, colorVar: 0.6 };
     const fine = { ...vol, position: C.clone().setY(C.y + H * 0.8), radius: [0, R * 1.3], height: H * 1.4, axial: [0.05, 0.5], speed: [0, 0.3], life: [6, 12], size: [0.02, 0.05], sizeEnd: 0.6, color: mul(col, 2.2), colorEnd: cooled(col, 1.2), drag: 0.4, gravity: -0.006, turbulence: 1.2, colorVar: 0.8 };
     const mid2 = { ...mid, size: [0.14, 0.26], life: [5, 10], color: mul(col, 2.6), colorEnd: cooled(col, 1.3), turbulence: 1.8, axial: [0.1, 0.8], colorVar: 0.5 };
     const fast = { ...mid, size: [0.025, 0.045], axial: [0.5, 2.5], turbulence: 4, life: [2, 5], drag: 0.3, color: hotter(col, 7, 1) };
     // foreground: big, dim and slow, born in a shell around a point just ahead of the camera
     const fgPos = V(), fwd = V();
-    const near = { position: fgPos, radius: [2.2, 6.5], speed: [0.05, 0.4], life: [5, 9], size: [0.35, 0.8], sizeEnd: 0.8, color: mul(col, 0.42), colorEnd: cooled(col, 0.2), drag: 0.3, gravity: -0.008, turbulence: 0.7, colorVar: 0.5 };
+    const near = { ambient: true, position: fgPos, radius: [2.2, 6.5], speed: [0.05, 0.4], life: [5, 9], size: [0.35, 0.8], sizeEnd: 0.8, color: mul(col, 0.42), colorEnd: cooled(col, 0.2), drag: 0.3, gravity: -0.008, turbulence: 0.7, colorVar: 0.5 };
     const aimFg = () => { camera.getWorldDirection(fwd); fgPos.copy(camera.position).addScaledVector(fwd, 5.5); };
     aimFg();
     const fill = () => { glow.emit({ ...mid, count: rate * 5 }); glow.emit({ ...mid2, count: rate * 0.8 }); glow.emit({ ...fine, count: rate * 8 }); sparks.emit({ ...fast, count: rate * 1.2 }); if (o.foreground !== false) glow.emit({ ...near, count: 22, life: [2, 9] }); };

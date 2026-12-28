@@ -22,6 +22,10 @@ export function createPost(renderer, scene, camera, vfx, o = {}) {
   // them. So the layer holds the bend as if nothing were in the way (rg), and how much of it is in the open (b out of a); the second is blurred, much wider than a shard, before it weakens the
   // first. The bend is then smooth everywhere: a picture moved by a smooth field stretches, and has no outlines. (Nothing here may look at the depth of one pixel again, or the edges are back.)
   const layer = distPass.getTextureNode('output'), open = gaussianBlur(layer, null, o.distortionBlur ?? 6, { resolutionScale: 0.5 });
+  // Most of the time nothing bends the air. Then the layer is drawn once more, empty, and after that left as it is until something does.
+  let calm = 0; { const live = () => { for (const o of vfx.distortScene.children) if (o.visible) return true; return false; }, draw = distPass.updateBefore, blur = open.updateBefore, last = new THREE.Vector2(), now = new THREE.Vector2();
+    distPass.updateBefore = function (frame) { renderer.getDrawingBufferSize(now); if (live() || !now.equals(last)) { calm = 0; last.copy(now); } else calm++; if (calm < 3) return draw.call(this, frame); };
+    open.updateBefore = function (frame) { if (calm < 3) return blur.call(this, frame); }; }
   const rim = min(screenUV, screenUV.oneMinus()), edge = smoothstep(0, 0.06, min(rim.x, rim.y));      // and nothing is fetched from beyond the picture's border, where there are only streaks
   const d = layer.rg.mul(saturate(open.b.div(max(open.a, 1e-5)))).mul(edge).mul(U.distortion);
   const px = d.mul(U.chroma).mul(screenSize), ca = px.div(max(length(px).div(U.chromaMax), 1)).div(screenSize);      // the colour split grows with the bend, up to chromaMax pixels

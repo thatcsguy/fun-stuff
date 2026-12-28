@@ -94,7 +94,7 @@ export function createClouds(renderer, pal, opts = {}) {
   const quad = new THREE.QuadMesh(mat); quad.name = 'env-cloud-march';
 
   const tw = size / G, count = G * G;
-  let [older, newer, baking] = maps, tile = 0, spin = 0, boil = 0, primed = false;
+  let [older, newer, baking] = maps, tile = 0, spin = 0, boil = 0, primed = false, due = 0;
   const texA = texture(older.rt.texture), texB = texture(newer.rt.texture);
   const V = { turnA: uniform(0), turnB: uniform(0), fade: uniform(1) };
   // draw n tiles of the keyframe being baked
@@ -106,10 +106,10 @@ export function createClouds(renderer, pal, opts = {}) {
     renderer.setRenderTarget(old); renderer.autoClear = ac; renderer.setMRT(mrt);
     if (tile >= count) { tile = 0; [older, newer, baking] = [newer, baking, older]; texA.value = older.rt.texture; texB.value = newer.rt.texture; }
   };
-  // one tile a frame, more while a phase change moves the light
+  // one tile every sixtieth of a second, more while a phase change moves the light. By the clock and not by the frame: a screen of 144 Hz would only pay for a sky that turns no differently. Never more than one a frame (or four): a slow machine gets a slower sky, not more work
   const update = (dt, busy) => {
     spin += dt * 0.0045 * pal.now.swirl; boil += dt * 0.0022 * pal.now.swirl;
-    if (!primed) refresh(); else if (dt > 0) render(busy ? 4 : api.rate);
+    if (!primed) refresh(); else if (dt > 0) { due = Math.min(1, due + dt * 62); if (due >= 1) { due = 0; render(busy ? 4 : api.rate); } }
     V.fade.value = tile / count; V.turnA.value = spin - older.spin; V.turnB.value = spin - newer.spin;
   };
   const refresh = () => { primed = true; for (let k = 0; k < 2; k++) { tile = 0; render(count); } V.fade.value = 0; V.turnA.value = V.turnB.value = 0; };   // redraw everything at once (a cut, not a blend)
