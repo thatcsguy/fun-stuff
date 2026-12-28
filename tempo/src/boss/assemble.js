@@ -50,6 +50,8 @@ const P = {
   stand: { body: [0, 0.7, -0.4], pelvis: [-5, 0, 0], chest: [-14, 0, 0], head: [-8, 0, 0], hr: [-9.3, 9.8, 2.6], er: [-0.5, -0.8, -0.3], dr: [-0.68, 0.58, 0.42], nr: [0.45, 0.1, 0.88], fr: [12, -8], hl: [9.3, 10.4, 2.6], el: [0.5, -0.8, -0.3], dl: [0.68, 0.62, 0.42], nl: [-0.45, 0.1, 0.88], fl: [12, -8] },
 };
 
+ASSEMBLE.poses = P; ASSEMBLE.keys = (W, R) => [[0, P.curl], [W - 0.16, P.curl], [W + 0.13, P.open, 'out'], [W + 0.6, P.stand, 'inOut'], [W + 1.05, P.stand], [W + R, {}, 'inOut']];
+
 /** The methods this file adds to Quorum. */
 export const assembleMethods = {
   /**
@@ -58,7 +60,7 @@ export const assembleMethods = {
    */
   assemble(o = {}) {
     if (this.form !== 'conductor' || this._dead || !this.webgpu) return null; this.reset(this.position, this.yaw); const W = o.seconds ?? ASSEMBLE.seconds, end = W + ASSEMBLE.TAIL;
-    const h = this._asm = { t: 0, W, end, o, driven: false, whole: false, done: false, keys: [[0, P.curl], [W - 0.16, P.curl], [W + 0.13, P.open, 'out'], [W + 0.6, P.stand, 'inOut'], [W + 1.05, P.stand], [end, {}, 'inOut']],
+    const h = this._asm = { t: 0, W, end, o, driven: false, whole: false, done: false, keys: ASSEMBLE.keys(W, ASSEMBLE.TAIL),
       seek: (t) => { if (h.done) return; h.driven = true; if (t < h.t - 0.02) { this.sim.U.snapNow.value = 1; h.whole = false; } h.t = t; }, finish: () => { if (this._asm === h) this._endAssemble(true); } };
     this.sim.U.asOn.value = 1; this.sim.U.asW.value = W; this.sim.U.asT.value = 0; return h;
   },

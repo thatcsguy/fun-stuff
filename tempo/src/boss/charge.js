@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { clamp01, sstep } from './rig.js';
 import { PILLAR } from './pillar.js';
+import { EASE, easeOf, easeAt } from './attacks.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), IDLE = {};
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lerp = (a, b, k) => a + (b - a) * k;
@@ -17,6 +18,9 @@ export const CHARGE = {
   stand: 9,                 // how far short of the tower's middle it stops, on the side of the target: the tower stands before its hands
   haft: 11,                 // from the leading hand to the middle of the head
   rest: 0.16,               // how long the maul stays in the floor after the blow before it bursts
+  swing: [[0, 0], [0.43, 0.119], [0.675, 0.364], [0.921, 0.5], [1, 1]],          // Patrick's own curve from the lab's timing panel, 2026-12-28 (was 'gather'): slow up to the top, a breath there, then the last twelfth of the time is the whole way down. the maul's way over the time from `still` to the blow: an easing's name or a curve's points (easeOf in attacks.js)
+  pour: [[0, 0], [0.396, 0.119], [0.684, 0.822], [0.854, 0.975], [1, 1]],             // Patrick's own curve from the lab's timing panel, 2026-12-28 (was 'pour'). how far he has come across the floor to the tower over the time of the rush: an easing's name or a curve's points. The rules (game/boss.js) read it too
+  pourBack: [[0, 0], [0.09, 0.025], [0.319, 0.051], [0.521, 0.178], [0.684, 0.746], [0.854, 1], [1, 1]],         // Patrick's own curve, 2026-12-28 (was 'pour'). the same for the way back to the middle
   reach: [15, 19],          // the least and the most in front of it that the blow lands: as near to the target as that allows
 };
 export const COUNTER_PALETTE = { core: [0.45, 0.85, 1.3], voice: [0.35, 0.8, 1.3] };
@@ -43,18 +47,19 @@ const HOLD = { G: [-2.4, 6.0, 0.3], D: [-0.16, -0.17, -0.97] }, TOP_Y = 12.4, DO
 const HANDS = [{ l: [1.7, 0, -0.9], r: [-1.7, 0, -0.9], dl: [-0.35, 0.1, 0.93], dr: [0.35, 0.1, 0.93] }, { l: [0.5, 0.75, 0.5], r: [-0.5, 0.85, 0.35], dl: [-0.75, -0.5, -0.4], dr: [0.4, -0.7, -0.55] }, { l: [1.1, -0.2, -0.5], r: [-1.1, -0.2, -0.5], dl: [-0.8, 0.2, 0.56], dr: [0.8, 0.2, 0.56] }], ARM_GAP = 2.7;
 
 // The swing is one arc from where the maul formed to the floor, and one number, 0..1, says how far along it is: here that number over the time W. The maul lies still for `still` seconds while he coils,
-// and then the whole way, up, over and down, is one push that only ever gets faster (GATHER: 1 is one even speed, more is slower off the mark and harder at the end). After the curve Patrick drew, 2026-12-26: it waits, then goes quick, no delay at the top.
-const TOP = 0.52, GATHER = 1.8, STILL = 0.4;      // TOP: the share of the way where it goes over the top. STILL: the share of the time it waits if nobody says
-const swingOf = (W, still) => (t) => clamp01((t - still) / (W - still)) ** GATHER;
-const overAt = (W, still) => still + (W - still) * TOP ** (1 / GATHER);      // when it is over the top
+// and then the whole way, up, over and down, is one push that only ever gets faster (CHARGE.swing). After the curve Patrick drew, 2026-12-26: it waits, then goes quick, no delay at the top.
+export const TOP = 0.52; const STILL = 0.4;      // TOP: the share of the way where it goes over the top. STILL: the share of the time it waits if nobody says
+const swingOf = (W, still, ease = CHARGE.swing) => { const f = easeOf(ease); return (t) => f(clamp01((t - still) / (W - still))); };
+const overAt = (W, still, ease = CHARGE.swing) => still + (W - still) * easeAt(ease, TOP);      // when it is over the top
 
-const STEPS = {
-  chargeWind: { own: true, hold: true, lock: 0, hitSpan: 0, keys: (W, R, o) => { const T = Math.min(o.turn, W * 0.5); return [[0, IDLE], [T * 1.15, P.draw, 'out'], [T * 1.15 + (W - T * 1.15) * 0.42, P.coil, 'inOut'], [W, P.coil]]; },
+export { P as CHARGE_POSES };
+export const STEPS = {
+  chargeWind: { own: true, hold: true, lock: 0, hitSpan: 0, keys: (W) => [[0, IDLE], [W - 0.01, P.draw, [[0, 0], [0.128, 0.941], [0.306, 1], [0.656, 1], [1, 1]]], [W - 0.005, P.coil, 'inOut'], [W, P.coil]],      // Patrick's own timing from the lab's panel (2026-12-28): he is drawn back within 0.15 s and stays so for the whole of the time to counter; the coil is only the last hundredth, as he lets go (was: drawn at 1.15 x the turn, coiled 0.42 of the way from there and held)
     drive({ t, q, opts: o, A }) { if (A.y0 === undefined) { A.y0 = q.yaw; A.d = wrap(o.yaw - q.yaw); } q._own.yaw = wrap(A.y0 + A.d * (1 - (1 - clamp01(t / Math.max(0.01, o.turn))) ** 3)); q._blue = o.glow !== false && t < o.wind; } },
   chargeRush: { own: true, hold: true, lock: 0, hitSpan: 0, keys: (W) => [[0, P.reach], [W, P.reach]] },
   takeTower: { own: true, hold: true, lock: 0, hitSpan: 0, keys: (W) => [[0, IDLE], [W * 0.2, P.seize, 'out'], [W * 0.69, P.wrench, 'inOut'], [W, P.coiled, 'out']] },
   hammerSlam: { own: true, lock: 0, hitSpan: 0, still: (W, o) => o.still ?? W * STILL,
-    keys: (W, R, o, w = STEPS.hammerSlam.still(W, o)) => [[0, IDLE], [w, P.wound, 'inOut'], [overAt(W, w), P.heave, 'inOut'], [W, P.smash, 'in'], [W + 0.09, P.after, 'out'], [W + R * 0.35, P.after], [W + R, IDLE]],
+    keys: (W, R, o, w = STEPS.hammerSlam.still(W, o)) => [[0, IDLE], [w, P.wound, 'inOut'], [overAt(W, w, o.swing), P.heave, [[0, 0], [0.167, 0.39], [0.424, 0.602], [0.75, 0.844], [1, 1]]], [W, P.smash, 'in'], [W + 0.09, P.after, 'out'], [W + R * 0.35, P.after], [W + R, IDLE]],
     drive({ t, W, q, opts: o }) { const H = q._hammer; if (!H) return; H.w = 1; const s = H.arc ? H.arc.at(t) : 1, w = STEPS.hammerSlam.still(W, o); H.wound = sstep(0, w, t) * (1 - sstep(0.1, 0.7, s)); H.L = lerp(CHARGE.haft, H.L1, sstep(TOP, 1, s)); H.hands = 1 + sstep(0.08, 0.42, s); H.trail = Math.max(0.3 * sstep(0.05, 0.2, s) * (1 - sstep(0.38, 0.55, s)), sstep(0.55, 0.72, s) * (1 - sstep(W, W + 0.1, t))); if (t < W) return; if (!H.hit) { H.hit = true; q._flash = 1; if (o.shatter !== false) q.shatterTowers({ from: q.slamPoint, strength: 1 }); } if (t >= W + (o.rest ?? CHARGE.rest)) q._burstHammer(); } },
   chargeReturn: { own: true, lock: 0, hitSpan: 0, keys: (W) => [[0, IDLE], [W, IDLE]] },
 };
@@ -69,7 +74,7 @@ export const chargeMethods = {
   /** 1. Turns to `tower` (index or { x, z }) in `turn` seconds and coils to charge, light blue all over (glow: false leaves the glow to setCounterGlow). onHit when the window closes; the pose holds until the next step. */
   chargeWind(o = {}) { const at = this._spot(o.tower); if (!at) return null; if (this._hammer) this.dropHammer(); return this._step('chargeWind', o.seconds ?? CHARGE.wind, 0, { ...o, turn: o.turn ?? CHARGE.turn, yaw: Math.atan2(at.x - this.position.x, at.z - this.position.z), glow: o.glow }); },
 
-  /** 2. Pours to the tower and forms again right before it, on the side of `target` (default: the middle), facing the tower with its hands out for it. `stand`: how far short of it. `to` { x, z } sets the place instead. handle.to is where it will stand. */
+  /** 2. Pours to the tower and forms again right before it, on the side of `target` (default: the middle), facing the tower with its hands out for it. `stand`: how far short of it. `to` { x, z } sets the place instead. `pour`: how it goes over the time, as CHARGE.pour. handle.to is where it will stand. */
   chargeRush(o = {}) {
     const at = this._spot(o.tower), T = o.target || { x: 0, z: 0 }; if (!at && !o.to) return null; let to = o.to; if (!to) { const dx = at.x - T.x, dz = at.z - T.z, l = Math.hypot(dx, dz) || 1, b = o.stand ?? CHARGE.stand; to = { x: at.x - (dx / l) * b, z: at.z - (dz / l) * b }; }
     const W = o.seconds ?? CHARGE.rush, h = this._pour('chargeRush', W, to, o.yaw ?? (at ? Math.atan2(at.x - to.x, at.z - to.z) : Math.atan2(to.x - T.x, to.z - T.z)), o); if (h) h.to = to; return h;
@@ -78,7 +83,7 @@ export const chargeMethods = {
   chargeReturn(o = {}) { const to = o.to || { x: 0, z: 0 }, done = o.onDone; if (this._hammer) this.dropHammer(); return this._pour('chargeReturn', o.seconds ?? CHARGE.back, to, o.yaw ?? Math.atan2(this.target.x - to.x, this.target.z - to.z), { ...o, onDone: (h) => { this._own = null; if (done) done(h); } }); },
   _pour(name, W, to, yaw, o) {
     const from = { x: this.position.x, z: this.position.z }, yaw0 = this.yaw; const h = this._step(name, W, 0, o); if (!h) return null; const own = this._own; this.attack = this._own = null;      // morphTo clears whatever is running
-    this.morphTo('conductor', { style: 'pour', seconds: W, pourFrom: from, pourTo: to }); this.morph.pourYaw = yaw0; this.attack = h; this._own = Object.assign(own, { x: to.x, z: to.z, yaw }); this.position.set(to.x, 0, to.z); this.yaw = yaw; if (name === 'chargeRush') this._poseCopy(this._cur, { ...this.idle, ...P.reach }); else this._poseCopy(this._cur, this.idle); this._poseCopy(this._from, this._cur); return h;
+    this.morphTo('conductor', { style: 'pour', seconds: W, pourFrom: from, pourTo: to, pour: o.pour ?? (name === 'chargeRush' ? CHARGE.pour : CHARGE.pourBack) }); this.morph.pourYaw = yaw0; this.attack = h; this._own = Object.assign(own, { x: to.x, z: to.z, yaw }); this.position.set(to.x, 0, to.z); this.yaw = yaw; if (name === 'chargeRush') this._poseCopy(this._cur, { ...this.idle, ...P.reach }); else this._poseCopy(this._cur, this.idle); this._poseCopy(this._from, this._cur); return h;
   },
 
   /**
@@ -99,20 +104,20 @@ export const chargeMethods = {
   /** the held tower rides in that frame, gripped at GRIP: what is still pillar and what is already maul move as one */
   _heldTower(p) { const H = this._hammer; p.q.copy(H.quat).multiply(H.stood); p.t.copy(H.grip).addScaledVector(H.dir, -GRIP).sub(p.pivot); },
 
-  /** 4. Swings the maul in one arc (`seconds`, of which it lies still for the first `still` while he coils) from where it is over the head and down towards `target` (default: the middle). At onHit every standing tower breaks, unless shatter: false; the maul stays where it struck for `rest` seconds and then bursts across the floor. Then `recover` seconds to stand up. handle.point: where it lands, on the floor. */
+  /** 4. Swings the maul in one arc (`seconds`, of which it lies still for the first `still` while he coils; `swing`: how it goes from there, as CHARGE.swing) from where it is over the head and down towards `target` (default: the middle). At onHit every standing tower breaks, unless shatter: false; the maul stays where it struck for `rest` seconds and then bursts across the floor. Then `recover` seconds to stand up. handle.point: where it lands, on the floor. */
   hammerSlam(o = {}) {
     const T = o.target || { x: 0, z: 0 }, W = o.seconds ?? CHARGE.heave, R = o.recover ?? CHARGE.recover, h = this._step('hammerSlam', W, R, o); if (!h) return null; const H = this._hammer, own = this._own; own.yaw = this.yaw = Math.atan2(T.x - own.x, T.z - own.z);
     const d = Math.hypot(T.x - own.x, T.z - own.z), reach = Math.min(CHARGE.reach[1], Math.max(CHARGE.reach[0], d)); this.slamPoint = (this.slamPoint || V(0, 0, 0)).set(own.x + Math.sin(own.yaw) * reach, 0, own.z + Math.cos(own.yaw) * reach); h.point = this.slamPoint;
     if (H) { const y = HEAD_Y - DOWN_Y, gz = Math.min(8.4, Math.max(4.6, reach - CHARGE.haft + 0.1)), z = reach - gz, l = Math.hypot(y, z); H.downG = [0, DOWN_Y, gz]; H.downDir = [0, y / l, z / l]; H.L1 = l;
-      _q.setFromAxisAngle(UP, -own.yaw); const G = V(0, 0, 0).copy(H.grip).sub(this.position).applyQuaternion(_q), D = V(0, 0, 0).copy(H.dir).applyQuaternion(_q); H.arc = { at: swingOf(W, STEPS.hammerSlam.still(W, o)), G, x: D.x, a0: Math.atan2(D.z, D.y), a1: Math.atan2(z / l, y / l) }; } return h;
+      _q.setFromAxisAngle(UP, -own.yaw); const G = V(0, 0, 0).copy(H.grip).sub(this.position).applyQuaternion(_q), D = V(0, 0, 0).copy(H.dir).applyQuaternion(_q); H.arc = { at: swingOf(W, STEPS.hammerSlam.still(W, o), o.swing), G, x: D.x, a0: Math.atan2(D.z, D.y), a1: Math.atan2(z / l, y / l) }; } return h;
   },
 
-  /** The whole movement, one step after the other. o: tower, target, wind, turn, rush, take, heave, recover, back (seconds), glow, and onStep(name, handle), onHit(point), onDone. Returns { step, handle, cancel() }. */
+  /** The whole movement, one step after the other. o: tower, target, wind, turn, rush, take, heave, still, recover, back (seconds), swing, pour, pourBack, glow, and onStep(name, handle), onHit(point), onDone. Returns { step, handle, cancel() }. */
   chargeAll(o = {}) {
     const run = { step: '', handle: null, done: false, cancel: () => { run.done = true; if (run.handle) run.handle.cancel(); } }, at = this._spot(o.tower), T = o.target; if (!at) return null;
     const go = (name, f) => { if (run.done) return; run.step = name; run.handle = f(); if (!run.handle) { run.done = true; return; } if (o.onStep) o.onStep(name, run.handle); }, S = (k) => o[k];
-    go('wind', () => this.chargeWind({ tower: at, seconds: S('wind'), turn: S('turn'), glow: o.glow, onDone: () => go('rush', () => this.chargeRush({ tower: at, target: T, seconds: S('rush'), onDone: () => go('take', () => this.takeTower({ tower: at, seconds: S('take'), onDone: () =>
-      go('slam', () => this.hammerSlam({ target: T, seconds: S('heave'), recover: S('recover'), onHit: () => { if (o.onHit) o.onHit(this.slamPoint); }, onDone: () => go('back', () => this.chargeReturn({ to: T, seconds: S('back'), onDone: () => { run.done = true; if (o.onDone) o.onDone(); } })) })) })) })) }));
+    go('wind', () => this.chargeWind({ tower: at, seconds: S('wind'), turn: S('turn'), glow: o.glow, onDone: () => go('rush', () => this.chargeRush({ tower: at, target: T, seconds: S('rush'), pour: S('pour'), onDone: () => go('take', () => this.takeTower({ tower: at, seconds: S('take'), onDone: () =>
+      go('slam', () => this.hammerSlam({ target: T, seconds: S('heave'), still: S('still'), swing: S('swing'), recover: S('recover'), onHit: () => { if (o.onHit) o.onHit(this.slamPoint); }, onDone: () => go('back', () => this.chargeReturn({ to: T, seconds: S('back'), pour: S('pourBack'), onDone: () => { run.done = true; if (o.onDone) o.onDone(); } })) })) })) })) }));
     return run;
   },
 
@@ -150,9 +155,17 @@ export const chargeMethods = {
     const H = this._hammer, c = this.sim.U.ch[0], q = H.quat; H.slot.part.bits |= 1; c.mode.value = 2; c.frac.value = 0; c.stagger.value = 0.7; c.centre.value.copy(H.grip); c.quat.value.set(q.x, q.y, q.z, q.w); c.size.value.set(1 - 0.06 * (H.wound || 0), H.L, 1 - 0.06 * (H.wound || 0)); c.via.value.set(0, 0, 0); c.heat.value = 0.12 + 0.25 * Math.sin(Math.PI * Math.min(1, H.w)) + 0.4 * (H.wound || 0); c.w.value = Math.max(0.002, H.w); this.sim.U.hTrail.value = H.trail;
   },
   /** death in the middle of a charge: everything drops from where it is, a stream too */
-  _fallOut() { const m = this.morph; if (m && m.pour) { const k = pourAt(m.t); this.position.set(lerp(m.pour[0].x, m.pour[1].x, k), 0, lerp(m.pour[0].z, m.pour[1].z, k)); if (k < 0.5) this.yaw = m.pourYaw; this.morph = null; this.sim.U.morphOn.value = 0; } this._own = null; this.cancelAttack(); },
+  _fallOut() { const m = this.morph; if (m && m.pour) { const k = m.way.at(m.t); this.position.set(lerp(m.pour[0].x, m.pour[1].x, k), 0, lerp(m.pour[0].z, m.pour[1].z, k)); if (k < 0.5) this.yaw = m.pourYaw; this.morph = null; this.sim.U.morphOn.value = 0; } this._own = null; this.cancelAttack(); },
   /** cut short in mid-stream: it comes together where the head of the stream is */
-  _stopPour() { const m = this.morph; if (!m || m.style !== 'pour') return; const k = pourAt(m.t), x = lerp(m.pour[0].x, m.pour[1].x, k), z = lerp(m.pour[0].z, m.pour[1].z, k); this.position.set(x, 0, z); this.morphTo('conductor', { style: 'flow', seconds: 0.55, swirl: 0.2, curl: 0.6, arc: 0.4, stagger: 0.35, centre: V(x, 0, z) }); },
+  _stopPour() { const m = this.morph; if (!m || m.style !== 'pour') return; const k = m.way.at(m.t), x = lerp(m.pour[0].x, m.pour[1].x, k), z = lerp(m.pour[0].z, m.pour[1].z, k); this.position.set(x, 0, z); this.morphTo('conductor', { style: 'flow', seconds: 0.55, swirl: 0.2, curl: 0.6, arc: 0.4, stagger: 0.35, centre: V(x, 0, z) }); },
 };
-/** how far the head of the stream has come at time t (0..1) of a pour */
-export const pourAt = (t) => { const x = clamp01((t - 0.08) / 0.72); return x * x * (3 - 2 * x); };
+/**
+ * The way of a pour, from its easing. at(t): how far the head of the stream has come at time t (0..1). The shards have a formula of their own in the simulation, made to go with EASE.pour: clock(t) is
+ * the time to give it, so that the stream is where `at` says; and it always comes to its end, however late he arrives. tail(t): where the end of the stream is.
+ */
+export const pourWay = (ease = 'pour') => {
+  const f = easeOf(ease), old = EASE.pour, tail = (g) => (t) => old(Math.max(0, g(t) - 0.22)), same = (t) => t; if (ease === 'pour') return { at: f, clock: same, tail: tail(same) };
+  const go = easeAt(ease, 1e-5), there = easeAt(ease, 1 - 1e-5);      // when he leaves and when he is there
+  const clock = (t) => { const y = clamp01(f(t)); return clamp01(Math.max(t ** 6, t <= go ? 0.08 * (t / Math.max(go, 1e-6)) : t >= there ? 0.8 + 0.2 * ((t - there) / Math.max(1 - there, 1e-6)) : 0.08 + 0.72 * (0.5 - Math.sin(Math.asin(1 - 2 * y) / 3)))); };
+  return { at: f, clock, tail: tail(clock) };
+};

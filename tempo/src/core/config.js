@@ -76,6 +76,7 @@ export const CFG = {
     potion: { heal: 0.4, charges: 3, cooldown: 20 },
     rim: num('rim', 1),     // the cold light along his edge in the fight's own view, strongest from above: how bright (0 = none). It sets him off from the floor; the shots do not have it
     ring: 0.6,              // how bright the ring under him is
+    draw: num('hero', 1),    // how much larger than life he is drawn in the game (?hero=1.12 to try it; Patrick 2026-12-28: likes 1). Only the picture: his reach, his speed and what hits him are as they were. The cut-in's copy of him is not enlarged
   },
 
   dodge: {
@@ -133,7 +134,7 @@ export const CFG = {
     charge: {
       cinematic: true,       // a missed counter is a shot of its own: the camera leaves the hero, the controls and the HUD rest until it is back (render/chargeShot.js). false: the short version, in play, with a wider view
       // s: to the tower, taking it up (the hammer is whole at the end of it), the swing in one arc from there to the blow (it lies still for the first `still` of it, then goes all at once), standing after the blow, back to the middle
-      film: { travel: 0.9, take: 1.3, wind: 1.6, still: 0.75, recover: 1.0, back: 1.4 },
+      film: { travel: 0.9, take: 1.3, wind: 1.6, still: 0.1975, recover: 1.0, back: 1.4 },      // still: Patrick's own, from the lab's timing panel, 2026-12-28 (was 0.75)
       short: { travel: 0.6, take: 0.5, wind: 0.5, recover: 0.8, back: 1.0 },
       beyond: -6.3,          // m past the tower's middle where it stops to take it up; below 0: short of it, on the side of the arena's centre, so that the pillar tips over away from him and becomes the hammer behind him
       reach: [10.5, 13.3],   // m, the least and the most it reaches with the hammer: it comes down on the middle of the arena, or as near to it as that allows

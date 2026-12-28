@@ -1,6 +1,6 @@
 // What keeps the hero findable from the high camera, and what answers the mouse on the floor:
 //   a silhouette   he is drawn a second time, in flat glowing teal, only where something stands in front of him (the boss, a tower)
-//   a ring         on the floor under him, with a notch that points at the cursor; seen through whatever is in front of it, fainter
+//   a ring         on the floor under him, with a notch that points the way he faces (Patrick 2026-12-28: not at the cursor any more, which shows that itself; his facing is what a look-away rule would ask about); seen through whatever is in front of it, fainter
 //   a click mark   closing in on the spot a click sent him to, and a small dot there until he arrives
 // None of it is in the floor's mirror. Colours are cold on purpose: in this arena orange and gold on the floor mean danger.
 import * as THREE from 'three';
@@ -74,7 +74,7 @@ export function createHeroMark(world) {
       ring.visible = show; under.visible = show; uUnder.value = api.hidden ? 0.55 : 0.8;   // also through loose scales and the hem of the coat
       ring.position.x = under.position.x = p.x; ring.position.z = under.position.z = p.z;
       const far = player.watching ? camera.position.distanceTo(p) * Math.tan(camera.fov * Math.PI / 360) / (CFG.camera.dist * Math.tan(CFG.camera.fov * Math.PI / 360)) : 1, size = R * Math.min(2.6, Math.max(1, far * 1.25)); ring.scale.setScalar(size); under.scale.setScalar(size);      // in the wide picture of a shot it stays as easy to find
-      const aim = Math.atan2(player.cursor.x - p.x, player.cursor.z - p.z); ring.rotation.y += wrapAngle(aim - ring.rotation.y) * (1 - Math.exp(-40 * dt)); under.rotation.y = uTurn.value = ring.rotation.y; { const x = p.x - camera.position.x, z = p.z - camera.position.z, l = Math.hypot(x, z) || 1, c = Math.cos(uTurn.value), s = Math.sin(uTurn.value); uAway.value.set((x * c - z * s) / l, (x * s + z * c) / l); } const left = player.dodge.readyAt - player.t; uFill.value = left > 0 ? Math.min(0.998, 1 - left / CFG.dodge.cooldown) : 1; pop = Math.max(0, pop - dt / 0.3); uPop.value = left > 0 ? 0 : pop; uPower.value = p.y > 0.4 ? 0.5 : 0.9;
+      const aim = player.rigYaw /* the way the figure is drawn facing */; ring.rotation.y += wrapAngle(aim - ring.rotation.y) * (1 - Math.exp(-40 * dt)); under.rotation.y = uTurn.value = ring.rotation.y; { const x = p.x - camera.position.x, z = p.z - camera.position.z, l = Math.hypot(x, z) || 1, c = Math.cos(uTurn.value), s = Math.sin(uTurn.value); uAway.value.set((x * c - z * s) / l, (x * s + z * c) / l); } const left = player.dodge.readyAt - player.t; uFill.value = left > 0 ? Math.min(0.998, 1 - left / CFG.dodge.cooldown) : 1; pop = Math.max(0, pop - dt / 0.3); uPop.value = left > 0 ? 0 : pop; uPower.value = p.y > 0.4 ? 0.5 : 0.9;
       for (const k of marks) if (k.o.visible) { k.t += dt / 0.45; k.u.value = Math.min(1, k.t); if (k.t >= 1) k.o.visible = false; }
       dot.visible = show && !!player.goal && !world.input.held('move'); if (dot.visible) { dot.position.x = player.goal.x; dot.position.z = player.goal.z; }
     },

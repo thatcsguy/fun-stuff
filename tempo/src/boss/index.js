@@ -15,7 +15,7 @@ import { PILLAR, lentShards } from './pillar.js';
 import { doomMethods, createDoomShadow, DOOM } from './doom.js';
 import { createContact } from './contact.js';
 import { assembleMethods } from './assemble.js';
-import { chargeMethods, pourAt, COUNTER_PALETTE } from './charge.js';
+import { chargeMethods, pourWay, COUNTER_PALETTE } from './charge.js';
 import { ATTACKS, POSES, evalKeys, mixPose } from './attacks.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), lerp = (a, b, k) => a + (b - a) * k;
@@ -54,7 +54,7 @@ export class Quorum {
     this.renderer = renderer; this.camera = camera; this.data = data; this.o = o; this.webgpu = !!(renderer.backend && renderer.backend.isWebGPUBackend);
     this.root = new THREE.Group(); this.root.name = 'QUORUM'; this.root.matrixAutoUpdate = false;
     this.scale = o.scale ?? 1; this.root.matrix.makeScale(this.scale, this.scale, this.scale); this.root.matrixWorldNeedsUpdate = true;      // everything in here is in the boss's own metres; the root draws it at this size
-    this.position = V(0, 0, 0); this.yaw = 0; this.target = V(0, 1.2, 16); this.attackTarget = V(0, 0, 9); this.turnRate = o.turnRate ?? 55; this.autoTurn = o.autoTurn ?? true; this.lookWeight = 1; this.lights = o.lights || null;
+    this.position = V(0, 0, 0); this.yaw = 0; this.target = V(0, 1.2, 16); this.attackTarget = V(0, 0, 9); this.turnRate = o.turnRate ?? 55; this.autoTurn = o.autoTurn ?? true; this.lookWeight = 1; this.lights = o.lights || null; this.tune = null;
     this.time = 0; this.form = 'conductor'; this.integrity = 1; this.wear = o.wear ?? 0; this.calm = 0; this._calm = 0; this._counter = 0; this.counterGlow = 0; this._flash = 0; this.charge = 0; this._charge = 0; this.quality = o.quality || 'high';
     this.bpm = o.bpm ?? 100; this.beatIndex = 0; this._beatT = 0; this.gesture = o.gesture ?? 1; this._pillarK = 1; if (o.towerRadius) this.towerRadius = o.towerRadius; this._bar = 0; this._tick = 0; this._pulse = 0; this.morph = null; this.attack = null; this.pose = null; this._poseW = 0; this._poseName = null; this.palette = null;
     this._swarm = new SwarmDriver(o.swarm, null); this.swarm = this._swarm.cfg;      // the numbers of the living swarm (SWARM in swarm.js), free to change; strength 0 turns it off
@@ -127,7 +127,7 @@ export class Quorum {
     if (style === 'pour') { U.mA.value.set(o.pourFrom.x, 0, o.pourFrom.z); U.mB.value.set(o.pourTo.x, 0, o.pourTo.z); }
     const ord = D.order; U.mOrder.value.set(ord[0], ord[1], ord[2], ord[3]); U.mBias.value = D.orderBias ?? 0;
     const m = this.morph = { to: id, from, style, seconds: D.seconds, t: 0, split: D.split, marks: D.marks || MORPH[style].marks, scrubbed: !!o.scrub, hold: !!o.hold, done: false, waiting: false, _q: this,
-      pour: style === 'pour' ? [o.pourFrom, o.pourTo] : null, scrub(t) { this.scrubbed = true; this.t = clamp01(t); }, release() { this.hold = false; }, finish() { this.t = 1; this.hold = false; this.scrubbed = false; } };
+      pour: style === 'pour' ? [o.pourFrom, o.pourTo] : null, way: style === 'pour' ? pourWay(o.pour) : null, scrub(t) { this.scrubbed = true; this.t = clamp01(t); }, release() { this.hold = false; }, finish() { this.t = 1; this.hold = false; this.scrubbed = false; } };
     m.promise = new Promise((r) => { m._resolve = r; }); m.onDone = o.onDone; m.onMark = o.onMark; m._fired = {};
     return m;
   }
@@ -142,7 +142,7 @@ export class Quorum {
       if (!m.waiting) m.t = Math.min(m.hold ? gate : 1, m.t + dt / m.seconds);
     }
     if (m.style === 'scatter' && m.t > m.split[0] * 0.5) U.mHold.value += dt;
-    U.mT.value = m.t; if (m.moveTo && m.t >= m.split[0]) { this.position.x = m.moveTo.x; this.position.z = m.moveTo.z; }
+    U.mT.value = m.way ? m.way.clock(m.t) : m.t; if (m.moveTo && m.t >= m.split[0]) { this.position.x = m.moveTo.x; this.position.z = m.moveTo.z; }
     for (const k in m.marks) if (!m._fired[k] && m.t >= m.marks[k]) { m._fired[k] = true; if (m.onMark) m.onMark(k, m); }
     if (m.t >= 1 && !m.scrubbed) { U.morphOn.value = 0; m.done = true; this.morph = null; if (m.onDone) m.onDone(m); m._resolve(m); }
   }
@@ -160,7 +160,7 @@ export class Quorum {
       const c = this.sim.U.mCloudC.value, k = sstep(0, S[0], t), r = sstep(S[1], 0.86, t); out.copy(a).lerp(c, k * 0.8).lerp(live, r);
       this._coreK = 1 + 1.2 * Math.exp(-Math.pow((t - 0.02) / 0.04, 2)) - 0.72 * sstep(S[0] * 0.6, S[0] + 0.1, t) * (1 - sstep(S[1], 0.8, t)); return sstep(S[0], S[1] + 0.2, t);
     }
-    if (m.style === 'pour') { const k = pourAt(t); out.copy(a).lerp(live, k); out.y -= 2.2 * Math.sin(k * Math.PI); this._coreK = 1 + 0.5 * Math.sin(k * Math.PI); return 1; }
+    if (m.style === 'pour') { const k = m.way.at(t); out.copy(a).lerp(live, k); out.y -= 2.2 * Math.sin(k * Math.PI); this._coreK = 1 + 0.5 * Math.sin(k * Math.PI); return 1; }
     if (m.style === 'scatter') { const k = sstep(S[1], 0.85, t); out.copy(a).lerp(live, k); out.y += Math.sin(k * Math.PI) * 1.5; this._coreK = 1 + 0.6 * sstep(0, S[0], t) * (1 - sstep(S[1], 1, t)); return 1; }
     out.copy(a).lerp(live, sstep(0.1, 0.9, t)); this._coreK = 1; return sstep(0.1, 0.9, t);
   }
@@ -201,6 +201,7 @@ export class Quorum {
     const D = ATTACKS[name]; if (!D || this.form !== 'conductor' || (this.morph && !this.morph.done)) return null; if (this._hammer) this.dropHammer(); this._own = null; return this._begin(name, D, o);
   }
   _begin(name, D, o) {
+    if (this.tune) D = this.tune(name, D) || D;      // only the lab sets it (lab/tune.js): the same move with other times and easings
     this._endAssemble(true); this.cancelAttack(true); this._blue = false;
     const wind = o.wind ?? D.wind, recover = o.recover ?? D.recover; if (o.target) this.attackTarget.copy(o.target); else this.attackTarget.set(this.target.x, 0, this.target.z);
     this._poseCopy(this._from, this._cur); const keys = D.keys(wind, recover, o); keys[0] = [0, this._from]; if (o.towers && o.towers.length) this.attackTarget.set(o.towers[0].x, 0, o.towers[0].z);
@@ -354,18 +355,18 @@ export class Quorum {
     // state
     this._calm = damp(this._calm, this.calm, 5, dt); this.counterGlow = damp(this.counterGlow, Math.max(this._counter, this._blue ? 1 : 0), 28, dt); if (this._blue && !this._wasBlue && !this._counter) this._kick = 1; this._wasBlue = this._blue; this._kick = Math.max(0, (this._kick || 0) - dt * 6); this._flash = Math.max(0, this._flash - dt * 5); this._charge = damp(this._charge, this.charge, 6, dt); const deadK = (this._deadK = damp(this._deadK ?? 0, this._dead ? 1 : 0, 3, dt)); this._deadT = this._dead ? (this._deadT || 0) + dt : 0;
     const lineK = this._dead ? powerCut(this._deadT) : 1 - deadK;      // what is drawn as lines (filaments, dial) is not made of shards and cannot fall: it flickers out before the body comes down
-    U.mPlayer.value.copy(this.target); U.fall.value = damp(U.fall.value, (1 - this.integrity) * this.wear, 3, dt); U.core.value.copy(this.coreWorld); U.chase.value = m && m.style === 'pour' ? 3.2 : m ? Math.max(1.2, Math.min(F.chase, 1.2 + 6 * Math.max(0, m.t - 0.7))) : this.attack ? 1.1 : (this._chase = damp(this._chase ?? F.chase, F.chase, 2, dt)); if (m || this.attack) this._chase = U.chase.value; if (this.form === 'wyrm') U.chase.value = Math.max(U.chase.value, m ? 1.2 : 5);
+    U.mPlayer.value.copy(this.target); U.fall.value = damp(U.fall.value, (1 - this.integrity) * this.wear, 3, dt); U.core.value.copy(this.coreWorld); U.chase.value = m && m.style === 'pour' ? 3.2 : m ? Math.max(1.2, Math.min(F.chase, 1.2 + 6 * Math.max(0, m.t - 0.7))) : this.attack ? (this.attack.D.chase ? this.attack.D.chase(this.attack.t, this.attack.wind, this.attack.keys) : 1.1) : (this._chase = damp(this._chase ?? F.chase, F.chase, 2, dt)); if (m || this.attack) this._chase = U.chase.value; if (this.form === 'wyrm') U.chase.value = Math.max(U.chase.value, m ? 1.2 : 5);
     U.breath.value = 0.009 * (1 - 0.5 * this._calm); U.spare.value = this.counterGlow > 0.01 ? 1 : 0; U.tickIdx.value = this._tick; U.tickPulse.value = 1.9 * (0.35 + 0.65 * this._pulse) * (1 - this._calm * 0.6); U.tickFill.value = 0.62; U.flockC.value.copy(this.form === 'conductor' ? this.position : _zero);
     if (this.form === 'conductor') this._swarm.update(dt, U, { down: STUNNED[this._poseName], dead: this._dead, centre: this.position, calm: this._calm, morphing: !!m, chase: F.chase, chest: this.rig.at(this.rig.part('chest'), _a.set(0, 9, 0.6), _d), into: this.rig.at(this.rig.part('chest'), _a.set(0, 9.2, -1.7), _b).sub(this.position), eye: (this.camera.updateMatrixWorld(), _c.setFromMatrixPosition(this.camera.matrixWorld).divideScalar(this.scale)) });
     if (born) U.swBodyClear.value *= born.chest; this._updateDoom(dt); this.sim.step(this.form, dt, this.time);
 
     const boost = 1 + 0.12 * this._pulse + 0.09 * Math.sin(this.time * 2.1) + 1.6 * this._charge + 0.7 * this._flash, k = this._coreK * (deadK > 0.985 ? 0 : 1 - deadK) * boost * (this.form === 'eye' ? 0.3 + 0.7 * this.eye._open * Math.min(1, 0.15 + this.eye._lid * 1.2) : 1);
     L.corePos.value.copy(this.coreWorld); L.coreInt.value = F.coreInt * k; L.coreR.value = F.coreR; L.coreVisK.value = F.vis; L.calm.value = this._calm; L.quiet.value = this.form === 'conductor' ? this.fight * (this.swarmQuiet ?? 1) : 0; L.flash.value = this.counterGlow * (1.05 + 0.12 * Math.sin(this.time * 18) + 1.8 * this._kick);
-    this._applyLights(); const cam = this.camera; cam.updateMatrixWorld(); _c.setFromMatrixPosition(cam.matrixWorld).divideScalar(this.scale); const ctr = _d.copy(F.centre).add(this.form !== 'conductor' ? _zero : m && m.pour ? _live.set(lerp(m.pour[0].x, m.pour[1].x, pourAt(m.t)), 0, lerp(m.pour[0].z, m.pour[1].z, pourAt(m.t))) : this.position); L.viewDir.value.copy(ctr).sub(_c).normalize(); const H = this.renderer.getDrawingBufferSize(_v2).y || 1080; L.pixel.value = (2 * Math.tan((cam.fov * DEG) / 2 / (cam.zoom || 1))) / H;
+    this._applyLights(); const cam = this.camera; cam.updateMatrixWorld(); _c.setFromMatrixPosition(cam.matrixWorld).divideScalar(this.scale); const ctr = _d.copy(F.centre).add(this.form !== 'conductor' ? _zero : m && m.pour ? _live.set(lerp(m.pour[0].x, m.pour[1].x, m.way.at(m.t)), 0, lerp(m.pour[0].z, m.pour[1].z, m.way.at(m.t))) : this.position); L.viewDir.value.copy(ctr).sub(_c).normalize(); const H = this.renderer.getDrawingBufferSize(_v2).y || 1080; L.pixel.value = (2 * Math.tan((cam.fov * DEG) / 2 / (cam.zoom || 1))) / H;
     this.core.update(dt, this.coreWorld, this._size * (1 + 0.25 * this._charge), Math.min(1.3, k), this._pal.core, this._calm, F.light * this.scale * this.scale * (m ? this._coreK : 1)); this.core.U.halo.value = lerp(this.core.U.halo.value, F.halo ?? 1, 1 - Math.exp(-3 * dt)); this.core.U.pulse.value = 0.25 * this._pulse + this._charge + this._flash;
     this.glow.update(_c, ctr, F.size, F.glow * this.glowGain * (deadK > 0.985 ? 0 : 1 - deadK) * (1 - 0.6 * this._calm) * (born ? born.glow : 1) * (m ? 0.3 + 0.7 * Math.min(1, this._coreK) : 1));
     // the second star, in the Conductor's head; the dial; the filaments
-    const con = this.form === 'conductor' ? (m ? Math.max(sstep(m.pour ? 0.9 : 0.6, 1, m.t), m.pour ? 0 : m.from.form === 'conductor' && m.from.con > 0.5 ? 1 - sstep(0, 0.05, m.t) : 0) : 1) * lineK * (born ? born.lines : 1) : 0; const cm = this.data.forms.conductor.meta, eyeAt = cm.eye, star = eyeAt && !cm.eyes;      // `eyes`: the head has eyes made of shards, so no star is drawn in it, only its faint lamp
+    const con = this.form === 'conductor' ? (m ? Math.max(sstep(m.pour ? 0.9 : 0.6, 1, m.way ? m.way.clock(m.t) : m.t), m.pour ? 0 : m.from.form === 'conductor' && m.from.con > 0.5 ? 1 - sstep(0, 0.05, m.t) : 0) : 1) * lineK * (born ? born.lines : 1) : 0; const cm = this.data.forms.conductor.meta, eyeAt = cm.eye, star = eyeAt && !cm.eyes;      // `eyes`: the head has eyes made of shards, so no star is drawn in it, only its faint lamp
     if (eyeAt && this.form === 'conductor') this.rig.at('head', _a.set(...eyeAt), this.eyeWorld); this.core.eye.position.copy(this.eyeWorld); this.core.eye.visible = !!star && con > 0.01; this.core.U.eye.value = con * (1 - 0.5 * this._calm); L.eyePos.value.copy(this.eyeWorld); L.eyeInt.value = star ? 0.5 * this.core.U.eye.value : eyeAt ? 0.22 * this.core.U.eye.value : 0;
     const cr = this.rigs.conductor.part('clock_ring'); this.dial.visible = !!cr && con > 0.02; if (this.dialK) this.dialK.value = con * con; if (cr) { this.dial.matrix.compose(cr.wt, cr.wq, _one); this.dial.matrixWorldNeedsUpdate = true; }
     this._updateFilaments(m ? (this.form === 'conductor' ? con : sstep(0.88, 1, m.t)) : lineK * (born ? born.lines : 1), lineK);
@@ -398,7 +399,7 @@ export class Quorum {
   /** Capsules and spheres that follow the current form and pose, in world space: [{ name, a, b, radius, weak }]. The array and vectors are reused between calls. The core is the last one, `weak: true`. */
   getHitVolumes() {
     const out = this.volPool; let n = 0; const next = (name, radius, weak) => { const v = out[n] || (out[n] = { name: '', a: V(0, 0, 0), b: V(0, 0, 0), radius: 0, weak: false, exposed: false }); n++; v.name = name; v.radius = radius; v.weak = weak; v.exposed = false; return v; };
-    const m = this.morph, whole = !m || (m.style === 'scatter' ? m.t < 0.03 || m.t > 0.85 : m.t > (m.pour ? 0.86 : 0.9));
+    const m = this.morph, whole = !m || (m.style === 'scatter' ? m.t < 0.03 || m.t > 0.85 : m.pour ? m.way.clock(m.t) > 0.86 : m.t > 0.9);
     if (whole && !this._dead) {
       for (const c of this.vols[this.form]) { const v = next(c.name, c.radius, false); this.rig.at(c.part, c.a, v.a); this.rig.at(c.part, c.b, v.b); if (this.form === 'conductor' && c.name === 'stem') { v.a.copy(this.position).setY(0.4); v.b.copy(this.position).add(this.waist || _zero).setY(4.4); } if (this.form === 'wyrm') { this.path.toWorld(_a.copy(v.a), v.a); this.path.toWorld(_a.copy(v.b), v.b); } }
       if (this.form === 'wyrm') { const P = this.path, R = this.data.forms.wyrm.meta.radius, seg = 7.5, N = Math.floor((P.L - 6) / seg), zs = this.data.forms.wyrm.meta.zSnout; let j = 0; for (let i = 0; i < N; i++) { const s0 = i * seg, u = (zs + s0 + seg / 2) / (zs + P.L); while (j < R.length - 1 && R[j + 1][0] < u) j++; const v = next('trunk_' + i, R[j][1] * 1.05, false); P.toWorld(_a.set(0, 0, -s0), v.a); P.toWorld(_a.set(0, 0, -s0 - seg), v.b); } }
@@ -406,7 +407,7 @@ export class Quorum {
       if (this.form === 'eye' && (this._lidShut || 0) < 0.5) { const f = this.data.forms.eye.meta, v = next('iris', 3.2, false); this.rig.at('iris', _a.set(...f.irisCenter), v.a); v.b.copy(v.a); }
     }
     if (this._dead) { out.length = 0; return out; }
-    if (m && m.pour && !whole) { const v = next('stream', 2.4, false); v.a.copy(this.coreWorld); const k = pourAt(Math.max(0, m.t - 0.22)); v.b.set(lerp(m.pour[0].x, m.pour[1].x, k), 1.8, lerp(m.pour[0].z, m.pour[1].z, k)); }
+    if (m && m.pour && !whole) { const v = next('stream', 2.4, false); v.a.copy(this.coreWorld); const k = m.way.tail(m.t); v.b.set(lerp(m.pour[0].x, m.pour[1].x, k), 1.8, lerp(m.pour[0].z, m.pour[1].z, k)); }
     if (this._hammer && this._hammer.w > 0.85) { const v = next('maul', 2.4 * this._hammer.fat, false); v.a.copy(this._hammer.head).addScaledVector(this._hammer.axis, 1.6); v.b.copy(this._hammer.head).addScaledVector(this._hammer.axis, -1.6); }
     const v = next('core', Math.max(0.9, this._size * 2), true); v.a.copy(this.coreWorld); v.b.copy(this.coreWorld); v.exposed = !!m || (this.form === 'eye' && (this._lidShut || 0) < 0.5); out.length = n; return out;
   }
