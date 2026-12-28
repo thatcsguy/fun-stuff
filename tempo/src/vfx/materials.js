@@ -16,7 +16,7 @@ const PI = Math.PI, TAU = Math.PI * 2;
 
 function base(blend = 'add') {
   const m = new THREE.MeshBasicNodeMaterial();
-  m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.fog = false;
+  m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.fog = false; m.forceSinglePass = true;      // three would draw the back sides and then the front sides in two passes; what is added up comes out the same in one
   if (blend === 'premult') { m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; } else m.blending = THREE.AdditiveBlending;
   return m;
 }

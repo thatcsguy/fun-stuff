@@ -2,7 +2,7 @@
 // Dark wet stone slabs laid in rings, with brass bands and a gear track let into it. It is read mostly through its reflection: every slab has its own polish and tilt, the brass mirrors the
 // sky, puddles lie in the low slabs. Its own lights are thin and dim so floor telegraphs stay the brightest thing.
 import * as THREE from 'three';
-import { Fn, vec2, vec3, vec4, float, uniform, mix, smoothstep, saturate, normalize, length, dot, exp, max, min, abs, sin, cos, fract, floor, atan, dFdx, dFdy, select, step, pow, positionWorld, cameraPosition, cameraViewMatrix, reflector, transformNormalToView } from 'three/tsl';
+import { Fn, If, vec2, vec3, vec4, float, uniform, mix, smoothstep, saturate, normalize, length, dot, exp, max, min, abs, sin, cos, fract, floor, atan, dFdx, dFdy, select, step, pow, positionWorld, cameraPosition, cameraViewMatrix, reflector, transformNormalToView } from 'three/tsl';
 import { noise, detail } from './noise.js';
 import { worldCoord } from './palette.js';
 
@@ -133,6 +133,10 @@ export function createFloor(renderer, pal, fog, sky, uTime, opts = {}) {
   mat.colorNode = albedo; mat.roughnessNode = rough.max(0.46);   // the lamps' own highlights stay broad and soft; the sharp glints come from the mirror
    mat.metalnessNode = brass.mul(0.08); mat.specularIntensityNode = float(0.16).sub(puddle.mul(0.10));
   mat.normalNode = transformNormalToView(nW); mat.emissiveNode = emissive;
+  // Most of the lamps in the scene are flashes that are dark nearly all the time, and all of them are worked out for every pixel of the floor. A dark one is passed over
+  // (never the first: what they all share is worked out with it, and would be missing after a branch not taken)
+  const model = mat.setupLightingModel;
+  mat.setupLightingModel = function (...a) { const m = model.apply(this, a), direct = m.direct; let first = true; m.direct = function (input, ...rest) { if (first) { first = false; direct.call(this, input, ...rest); return; } const c = vec3(input.lightColor).toVar(); If(c.x.add(c.y).add(c.z).greaterThan(1e-5), () => { direct.call(this, { ...input, lightColor: c }, ...rest); }); }; return m; };
   const mesh = new THREE.Mesh(new THREE.CircleGeometry(RADIUS, 192).rotateX(-Math.PI / 2), mat);
   mesh.name = 'floor'; mesh.receiveShadow = true;
 

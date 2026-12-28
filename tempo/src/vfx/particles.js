@@ -4,16 +4,20 @@
 //   - emit(opts): one small compute dispatch that initialises `count` particles
 //     at the ring cursor from an emitter description (uniforms + hashed random).
 //     Any number of emits per frame; each is its own dispatch.
-//   - update(dt): one compute dispatch over the whole pool: gravity, drag,
+//   - update(dt): one compute dispatch: gravity, drag,
 //     flow-noise turbulence, integration, optional floor bounce.
 //   - one instanced draw call renders it: billboards, velocity-stretched
 //     sparks, or lit tumbling mesh chunks.
+//
+// Only the stretch of the ring in which something can still be alive is simulated and drawn: from the oldest emission that has not
+// run out to the newest. It is one stretch, so one long-lived particle keeps everything emitted after it in. What drifts about for
+// good (emit with ambient: true) therefore has a small ring of its own at the end of the same buffers.
 //
 // Per particle (5 x vec4 = 80 bytes): position+age, velocity+lifetime,
 // start colour+start size, end colour+end size, drag/gravity/turbulence/seed.
 import * as THREE from 'three';
 import {
-  Fn, If, uniform, instancedArray, instanceIndex, vec2, vec3, vec4, float, uint, int, hash, sin, cos, mix, exp, normalize, cross, length,
+  Fn, If, uniform, storage, instancedArray, instanceIndex, vec2, vec3, vec4, float, uint, int, hash, sin, cos, mix, exp, normalize, cross, length,
   max, min, clamp, smoothstep, pow, sqrt, uv, positionGeometry, cameraPosition, cameraWorldMatrix, dot, abs, fract, saturate,
   viewportLinearDepth, linearDepth, cameraNear, cameraFar, vertexStage, select, cameraProjectionMatrix, screenSize, attribute, normalLocal, step } from 'three/tsl';
 import { flowNoise, rotateAxis, noise, perp } from './tsl-util.js';
@@ -50,13 +54,14 @@ export const EMIT_DEFAULTS = {
   drag: 0,                  // 1/s exponential velocity damping
   gravity: 0,               // multiple of 9.81 m/s^2 downwards (negative floats up)
   turbulence: 0,            // m/s^2 flow-noise acceleration
+  ambient: false,           // true: into the small ring for what is there all the time (see above), if the pool has one
   preAge: 0,                // seconds: particles get a random head start up to this (use the frame dt for streams)
 };
 
 export class ParticlePool {
   /**
    * @param {WebGPURenderer} renderer
-   * @param {object} o  capacity (power of two), kind 'billboard'|'stretch'|'mesh', blend 'add'|'premult', look 'glow'|'spark'|'smoke',
+   * @param {object} o  capacity (power of two), ambient (slots of the ring for ambient ones, a power of two; 0: none), kind 'billboard'|'stretch'|'mesh', blend 'add'|'premult', look 'glow'|'spark'|'smoke',
    *                    collide, floorY, soft (metres, 0 = off), turbFreq, turbSpeed, stretch (s), maxStretch (m), fadeIn, fadeOut, spin, geometry
    */
   constructor(renderer, o = {}) {
@@ -64,16 +69,20 @@ export class ParticlePool {
     const cap = this.capacity = THREE.MathUtils.ceilPowerOfTwo(o.capacity || 65536);
     this.kind = o.kind || 'billboard';
     this.opts = o;
-    this.cursor = 0; this.emitted = 0; this.seed = 1; this.time = 0; this.log = [];
+    this.seed = 1; this.time = 0; this.used = 0; this.share = 1;      // share: of what is asked for that is emitted (core/quality.js)
+    // two rings in the same buffers. emitted: how many ever; tail: the oldest of them that may still be alive; log: the emissions since then
+    const amb = o.ambient ? THREE.MathUtils.ceilPowerOfTwo(o.ambient) : 0, ring = (base, size) => ({ base, size, emitted: 0, tail: 0, log: [], head: 0 });
+    this.main = ring(0, cap); this.amb = amb ? ring(cap, amb) : null; const slots = this.slots = cap + amb;
 
-    const posAge = this.posAge = instancedArray(cap, 'vec4');
-    const velLife = this.velLife = instancedArray(cap, 'vec4');
-    const colA = this.colA = instancedArray(cap, 'vec4');
-    const colB = this.colB = instancedArray(cap, 'vec4');
-    const par = this.par = instancedArray(cap, 'vec4');
+    const posAge = this.posAge = instancedArray(slots, 'vec4');
+    const velLife = this.velLife = instancedArray(slots, 'vec4');
+    const colA = this.colA = instancedArray(slots, 'vec4');
+    const colB = this.colB = instancedArray(slots, 'vec4');
+    const par = this.par = instancedArray(slots, 'vec4');
 
     const U = this.U = {
-      count: uniform(0, 'uint'), cursor: uniform(0, 'uint'), seed: uniform(0, 'uint'), shape: uniform(0, 'int'),
+      first: uniform(0, 'uint'), live: uniform(0, 'uint'), first2: uniform(0, 'uint'), live2: uniform(0, 'uint'),      // the stretches in use, of either ring
+      base: uniform(0, 'uint'), mask: uniform(cap - 1, 'uint'), count: uniform(0, 'uint'), cursor: uniform(0, 'uint'), seed: uniform(0, 'uint'), shape: uniform(0, 'int'),
       pos: uniform(new THREE.Vector3()), posPrev: uniform(new THREE.Vector3()), pos2: uniform(new THREE.Vector3()),
       axis: uniform(new THREE.Vector3(0, 1, 0)), ref: uniform(new THREE.Vector3(1, 0, 0)), bit: uniform(new THREE.Vector3(0, 0, 1)),
       radius: uniform(new THREE.Vector2()), arc: uniform(new THREE.Vector2(0, TAU)), height: uniform(0),
@@ -89,7 +98,7 @@ export class ParticlePool {
     this.spawnNode = Fn(() => {
       const i = instanceIndex;
       If(i.lessThan(U.count), () => {
-        const idx = U.cursor.add(i).bitAnd(uint(cap - 1));
+        const idx = U.base.add(U.cursor.add(i).bitAnd(U.mask));
         const seed = i.mul(uint(1664525)).add(U.seed.mul(uint(1013904223))).toVar();
         const r = (n) => hash(seed.add(uint(n * 7919 + 13)));
         const k = r(1); // 0 = where the emitter was last frame, 1 = where it is now
@@ -127,20 +136,23 @@ export class ParticlePool {
         colB.element(idx).assign(vec4(U.colB.mul(bright), s0.mul(U.sizeEnd)));
         par.element(idx).assign(vec4(U.phys, r(14)));
       });
-    })().compute(MAXB);
+    })().computeKernel();
+
+    /** The n-th slot in use. */
+    this.slot = (n) => { const a = U.first.add(n).bitAnd(uint(cap - 1)); return amb ? select(n.lessThan(U.live), a, U.first2.add(n.sub(U.live)).bitAnd(uint(amb - 1)).add(uint(cap))) : a; };
 
     // ---- simulate ---------------------------------------------------------
     const collide = !!o.collide, floorY = o.floorY || 0, turbFreq = o.turbFreq ?? 0.35, turbSpeed = o.turbSpeed ?? 0.5;
     this.updateNode = Fn(() => {
-      const pa = posAge.element(instanceIndex), vl = velLife.element(instanceIndex), pr = par.element(instanceIndex);
-      If(pa.w.lessThan(vl.w), () => {
+      const at = this.slot(instanceIndex).toVar(), pa = posAge.element(at), vl = velLife.element(at), pr = par.element(at);
+      If(instanceIndex.lessThan(U.live.add(U.live2)).and(pa.w.lessThan(vl.w)), () => {
         const dt = U.dt, vel = vec3(vl.xyz).toVar(), pos = vec3(pa.xyz).toVar();
         vel.y.subAssign(pr.y.mul(9.81).mul(dt));
         If(pr.z.greaterThan(0.0001), () => { vel.addAssign(flowNoise(pos.mul(turbFreq).add(pr.w.mul(0.5)), U.time.mul(turbSpeed)).mul(pr.z.mul(dt))); });
         vel.mulAssign(exp(pr.x.negate().mul(dt)));
         pos.addAssign(vel.mul(dt));
         if (collide) {
-          const rad = this.kind === 'mesh' ? colA.element(instanceIndex).w.mul(0.35) : float(0.015);
+          const rad = this.kind === 'mesh' ? colA.element(at).w.mul(0.35) : float(0.015);
           If(pos.y.lessThan(rad.add(floorY)).and(vel.y.lessThan(0)), () => {
             pos.y.assign(rad.add(floorY));
             const rest = mix(0.25, 0.55, pr.w); // bounciness varies per particle
@@ -148,18 +160,19 @@ export class ParticlePool {
             If(vel.y.lessThan(0.6), () => { vel.y.assign(0); });
           });
         }
-        posAge.element(instanceIndex).assign(vec4(pos, pa.w.add(dt)));
-        velLife.element(instanceIndex).assign(vec4(vel, vl.w));
+        posAge.element(at).assign(vec4(pos, pa.w.add(dt)));
+        velLife.element(at).assign(vec4(vel, vl.w));
       });
-    })().compute(cap);
+    })().computeKernel();
 
     this.mesh = this.kind === 'mesh' ? this._buildMesh(o) : this._buildSprites(o);
-    this.mesh.count = 1; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.name = 'vfx:' + (o.name || this.kind);
+    this.mesh.count = 1; this.mesh.visible = false; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.name = 'vfx:' + (o.name || this.kind);
     this.mesh.castShadow = false; this.mesh.receiveShadow = false;
   }
 
   _attrs() {
-    const pA = this.posAge.toAttribute(), vL = this.velLife.toAttribute(), cA = this.colA.toAttribute(), cB = this.colB.toAttribute(), pR = this.par.toAttribute();
+    const at = this.slot(instanceIndex), read = (b) => storage(b.value, 'vec4', this.slots).toReadOnly().element(at);
+    const pA = read(this.posAge), vL = read(this.velLife), cA = read(this.colA), cB = read(this.colB), pR = read(this.par);
     const t = saturate(pA.w.div(max(vL.w, 1e-4))), alive = select(pA.w.lessThan(vL.w), float(1), float(0));
     return { pA, vL, cA, cB, pR, t, alive };
   }
@@ -172,7 +185,7 @@ export class ParticlePool {
     const pixel = length(cameraPosition.sub(pA.xyz)).mul(2).div(cameraProjectionMatrix.element(1).y.mul(screenSize.y));
     const size = max(mix(cA.w, cB.w, t), pixel.mul(o.minPixels ?? 1.4)).mul(alive);
     const mat = new THREE.MeshBasicNodeMaterial();
-    mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide; mat.fog = false; mat.toneMapped = true;
+    mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide; mat.fog = false; mat.toneMapped = true; mat.forceSinglePass = true;      // else three draws both sides, one after the other: twice the work for the same picture of a flat card
     if (o.blend === 'premult') { mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.OneMinusSrcAlphaFactor; mat.blendSrcAlpha = THREE.OneFactor; mat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; } else mat.blending = THREE.AdditiveBlending;
 
     if (this.kind === 'stretch') {
@@ -263,7 +276,7 @@ export class ParticlePool {
 
   /** Initialise `count` particles now. See EMIT_DEFAULTS. */
   emit(o) {
-    let n = Math.floor(o.count ?? 1); if (n <= 0) return;
+    let n = Math.floor(o.count ?? 1); if (n <= 0) return; if (this.share < 1) { n = n * this.share + (this.owed || 0); this.owed = n % 1; n = Math.floor(n); if (n <= 0) return; }
     const U = this.U, D = EMIT_DEFAULTS, g = (k) => (o[k] ?? D[k]);
     U.shape.value = o.shape === 'ring' ? 1 : o.shape === 'line' ? 2 : 0;
     if (o.position) U.pos.value.copy(o.position); else U.pos.value.set(0, 0, 0);
@@ -286,33 +299,46 @@ export class ParticlePool {
     const l = g('life'); U.life.value.set(l[0], l[1]); const z = g('size'); U.size.value.set(z[0], z[1]); U.sizeEnd.value = g('sizeEnd');
     setColor(U.colA.value, g('color')); setColor(U.colB.value, o.colorEnd ?? g('color')); U.colVar.value = g('colorVar');
     U.phys.value.set(g('drag'), g('gravity'), g('turbulence')); U.preAge.value = g('preAge');
-    this.log.push({ n, t: this.time, a: l[0], b: l[1] });
+    const R = (o.ambient && this.amb) || this.main, last = R.head < R.log.length ? R.log[R.log.length - 1] : null;
+    if (last && last.a === l[0] && last.b === l[1] && this.time - last.t0 < 0.1) { last.n += n; last.t = this.time; } else R.log.push({ n, at: R.emitted, t0: this.time, t: this.time, a: l[0], b: l[1] });      // what a stream emits frame after frame is one entry for a tenth of a second
+    U.base.value = R.base; U.mask.value = R.size - 1;
     while (n > 0) {
       const c = Math.min(n, MAXB);
-      U.count.value = c; U.cursor.value = this.cursor; U.seed.value = this.seed++;
-      this.renderer.compute(this.spawnNode);
-      this.cursor = (this.cursor + c) & (this.capacity - 1); this.emitted += c; n -= c;
+      U.count.value = c; U.cursor.value = R.emitted & (R.size - 1); U.seed.value = this.seed++;
+      this.renderer.compute(this.spawnNode, c);
+      R.emitted += c; n -= c;
     }
-    this.mesh.count = Math.max(1, Math.min(this.capacity, this.emitted));
+    this._stretch();
+  }
+
+  /** What is in use now: lets go of the emissions at the old end that have run out. */
+  _stretch() {
+    const U = this.U, one = (R) => {
+      const log = R.log; while (R.head < log.length && this.time - log[R.head].t > log[R.head].b + 0.1) R.head++;      // the age on the GPU is never less than this
+      R.tail = Math.max(R.head < log.length ? log[R.head].at : R.emitted, R.emitted - R.size); if (R.head > 64) { log.splice(0, R.head); R.head = 0; }
+      return R.emitted - R.tail;
+    };
+    U.live.value = one(this.main); U.first.value = this.main.tail & (this.main.size - 1); if (this.amb) { U.live2.value = one(this.amb); U.first2.value = this.amb.tail & (this.amb.size - 1); }
+    const n = this.used = U.live.value + U.live2.value; this.mesh.count = Math.max(1, n); this.mesh.visible = n > 0; return n;
   }
 
   update(dt, time) {
     this.time = time; this.U.dt.value = dt; this.U.time.value = time;
-    if (this.emitted > 0) this.renderer.compute(this.updateNode);
+    const n = this._stretch(); if (n > 0) this.renderer.compute(this.updateNode, n);
   }
 
-  /** After every slot has been wiped (api.clear): begin at the first one again. What is drawn is every slot used since then, dead or alive, so without this a pool only ever grows. */
-  restart() { this.cursor = this.emitted = 0; this.mesh.count = 1; this.log.length = 0; }
+  /** After every slot has been wiped (api.clear): begin at the first one again. */
+  restart() { for (const R of [this.main, this.amb]) if (R) { R.emitted = R.tail = R.head = 0; R.log.length = 0; } this._stretch(); }
+  get emitted() { return this.main.emitted + (this.amb ? this.amb.emitted : 0); }
 
   /** Estimated live particles (the exact number lives on the GPU). */
   alive() {
-    let n = 0; const now = this.time, log = this.log;
-    for (let i = log.length - 1; i >= 0; i--) {
-      const e = log[i], age = now - e.t;
-      if (age >= e.b) { log.splice(i, 1); continue; }
-      n += e.b > e.a ? e.n * Math.min(1, (e.b - age) / (e.b - e.a)) : e.n;
+    let n = 0; const now = this.time;
+    for (const R of [this.main, this.amb]) if (R) for (let i = R.head; i < R.log.length; i++) {
+      const e = R.log[i], age = now - e.t;
+      if (age < e.b) n += e.b > e.a ? e.n * Math.min(1, (e.b - age) / (e.b - e.a)) : e.n;
     }
-    return Math.min(this.capacity, Math.round(n));
+    return Math.min(this.slots, Math.round(n));
   }
 
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.spawnNode.dispose(); this.updateNode.dispose(); }

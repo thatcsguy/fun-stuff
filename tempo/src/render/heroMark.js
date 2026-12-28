@@ -21,7 +21,7 @@ export function createHeroMark(world) {
   { const rim = saturate(float(1).sub(abs(normalView.dot(positionViewDirection)))).pow(1.6); ghostMat.colorNode = mix(vec3(0.02, 0.16, 0.22), vec3(0.55, 2.1, 2.6), rim); ghostMat.opacityNode = step(0.04, positionWorld.y); ghostMat.alphaTest = 0.5; }
   const meshes = []; player.rig.root.traverse((o) => { if (o.isMesh) meshes.push(o); });
   for (const o of meshes) {
-    const many = Array.isArray(o.material); if (!many && o.material.transparent) continue;
+    const many = Array.isArray(o.material); if (!many && (o.material.transparent || /^light_(spine|dodge|dock|trim|mask)/.test(o.material.name))) { o.renderOrder = HERO_ORDER; continue; }      // his lamps lie flat on him: his body has their outline
     let g; if (o.isSkinnedMesh) { g = new THREE.SkinnedMesh(o.geometry, ghostMat); g.bindMode = o.bindMode; g.bind(o.skeleton, o.bindMatrix); } else g = new THREE.Mesh(o.geometry, ghostMat);
     g.position.copy(o.position); g.quaternion.copy(o.quaternion); g.scale.copy(o.scale); g.userData.noGhost = true; g.castShadow = g.receiveShadow = false; g.frustumCulled = false; g.renderOrder = HERO_ORDER - 1; g.layers.set(NO_MIRROR);
     g.name = 'silhouette'; o.parent.add(g); o.renderOrder = HERO_ORDER;
