@@ -31,10 +31,19 @@ import { createTitle } from '../ui/title.js';
 import { createAudio } from '../audio/engine.js';
 import { createGameAudio } from '../audio/game.js';
 
+// The game cannot start, or cannot go on: say so over everything, and stop.
+function fail(msg) {
+  window.__tempoError = msg; const f = document.getElementById('fatal'), l = document.getElementById('loading'); if (l) l.remove();
+  if (f && !f.classList.contains('on')) { document.body.append(f); f.style.cssText = 'position: fixed; z-index: 30; cursor: default'; f.textContent = msg; f.classList.add('on'); }      // out of the HUD, which may be hidden
+}
+
 async function boot() {
   const canvas = document.getElementById('view'), title = createTitle();
   const audio = createAudio(); let soundsMade = false; audio.prepare((k) => title.part('sounds', k)).catch((e) => console.warn('No sound:', e)).then(() => { soundsMade = true; title.part('sounds'); });   // the sounds are made while the rest loads
-  const R = await createRenderer(canvas); title.part('renderer');
+  const R = await createRenderer(canvas, (info) => {      // the browser has taken the graphics device away: nothing can be drawn any more, and only a new page gets it back
+    R.renderer.setAnimationLoop(null); audio.off(); document.body.style.cursor = canvas.style.cursor = 'default';
+    fail(`The browser has lost the graphics device, so Tempo cannot draw any more.\n\nReload the page (F5) to start again. If it happens again, close other programs that use the graphics card, or restart the browser.\n\n${info.api}: ${info.message || 'no reason given'}`);
+  }), B = R.builder; title.part('renderer');
   const scene = new THREE.Scene();
   const cam = createCamera();
   const input = createInput(canvas);
@@ -123,6 +132,7 @@ async function boot() {
   const beat = world.beat = { t: 0, n: 0 }; let dieNow = DEBUG.pattern === 'ending';      // once, as soon as the game has begun
   let last = performance.now();
   const frame = () => {
+    B.frame();
     const now = performance.now(), rawDt = (now - last) / 1000; last = now;
     const realDt = Math.min(0.05, Math.max(0.0001, rawDt));
     // long frames, and where the time went (ms), for hunting hitches. A long gap is noticed at the start of the next frame, so the work
@@ -242,21 +252,34 @@ async function boot() {
   };
 
   // warm-up: draw every effect and telegraph variant once, out of sight, so no shader is built mid-fight
-  let warmCut = 0; const CUTS = 12;   // the cut-in's moments drawn so far
-  fx.warm(true, player.rig.root); hazards.warm(true); hud.warm(true); heroMark.warm(true); engageRing.warm(true); bossFacing.warm(true); boss.view.warm?.(true);
-  ['', 'crit', 'big', 'hurt', 'heal', 'note'].forEach((cls, i) => floaters.spawn({ x: -5 + i * 2, y: 3 + i, z: 0 }, '1234', cls));
-  await R.renderer.setAnimationLoop(frame);
+  const CUTS = 12, SHADERS = 175;   // the cut-in's moments; about how many pipelines there are, for the bar
+  const drawn = () => new Promise(requestAnimationFrame), marks = [heroMark, engageRing, bossFacing];
+  // The pipelines are built on other threads, and what is not built yet is not drawn (render/build.js). So the warm-up is played again until a round of it finds everything there.
+  const bar = (round) => { const n = Math.max(SHADERS, B.asked); title.part('warm', Math.min(0.99, 0.9 * B.built / n + 0.09 * round)); if (performance.now() > 6000 && B.busy) title.say(`BUILDING SHADERS  \u00b7  ${B.left} LEFT  \u00b7  ${Math.round(performance.now() / 1000)} S`); };      // the long ones take seconds each: the clock shows that it is not stuck
+  // What is made once and kept came out empty while its pipelines were missing: the boss's first step, the clouds, what metal reflects
+  const again = () => { const q = boss.view.quorum, e = world.arena.env; if (q) q.prime(); if (e) { e.clouds.refresh(); e.bakeEnvironment(); } };
+  // Nothing is drawn while it only waits: on a slow machine the frames would take the processor away from the building
+  const built = async () => { if (!B.busy) return; await R.renderer.setAnimationLoop(null); for (let n = -1, at = 0; B.busy; await drawn()) { bar(0); if (B.built !== n) { n = B.built; at = performance.now(); } else if (performance.now() - at > 120000) { console.warn('A pipeline is still not built after two minutes: going on without it.'); break; } } await R.renderer.setAnimationLoop(frame); };
+  const warmUp = async (round) => {
+    const t0 = perf.frames; let cut = 0;
+    fx.warm(true, player.rig.root); hazards.warm(true); if (!round) hud.warm(true); for (const m of marks) m.warm(true); boss.view.warm?.(true);
+    ['', 'crit', 'big', 'hurt', 'heal', 'note'].forEach((cls, i) => floaters.spawn({ x: -5 + i * 2, y: 3 + i, z: 0 }, '1234', cls));
+    if (!round) await R.renderer.setAnimationLoop(frame);
+    while (perf.frames - t0 < 24 || (cutin && cut < CUTS) || !hud.warmed || !fx.warmed || !soundsMade || !musicMade) {
+      if (cutin && cut < CUTS && perf.frames - t0 > cut) cutin.warmAt(cut++ / (CUTS - 1));
+      bar(round ? 1 : 0); await drawn();
+    }
+    await built();
+  };
   // Behind the title, in turn: the warm-up; the opening shot, quickly, so that what it is first to show is built as well; then its first view, held until the frames run
   // evenly. Only then does the title ask for the click, and nothing but the click starts the game. ?intro=0 (the tests) does without all but the warm-up.
-  const drawn = () => new Promise(requestAnimationFrame), t0 = perf.frames;
-  while (perf.frames - t0 < 24 || (cutin && warmCut < CUTS) || !hud.warmed || !fx.warmed || !soundsMade || !musicMade) {
-    if (cutin && warmCut < CUTS && perf.frames - t0 > warmCut) cutin.warmAt(warmCut++ / (CUTS - 1));
-    title.part('warm', Math.min(0.99, (perf.frames - t0) / 130)); await drawn();
-  }
-  window.__tempo.warmFrames = perf.frames - t0; title.part('warm');
-  fx.warm(false); hazards.warm(false); hud.warm(false); heroMark.warm(false); engageRing.warm(false); bossFacing.warm(false); boss.view.warm?.(false); floaters.clear(); fx.ambience(); if (DEBUG.engaged) boss.engage('test');
-  if (!DEBUG.intro) { title.leave(); sound.begin(); setTimeout(() => { input.shut = false; window.__tempo.ready = true; }, 340); return; }
-  opening(8); while (cam.director.shot || cam.director.weight > 0) await drawn();
+  const t0 = perf.frames, rounds = window.__tempo.rounds = [];      // rounds: how many new things each asked for
+  for (let n = 0; n < 8; n++) { B.news = 0; if (n) again(); await warmUp(n); rounds.push(B.news); if (!B.news) break; }
+  title.say('LOADING'); window.__tempo.warmFrames = perf.frames - t0; title.part('warm');
+  fx.warm(false); hazards.warm(false); hud.warm(false); for (const m of marks) m.warm(false); boss.view.warm?.(false); floaters.clear(); fx.ambience(); if (DEBUG.engaged) boss.engage('test');
+  if (!DEBUG.intro) { B.finish(); title.leave(); sound.begin(); setTimeout(() => { input.shut = false; window.__tempo.ready = true; }, 340); return; }
+  for (let n = 0; n < 4; n++) { B.news = 0; opening(8); while (cam.director.shot || cam.director.weight > 0) await drawn(); await built(); rounds.push(B.news); if (!B.news) break; again(); }
+  B.finish();
   for (let i = 0; i < 6; i++) await drawn();
   opening(1e-4);                                                                    // as good as standing still
   for (let even = 0, last = performance.now(), from = last; even < 45 && last - from < 6000;) { await drawn(); const now = performance.now(); even = now - last < 21 ? even + 1 : 0; last = now; }      // a slower machine never gets there: six seconds, then it is as even as it will be
@@ -265,8 +288,5 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
-  const msg = `Tempo could not start.\n\n${e && (e.stack || e.message) || e}`;
-  window.__tempoError = msg;
-  const f = document.getElementById('fatal'); if (f) { f.textContent = msg; f.classList.add('on'); }
-  const l = document.getElementById('loading'); if (l) l.remove();
+  fail(`Tempo could not start.\n\n${e && (e.stack || e.message) || e}`);
 });

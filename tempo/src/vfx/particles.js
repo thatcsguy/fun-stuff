@@ -301,6 +301,9 @@ export class ParticlePool {
     if (this.emitted > 0) this.renderer.compute(this.updateNode);
   }
 
+  /** After every slot has been wiped (api.clear): begin at the first one again. What is drawn is every slot used since then, dead or alive, so without this a pool only ever grows. */
+  restart() { this.cursor = this.emitted = 0; this.mesh.count = 1; this.log.length = 0; }
+
   /** Estimated live particles (the exact number lives on the GPU). */
   alive() {
     let n = 0; const now = this.time, log = this.log;

@@ -141,7 +141,7 @@ function installClear(api, ctx) {
     for (const r of ribbons) if (r.live) { r.hold = false; r.clear(); }
     for (const s of [...flows]) s.stop(); for (const l of lights) if (l.held) l.release(); lights.clear();
     const U = ctx.screen.uniforms; U.lines.value = U.impact.value = U.dim.value = 0;
-    for (const w of wipes) renderer.compute(w); for (const k in pools) if (pools[k].log) pools[k].log.length = 0; for (const f of refills) f();
+    for (const w of wipes) renderer.compute(w); for (const k in pools) if (pools[k].posAge) pools[k].restart(); else if (pools[k].log) pools[k].log.length = 0; for (const f of refills) f();
   };
 }
 
