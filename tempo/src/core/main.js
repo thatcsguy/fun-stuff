@@ -75,7 +75,7 @@ async function boot() {
   world.hazards = createHazards(world);
   // the player figure: the Mixamo mannequin if its GLB is there (it is not in git), else the procedural stand-in. ?rig=proc forces the stand-in.
   let rig = null, rigNote = '';
-  if (DEBUG.rig !== 'proc') { for (const file of new Set([CFG.player.model, CFG.player.fallbackModel])) { try { rig = await loadGlbRig(file); if (rigNote) rigNote += 'using ' + file + '.'; break; } catch (e) { rigNote += file + ' did not load (' + (e && e.message || e) + '): '; console.warn(rigNote); } } if (!rig) rigNote += 'using the procedural stand-in figure.'; }
+  if (DEBUG.rig !== 'proc') { for (const file of new Set([CFG.player.model, CFG.player.fallbackModel])) { try { rig = await loadGlbRig(file, undefined, CFG.player.draw); if (rigNote) rigNote += 'using ' + file + '.'; break; } catch (e) { rigNote += file + ' did not load (' + (e && e.message || e) + '): '; console.warn(rigNote); } } if (!rig) rigNote += 'using the procedural stand-in figure.'; }
   world.targeting = createTargeting(world); title.part('hero');
   world.player = createPlayer(world, () => rig || createStandInRig());
   // the boss's picture: QUORUM, loaded on its own like the arena. ?boss=grey asks for the greybox figure

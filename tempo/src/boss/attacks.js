@@ -7,10 +7,26 @@
 import * as THREE from 'three';
 import { clamp01, sstep } from './rig.js';
 
-const EASE = {
+/** How a movement goes from one key to the next: the share of the way done at each share of the time. */
+export const EASE = {
   linear: (x) => x, inOut: (x) => x * x * (3 - 2 * x), in: (x) => x * x, in3: (x) => x * x * x, out: (x) => 1 - (1 - x) * (1 - x), out3: (x) => 1 - (1 - x) ** 3,
+  snap: (x) => x ** 1.35, brake: (x) => 1 - (1 - x) ** 1.35,      // off at once and still faster; at full pace nearly to the end, then stopped
+  gather: (x) => x ** 1.8,      // slower off the mark and harder at the end: the hammer's swing
+  pour: (x) => { const u = clamp01((x - 0.08) / 0.72); return u * u * (3 - 2 * u); },      // the way across the floor in a charge: a moment before it sets out, and there with a fifth of the time left, in which the last of the stream comes in
   back: (x) => { const m = x - 1; return 1 + 2.2 * m * m * m + 1.2 * m * m; },
 };
+const curves = new WeakMap();
+/** The function of an easing: a name in EASE, or a curve drawn by hand (the lab's timing panel): its points [[time, progress], ...] from [0, 0] to [1, 1], which never go back. */
+export const easeOf = (e) => { if (!Array.isArray(e)) return EASE[e || 'inOut']; let f = curves.get(e); if (!f) curves.set(e, (f = curveOf(e))); return f; };
+/** one smooth line through the points that never overshoots them and lies flat between two of the same height (Fritsch and Carlson) */
+function curveOf(p) {
+  const n = p.length - 1, h = [], d = [], m = []; for (let i = 0; i < n; i++) { h[i] = Math.max(1e-6, p[i + 1][0] - p[i][0]); d[i] = (p[i + 1][1] - p[i][1]) / h[i]; }
+  for (let i = 1; i < n; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (3 * (h[i - 1] + h[i])) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i]);
+  const end = (a, b, ha, hb) => (a <= 0 ? 0 : Math.max(0, Math.min(3 * a, ((2 * ha + hb) * a - ha * b) / (ha + hb)))); m[0] = n > 1 ? end(d[0], d[1], h[0], h[1]) : d[0]; m[n] = n > 1 ? end(d[n - 1], d[n - 2], h[n - 1], h[n - 2]) : d[0];
+  return (x) => { if (x <= 0) return p[0][1]; if (x >= 1) return p[n][1]; let i = 0; while (i < n - 1 && x >= p[i + 1][0]) i++; const s = clamp01((x - p[i][0]) / h[i]), s2 = s * s, s3 = s2 * s; return p[i][1] * (2 * s3 - 3 * s2 + 1) + p[i + 1][1] * (3 * s2 - 2 * s3) + h[i] * (m[i] * (s3 - 2 * s2 + s) + m[i + 1] * (s3 - s2)); };
+}
+/** when an easing has come as far as y */
+export const easeAt = (e, y) => { const f = easeOf(e); let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (f(m) < y) a = m; else b = m; } return (a + b) / 2; };
 const HANDS = { hr: 1, hl: 1 }, UNIT = { er: 1, el: 1, dr: 1, dl: 1, nr: 1, nl: 1 };
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _q1 = new THREE.Quaternion();
 
@@ -26,20 +42,21 @@ export function mixPose(out, a, b, k, idle, S) {
   }
   return out;
 }
-/** keys: [[seconds, pose, ease into it], ...] */
+/** keys: [[seconds, pose, ease into it (see easeOf)], ...] */
 export function evalKeys(out, keys, t, idle, S) {
   let i = 0; while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
   const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], k = b[0] > a[0] ? clamp01((t - a[0]) / (b[0] - a[0])) : 1;
-  return mixPose(out, a[1], b[1], EASE[b[2] || 'inOut'](k), idle, S);
+  return mixPose(out, a[1], b[1], easeOf(b[2])(k), idle, S);
 }
 
 const IDLE = {};
 const P = {
-  // rake: the claw goes out and back, then across the floor in front, right to left
-  rakeWind: { body: [0.6, -0.3, -0.6], pelvis: [-4, -16, 3], chest: [-6, -34, 5], head: [6, 34, 0], hr: [-9.2, 9.4, -2.6], er: [-0.5, -0.4, -0.8], dr: [-0.72, 0.55, -0.35], nr: [0.35, -0.2, 0.9], fr: [9, -14], hl: [6.8, 8.6, 3.4] },
-  rakeIn: { body: [-0.4, -1.9, 1.6], pelvis: [12, -8, 0], chest: [22, -22, 4], head: [-10, 22, 0], hr: [-7.6, 2.9, 5.6], er: [-1, 0.2, -0.2], dr: [-0.62, -0.42, 0.66], nr: [0.9, -0.1, 0.45], fr: [12, 10], hl: [6.2, 8.8, 0.8] },
-  rakeMid: { body: [0, -2.4, 2.4], pelvis: [16, 6, 0], chest: [28, 10, 0], head: [-18, -4, 0], hr: [-1.6, 2.4, 9.2], er: [-1, 0.4, 0], dr: [-0.12, -0.42, 0.9], nr: [1, -0.1, 0.1], fr: [13, 18], hl: [6.6, 9.2, -1.8] },
-  rakeOut: { body: [0.6, -1.7, 1.6], pelvis: [12, 16, -2], chest: [18, 38, -5], head: [-10, -26, 0], hr: [5.2, 3.6, 7.2], er: [-0.6, 0.6, 0.6], dr: [0.75, -0.18, 0.62], nr: [0.6, 0.1, -0.75], fr: [8, 26], hl: [7.6, 8.4, -3.6] },
+  // rake: the claw goes out and back, then across the floor in front, right to left. The hand and the claws carry on the line of the forearm all the way (within some 40 degrees): forward in the wind-up, across him towards
+  // his other arm at the end
+  rakeWind: { body: [0.6, -0.3, -0.6], pelvis: [-4, -16, 3], chest: [-6, -34, 5], head: [6, 34, 0], hr: [-9.2, 9.4, -2.6], er: [-0.5, -0.4, -0.8], dr: [-0.75, 0.25, 0.6], nr: [0.6, -0.1, 0.8], fr: [9, 6], hl: [6.8, 8.6, 3.4] },
+  rakeIn: { body: [-0.4, -1.9, 1.6], pelvis: [12, -8, 0], chest: [22, -22, 4], head: [-10, 22, 0], hr: [-7.6, 2.9, 5.6], er: [-1, 0.2, -0.2], dr: [-0.1, -0.55, 0.83], nr: [0.95, -0.1, 0.1], fr: [12, 10], hl: [6.2, 8.8, 0.8] },
+  rakeMid: { body: [0, -2.4, 2.4], pelvis: [16, 6, 0], chest: [28, 10, 0], head: [-18, -4, 0], hr: [-1.6, 2.4, 9.2], er: [-1, 0.4, 0], dr: [0.72, -0.45, 0.53], nr: [0.55, -0.1, -0.83], fr: [13, 14], hl: [6.6, 9.2, -1.8] },
+  rakeOut: { body: [0.6, -1.7, 1.6], pelvis: [12, 16, -2], chest: [18, 38, -5], head: [-10, -26, 0], hr: [5.2, 3.6, 7.2], er: [-0.6, 0.6, 0.6], dr: [0.86, -0.22, -0.46], nr: [-0.45, -0.1, -0.88], fr: [8, 14], hl: [7.6, 8.4, -3.6] },
   // downbeat: both arms thrown up, forearms gone, then the whole trunk drives down
   beatUp: { body: [0, 0.5, -0.9], pelvis: [-8, 0, 0], chest: [-17, 0, 0], head: [-14, 0, 0], hr: [-3.6, 15.6, 2.2], er: [-0.9, -0.2, -0.3], dr: [0.2, 0.95, 0.2], nr: [0.6, 0, 0.8], hl: [3.6, 15.6, 2.2], el: [0.9, -0.2, -0.3], dl: [-0.2, 0.95, 0.2], nl: [-0.6, 0, 0.8] },
   beatDown: { body: [0, -1.9, 1.9], pelvis: [14, 0, 0], chest: [34, 0, 0], head: [-14, 0, 0], hr: [-3.6, 3.6, 8.6], er: [-0.9, 0.3, 0], dr: [0.1, -0.8, 0.6], nr: [0.4, -0.5, -0.8], hl: [3.6, 3.6, 8.6], el: [0.9, 0.3, 0], dl: [-0.1, -0.8, 0.6], nl: [-0.4, -0.5, -0.8] },
@@ -66,11 +83,14 @@ const ARM = (sd) => ['forearm_' + sd, 'hand_' + sd, ...[0, 1, 2, 3, 4].flatMap((
  * { t, W, R, q (the Quorum), target (world), A (scratch that lives as long as the attack) }.
  */
 export const ATTACKS = {
-  rake: { wind: 1.25, recover: 1.1, lock: 0.75, hitSpan: 0.3,          // hitSpan: the claw keeps cutting this long after the hit moment
-    keys: (W, R) => [[0, IDLE], [W * 0.62, P.rakeWind, 'inOut'], [W * 0.86, P.rakeWind, 'linear'], [W, P.rakeIn, 'in'], [W + 0.13, P.rakeMid, 'linear'], [W + 0.3, P.rakeOut, 'out'], [W + 0.3 + R * 0.25, P.rakeOut], [W + 0.3 + R, IDLE]] },
+  // hitSpan: the claw keeps cutting this long after the hit moment. chase: how eagerly the shards follow the bones (1.1 in the other attacks): in the swing they must keep up, or the arm arrives a tenth of a second after its own light. It is tied to the swing's first and last key
+  rake: { wind: 1.25, recover: 1.1, lock: 0.75, hitSpan: 0.3, chase: (t, W, K) => 1.1 + 4.4 * sstep(K[2][0] - 0.04, K[2][0], t) * (1 - sstep(K[5][0] + 0.05, K[5][0] + 0.23, t)),
+    // Patrick's own timing from the lab's panel (2026-12-28): he reaches the wind-up 0.3 s before the hit and holds it until 0.15 s before; from there the claw gathers along the curve (slow for the first third, fastest through the middle) down to the hit, and is across him 0.07 s after it. He holds that end for 0.17 s more. Before the panel: a 0.13 s snap from 0.06 s before the hit
+    keys: (W, R) => [[0, IDLE], [W * 0.7816, P.rakeWind, 'inOut'], [W - 0.1489, P.rakeWind, 'linear'], [W, P.rakeIn, [[0, 0], [0.333, 0.072], [0.517, 0.258], [0.774, 0.742], [1, 1]]], [W + 0.03, P.rakeMid, 'linear'], [W + 0.07, P.rakeOut, 'brake'], [W + 0.239, P.rakeOut], [W + 0.3 + R, IDLE]] },
 
   downbeat: { wind: 1.5, recover: 1.3, lock: 0.8, hitSpan: 0,
-    keys: (W, R) => [[0, IDLE], [W * 0.45, P.beatUp, 'out'], [W * 0.84, P.beatUp], [W, P.beatDown, 'in'], [W + R * 0.3, P.beatDown], [W + R, IDLE]],
+    // Patrick's own timing from the lab's panel (2026-12-28): he gathers upwards slowly and is up late (was up at 0.45 W, easing out), and of the way down nearly two thirds are in the last fiftieth of its time (was 'in')
+    keys: (W, R) => [[0, IDLE], [W * 0.5654, P.beatUp, 'in3'], [W * 0.84, P.beatUp], [W, P.beatDown, [[0, 0], [0.25, 0.016], [0.753, 0.136], [0.983, 0.381], [1, 1]]], [W + R * 0.3, P.beatDown], [W + R, IDLE]],
     drive({ t, W, R, q, target, A }) {
       const c = q.sim.U.ch[0]; if (!A.on) { A.on = true; A.h = 5.2; A.d = 7.4; A.s = q.rig.at('head', _a.set(0, 12, 1), new THREE.Vector3()).clone(); }
       for (const n of [...ARM('r'), ...ARM('l')]) { const p = q.rig.part(n); if (p) p.bits |= 1; }
@@ -83,8 +103,9 @@ export const ATTACKS = {
     } },
 
   raise: { wind: 1.9, recover: 1.0, lock: 1, hitSpan: 0,
-    keys: (W, R, o = {}) => { const g = o.stagger || 0, n = g && o.towers ? o.towers.length - 1 : 0, E = W + g * n, more = []; for (let i = 1; i <= n; i++) more.push([W + g * (i - 0.45), P.raiseUp, 'inOut'], [W + g * i, P.raiseThrow, 'in']);      // stagger: seconds between towers, with a throw for each
-      return [[0, IDLE], [W * 0.2, P.raiseDip, 'out'], [W * 0.62, P.raiseUp, 'inOut'], [W * 0.86, P.raiseUp], [W, P.raiseThrow, 'in'], ...more, [E + R * 0.3, P.raiseThrow], [E + R, IDLE]]; },
+    keys: (W, R, o = {}) => { const g = o.stagger || 0, n = g && o.towers ? o.towers.length - 1 : 0, E = W + g * n, more = []; for (let i = 1; i <= n; i++) more.push([W + g * i - 0.0581, P.raiseUp, [[0, 0], [0.274, 0.331], [0.469, 0.78], [0.757, 0.958], [1, 1]]], [W + g * i + 0.2059, P.raiseThrow, [[0, 0], [0.521, 0.076], [0.708, 0.246], [0.798, 0.788], [1, 1]]]);      // stagger: seconds between towers, with a throw for each
+      // Patrick's own timing from the lab's panel (2026-12-28), tuned on two towers 0.7 s apart: the first throw hangs and then goes all at once (was 'in'); for each further tower the arm is back up just as that tower lands and its throw ends 0.2 s after it (was: up at 0.55 of the gap, the throw on the landing)
+      return [[0, IDLE], [W * 0.2, P.raiseDip, 'out'], [W * 0.62, P.raiseUp, 'inOut'], [W * 0.86, P.raiseUp], [W, P.raiseThrow, [[0, 0], [0.25, 0.063], [0.764, 0.153], [0.934, 0.517], [1, 1]]], ...more, [E + R * 0.3, P.raiseThrow], [E + R, IDLE]]; },
     drive({ t, W, q, A, opts }) {          // the towers' shards stream down out of the whirlwind and each pillar grows from the floor on its spot; the upper half crashes down onto it, and it is whole at the hit moment
       if (!A.on) { A.on = true; const spots = opts.towers || [q.attackTarget]; A.slots = q.claimTowers(spots.length); A.slots.forEach((s, i) => { s.from = 'raise'; s.goal = spots[i % spots.length]; s.yaw = Math.random() * 6.28; }); }
       const hand = q.rig.at('hand_l', q.rig.arms.l ? q.rig.arms.l.hand0 : _a.set(8, 11, 2), _b); q.sim.U.streamVia.value.copy(hand).y += 2.4; q.sim.U.useVia.value = 1;

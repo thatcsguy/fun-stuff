@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { CFG, DEBUG } from '../core/config.js';
 import { bus } from '../core/bus.js';
 import { PATTERNS, LOOP } from './patterns.js';
+import { CHARGE } from '../boss/charge.js';
+import { easeOf } from '../boss/attacks.js';
 import { wrapAngle } from '../render/camera.js';
 import { COL } from '../render/fx.js';
 import { createBossView } from '../render/bossView.js';
@@ -75,8 +77,8 @@ export function createBoss(world, makeView = createBossView) {
   // ---- the charge: it turns to a tower and glows; if nobody counters it runs there, takes the tower up and brings it down on the room.
   // Each step is told to the picture (view.event) and on the bus under the same name: docs/notes/charge-hooks.md.
   const tell = (name, o) => { view.event(name, o); bus.emit(name, o); }, xz = (p) => ({ x: p.x, z: p.z });
-  const ease = (u) => u * u * (3 - 2 * u), pour = (u) => ease(Math.min(1, Math.max(0, (u - 0.08) / 0.72))), canCast = (id) => !PATTERNS[id] || PATTERNS[id].shape.type !== 'charge' || world.hazards.standing().length > 0;
-  // pour: how far it has come when it streams across the floor; the same curve as pourAt in boss/charge.js, so that rules and picture are in one place
+  const ease = (u) => u * u * (3 - 2 * u), pour = (u) => easeOf(CHARGE.pour)(u), pourBack = (u) => easeOf(CHARGE.pourBack)(u), canCast = (id) => !PATTERNS[id] || PATTERNS[id].shape.type !== 'charge' || world.hazards.standing().length > 0;
+  // pour: how far it has come when it streams across the floor; the picture's own curves (CHARGE in boss/charge.js), so that rules and picture are in one place
   const CH = CFG.counter.charge, MIDDLE = { x: 0, z: 0 }; let slideLeft = 0, home = null, film = null;
   const move = (from, to, k) => { boss.pos.x = from.x + (to.x - from.x) * k; boss.pos.z = from.z + (to.z - from.z) * k; slideLeft = 0.25; };
   const heading = (from, to) => { const x = to.x - from.x, z = to.z - from.z, l = Math.hypot(x, z) || 1; return { x: x / l, z: z / l }; };
@@ -247,7 +249,7 @@ export function createBoss(world, makeView = createBossView) {
       else if (c.t >= c.end) { stopCastFx(c); boss.cast = null; boss.check = null; boss.state = 'recover'; boss.timer = def.recover; if (c.id === 'enrageBeams' && boss.enraged && player.state !== 'dead') stepEnrage(); }      // the tower follows straight on the beams
       else if (c.doom) updateDoom(c);
     } else if (boss.state === 'return') {
-      home.t += dt; const u = Math.min(1, home.t / home.len); move(home.from, MIDDLE, pour(u)); turn = 6;
+      home.t += dt; const u = Math.min(1, home.t / home.len); move(home.from, MIDDLE, pourBack(u)); turn = 6;
       if (u >= 1) { boss.pos.set(0, 0, 0); boss.yaw = boss.aim; release(); boss.state = 'idle'; boss.timer = B.gap; tell('charge:home', { boss: { ...MIDDLE } }); }
     } else if (boss.state === 'recover') {
       turn = B.turnRate * 0.5; boss.aim = yawTo(player.pos); boss.timer -= dt; boss.stagger = Math.max(0, boss.stagger - 250 * dt);

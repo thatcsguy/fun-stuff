@@ -54,9 +54,9 @@ const MAX_RATE = 2.4;                     // a loop never plays faster than this
 const LOWER = /(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)$/;
 const isLower = (trackName) => LOWER.test(trackName.slice(0, trackName.lastIndexOf('.')));
 
-export async function loadGlbRig(url = './assets/player/standin.glb', map = CLIP_MAP) {
+export async function loadGlbRig(url = './assets/player/standin.glb', map = CLIP_MAP, scale = 1) {
   const gltf = await new GLTFLoader().loadAsync(url), spare = cloneFigure(gltf.scene);   // the copy is taken before anything has posed the model
-  const rig = buildRig(gltf.scene, gltf.animations, url, map);
+  const rig = buildRig(gltf.scene, gltf.animations, url, map, scale);      // scale: CFG.player.draw. The twin stays life-size
   /** A second figure with its own skeleton, cloth, blade and materials, on the same geometry and textures (the cut-in stage uses it). Once. */
   rig.twin = () => buildRig(spare, gltf.animations, url, map);
   return rig;
@@ -64,8 +64,8 @@ export async function loadGlbRig(url = './assets/player/standin.glb', map = CLIP
 
 const cloneFigure = (source) => { const copy = cloneSkinned(source), own = new Map(); copy.traverse((o) => { if (o.isMesh) { if (!own.has(o.material)) own.set(o.material, o.material.clone()); o.material = own.get(o.material); } }); return copy; };
 
-function buildRig(model, animations, url, map) {
-  const root = new THREE.Group(); root.name = 'PlayerRig(glb)';
+function buildRig(model, animations, url, map, scale = 1) {
+  const root = new THREE.Group(); root.name = 'PlayerRig(glb)'; root.scale.setScalar(scale);
   model.rotation.order = 'YXZ'; root.add(model);
   // A morphing mesh (the hero's eyes) sends the after-image bake down its slow path, normals of the whole figure included: 39 ms on
   // the first leap of Last Light. Left out of the after-image; it is a few slits in a mask.
@@ -77,7 +77,7 @@ function buildRig(model, animations, url, map) {
 
   // the hero's coat tails and sash: bones no clip moves. Made here, before anything has posed the model: it takes their angles as the rest pose.
   let cloth = null, clothTime = 0;
-  if (model.getObjectByName('tail_L_a_0')) { try { cloth = new SpringChains(model); } catch (e) { console.warn('PlayerRig(glb): no cloth', e); } }
+  if (model.getObjectByName('tail_L_a_0')) { try { cloth = new SpringChains(model); for (const c of cloth.caps) { c.r0 *= scale; c.r1 *= scale; } /* the bones were measured as drawn; the legs it keeps off are in metres */ } catch (e) { console.warn('PlayerRig(glb): no cloth', e); } }
 
   // ---- clips: measure each clip's own root travel, then strip the horizontal part so the game moves the player
   const source = new Map(), travel = {};
