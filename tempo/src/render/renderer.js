@@ -3,11 +3,16 @@ import * as THREE from 'three';
 import { pass, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { DEBUG } from '../core/config.js';
+import { createBuilder } from './build.js';
 
-export async function createRenderer(canvas) {
+/** onLost({ api, message, reason }): the graphics device is gone, and nothing will be drawn any more. */
+export async function createRenderer(canvas, onLost = () => {}) {
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: DEBUG.forceGL });
   await renderer.init();
   const backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
+  // three only writes a line in the console and stops drawing: a grey view under a game that goes on. It says nothing at all of a device that was destroyed, so WebGPU's is asked directly
+  const lost = renderer.onDeviceLost; renderer.onDeviceLost = (info) => { lost.call(renderer, info); if (backend === 'webgl2') onLost(info); };
+  if (backend === 'webgpu') renderer.backend.device.lost.then((info) => { renderer._isDeviceLost = true; onLost({ api: 'WebGPU', message: info.message, reason: info.reason }); });
 
   // The VFX library is calibrated for exactly this: ACES, exposure 1, bloom strength 0.3 / radius 0.35 / threshold 1 (docs/notes/vfx.md).
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -15,7 +20,7 @@ export async function createRenderer(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
-  const state = { renderer, backend, pipeline: null, post: null, scene: null, camera: null, stage: null, pixelRatio: 1 };   // stage: the cut-in stage (cutin.js). While it is live its picture is drawn instead of the fight's
+  const state = { renderer, backend, builder: createBuilder(renderer), pipeline: null, post: null, scene: null, camera: null, stage: null, pixelRatio: 1 };   // stage: the cut-in stage (cutin.js). While it is live its picture is drawn instead of the fight's
 
   // Called once the scene and camera exist. With the VFX library, its own post stack is used (createPost from src/vfx/post.js):
   // scene -> heat and shockwave distortion -> speed lines / impact frames -> bloom -> vignette -> tone mapping.

@@ -16,6 +16,8 @@ export function createTitle() {
       done[name] = Math.max(done[name] || 0, share); if (share >= 1) title.at[name] = Math.round(performance.now());
       let sum = 0; for (const k in done) sum += SHARE[k] * done[k]; fill.style.transform = `scaleX(${(sum / whole).toFixed(4)})`;
     },
+    /** What it says over the bar while it loads. */
+    say(text) { if (title.state === 'loading' && word.textContent !== text) word.textContent = text; },
     /** Ask for the click. Resolves on the press itself, inside the browser's own handling of it. */
     ask() {
       title.state = 'ready'; title.at.ready = Math.round(performance.now()); word.textContent = 'CLICK TO START'; root.classList.add('ready');

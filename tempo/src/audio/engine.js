@@ -67,6 +67,8 @@ export function createAudio() {
     /** Use this take of an event from now on, in this browser: the sound board. null goes back to what table.js says. */
     choose(id, name) { if (name == null || name === (SOUNDS[id].use || 'generated')) delete chosen[id]; else chosen[id] = name; try { localStorage.setItem(CHOSEN, JSON.stringify(chosen)); } catch { /* lasts until reload */ } return load(id); },
     get chosen() { return { ...chosen }; },
+    /** For good: the game has stopped. */
+    off() { if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {}); },
     setVolume(v) { volume = clamp(v, 0, 1); if (v > 0) muted = false; api._level(); }, setMuted(on) { muted = !!on; api._level(); },
     _level() { save(); if (ctx) to(bus.master.gain, level(), 0.015); for (const f of listeners) f(); },
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
