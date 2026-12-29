@@ -136,7 +136,7 @@ Written by `tools/audio/cut.py` on 2026-12-25, the day the recordings were added
 - Page: https://freesound.org/people/Sheyvan/sounds/569411/
 - Licence: CC0 1.0
 - Added: 2026-12-25
-- Cut into: `counter.thud/big.wav`, `charge.rush/layered.wav`, `charge.form/layered.wav`, `charge.slam/layered.wav`
+- Cut into: `counter.thud/big.wav`, `charge.rush/layered.wav`, `charge.slam/layered.wav`
 
 ## Scrap metal dropping / crashing
 - Source file: `587443__samsterbirdies__scrap-metal-dropping-crashing.flac`
@@ -257,9 +257,9 @@ Written by `tools/audio/cut.py` on 2026-12-25, the day the recordings were added
 - Licence: CC0 1.0
 - Added: 2026-12-25
 - Cut into:
-  - `impactMetal_heavy_000.ogg`: `hit.light/clank-1.wav`, `hit.medium/clank-1.wav`, `towers.raise/drones-1.wav`
-  - `impactMetal_heavy_001.ogg`: `hit.light/clank-2.wav`, `hit.medium/clank-2.wav`, `towers.raise/drones-2.wav`
-  - `impactMetal_heavy_002.ogg`: `hit.light/clank-3.wav`, `hit.medium/clank-3.wav`, `towers.raise/drones-3.wav`
+  - `impactMetal_heavy_000.ogg`: `hit.light/clank-1.wav`, `hit.medium/clank-1.wav`
+  - `impactMetal_heavy_001.ogg`: `hit.light/clank-2.wav`, `hit.medium/clank-2.wav`
+  - `impactMetal_heavy_002.ogg`: `hit.light/clank-3.wav`, `hit.medium/clank-3.wav`
   - `impactMetal_heavy_003.ogg`: `hit.light/clank-4.wav`, `hit.medium/clank-4.wav`
   - `impactMetal_heavy_004.ogg`: `hit.light/clank-5.wav`, `hit.medium/clank-5.wav`
   - `impactMetal_light_000.ogg`: `hit.light/ching-1.wav`
@@ -282,9 +282,6 @@ Written by `tools/audio/cut.py` on 2026-12-25, the day the recordings were added
   - `impactPlate_light_002.ogg`: `hit.medium/blade-3.wav`, `hit.medium/clank-3.wav`
   - `impactPlate_light_003.ogg`: `hit.medium/blade-4.wav`, `hit.medium/clank-4.wav`
   - `impactPlate_light_004.ogg`: `hit.medium/blade-5.wav`, `hit.medium/clank-5.wav`
-  - `impactPlate_medium_000.ogg`: `charge.form/layered.wav`, `towers.raise/drones-1.wav`
-  - `impactPlate_medium_001.ogg`: `charge.form/layered.wav`, `towers.raise/drones-2.wav`
-  - `impactPlate_medium_002.ogg`: `charge.form/layered.wav`, `towers.raise/drones-3.wav`
   - `impactTin_medium_000.ogg`: `hit.light/clank-1.wav`
   - `impactTin_medium_001.ogg`: `hit.light/clank-2.wav`
   - `impactTin_medium_002.ogg`: `hit.light/clank-3.wav`
