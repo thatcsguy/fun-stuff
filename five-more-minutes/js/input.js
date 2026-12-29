@@ -1,0 +1,12 @@
+// Swipes and keys. A swipe counts as soon as it has gone far enough, not when the finger lifts. However long it is, it counts once; for another without lifting, turn, or rest a moment.
+// press(what, from): from is 'touch' (or a mouse, dragged) or 'key'.
+export function listen(el, press) {
+  const far = () => Math.max(18, Math.min(34, innerWidth * 0.055)); let id = null, x = 0, y = 0, tapAt = 0, tapX = 0, moved = false, t0 = 0, how = 'touch', last = '', stepAt = 0;
+  const down = (e) => { if (e.target.closest?.('button,a,input,label')) return; id = e.pointerId; how = e.pointerType === 'mouse' ? '' : 'touch'; x = e.clientX; y = e.clientY; moved = false; last = ''; t0 = performance.now(); };
+  const move = (e) => { if (e.pointerId !== id) return; const list = e.getCoalescedEvents?.() ?? []; for (const p of list.length ? list : [e]) { const dx = p.clientX - x, dy = p.clientY - y; if (Math.max(Math.abs(dx), Math.abs(dy)) < far()) continue; const k = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down', now = performance.now(); if (k !== last || now - stepAt > 160) press(k, how); last = k; stepAt = now; x = p.clientX; y = p.clientY; moved = true; } };
+  const up = (e) => { if (e.pointerId !== id) return; id = null; if (moved) return; const now = performance.now(); if (now - t0 > 260) return; if (now - tapAt < 320 && Math.abs(e.clientX - tapX) < 60) { press('car', how); tapAt = 0; } else { tapAt = now; tapX = e.clientX; press('tap', how); } };
+  el.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', () => { id = null; });
+  const K = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'car', Enter: 'go', Escape: 'pause', KeyP: 'pause', KeyM: 'mute' };
+  addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = K[e.code]; if (!k) return; if (e.code.startsWith('Arrow') || (e.code === 'Space' && e.target.tagName !== 'BUTTON')) e.preventDefault(); if ((k === 'go' || k === 'car') && e.target.tagName === 'BUTTON') return; press(k, 'key'); });
+  for (const n of ['gesturestart', 'contextmenu', 'dblclick']) el.addEventListener(n, (e) => e.preventDefault()); el.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.scroll')) e.preventDefault(); }, { passive: false });
+}

@@ -1,0 +1,7 @@
+// Draws the icons of the app from js/ui/art.js: node tools/ui-icons.mjs -> assets/ui/icon-*.png, apple-touch-icon.png, favicon.png
+import fs from 'node:fs'; import path from 'node:path'; import { ROOT, sharp, withPage } from './bake.mjs';
+await withPage(async (page, posted) => {
+  for (const [key, pad, bare] of [['full', 0.06, false], ['mask', 0.24, false], ['bare', 0, true]]) await page.evaluate(async ([key, pad, bare]) => { const { Cel, env } = await import('/js/ui/cel.js'), { badge } = await import('/js/ui/art.js'); env.k = 1; env.dpr = 2; const c = new Cel(badge(pad, bare)()).ready(), b = await new Promise((r) => c.cv.toBlob(r, 'image/png')); await fetch('/__put/' + key, { method: 'POST', body: b }); }, [key, pad, bare]);
+  for (const [key, size, name] of [['full', 192, 'icon-192'], ['full', 512, 'icon-512'], ['mask', 512, 'icon-maskable-512'], ['full', 180, 'apple-touch-icon'], ['bare', 64, 'favicon']]) { let s = sharp()(posted.get(key)).resize(size, size, { kernel: 'lanczos3' }); if (key !== 'bare') s = s.flatten({ background: '#234843' }); await s.png({ palette: size > 64, quality: 92, compressionLevel: 9 }).toFile(path.join(ROOT, 'assets/ui', name + '.png')); }
+  await sharp()({ create: { width: 1120, height: 520, channels: 3, background: '#888' } }).composite([['icon-512', 0, 0], ['icon-maskable-512', 520, 0], ['favicon', 1040, 0], ['icon-192', 1040 - 0, 80]].slice(0, 3).map(([n, left, top]) => ({ input: path.join(ROOT, 'assets/ui', n + '.png'), left, top }))).png().toFile(path.join(ROOT, 'tools/out/ui-icons.png'));
+}); void fs;

@@ -1,0 +1,102 @@
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a1113;color:#fbeed2;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#front{position:fixed;inset:0;width:100%;height:100%}
+#frame{position:fixed;inset:0;margin:auto;overflow:hidden;background:#030303}
+#film{display:block;width:100%;height:100%}
+#ui{--k:1;--top:max(env(safe-area-inset-top),calc(6px*var(--k)));--low:max(env(safe-area-inset-bottom),calc(10px*var(--k)));--side:max(env(safe-area-inset-left),env(safe-area-inset-right),calc(9px*var(--k)));position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* a drawing, and the flipping of its redrawings: the strip slides one cell at a time */
+.cel{position:relative;overflow:hidden;flex:none}
+.cel canvas{display:block}
+@keyframes boil{to{transform:translateX(-100%)}}
+.boil2{animation:boil .32s steps(2) infinite}
+.boil3{animation:boil .39s steps(3) infinite}
+.chase .boil3{animation-duration:.72s}
+.calm .cel canvas{animation:none}
+
+.screen{isolation:isolate;position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .5s}
+.screen.on{visibility:visible;opacity:1;transition:opacity .12s}
+.press{appearance:none;border:0;background:none;padding:0;display:block;cursor:pointer;pointer-events:none;transition:transform .12s cubic-bezier(.3,1.6,.6,1);touch-action:manipulation;border-radius:12px;outline:0 solid transparent}
+.screen.on:not([inert]) .press{pointer-events:auto}
+.keys .press:focus{outline:calc(3px*var(--k)) dashed #fbeed2;outline-offset:calc(2px*var(--k))}
+.round,.keys .round:focus{border-radius:50%}
+.press:active{transform:scale(.93)}
+@media (hover:hover){.press:hover{transform:scale(1.045) rotate(-.8deg)}.press:active{transform:scale(.95)}}
+.row{display:flex;align-items:center;justify-content:center;gap:calc(12px*var(--k))}
+
+.load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14px*var(--k));background:#0a1113}
+.lick{transform-origin:50% 95%}
+
+/* the gate */
+.sign{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top)*.6);margin:auto;width:calc(378px*var(--k));height:calc(342px*var(--k));transform:translateY(-125%);transition:transform .42s cubic-bezier(.5,-.45,.9,.6);transform-origin:50% -40%}
+.on>.sign{transform:none;transition:transform .7s cubic-bezier(.25,1.45,.45,1)}
+.sign .cel{position:absolute;left:0;top:0}
+.sign .more{top:calc(119px*var(--k));left:calc(-4px*var(--k))}
+.title{transition:opacity .1s .4s,visibility 0s .5s}
+.foot{position:absolute;left:0;right:0;bottom:calc(var(--low) + 6px*var(--k));display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--k));transform:translateY(140%);transition:transform .26s cubic-bezier(.5,-.3,.9,.6)}
+.on>.foot{transform:none;transition:transform .5s cubic-bezier(.25,1.4,.45,1) .12s}
+.foot .cel:first-child{order:1}.foot .row .press{order:2}.foot .row .press:nth-child(2){order:1}.foot .row .press:nth-child(3){order:3}
+@keyframes come{0%,100%{transform:scale(1)}50%{transform:scale(1.035) rotate(.7deg)}}
+.go .cel{animation:come 1.3s ease-in-out infinite}
+.calm .go .cel{animation:none}
+
+/* the run */
+.clock{position:absolute;left:0;right:0;top:var(--top);margin:auto;width:calc(206px*var(--c));height:calc(130px*var(--c));margin-top:calc(-23px*var(--c));transform:translateY(-130%)}
+.on>.clock{transform:none;transition:transform .5s cubic-bezier(.25,1.4,.45,1)}.on>.clock.up{transform:translateY(-130%);transition:none}
+.face{position:absolute;left:calc(14px*var(--c));top:calc(29px*var(--c));width:calc(178px*var(--c));height:calc(52px*var(--c))}
+.digits,.sum,.tally{display:block}
+.tally{position:absolute;left:calc(95px*var(--c));top:calc(95px*var(--c))}
+.stub{position:absolute!important;left:calc(63px*var(--c));top:calc(97px*var(--c))}
+.hold{position:absolute;right:var(--side);top:calc(var(--top) + 2px)}
+.pocket{position:absolute;left:var(--side);top:calc(var(--top) + 4px)}
+.pocket .cel{position:absolute;left:0;top:0;opacity:0;transform:scale(1.25);transition:opacity .15s,transform .25s}
+.pocket .on{opacity:1;transform:none}
+.charms{position:absolute;right:calc(var(--side) - 5px);top:calc(var(--top) + 66px*var(--k));display:flex;flex-direction:column;align-items:flex-end}
+.charms{z-index:3}.pocket,.hold{z-index:3}
+.charm{display:none;animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+.charm.on{display:block}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+@keyframes blink{50%{opacity:.35}}
+.charm.low{animation:blink .4s steps(2,jump-none) infinite}
+.cards{position:absolute;left:0;right:0;top:calc(var(--top) + 46px*var(--k));display:flex;justify-content:center}
+.card{transform:translateY(-190%) rotate(2deg);transition:transform .26s cubic-bezier(.6,-.2,.9,.5)}
+.card.in{transform:none;transition:transform .5s cubic-bezier(.25,1.35,.45,1)}
+.clock{z-index:2}
+.says{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center}
+.say{transform:translateY(115%);transition:transform .22s ease-in}
+.say.mum{transform:translateY(115%) rotate(-3deg)}.say.dad{transform:translateY(115%) rotate(3deg)}
+.say.in{transform:rotate(-1.2deg);transition:transform .4s cubic-bezier(.25,1.45,.45,1)}
+.say.dad.in{transform:rotate(1.2deg)}
+/* they are close: the bumper car offers itself */
+.hud[data-near="2"] .pocket .on,.hud[data-near="1"] .pocket .on{animation:come .45s ease-in-out infinite}
+.calm .hud .pocket .on{animation:none!important}
+.hint{position:absolute;left:0;right:0;top:calc(var(--top) + 50px*var(--k));display:flex;justify-content:center}
+.lesson{position:relative;transform:translateY(-190%);transition:transform .16s ease-in}
+.lesson.in{transform:none;transition:transform .32s cubic-bezier(.25,1.35,.45,1)}
+.lesson .glove{position:absolute;left:calc(80px*var(--k));top:calc(78px*var(--k))}.lesson.car .glove{left:calc(32px*var(--k));top:calc(62px*var(--k))}
+@keyframes sw{0%{transform:translate(calc(var(--x)*-1),calc(var(--y)*-1));opacity:0}18%{opacity:1}62%,82%{transform:translate(var(--x),var(--y));opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.lesson{--x:0px;--y:0px}.up{--y:calc(-26px*var(--k))}.down{--y:calc(26px*var(--k))}.left{--x:calc(-28px*var(--k))}.right{--x:calc(28px*var(--k))}
+.glove{animation:sw .95s ease-in-out infinite}
+@keyframes tapp{0%,30%,60%,100%{transform:none}15%,45%{transform:scale(.8) translateY(-8%)}}
+.lesson.car .glove{animation:tapp 1s infinite}
+
+/* choices */
+.shade{position:absolute;inset:0;background:#081012;opacity:.62}
+.panel{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:calc(340px*var(--k));height:fit-content;transform:translateY(-14px) translateY(-110vh);transition:transform .3s ease-in}
+.on>.panel{transform:translateY(calc(-22px*var(--k)));transition:transform .45s cubic-bezier(.25,1.25,.45,1)}
+.lead{position:absolute!important;bottom:calc(100% - 2px)}.lead.l{left:calc(42px*var(--k))}.lead.r{left:calc(282px*var(--k))}
+.list{position:absolute;left:0;right:0;bottom:calc(36px*var(--k));display:flex;flex-direction:column;align-items:center;gap:calc(5px*var(--k))}
+.count .cel{position:absolute;inset:0;margin:auto;opacity:0;transform:scale(1.7);transition:opacity .1s,transform .1s}
+.count .cel.in{opacity:1;transform:none;transition:opacity .08s,transform .3s cubic-bezier(.2,1.5,.5,1)}
+
+/* the end */
+.end{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--top) + 14px*var(--k)) 0 calc(var(--low) + 6px*var(--k))}
+.end>.cel:first-child{transform:translateY(-40px);opacity:0}.end.on>.cel:first-child{transform:none;opacity:1;transition:transform .5s cubic-bezier(.25,1.4,.45,1) .1s,opacity .2s .1s}
+.result{display:flex;flex-direction:column;align-items:center;transform:translateY(60px);opacity:0}.end.on .result{transform:none;opacity:1;transition:transform .45s cubic-bezier(.25,1.3,.45,1) .3s,opacity .2s .3s}
+.stamp{position:absolute!important;left:3%;top:19%;transform:scale(2.6) rotate(-24deg);opacity:0}.stamp.in{transform:rotate(-9deg);opacity:1;transition:transform .28s cubic-bezier(.5,0,.8,1.25),opacity .1s}
+.confetti{position:absolute;left:0;right:0;top:62%;height:0}.confetti i{position:absolute;display:block;border:1.5px solid #10201f}
+
+#turn{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#12363a;z-index:9}
+.turned #turn{display:flex}
+@media (prefers-reduced-motion:reduce){.glove,.cap{animation-duration:2s}}
