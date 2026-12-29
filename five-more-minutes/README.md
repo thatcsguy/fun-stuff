@@ -20,4 +20,6 @@ After changing art: `node tools/bake.mjs <ride|cast>`, `node tools/tiles.mjs`, a
 
 **Starting further in:** `?ride=2` or `?ride=love`. In order: 1 `midway`, 2 `love`, 3 `funhouse`, 4 `bigtop`, 5 `ghost`, 6 `coaster`. The run begins at the speed the ride has when you get there on foot; `&pace=0` makes it gentle, `&pace=400` is the second time round. `&at=30` begins 30 seconds in, paused. These runs do not count for the best score.
 
+**No sound on a phone?** Add `?sound`: a line at the bottom says what the sound engine is doing.
+
 For looking around: `?bot` (plays itself), `?seed=4`, `?teach` (hints again), `?mute`, `?low`.

@@ -1,6 +1,6 @@
 // Puts the pieces together: the frame, the game, the sound, the menus.
 //   ?ride=ghost  begin there (or a number, 1 to 6), at the pace it has when one gets there on foot    &pace=0  gently; seconds already run, so 400 is the second time round
-//   ?go  skip the title    ?bot  it plays itself    ?seed=4    ?mute    ?low  soft picture    ?at=40  forty seconds in    ?teach  show the hints again
+//   ?go  skip the title    ?bot  it plays itself    ?seed=4    ?mute    ?low  soft picture    ?at=40  forty seconds in    ?teach  show the hints again    ?sound  a line about the sound, for a phone that stays silent
 import { Game, RIDES, TIMES } from './game.js';
 import { listen } from './input.js';
 import { createUI } from './ui.js';
@@ -10,7 +10,7 @@ import { surround, turnMe } from './ui/front.js';
 const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), frame = $('frame'), WIDEST = 0.62;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fmm.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('fmm.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 if (q.has('teach')) store.set('learned', {});
-const sound = q.has('mute') ? null : import('./audio.js').then((m) => m.createAudio({ base: './assets/' })).catch((e) => { console.warn('no sound', e); return null; });
+const sound = q.has('mute') ? null : import('./audio.js').then((m) => m.createAudio({ base: './assets/', silentSwitch: 'ignore' })).catch((e) => { console.warn('no sound', e); return null; });
 const game = new Game($('film'), { quality: q.has('low') ? 'low' : q.has('hold') ? 'high' : 'auto' }), seed = () => q.has('seed') ? +q.get('seed') : undefined;
 let ui = null, scene = null, unlocked = false;
 const app = { game, audio: null, store, state: 'load', paused: false, times: TIMES, look0: structuredClone(game.look), first: 'midway', touch: matchMedia('(pointer: coarse)').matches, calm: store.get('calm', matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -57,4 +57,5 @@ await Promise.all([game.boot(), scene.load(), game.need(first), sound?.then((a) 
 if (q.has('go') || q.has('at') || (q.has('bot') && !q.has('title')) || (q.has('hold') && !q.has('title'))) await app.play(first); else await app.title();
 if (q.has('at')) { const { pilot } = await import('./pilot.js'), fly = pilot(game.sim), to = +q.get('at'); while (game.sim.t < to && !game.sim.over) { fly(); game.sim.step(1 / 60); } game.sim.take(); for (const r of game.sim.course.rides) await game.need(r.id); game.sky(game.sim.ride.id); game.setLook(game.sim.ride.id, 1); ui.reink(game.sim.ride.id, true); if (!q.has('bot') && !q.has('hold')) { game.sim.grace = 2; game.frame(0); app.pause(true); } } // a look at where he is, then three, two, one
 window.__fmm = { game, app, ui, scene, ready: true };
+if (q.has('sound')) { const el = document.createElement('pre'); el.id = 'soundline'; el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;margin:0;padding:8px 10px 22px;font:12px/1.5 monospace;color:#fff;background:#000c;pointer-events:none;white-space:pre-wrap'; document.body.append(el); setInterval(() => { const a = app.audio, s = a?.state(), p = a?.session(); el.textContent = !a ? 'no sound engine' : `engine ${s.ctx}   level ${a.level().toFixed(2)}   cue ${s.cue ?? '-'}\nsession ${p.type}   beside ${p.beside}   ios ${p.ios}\nformat ${s.format || '-'}   effects ${s.sfx}   music ${store.get('music', true)}   sound ${store.get('sound', true)}`; }, 250); }
 let was = performance.now(); if (!q.has('hold')) requestAnimationFrame(function tick(t) { requestAnimationFrame(tick); const dt = Math.min(0.1, (t - was) / 1000); was = t; if (app.turned) return; if (!app.paused) game.frame(dt); ui.frame?.(dt); });
