@@ -8,8 +8,8 @@
 //   audio.sfx('ticket', { rate: 1 + streak * .02, pan: -.3, gain: 1 });
 //   audio.beat()                                { beat, bar, phase, bpm, inBar, toNext } of what is heard now, or null
 //
-// The phone's ring/silent switch mutes Web Audio on iOS. By default the game respects it and mixes with other apps (a podcast goes on playing). createAudio({ silentSwitch: 'ignore' }) asks Safari 16.4
-// and later to treat the game as playback, which sounds with the switch on silent too, and stops other apps. Older versions have no clean way.
+// The iPhone's silent mode mutes Web Audio, though not a video or a song. createAudio({ silentSwitch: 'ignore' }) makes the game count as a song: it asks for a playback session, and keeps a silent <audio> going
+// beside it for the versions that do not know the question. That stops other apps' sound, so with music and effects both off the session is given back. 'respect': silent mode mutes the game, and a podcast goes on.
 
 const LOOPS_HELD = 2;          // decoded music takes about 28 MB a cue
 const VOICES = 16;             // sound effects at once
@@ -21,13 +21,26 @@ export function createAudio({ base = './assets/', silentSwitch = 'respect', musi
   let cur = null, token = 0;                       // cur: the cue that is playing (or held by pause)
   const fading = new Set(), decoding = new Set(); let want = null;
   const quiet = f => (...a) => { try { const r = f(...a); return r && r.catch ? r.catch(() => {}) : r; } catch (e) { return undefined; } };
+  const ios = (() => { try { const n = navigator; return /iP(hone|ad|od)/.test(n.userAgent) || (/Mac/.test(n.platform || '') && n.maxTouchPoints > 1); } catch (e) { return false; } })();
+  let hush = null, meter = null;
+  /** From a touch, and whenever the volume or the page's visibility changes. */
+  const session = quiet(() => {
+    const loud = silentSwitch === 'ignore' && mv + sv > 0; try { if (navigator.audioSession) navigator.audioSession.type = loud ? 'playback' : 'ambient'; } catch (e) { /* not everywhere */ }
+    if (!ios || !unlocked) return; if (!loud || hidden) { if (hush) hush.pause(); return; }
+    if (!hush) {          // half a second of nothing, 44.1 kHz stereo: a poorer file would lower the quality of everything else
+      const n = 22050 * 4, d = new DataView(new ArrayBuffer(44 + n)), text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+      text(0, 'RIFF'); d.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 2, true); d.setUint32(24, 44100, true); d.setUint32(28, 176400, true); d.setUint16(32, 4, true); d.setUint16(34, 16, true); text(36, 'data'); d.setUint32(40, n, true);
+      hush = document.createElement('audio'); hush.loop = true; hush.preload = 'auto'; hush.disableRemotePlayback = true; hush.setAttribute('playsinline', ''); hush.src = URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
+    }
+    if (hush.paused) return hush.play();
+  });
   const url = p => base.replace(/\/?$/, '/') + p;
 
   // ---- the graph
   function ensure() {
     if (ctx) return ctx;
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return null;
-    try { if (globalThis.navigator && navigator.audioSession) navigator.audioSession.type = silentSwitch === 'ignore' ? 'playback' : 'ambient'; } catch (e) { /* not everywhere */ }
+    session();          // before the context: it is made for the session of the moment
     ctx = new AC({ latencyHint: 'interactive' });
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .14;          // music and effects together may pass full scale
     out = ctx.createGain(); out.connect(lim); lim.connect(ctx.destination);
@@ -38,14 +51,14 @@ export function createAudio({ base = './assets/', silentSwitch = 'respect', musi
   const wake = quiet(() => { if (ctx && unlocked && !hidden && ctx.state !== 'running' && ctx.state !== 'closed') return ctx.resume(); });
   function listen() {
     if (listo || typeof document === 'undefined') return; listo = true;
-    const vis = quiet(() => { hidden = document.visibilityState === 'hidden'; if (!ctx) return; if (hidden) return ctx.suspend(); return wake(); });
+    const vis = quiet(() => { hidden = document.visibilityState === 'hidden'; if (!ctx) return; session(); if (hidden) return ctx.suspend(); return wake(); });
     document.addEventListener('visibilitychange', vis); addEventListener('pageshow', vis); addEventListener('focus', wake);
-    for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true, capture: true });
+    for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, () => { session(); wake(); }, { passive: true, capture: true });
     ctx.addEventListener && ctx.addEventListener('statechange', () => { if (ctx.state !== 'running') setTimeout(wake, 250); });
   }
 
   // ---- files
-  const ext = (() => { try { const a = document.createElement('audio'); return a.canPlayType('audio/ogg; codecs="opus"') ? ['opus', 'file'] : ['file', 'opus']; } catch (e) { return ['file', 'opus']; } })();
+  const ext = (() => { if (ios) /* Safari has claimed Opus before it could decode it */ return ['file', 'opus']; try { const a = document.createElement('audio'); return a.canPlayType('audio/ogg; codecs="opus"') ? ['opus', 'file'] : ['file', 'opus']; } catch (e) { return ['file', 'opus']; } })();
   const json = async p => { const r = await fetch(url(p)); if (!r.ok) throw new Error(p); return r.json(); };
   const manifest = () => manP || (manP = json('music/music.json').then(m => (man = m), e => { manP = null; throw e; }));
   async function decode(dir, o) {          // -> { buf, kind }; the second format if the first cannot be had or read
@@ -112,7 +125,7 @@ export function createAudio({ base = './assets/', silentSwitch = 'respect', musi
   const api = {
     /** call from a user gesture. Resolves when sound runs (or cannot), never later than after a second */
     unlock: quiet(async () => {
-      if (!ensure()) return false; unlocked = true; listen(); const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);          // older iPhones want a sound inside the gesture itself
+      if (!ensure()) return false; unlocked = true; session(); listen(); const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);          // older iPhones want a sound inside the gesture itself
       const p = ctx.state === 'running' ? null : ctx.resume(); loadFx(); manifest().catch(() => {}); await Promise.race([p, new Promise(ok => setTimeout(ok, 1000))]); return ctx.state === 'running';
     }),
     /** fetch and decode cues ahead of time ('sfx' for the effects). At most two loops are kept decoded: a third waits until one is no longer needed */
@@ -147,8 +160,8 @@ export function createAudio({ base = './assets/', silentSwitch = 'respect', musi
         return { beat, bar: Math.floor(beat / n), inBar: beat % n, phase: x - beat, bpm: v.o.bpm * r, toNext: (1 - (x - beat)) * 60 / (v.o.bpm * r), cue: v.name };
       } catch (e) { return null; }
     },
-    setMusic: quiet(v => { mv = Math.min(1, Math.max(0, +v || 0)); if (ctx) musicBus.gain.setTargetAtTime(mv * mv, ctx.currentTime, .04); }),
-    setSfx: quiet(v => { sv = Math.min(1, Math.max(0, +v || 0)); if (ctx) sfxBus.gain.setTargetAtTime(sv * sv, ctx.currentTime, .02); }),
+    setMusic: quiet(v => { mv = Math.min(1, Math.max(0, +v || 0)); session(); if (ctx) musicBus.gain.setTargetAtTime(mv * mv, ctx.currentTime, .04); }),
+    setSfx: quiet(v => { sv = Math.min(1, Math.max(0, +v || 0)); session(); if (ctx) sfxBus.gain.setTargetAtTime(sv * sv, ctx.currentTime, .02); }),
     /** the music stops where it is and goes on from there; effects still sound, so that a pause menu can tick */
     pause: quiet(() => { if (paused) return; paused = true; if (!ctx || !cur || cur.held !== undefined) return; const v = cur, t = ctx.currentTime; cur = { name: v.name, o: v.o, held: Math.max(0, songTime(v, t)), then: v.next || null }; fadeOut(v, t, .09); }),
     resume: quiet(async () => {
@@ -157,6 +170,9 @@ export function createAudio({ base = './assets/', silentSwitch = 'respect', musi
     }),
     /** for tests and for a debug line */
     state: () => ({ ctx: ctx ? ctx.state : 'none', cue: cur && cur.name, held: !!(cur && cur.held !== undefined), wanted: want && want.name, decoded: [...bufs.keys()], loading: [...jobs.keys()], voices: voices.length, sfx: !!fxBuf, shift: fxShift, format: fxExt }),
+    /** how loud the game is at this moment before the phone has its say, 0 to 1 */
+    level: () => { if (!ctx) return 0; if (!meter) { meter = ctx.createAnalyser(); meter.fftSize = 2048; out.connect(meter); } const d = new Float32Array(2048); meter.getFloatTimeDomainData(d); return d.reduce((a, x) => Math.max(a, Math.abs(x)), 0); },
+    session: () => ({ ios, type: (globalThis.navigator && navigator.audioSession && navigator.audioSession.type) || 'unknown to this browser', beside: hush ? (hush.paused ? 'stopped' : 'playing') : 'none' }),
     get context() { return ctx; },
   };
   function drop(v) { try { const t = ctx.currentTime; v.g.gain.setTargetAtTime(0, t, .008); v.s.stop(t + .04); } catch (e) { /* ended */ } const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); }
