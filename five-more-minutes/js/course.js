@@ -71,9 +71,9 @@ const beatAt = (t) => 0.60 + 0.34 * Math.exp(-t / 130);
 export const RIDE_TIME = 60;
 
 export class Course {
-  constructor(seed, first = 'midway') {
+  constructor(seed, first = 'midway', from = 0) {
     this.rnd = random(seed); this.items = []; this.tickets = []; this.prizes = []; this.rides = []; this.route = [];
-    this.end = 0; this.t = 0; this.id = 0; this.lane = 1; this.lap = 0; this.queue = []; this.recent = []; this.nextPrize = 260; this.first = first;
+    this.end = 0; this.t = from; this.id = 0; this.lane = 1; this.lap = 0; this.queue = []; this.recent = []; this.nextPrize = 260; this.first = first;
     this.nextRide(0);
   }
   /** The first lap goes round in order from wherever it starts; after that, shuffled, never the same ride twice running. */
@@ -85,7 +85,7 @@ export class Course {
     }
     let len = 0; for (let i = 0; i < RIDE_TIME; i++) len += speedAt(this.t + i); len = Math.ceil(len / 12) * 12; // whole stretches of scenery
     const ride = { id: this.queue.shift(), from: at, to: at + len, lap: this.lap, n: this.rides.length }; this.rides.push(ride); this.ride = ride;
-    this.end = at + (last ? speedAt(this.t) * 1.5 : 46); // room to look around
+    this.end = at + (last ? speedAt(this.t) * 1.5 : Math.max(46, speedAt(this.t) * 3)); // room to look around
     return ride;
   }
   /** What comes after the one being laid, so its pictures can be fetched. */

@@ -34,8 +34,8 @@ export class Game {
   fit(w, h, dpr = 1) { this.size = [w, h, dpr]; const q = Math.min(dpr, 2) * this.scale, W = Math.max(2, Math.round(w * q)), H = Math.max(2, Math.round(h * q)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.film.fit(W, H); this.cam.aspect = W / H; this.cam.fov = 66 + 10 * clamp((0.5625 - W / H) / 0.12); this.cam.updateProjectionMatrix(); this.stage.u.uAspect.value = W / H; this.stage.u.uTexel.value.set(1 / W, 1 / H); }
 
   // ------------------------------------------------ a run
-  start({ seed = (Math.random() * 1e9) | 0, ride = 'midway', bot = false } = {}) {
-    this.wipe(); this.sim = new Sim(seed, ride); this.fly = bot ? pilot(this.sim) : null; this.state = 'run'; this.over = 0; this.iris = 1; this.shake = 0; this.slip = 0; this.want = null; this.swell = 0; this.fell = false;
+  start({ seed = (Math.random() * 1e9) | 0, ride = 'midway', bot = false, from = 0 } = {}) {
+    this.wipe(); this.sim = new Sim(seed, ride, from); this.fly = bot ? pilot(this.sim) : null; this.state = 'run'; this.over = 0; this.iris = 1; this.shake = 0; this.slip = 0; this.want = null; this.swell = 0; this.fell = false;
     this.boy.on = true; this.boy.play('run', true); this.mum.on = this.dad.on = true; this.chase = 1; this.eye = { x: 0, y: 0, z: 0, tilt: 0 }; this.setLook(ride, 1); this.sky(ride); this.audio?.music(ride); this.need(this.sim.course.upNext());
     this.emit('start', { ride });
   }

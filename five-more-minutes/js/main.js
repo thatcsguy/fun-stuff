@@ -1,6 +1,7 @@
 // Puts the pieces together: the frame, the game, the sound, the menus.
-//   ?ride=ghost  begin there    ?go  skip the title    ?bot  it plays itself    ?seed=4    ?mute    ?low  soft picture    ?at=40  forty seconds in    ?teach  show the hints again
-import { Game, TIMES } from './game.js';
+//   ?ride=ghost  begin there (or a number, 1 to 6), at the pace it has when one gets there on foot    &pace=0  gently; seconds already run, so 400 is the second time round
+//   ?go  skip the title    ?bot  it plays itself    ?seed=4    ?mute    ?low  soft picture    ?at=40  forty seconds in    ?teach  show the hints again
+import { Game, RIDES, TIMES } from './game.js';
 import { listen } from './input.js';
 import { createUI } from './ui.js';
 import { Scene } from './ui/scene.js';
@@ -16,9 +17,9 @@ const app = { game, audio: null, store, state: 'load', paused: false, times: TIM
   /** From the title he simply sets off; from anywhere else the iris opens on a new run. */
   async play(ride) {
     app.unlock(); const id = ride ?? app.first, bot = q.has('bot') && !q.has('title'); app.paused = false; app.audio?.resume?.();
-    if (scene.mode === 'title' && id === 'midway') { app.state = 'run'; ui.show('run'); scene.start(); app.audio?.music?.('start', { fade: .3, atBar: false, then: 'midway' }); ui.event('start', { ride: id }); return; }
+    if (scene.mode === 'title' && id === 'midway' && !app.from) { app.state = 'run'; ui.show('run'); scene.start(); app.audio?.music?.('start', { fade: .3, atBar: false, then: 'midway' }); ui.event('start', { ride: id }); return; }
     if (app.busy) return; if (!game.rides.has(id)) { app.busy = true; ui.show('load'); await game.need(id); app.busy = false; }
-    app.state = 'run'; scene.set('play'); scene.iris(0.3, 0.02); ui.show('run'); game.start({ ride: id, seed: seed(), bot }); scene.carpet(); app.audio?.music?.('start', { fade: .2, atBar: false, then: id }); tidy();
+    app.state = 'run'; scene.set('play'); scene.iris(0.3, 0.02); ui.show('run'); game.start({ ride: id, seed: seed(), bot, from: id === app.first ? app.from : 0 }); scene.carpet(); app.audio?.music?.('start', { fade: .2, atBar: false, then: id }); tidy();
   },
   /** on: stop. off: three, two, one. */
   pause(on = !app.paused) {
@@ -49,9 +50,11 @@ game.on['*'] = (type, e) => { if (app.state === 'title') return; if (type === 'o
 $('film').addEventListener('webglcontextlost', (e) => { e.preventDefault(); app.pause(true); }); $('film').addEventListener('webglcontextrestored', () => location.reload());
 
 // what there is to fetch, for the lollipop
-const first = q.get('ride') ?? 'midway'; app.first = first; { let all = 0, have = 0; const put = game.stage.sheet; game.stage.sheet = function (...a) { have++; if (all) ui.progress(Math.min(1, have / all)); return put.apply(this, a); }; const list = await Promise.all(['./assets/art/cast.json', `./assets/art/${first}.json`, './assets/ui/cast.json'].map((f) => fetch(f).then((r) => r.json()).then((j) => Object.keys(j).length).catch(() => 0))); all = list.reduce((a, b) => a + b, 0) || 1; app.loaded = () => { game.stage.sheet = put; ui.progress(1); }; }
+const NAMES = { midway: 'fair', love: 'tunnel tunneloflove', funhouse: 'fun house', bigtop: 'circus top', ghost: 'ghosts ghostride haunted', coaster: 'rollercoaster' }, asked = (q.get('ride') ?? q.get('area') ?? '1').toLowerCase().replace(/[^a-z0-9]/g, '');
+const first = RIDES[+asked - 1] ?? RIDES.find((r) => r === asked || NAMES[r].split(' ').includes(asked)) ?? (console.warn('no ride called', asked, '- there are', RIDES.join(', ')), 'midway');
+app.first = first; app.from = q.has('pace') ? Math.max(0, +q.get('pace') || 0) : RIDES.indexOf(first) * 60; app.practice = first !== 'midway' || app.from > 0 || q.has('at'); { let all = 0, have = 0; const put = game.stage.sheet; game.stage.sheet = function (...a) { have++; if (all) ui.progress(Math.min(1, have / all)); return put.apply(this, a); }; const list = await Promise.all(['./assets/art/cast.json', `./assets/art/${first}.json`, './assets/ui/cast.json'].map((f) => fetch(f).then((r) => r.json()).then((j) => Object.keys(j).length).catch(() => 0))); all = list.reduce((a, b) => a + b, 0) || 1; app.loaded = () => { game.stage.sheet = put; ui.progress(1); }; }
 await Promise.all([game.boot(), scene.load(), game.need(first), sound?.then((a) => { app.audio = game.audio = a; })]); if (game.rides.size === 0) throw new Error('no ride'); app.loaded(); app.audio?.load?.(['title', 'start', first]);
-if (q.has('go') || (q.has('bot') && !q.has('title')) || (q.has('hold') && !q.has('title'))) await app.play(first); else await app.title();
-if (q.has('at')) { const { pilot } = await import('./pilot.js'), fly = pilot(game.sim), to = +q.get('at'); while (game.sim.t < to && !game.sim.over) { fly(); game.sim.step(1 / 60); } game.sim.take(); for (const r of game.sim.course.rides) await game.need(r.id); game.sky(game.sim.ride.id); game.setLook(game.sim.ride.id, 1); ui.reink(game.sim.ride.id, true); }
+if (q.has('go') || q.has('at') || (q.has('bot') && !q.has('title')) || (q.has('hold') && !q.has('title'))) await app.play(first); else await app.title();
+if (q.has('at')) { const { pilot } = await import('./pilot.js'), fly = pilot(game.sim), to = +q.get('at'); while (game.sim.t < to && !game.sim.over) { fly(); game.sim.step(1 / 60); } game.sim.take(); for (const r of game.sim.course.rides) await game.need(r.id); game.sky(game.sim.ride.id); game.setLook(game.sim.ride.id, 1); ui.reink(game.sim.ride.id, true); if (!q.has('bot') && !q.has('hold')) { game.sim.safe = 2; game.frame(0); app.pause(true); } } // a look at where he is, then three, two, one
 window.__fmm = { game, app, ui, scene, ready: true };
 let was = performance.now(); if (!q.has('hold')) requestAnimationFrame(function tick(t) { requestAnimationFrame(tick); const dt = Math.min(0.1, (t - was) / 1000); was = t; if (app.turned) return; if (!app.paused) game.frame(dt); ui.frame?.(dt); });

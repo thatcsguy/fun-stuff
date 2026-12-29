@@ -18,4 +18,6 @@ No build step, no network, no trackers. `js/sim.js` and `js/course.js` are the r
 
 After changing art: `node tools/bake.mjs <ride|cast>`, `node tools/tiles.mjs`, and for the cast also `node tools/ui-bake.mjs`. Checks: `tools/rules.mjs`, `tools/soak.mjs` (every pattern has a way through), `tools/play.mjs` (plays the real game with keys), `tools/perf.mjs`, `tools/spikes.mjs`.
 
-For looking around: `?ride=ghost`, `?bot` (plays itself), `?at=40` (seconds in), `?seed=4`, `?teach` (hints again), `?mute`, `?low`.
+**Starting further in:** `?ride=2` or `?ride=love`. In order: 1 `midway`, 2 `love`, 3 `funhouse`, 4 `bigtop`, 5 `ghost`, 6 `coaster`. The run begins at the speed the ride has when you get there on foot; `&pace=0` makes it gentle, `&pace=400` is the second time round. `&at=30` begins 30 seconds in, paused. These runs do not count for the best score.
+
+For looking around: `?bot` (plays itself), `?seed=4`, `?teach` (hints again), `?mute`, `?low`.

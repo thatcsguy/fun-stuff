@@ -105,7 +105,7 @@ export function createUI(app, el) {
 
   /** What the end will say is known two seconds before it is shown. */
   function ends(e) {
-    const was = best(), m = e.stolen / 60; end = { ...e, best: was.stolen, isBest: e.stolen > was.stolen && e.stolen > 5 }; if (end.isBest) store.set('best', { stolen: e.stolen, tickets: e.tickets, ride: e.ride }); store.set('tickets', store.get('tickets', 0) + e.tickets);
+    const was = best(), m = e.stolen / 60; end = { ...e, best: was.stolen, isBest: !app.practice && e.stolen > was.stolen && e.stolen > 5 }; if (end.isBest) store.set('best', { stolen: e.stolen, tickets: e.tickets, ride: e.ride }); store.set('tickets', store.get('tickets', 0) + e.tickets);
     env.inks = inksOf(e.ride); under.set(words(verdict(m), .20, { plain: true, color: C.bone })()); const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`; tally.set(words([`${n(e.tickets, 'ticket')}, as far as ${(RIDE[e.ride] ?? '').toLowerCase()}`, end.isBest ? (was.stolen > 0 ? `the old best was ${clockOf(was.stolen)}` : 'your very first record') : `the best is ${clockOf(was.stolen)}`], .18, { plain: true })());
     for (const c of kids(over)) later(() => c.ready()); later(() => { big.ready(write, wide); size(sum, 3.6, 1.0); }); shown = -1; end.words = (`Okay. Now it is time to go. You stole ${Math.floor(m)} minutes and ${Math.floor(e.stolen % 60)} seconds${end.isBest ? ', a new best' : ''}.`);
   }
@@ -149,7 +149,7 @@ export function createUI(app, el) {
       for (const k in charms) { const q = charms[k], n = Math.ceil(clamp(sim.power[k] / app.times[k], 0, 1) * 12); if (n !== q.left) { q.left = n; q.c.el.classList.toggle('on', n > 0); q.c.el.classList.toggle('low', n > 0 && n < 4); if (n) q.c.set(A.charm(k, n)()).ready(); } }
       const w = game.state !== 'run' || sim.power.balloons > 0 ? 0 : sim.near > 2.6 ? 2 : sim.near > 0 ? 1 : 0; if (w !== near) { near = w; hud.dataset.near = w; } quiet = Math.max(0, quiet - dt);
       if (sayOn) { sayT -= dt; if (sayT < 0 || game.state !== 'run') { sayOn = false; quiet = 3; line?.c.el.classList.remove('in'); line = null; later(pick); } } else if (sim.near > 0 && sim.t > 2.2 && sim.t < 3.2) speak();
-      if (!beaten && best().stolen > 30 && sim.stolen > best().stolen) { beaten = true; kick(faceBox, 3); drop(A.board('YOUR BEST EVER!', 'keep going, keep going', { size: .34 }), 1.6, { text: 'Your best ever' }); app.audio?.sfx?.('cheer'); }
+      if (!beaten && !app.practice && best().stolen > 30 && sim.stolen > best().stolen) { beaten = true; kick(faceBox, 3); drop(A.board('YOUR BEST EVER!', 'keep going, keep going', { size: .34 }), 1.6, { text: 'Your best ever' }); app.audio?.sfx?.('cheer'); }
     },
     fit(w, h) {
       W = w; H = h; const k = Math.min(w / 390, h / 760), d = Math.min(2, Math.max(1, devicePixelRatio || 1)); if (k === env.k && d === env.dpr && !dirty) return; dirty = false; env.k = k; env.dpr = d; el.style.setProperty('--k', k); el.style.setProperty('--c', k * A.CLOCK); el.style.setProperty('--h', h + 'px'); size(face, 1.78 * A.CLOCK, .52 * A.CLOCK); size(count, .44 * A.CLOCK, .28 * A.CLOCK); ink.ready(write, wide); small.ready(write, wide); if (now) { ready(...[...cels].filter((c) => c.key)); if (now === 'over') { big.ready(write, wide); size(sum, 3.6, 1.0); shown = -1; } digitsUp(true); }

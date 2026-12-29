@@ -18,12 +18,14 @@ const tri = (x) => { const w = LANE * 1.15; let q = ((x + w) % (4 * w) + 4 * w) 
 const SOLID = { hop: [0, 0.8, 1, 0.5], duck: [1.0, 3.4, 1, 0.5], bar: [0.8, 1.2, 1, 0.4], wall: [0, 3.4, 1, 0.6], block: [0, TOP, 1, 0], mover: [0, TOP, 1, 0], sweep: [0, 0.8, 0.5, 0.9], slam: [0, 1.4, 1, 0.9] };
 
 export class Sim {
-  constructor(seed = 1, first = 'midway') {
-    this.course = new Course(seed, first); this.events = [];
+  /** from: as if he had been running that many seconds already. */
+  constructor(seed = 1, first = 'midway', from = 0) {
+    this.from = from;
+    this.course = new Course(seed, first, from); this.events = [];
     this.s = 0; this.t = 0; this.x = 0; this.y = 0; this.vy = 0; this.lane = 1; this.fromX = 0; this.move = 1; this.was = 1;
     this.air = false; this.roll = 0; this.dive = false; this.near = 3.5; this.safe = true; this.over = false; this.hurt = 0; this.grace = 0; this.floor = 0;
     this.power = { magnet: 0, candy: 0, balloons: 0, double: 0, bumper: 0 }; this.cars = 1; this.tickets = 0; this.stolen = 0; this.streak = 0; this.lastTicket = -9; this.said = 0; this.revives = 0;
-    this.v = speedAt(0); this.course.lay(170); this.ride = this.course.rides[0];
+    this.v = speedAt(from); this.course.lay(170); this.ride = this.course.rides[0];
   }
   say(type, o = {}) { this.events.push({ type, ...o }); }
   get mode() { return this.over ? 'caught' : this.power.balloons > 0 ? 'float' : this.hurt > 0 ? 'stumble' : this.power.bumper > 0 ? 'drive' : this.roll > 0 ? 'roll' : this.air ? 'jump' : this.power.candy > 0 ? 'sugar' : 'run'; }
@@ -67,7 +69,7 @@ export class Sim {
   step(dt) {
     if (this.over) return;
     const P = this.power, was = this.s; this.t += dt;
-    const want = speedAt(this.t) * (P.candy > 0 ? 1.45 : P.balloons > 0 ? 1.3 : 1) * (this.hurt > 0 ? 0.78 : 1);
+    const want = speedAt(this.from + this.t) * (P.candy > 0 ? 1.45 : P.balloons > 0 ? 1.3 : 1) * (this.hurt > 0 ? 0.78 : 1);
     this.v += (want - this.v) * Math.min(1, dt * 5); this.s += this.v * dt;
     // sideways
     if (this.move < 1) { this.move = Math.min(1, this.move + dt / SWITCH); const k = this.move, e = k * (2 - k); this.x = this.fromX + ((this.lane - 1) * LANE - this.fromX) * e; }
@@ -147,7 +149,7 @@ export class Sim {
   give(kind) {
     if (kind === 'bumper') this.cars = Math.min(3, this.cars + 1); else this.power[kind] = TIMES[kind];
     if (kind === 'balloons') { // a trail in the air, and a clear place to come down
-      const v = speedAt(this.t) * 1.3, end = this.s + v * TIMES.balloons; this.course.lay(end + 60); let lane = this.lane;
+      const v = speedAt(this.from + this.t) * 1.3, end = this.s + v * TIMES.balloons; this.course.lay(end + 60); let lane = this.lane;
       for (let s = this.s + v * 0.9, i = 0; s < end - v * 0.4; s += v * 0.11, i++) { if (i % 9 === 8) { const d = this.course.rnd() < 0.5 ? -1 : 1; lane = lane + d < 0 || lane + d > 2 ? lane - d : lane + d; } this.course.tickets.push({ id: ++this.course.id, x: (lane - 1) * LANE, s, y: FLOAT + 0.4 }); }
       for (const q of this.course.items) { const len = q.len ?? 0; if (q.s + len > end - 2 && q.s < end + v * 1.1) q.gone = true; }
       this.power.candy = 0; this.roll = 0;
