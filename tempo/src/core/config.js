@@ -158,20 +158,34 @@ export const CFG = {
   },
 
   // The end of the first phase, if he still stands after `after` passes of the loop (game/patterns.js, LOOP): two slow turns of the twin beams with nothing to hide behind,
-  // then the giant tower, which kills. He can be hit all through its raising, and killing him before the blow wins the fight. ?pattern=enrage goes straight to it.
+  // then his last cast, in which a giant tower forms over him. He can be hit all through it, and killing him before the bar ends wins the fight. If he lives to the end of it the fight is lost:
+  // his own body finishes the tower, it falls, and the blow kills. ?pattern=enrage goes straight to it.
   enrage: {
     after: 3,
     // wind: s of warning. rate: degrees per second, so a beam comes by every 180 / rate = 3.6 s, against 3 s for a dash. hub: m round him that burn. At 9 m (all that a runner needs to be slower than
     // the beams) nobody who ran round just outside it was ever caught up with in two turns: they start half a gap behind him. At 14 m two of the four still reach him, and one if he dashes along too.
     beams: { wind: 3.0, rate: 50, turns: 2, hub: 14, damage: 3000, rest: 0.6 },      // rest: s from their end until the tower begins
-    // s: it forms above him, hangs whole, comes down; after: how long the fight's view and the ruins are left to look at
-    tower: { raise: 7.0, hang: 0.3, slam: 1.2, after: 4.0 },
+    cast: 8.5,      // s, the cast bar: the time to kill him, and in which the tower forms, all but its top
+    slam: 1.2,      // s from the moment the finished tower is heaved up until it strikes
     // the fight's view opens over `open` s to take in the tower: shares of the half screen to stay within, and the most it backs off (times its distance)
-    camera: { open: 5.0, fit: 0.9, top: 0.8, bottom: 0.5, most: 2.3, hold: 2.0, out: 1.2 },
-    // the shot of it coming down (render/doomShot.js), from the moment it hangs whole. in: s it glides there; hold: s it stays after the blow; the camera stands `behind` m behind the hero (between near and
-    // far m from the middle), `aside` rad to the side, y m up, and looks at the tower at these heights: hanging, then struck
+    camera: { open: 5.0, fit: 0.9, top: 0.8, bottom: 0.5, most: 2.3 },
     fall: 2.4,      // s (real ones) the view stays open and the banner waits when he is killed under it, for the tower to be seen coming apart
-    shot: { in: 0.8, hold: 1.5, out: 1.1, behind: 9, near: 30, far: 37, aside: 0.4, y: 2.6, fov: 64, creep: 0.8, look: [18, 8] },
+    // What follows when the bar has ended (render/doomFilm.js, boss/doom.js): nobody has any say in it any more, but Enter goes straight to its end. In s, one after another:
+    film: {
+      in: 0.5,        // (part of zoom) the camera's way from the fight's view to the first shot
+      zoom: 2.3,      // shot A, close in on him, while he comes apart
+      climb: 3.3,     // shot B, up the side of the tower with the drones of his body. At its end the core is in its place
+      seat: 0.8,      // still there, on the core and the light it brings
+      wide: 0.6,      // shot C, from far away: the tower hangs whole, before it is heaved up (then `slam` above, and the blow)
+      hold: 3.4,      // after the blow, on what is left. Then the banner
+      out: 6,         // the camera's way back to the fight's view, under the banner
+      apart: 0.6,     // s from the bar's end: the first drones leave his hands. The last are in place 0.4 s before the core
+      core: 2.4,      // s from the bar's end: the core leaves his chest
+      // the camera. In m, y: height over the floor. dist and y from one value to the other over the shot; look: the height it looks at
+      near: { aside: 0.42 /* rad beside the line from him to the hero */, dist: [15, 11], y: [3.2, 4.6], look: 6.6, fov: 44 },
+      up: { dist: 17, wide: 11 /* m further out half way up */, turn: 2.0 /* rad it goes round the tower */, over: 5 /* m above the core at the end */, fov: 50 },
+      far: { pos: [-13, 63, 132], look: [31, 20], creep: 0.12 /* share of its distance it comes nearer */, fov: 58 },
+    },
   },
 
   boss: {

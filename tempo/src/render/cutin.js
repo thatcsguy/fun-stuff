@@ -17,6 +17,7 @@ import { createScreenFx } from '../vfx/screen.js';
 const TAU = Math.PI * 2, RAD = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), HZ = 120;
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), ramp = (t, a, b) => clamp01((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (k) => k * k * (3 - 2 * k), out3 = (k) => 1 - (1 - k) ** 3, in3 = (k) => k * k * k, out2 = (k) => 1 - (1 - k) ** 2, in2 = (k) => k * k;
+const fade = (t, len) => (t < 0 ? 0 : Math.exp(-t / len));      // a blow at 0 that dies away
 const ALOFT = 40;                                                   // the stage stands this high: the coat's simulation has a floor at height 0
 
 // ---------------------------------------------------------------------------------------------------------------- the shots
@@ -77,6 +78,10 @@ const ONE_RING = {
       spin: t < 0.5 ? 0.15 + 2.6 * t : held ? 0.05 - 0.55 * stopping + 0.012 * (t - 0.5) : 0.061 + 1.9 * in2(Math.min(t, 1.69) - 1.4) + 0.02 * Math.max(0, cut),
       // the ring itself: degrees it is tipped over (about x, about y), nearer and lower while it tumbles
       tip: t < 0.5 ? [130 + 760 * t, 34] : held ? [62 * 0.9 * stopping, 20 * stopping] : [0, 0], aside: t < 0.5 ? [-0.18, -0.22] : [0, 0], scale: t < 0.5 ? 0.86 : 1,
+      // the sound round the ring. run: its own clock, which races, all but stops with the held picture, is let go for the drop and stops for good at the cut
+      // loud: how high the bars stand. It jumps three times in the first shot, as everything stops, as he drops and at the cut, and dies away after each
+      run: Math.min(t, 0.5) + (t > 0.5 ? 0.045 * (1 - stopping) + 0.05 * (Math.min(t, 1.4) - 0.5) : 0) + (after > 0 ? 0.4 * Math.min(after, 0.29) + 1.2 * in2(Math.min(after, 0.29)) : 0) + 0.03 * out3(clamp01(cut / 0.4)),
+      loud: Math.min(1.25, 0.15 + (t < 0.5 ? Math.max(...[0, 0.167, 0.333].map((at) => fade(t - at, 0.12))) : t < 1.4 ? 0.9 * fade(t - 0.5, 0.9) : 0) + fade(after, 0.3) + 1.1 * fade(cut, 0.3)),
       // how far the splinters have flown: up past him, not at all, then outwards at him
       flow: t < 0.5 ? 9 * t : held ? 4.5 + 0.02 * (t - 0.5) : 4.52 + (cut < 0 ? 6 * after : 6 * 0.29 + 1.2 * out3(clamp01(cut / 0.5))),
       stretch: t < 0.5 ? 1 : held ? 0 : cut < 0 ? 0.8 : 0.1,
@@ -93,7 +98,7 @@ const ONE_RING = {
 export function createCutin({ renderer, scene: fight, rig: source, bus = null }) {
   if (!source || !source.twin) return null;
   const scene = new THREE.Scene(), stage = new THREE.Group(), camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.05, 200); stage.position.y = ALOFT; scene.add(stage); scene.background = new THREE.Color(0x010204);
-  const U = { mono: uniform(0), spin: uniform(0), split: uniform(0), cutA: uniform(0), cutAt: uniform(0), haze: uniform(1), time: uniform(0), stroke: uniform(0), head: uniform(0), fade: uniform(0), white: uniform(0), over: uniform(0) };
+  const U = { mono: uniform(0), spin: uniform(0), run: uniform(0), loud: uniform(0), split: uniform(0), cutA: uniform(0), cutAt: uniform(0), haze: uniform(1), time: uniform(0), stroke: uniform(0), head: uniform(0), fade: uniform(0), white: uniform(0), over: uniform(0) };
   const CYAN = vec3(0.10, 0.75, 1.0), WHITE = vec3(1.0, 1.0, 1.0), PAPER = vec3(0.86, 0.89, 0.92);
 
   // ---- the hero
@@ -126,7 +131,7 @@ export function createCutin({ renderer, scene: fight, rig: source, bus = null })
   const lamp = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y + ALOFT, z); l.target = stage; scene.add(l); return l; };
   const rim = lamp(0xbfe6ff, 9, -5, 5, -5), rim2 = lamp(0x9fd8ff, 7, 6, 1, -5), key = lamp(0xdcecff, 1.5, -3, 4, 6), fill = new THREE.HemisphereLight(0x9cc4ff, 0x40240c, 0.55); scene.add(fill);
 
-  // ---- behind him: one great ring of light in a dark sky. Both are flat pictures on one plane, drawn in radii of the ring, and both part along the cut:
+  // ---- behind him: one great ring of light in a dark sky, and round it sound made visible. All of it is flat pictures on two planes, drawn in radii of the ring, and both part along the cut:
   // the halves slide along it and away from each other, and there is light between them
   const behind = new THREE.Group(); stage.add(behind);
   const plane = (size, name, order) => { const m = new THREE.MeshBasicNodeMaterial({ fog: false, depthWrite: false }); m.name = 'cutin-' + name; const o = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size * 2), m); o.renderOrder = order; behind.add(o); return o; };
@@ -135,19 +140,34 @@ export function createCutin({ renderer, scene: fight, rig: source, bus = null })
     const p = p0.sub(d.mul(side).mul(U.split.mul(0.30))).sub(n.mul(side).mul(U.split.mul(0.30).mul(exp(along.mul(along).mul(-0.22))))), off = dot(p, n).sub(U.cutAt), inside = step(0, off.mul(side)), on = smoothstep(0, 0.01, U.split);
     const q = vec2(p.x.negate(), p.y), r = length(q).max(1e-3); return { off, inside, gap: inside.oneMinus().mul(on), r, lr: r.log(), ang: atan(q.x, q.y).div(TAU) };      // ang: turns from the top, anticlockwise
   };
-  // The sky: a slow whirl of dark cloud. Held: ink, with white rays cut into it from the edges
+  // The sound: bars of small blocks round the ring, outward in the sky and, shorter, inward from the edge of the disc, and fine wavy lines. Nothing of it comes near the middle, where he is.
+  // It turns anticlockwise like the ring. BARS equal parts may turn at no more than 15 / BARS turns a second, or at 60 frames a second they seem to stand still or to go backwards
+  const BARS = 126, chance = (x) => fract(sin(x.mul(12.9898).add(78.233)).mul(43758.5453)), total = (list) => list.reduce((a, b) => a.add(b));
+  const sound = (g) => {
+    const fw = fwidth(length(positionLocal.xy)).max(1e-5), line = (x, half) => { const w = max(half, fw.mul(0.75)); return smoothstep(w.add(fw.mul(0.8)), w.sub(fw.mul(0.8)).max(0), abs(x)); }, band = (x, a, b) => smoothstep(float(a).sub(fw), float(a).add(fw), x).mul(smoothstep(float(b).add(fw), float(b).sub(fw), x));
+    // how high bar `id` stands, 0 to 1: slow hills that wander round the ring, and a jump of its own 11 times in a second of the clock
+    const height = (id, at) => { const f = id.mul(TAU / BARS), beat = U.run.mul(11).add(at), i = floor(beat), jump = mix(chance(id.add(i.mul(17))), chance(id.add(i.add(1).mul(17))), smoothstep(0, 1, fract(beat))), hill = sin(f.mul(3).add(at).add(U.run.mul(5))).mul(0.5).add(0.5).mul(sin(f.mul(5).sub(U.run.mul(3))).mul(0.35).add(0.65)); return hill.mul(0.75).add(0.15).mul(jump.mul(0.75).add(0.25)); };
+    return { line,
+      // from: where they begin; way: 1 outward, -1 inward; tall: the highest; block: the height of one block; least: what every bar has (below 0: some have none). on: the blocks, tip: the last one of each bar, up: how far up its bar, 0 to 1
+      bars(from, way, tall, block, least) { const x = fract(g.ang.sub(U.run.mul(0.11))).mul(BARS), h = height(floor(x), from * 9).mul(tall).mul(U.loud.mul(0.75).add(0.35)).add(least), y = g.r.sub(from).mul(way), n = floor(y.div(block)), top = floor(h.div(block)), on = step(0, y).mul(step(n, top.sub(0.5))).mul(band(fract(y.div(block)).mul(block), block * 0.16, block * 0.84)).mul(smoothstep(0.34, 0.28, abs(fract(x).sub(0.5)))); return { on, tip: step(top.sub(1.5), n).mul(on), up: saturate(y.div(tall)) }; },
+      // wavy line k: flat in places, high where its swell is, and higher the louder it is
+      wave(at, k, high) { const a = g.ang.sub(U.run.mul(0.10 + 0.012 * k)).mul(TAU), swell = sin(a.mul(2).add(k * 0.55)).mul(0.5).add(0.5).pow(2).mul(U.loud.mul(0.8).add(0.3)); return line(g.r.sub(sin(a.mul(23).add(k * 1.3)).mul(0.6).add(sin(a.mul(41).sub(k * 2.1)).mul(0.4)).mul(swell).mul(high).add(at)), float(0.0024)); },
+    };
+  };
+  // The sky: a slow whirl of dark cloud, the outward bars, and nine wavy lines beyond them. Held: ink, with all of that in white
   { const g = parted(), whirl = g.ang.sub(g.lr.mul(0.16)).sub(U.time.mul(0.01)), cloud = noise(vec2(whirl.mul(2), g.lr.mul(0.55).sub(U.time.mul(0.03)))).b, fine = noise(vec2(whirl.mul(5), g.lr.mul(1.1))).g, k = saturate(cloud.mul(1.25).add(fine.mul(0.5)).sub(0.55));
     const sky = vec3(0.002, 0.005, 0.011).add(vec3(0.010, 0.046, 0.080).mul(k.mul(k)).mul(exp(g.r.mul(-0.62)).mul(1.9).add(0.22))).add(CYAN.mul(exp(abs(g.r.sub(1)).mul(-3.2))).mul(0.05));
-    const rnd = (x) => fract(sin(x.mul(12.9898).add(78.233)).mul(43758.5453)), rays = (n, o) => { const x = g.ang.mul(n).add(o), c = floor(x), h = rnd(c.add(o * 7 + 3)), h2 = rnd(c.mul(1.7).add(o + 11)); return step(0.52, h).mul(step(abs(fract(x).sub(0.5)), h2.mul(0.22).add(0.02).mul(saturate(g.r.sub(h.mul(0.5).add(1.16)).mul(1.4))))); };
+    const s = sound(g), b = s.bars(1.075, 1, 0.52, 0.026, 0.026), waves = total(Array.from({ length: 9 }, (_, k) => s.wave(1.62 + 0.062 * k, k, 0.055).mul(1 - k * 0.07))), foot = s.line(g.r.sub(1.062), float(0.0022));
+    const lit = sky.add(mix(CYAN.mul(0.42), CYAN, b.up).mul(b.on)).add(WHITE.mul(b.tip).mul(0.85)).add(CYAN.mul(waves).mul(0.42)).add(CYAN.mul(foot).mul(0.5)).add(CYAN.mul(exp(abs(g.r.sub(1)).mul(-5))).mul(U.loud).mul(0.07)), ink = saturate(b.on.add(waves).add(foot));
     const lip = exp(abs(g.off).mul(-30)).mul(smoothstep(0, 0.02, U.split)).mul(3.2);      // the edges of the cut burn
-    plane(9, 'sky', -10).material.colorNode = mix(sky, PAPER.mul(saturate(rays(74, 0).add(rays(131, 0.37)))), U.mono).add(mix(CYAN, WHITE, 0.45).mul(lip)).mul(g.inside).add(vec3(0.94, 0.98, 1).mul(g.gap).mul(float(1.5).add(U.split.mul(1.8)))); }
-  // The ring: thick and white at its head, thinner and bluer all the way round behind it. Held: a white disc inside a white ring, and he hangs in front of it
+    plane(9, 'sky', -10).material.colorNode = mix(lit, PAPER.mul(ink), U.mono).add(mix(CYAN, WHITE, 0.45).mul(lip)).mul(g.inside).add(vec3(0.94, 0.98, 1).mul(g.gap).mul(float(1.5).add(U.split.mul(1.8)))); }
+  // The ring: thick and white at its head, thinner and bluer all the way round behind it. In its disc the inward bars and one wavy line. Held: a white disc inside a white ring, the sound in ink on it, and he hangs in front of it
   const ring = plane(1.3, 'ring', -5);
-  { const m = ring.material, g = parted(), fw = fwidth(length(positionLocal.xy)).max(1e-5), tail = fract(U.spin.sub(g.ang)).oneMinus(), line = (at, half) => { const w = max(half, fw.mul(0.8)); return smoothstep(w.add(fw), w.sub(fw).max(0), abs(g.r.sub(at))); };
-    const body = line(1.0, tail.mul(tail).mul(0.034).add(0.006)), thin = line(0.925, float(0.0025)), disc = smoothstep(fw, fw.negate(), g.r.sub(0.90)), halo = exp(abs(g.r.sub(1)).mul(-22)).mul(tail).mul(0.5), paper = saturate(disc.add(body));
-    const lit = mix(CYAN, WHITE, tail.pow(3).mul(0.75)).mul(body).mul(tail.mul(2.6).add(0.9)).add(CYAN.mul(thin).mul(0.8)).add(CYAN.mul(halo)).add(CYAN.mul(disc).mul(0.035));
+  { const m = ring.material, g = parted(), s = sound(g), bars = s.bars(0.886, -1, 0.21, 0.017, -0.022).on, wave = s.wave(0.70, 4, 0.03), fw = fwidth(length(positionLocal.xy)).max(1e-5), tail = fract(U.spin.sub(g.ang)).oneMinus(), line = (at, half) => { const w = max(half, fw.mul(0.8)); return smoothstep(w.add(fw), w.sub(fw).max(0), abs(g.r.sub(at))); };
+    const body = line(1.0, tail.mul(tail).mul(0.034).add(0.006)), thin = line(0.925, float(0.0025)), disc = smoothstep(fw, fw.negate(), g.r.sub(0.90)), halo = exp(abs(g.r.sub(1)).mul(-22)).mul(tail).mul(0.5), paper = saturate(disc.add(body)), ink = saturate(bars.add(wave.mul(0.9))).mul(step(g.r, 0.9));
+    const lit = mix(CYAN, WHITE, tail.pow(3).mul(0.75)).mul(body).mul(tail.mul(2.6).add(0.9)).add(CYAN.mul(thin).mul(0.8)).add(CYAN.mul(halo)).add(CYAN.mul(disc).mul(0.035)).add(CYAN.mul(bars).mul(0.5)).add(CYAN.mul(wave).mul(0.28));
     m.transparent = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.side = THREE.DoubleSide;
-    m.colorNode = mix(lit, PAPER.mul(paper), U.mono).mul(g.inside); m.opacityNode = saturate(mix(body.add(thin).add(halo.mul(0.4)).add(disc.mul(0.25)), paper, U.mono)).mul(g.inside); }
+    m.colorNode = mix(lit, PAPER.mul(paper.mul(ink.oneMinus())), U.mono).mul(g.inside); m.opacityNode = saturate(mix(body.add(thin).add(halo.mul(0.4)).add(disc.mul(0.25)).add(bars.mul(0.4)), paper, U.mono)).mul(g.inside); }
 
   // ---- splinters in the air
   const N = 170, splinterGeo = new THREE.OctahedronGeometry(1, 0); splinterGeo.scale(0.30, 1, 0.16);
@@ -193,7 +213,7 @@ export function createCutin({ renderer, scene: fight, rig: source, bus = null })
     strike(sh, s); drape(b, s); placeTrail(b, s, Math.min(sh.trail, Math.max(0.0001, s)));
     U.haze.value = sh.haze ?? 1; const c = sh.camera(u), j = 0.05 * k.shake; camera.fov = c.fov; camera.position.set(c.pos[0] + j * flick(t, 1), c.pos[1] + ALOFT + j * flick(t, 2), c.pos[2]); camera.up.set(0, 1, 0); camera.lookAt(c.look[0] + j * flick(t, 3), c.look[1] + ALOFT, c.look[2]); camera.rotateZ(c.roll * RAD); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const r = sh.ring; behind.position.set(...r.pos); behind.scale.setScalar(r.size); behind.rotation.set(r.tilt[0] * RAD, r.tilt[1] * RAD, 0); ring.position.set(...k.aside, 0.02); ring.scale.setScalar(k.scale); ring.rotation.set(-k.tip[0] * RAD, -k.tip[1] * RAD, 0);
-    U.mono.value = k.mono; U.spin.value = k.spin; U.time.value = 3 + t; U.split.value = k.split; U.stroke.value = k.stroke; U.head.value = k.head; U.fade.value = k.fade; U.white.value = k.white; U.cutA.value = sc.cut.angle * RAD; U.over.value = sc.cut.over; U.cutAt.value = sc.cut.across;
+    U.mono.value = k.mono; U.spin.value = k.spin; U.run.value = k.run; U.loud.value = k.loud; U.time.value = 3 + t; U.split.value = k.split; U.stroke.value = k.stroke; U.head.value = k.head; U.fade.value = k.fade; U.white.value = k.white; U.cutA.value = sc.cut.angle * RAD; U.over.value = sc.cut.over; U.cutAt.value = sc.cut.across;
     screen.uniforms.lines.value = k.lines; screen.uniforms.linesClear.value = 0.42; screen.uniforms.linesDensity.value = 1; screen.uniforms.linesColor.value.set(0.75, 0.9, 1);
     rim.color.set(k.mono ? 0xffffff : 0xbfe6ff); rim2.color.set(k.mono ? 0xffffff : 0x9fd8ff); rim.intensity = k.mono ? 16 : k.dark ? 5 : 9; rim2.intensity = k.mono ? 9 : k.dark ? 4 : 7; key.intensity = k.mono ? 1.1 : k.dark ? 0.35 : 2.4; key.position.set(k.mono ? 6 : -3, (k.mono ? 3 : 4) + ALOFT, k.mono ? 2.2 : 6); fill.intensity = k.mono ? 0.1 : 0.55; scene.environmentIntensity = k.mono ? 0.05 : 0.35;
     for (const l of lights) l.m.emissiveIntensity = l.full * (l.name === 'light_mask_line' ? k.eyes : l.name === 'light_blade_edge' ? 1.3 : 1); if (flare != null) mask.morphTargetInfluences[flare] = clamp01(k.eyes - 0.6);

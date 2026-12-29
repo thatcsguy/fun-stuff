@@ -64,11 +64,11 @@
  "thrash": {
   "file": "thrash.mp3",
   "title": "Thrash Metal (stand-in for boss two)",
-  "about": "Not ours: \"Thrash Metal\" by Alex Morgan, downloaded from Pixabay by Patrick on 2026-12-27 and used as it came. It plays when the second boss is whole, until that boss has music of its own. gain: dB, it is mastered about 6 dB hotter than our pieces.",
+  "about": "Not ours: \"Thrash Metal\" by Alex Morgan, downloaded from Pixabay by Patrick on 2026-12-27 and used as it came. It plays when the second boss is whole, until that boss has music of its own. gain: dB, it is mastered about 6 dB hotter than our pieces, which made -5; Patrick found it quieter than the fight music all the same, so it plays 3.9 dB above that: at the slider default of 80 % it is as loud as it was at 100 % (2026-12-28).",
   "loopStart": 0,
   "loopEnd": 181.1,
   "length": 182.184,
-  "gain": -5,
+  "gain": -1.1,
   "standin": true,
   "else": "machine"
  }

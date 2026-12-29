@@ -102,6 +102,8 @@ export function createHud(world) {
       const C = CFG.fight.card, card = t < 0 ? 0 : up((t - C.from) / C.in) * up((C.to - t) / C.out), skip = t < 0 ? 0 : up((t - 0.4) / 0.6) * up((CFG.fight.opening * 0.7 - t) / 0.4);
       fade(el.card, card); fade(el.skip, skip);
     },
+    /** The word on how to skip, for any other shot: 0..1. */
+    skip(k) { fade(el.skip, k); },
     /** After the kill, t seconds since the second boss is whole: its name card, which stays, and later the word on how to go on. Below 0: neither, and the card is the first boss's again. */
     next(t) { const N = CFG.boss.next, B = CFG.boss; if (t < 0) card(B.title, B.name); else card(N.title, N.name, N.note); fade(el.card, t < 0 ? 0 : up(t / CFG.fight.card.in)); fade(el.again, t < 0 ? 0 : up((t - CFG.fight.ending.hint) / 0.8)); },
     /** How to go on, with the key it is on now. */

@@ -373,25 +373,34 @@ export function buildMaterials(uTime) {
     })();
   }
 
-  // laser floor scar: molten, then cooling, then char. uA = (life s, cooling s, intensity, seed)
+  // What the laser leaves on the floor: everything it has swept over, white where it is now, orange in streaks along its way for a moment, then dull char. Each cross-section reaches from near its
+  // source (uv.x 0) to where it ends (uv.x 1). uA = (life s, how slowly it cools, intensity, seed)  uB = (x, z of the source, m from there within which the beam is too high to burn, m where it burns in full)
   {
-    const { uA, uC } = U(), m = M.scar = base('premult');
-    const vAge = vertexStage(uTime.sub(birth));
+    const { uA, uB, uC } = U(), m = M.sear = base('premult');
+    const vAge = vertexStage(uTime.sub(birth)), vP = vertexStage(positionGeometry.xz);
     m.colorNode = Fn(() => {
-      const age = vAge, u = uv().x, s = uv().y, c = abs(u.sub(0.5)).mul(2);
-      const n = noise(vec2(s.mul(0.16).add(uA.w), u.mul(0.6)));
-      const n2 = noise(vec2(s.mul(0.5), u.mul(1.6).add(uA.w))).g;
-      const widthMask = smoothstep(1.0, 0.55, c.add(n.r.sub(0.5).mul(0.7)));
-      const heat = exp(age.div(uA.y).negate());
-      const hotW = mix(0.25, 0.95, heat);
-      const coreMask = smoothstep(hotW, hotW.mul(0.2), c.add(n.g.sub(0.5).mul(0.35)));
-      const x = heat.mul(coreMask).mul(n2.mul(0.5).add(0.75));
-      const ramp = mix(vec3(0.5, 0.02, 0.0), uC.mul(0.9), smoothstep(0.05, 0.45, x)).mul(smoothstep(0.0, 0.25, x).mul(3))
-        .add(mix(uC, vec3(1, 0.95, 0.8), 0.6).mul(smoothstep(0.45, 0.95, x)).mul(6));
-      const veins = smoothstep(0.06, 0.0, abs(n2.sub(0.5))).mul(widthMask).mul(exp(age.div(uA.y.mul(2.5)).negate())).mul(1.5);  // cracks stay hot longer
-      const life = smoothstep(uA.x, uA.x.mul(0.7), age);
-      const a = widthMask.mul(0.78).mul(life);
-      return vec4(ramp.add(vec3(1.0, 0.25, 0.03).mul(veins)).mul(widthMask).mul(uA.z).mul(life), a);
+      const age = vAge, p = vP, r = length(p.sub(uB.xy)), near = smoothstep(uB.z, uB.w, r);
+      // two scales that never fall together, or the noise would show its tile on so wide a floor
+      const groove = noise(vec2(r.mul(0.13).add(uA.w), noise(p.mul(0.017)).r.mul(0.12))).g, scratch = noise(vec2(r.mul(0.83), uA.w)).g, patch = noise(p.mul(0.031)).g, fine = noise(vec2(p.x.mul(0.8).sub(p.y.mul(0.6)), p.x.mul(0.6).add(p.y.mul(0.8))).mul(0.11)).g;
+      const q = smoothstep(0.30, 0.78, groove.mul(0.36).add(scratch.mul(0.34)).add(patch.mul(0.30))), rough = fine.mul(0.5).add(patch.mul(0.5));      // q: how long this spot keeps its heat
+      const heat = exp(age.div(mix(0.055, uA.y, q.mul(q))).negate()).mul(near).mul(rough.mul(0.5).add(0.75));
+      const end = smoothstep(1.0, 0.985, uv().x), life = smoothstep(uA.x, uA.x.mul(0.25), age);
+      const lit = vec3(0.34, 0.026, 0.003).mul(smoothstep(0.03, 0.35, heat)).add(uC.mul(smoothstep(0.28, 0.85, heat)).mul(0.75)).add(mix(uC, vec3(1, 0.95, 0.8), 0.6).mul(smoothstep(0.75, 1.0, heat)).mul(1.8));
+      const char = rough.mul(0.5).add(q.mul(0.6)).mul(near).mul(0.85).mul(smoothstep(0, 0.12, age));
+      return vec4(lit.mul(uA.z).mul(end).mul(life), char.mul(end).mul(life));
+    })();
+  }
+
+  // The cut it burns into whatever stops it, along a strip on that surface: a white line, then orange, then red, with a dark edge. uv.x runs across the strip. uA = (life s, how slowly it cools, intensity, seed)
+  {
+    const { uA, uC } = U(), m = M.cut = base('premult');
+    const vAge = vertexStage(uTime.sub(birth)), vP = vertexStage(positionGeometry);
+    m.colorNode = Fn(() => {
+      const age = vAge, n = noise(vec2(vP.x.add(vP.z).mul(0.19), vP.x.sub(vP.z).mul(0.19).add(vP.y.mul(0.3)))), n2 = noise(vec2(vP.x.sub(vP.z).mul(0.7), vP.x.add(vP.z).mul(0.7).add(vP.y))).g;
+      const c = abs(uv().x.sub(0.5)).mul(2).add(n.g.sub(0.5).mul(0.7)), heat = exp(age.div(uA.y.mul(n2.mul(1.1).add(0.45))).negate()), half = heat.mul(0.6).add(0.12);
+      const x = heat.mul(smoothstep(half, half.mul(0.25), c)), life = smoothstep(uA.x, uA.x.mul(0.4), age), mask = smoothstep(1.0, 0.6, c).mul(smoothstep(0, 0.12, uv().x)).mul(smoothstep(1, 0.88, uv().x));
+      const lit = vec3(0.55, 0.045, 0.004).mul(smoothstep(0.02, 0.25, x)).mul(1.4).add(uC.mul(smoothstep(0.15, 0.6, x)).mul(1.8)).add(mix(uC, vec3(1, 0.95, 0.8), 0.6).mul(smoothstep(0.5, 0.95, x)).mul(4));
+      return vec4(lit.mul(mask).mul(uA.z).mul(life), mask.mul(0.7).mul(life));
     })();
   }
 

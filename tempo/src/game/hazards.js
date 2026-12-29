@@ -162,10 +162,9 @@ export function createHazards(world) {
       const off = k * 2 * Math.PI / s.beams, b = { off, from: new THREE.Vector3(), to: new THREE.Vector3(), nextHit: 0, near: false }; arms.push(b); ends(b, a0 + off, s.range);
       const tg = fx.telegraph({ shape: 'rect', x: h.x, z: h.z, yaw: a0 + off, length: reach, width: s.width, warn: h.telegraph }); if (tg) h.fxs.push(tg);
       b.warn = tg ? null : add(G.rect, flat(WARN, 0.18), 0.03, 2); b.fill = tg ? null : add(G.rect, flat(WARN, 0.3), 0.04, 3);
-      b.laser = fx.laser({ from: b.from, to: b.to, width: s.width * 0.42, charge: h.telegraph }); if (b.laser) h.fxs.push(b.laser);
+      b.laser = fx.laser({ from: b.from, to: b.to, width: s.width * 0.42, charge: h.telegraph, x: h.x, z: h.z }); if (b.laser) h.fxs.push(b.laser);
       b.core = b.laser ? null : add(G.box, glow(new THREE.Color(2.6, 1.3, 0.55), 0), s.height, 6); b.halo = b.laser ? null : add(G.box, glow(new THREE.Color(1.0, 0.2, 0.05), 0), s.height, 5);
       b.scorch = add(G.rect, flat(WARN_EDGE, 0), 0.045, 3); b.scorch.visible = false;
-      b.ahead = add(G.rect, flat(WARN, 0.1), 0.03, 2);      // which way it will turn: a second, fainter line 12 degrees ahead
     }
     // the floor at his feet burns too: there one could run round with the bar and never be touched
     const hubTg = s.hub ? fx.telegraph({ shape: 'circle', x: h.x, z: h.z, radius: s.hub, warn: h.telegraph }) : null; if (hubTg) h.fxs.push(hubTg);
@@ -176,29 +175,28 @@ export function createHazards(world) {
         const u = h.t / h.telegraph;
         for (const b of arms) {
           const a = a0 + b.off; if (b.warn) { place(b.warn, a, s.range, s.width); place(b.fill, a, s.range * u, s.width); b.fill.material.opacity = 0.2 + 0.35 * u; }
-          place(b.ahead, a + dir * 0.22, s.range, s.width * 0.5); b.ahead.material.opacity = 0.06 + 0.1 * Math.abs(Math.sin(h.t * 9));
           if (b.core) { place(b.core, a, s.range, 0.08 + 0.1 * u, 0.08); b.core.material.opacity = 0.5 * u; b.halo.visible = false; }
           if (b.laser) b.laser.set(b.from, b.to);
         }
         return;
       }
       const ta = h.t - h.telegraph, end = Math.min(1, (s.duration - ta) / 0.3), p = world.player.pos, dx = p.x - h.x, dz = p.z - h.z, covered = lee(h.x, h.z, p);
-      if (!h.fired) { h.fired = true; for (const b of arms) { if (b.warn) b.warn.visible = b.fill.visible = false; b.ahead.visible = false; b.scorch.visible = true; if (b.halo) b.halo.visible = true; } world.cam.shake(0.5); bus.emit('boss:fire', { id: h.id, shape: 'beam', x: h.x, z: h.z, yaw: a0 }); }
+      if (!h.fired) { h.fired = true; for (const b of arms) { if (b.warn) b.warn.visible = b.fill.visible = false; b.scorch.visible = !b.laser; if (b.halo) b.halo.visible = true; } world.cam.shake(0.5); bus.emit('boss:fire', { id: h.id, shape: 'beam', x: h.x, z: h.z, yaw: a0 }); }
       const hurt = () => { const r = world.player.receive({ damage: h.def.damage, source: h.id, name: h.def.name }); if (r !== 'immune') h.result = r; return r !== 'immune'; };
       // ease in over the first 0.5 s, then constant angular speed
       h.angle = a0 + dir * Math.min(ta < 0.5 ? rate * ta * ta : rate * (ta - 0.25), s.sweep);
       for (const b of arms) {
         const a = h.angle + b.off, sn = Math.sin(a), cs = Math.cos(a), along = dx * sn + dz * cs, across = dx * cs - dz * sn;
         // it breaks on a tower
-        let len = s.range; for (const q of pillars) { if (q.sink) continue; const qx = q.x - h.x, qz = q.z - h.z, on = qx * sn + qz * cs, off = Math.abs(qx * cs - qz * sn); if (on > 0 && off < q.r) len = Math.min(len, on - Math.sqrt(q.r * q.r - off * off)); }
+        let len = s.range, by = null; for (const q of pillars) { if (q.sink) continue; const qx = q.x - h.x, qz = q.z - h.z, on = qx * sn + qz * cs, off = Math.abs(qx * cs - qz * sn); if (on > 0 && off < q.r) { const l = on - Math.sqrt(q.r * q.r - off * off); if (l < len) { len = l; by = q; } } }
         if (b.off === 0) h.length = len;
         const flick = 1 + 0.12 * Math.sin(h.t * 60 + b.off); ends(b, a, len);
-        if (b.laser) b.laser.set(b.from, b.to);
+        if (b.laser) b.laser.set(b.from, b.to, by);
         else {
           place(b.core, a, len, s.width * 0.28 * flick * end, 0.75 * flick * end); b.core.material.opacity = 1; place(b.halo, a, len, s.width * 0.6 * end, 1.1 * end); b.halo.material.opacity = 0.2;
           if (len < s.range - 0.5 && Math.random() < dt * 30) fx.impact({ x: h.x + sn * len, y: s.height, z: h.z + cs * len, size: 0.8, color: HOT, streaks: 3 });
         }
-        place(b.scorch, a, len, s.width * 0.9); b.scorch.material.opacity = (b.laser ? 0.22 : 0.55) * end;
+        if (!b.laser) { place(b.scorch, a, len, s.width * 0.9); b.scorch.material.opacity = 0.55 * end; }      // the library's beam sears the floor itself
         const soon = Math.abs(wrapAngle(yawOf(dx, dz) - a - dir * rate * 0.3)) < 0.12; if (soon && !b.near) h.passes++; b.near = soon;      // about to reach him: for the sound
         if (h.t >= b.nextHit && !covered && along > CFG.boss.radius * 0.5 && along < reach + 0.6 && Math.abs(across) < s.width / 2 + 0.2 && hurt()) b.nextHit = h.t + 1.0;      // one hit, or one dodge, for each pass of each beam
       }

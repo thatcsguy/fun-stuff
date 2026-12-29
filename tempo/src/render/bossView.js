@@ -20,7 +20,8 @@
 //                            'hazard' { id, def, hazard, at }   one shape was put on the floor; it hits `at` seconds into the cast (hazard.x, z, yaw, spots)
 //                            'sink' { x, z }   the pillar standing there goes
 //                            'charge:...'   the steps of the charge at a tower: docs/notes/charge-hooks.md
-//                            'enrage:raise' { seconds }   'enrage:slam' { seconds }   the giant tower is whole, or strikes, so many seconds from now; doom(out) says how large it is and where
+//                            'enrage:raise' { seconds }   the giant tower stands, but for its top, so many seconds from now; doom(out) says how large it is and where
+//                            'enrage:finish' { the times of doomFinish in boss/doom.js }   the fight is lost: his body goes into the tower and it falls   'enrage:end'   at once to what is left of it
 //                            'fire' { id, def }   'cancel' { id }   'hit' { damage, big, tempoBreak }   'stun' { seconds, why }   'recover'   'dead'   'wake' { seconds }   'woken'   'reset'
 //     hitPoint(from, out, y)   optional: where a blow struck from `from` lands on the surface. Return out, or nothing for the default cylinder
 //     beamOrigin(yaw, out)     optional: where the sweeping beam leaves the body. Return out, or nothing for the default (1.6 m up at the front)

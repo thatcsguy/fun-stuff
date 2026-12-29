@@ -41,7 +41,7 @@ function createView(world, Q, webgpu) {
     'charge:slam': (d) => { burst = own(d.impact); }, 'charge:countered': (d) => { burst = own(d.boss); }, 'charge:shatter': () => { burst = null; },
     'charge:return': (d) => Q.chargeReturn({ to: own(d.to), seconds: d.duration, yaw: d.yaw }), 'charge:cancel': () => stop(),
     // the enrage's giant tower: it is Q's own from here on, until Q.reset()
-    enrage: (d) => { burst = own(d.boss); }, 'enrage:raise': (d) => Q.doomRaise?.({ seconds: d.seconds }), 'enrage:slam': (d) => Q.doomSlam?.({ seconds: d.seconds }),
+    enrage: (d) => { burst = own(d.boss); }, 'enrage:raise': (d) => Q.doomRaise?.({ seconds: d.seconds }), 'enrage:finish': (d) => Q.doomFinish?.(d), 'enrage:end': () => Q.doomEnd?.(),
   };
   const knock = { t: 9, x: 0, z: 0 };  // thrown back by a counter: seconds since, and which way
 

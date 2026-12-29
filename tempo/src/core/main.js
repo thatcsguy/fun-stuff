@@ -129,7 +129,7 @@ async function boot() {
   bus.on('boss:dead', (e) => { over = 'won'; if (e.hold) time.slowmo(0.15, 0.35, 0.5); else time.slowmo(0.15, 1.2, 1.0); ending.begin(e); });      // a shorter slow motion under the giant tower, which has to come down as well
 
   // ---- the key bindings page. While it is open the whole fight stands still: the frame loop only draws
-  const page = createBindsPage({ input, audio, bus, onRestart: () => reset() });
+  const page = createBindsPage({ input, audio, bus, quality, onRestart: () => reset() });
 
   // ---- frame stats
   const perf = { fps: 0, ms: 0, worst: 0, frames: 0, long: [], _acc: 0, _n: 0, _worst: 0, _end: 0 };
@@ -156,7 +156,7 @@ async function boot() {
       else if (action === 'mute') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? 'Sound off' : 'Sound on'); }
       else if (action === 'menu') page.open();
     }
-    if (page.isOpen) { input.end(); perf._work = null; R.render(); return; }
+    if (page.isOpen) { input.end(); perf._work = null; R.render(); if (window.__tempo.ready) quality.frame(rawDt, performance.now() - now); return; }      // the picture behind the page costs what it does in the fight: automatic quality goes on judging, and the page shows what it finds
     if (input.shut && window.__tempo.ready && !cam.director.shot && cam.director.weight < 0.1) input.shut = false;      // the fight camera has the picture (almost): now what is pressed counts
     if (!told && !cam.director.shot) { told = true; verdict(); }
     if (over === 'dead' && told) { overT += realDt; if (overT > 5) reset(); }

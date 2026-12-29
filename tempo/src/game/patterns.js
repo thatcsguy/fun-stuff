@@ -9,7 +9,7 @@
 //   shape 'room'  no mark on the floor: it hits him wherever he is and whatever he does. share: of his full health
 //   counterable  the boss glows blue for the telegraph; Counter, in front of it and near enough, interrupts it (CFG.counter)
 //   shape 'charge'  at one of the standing towers, chosen at random; skipped when there is none. The steps are in boss.js, the times in CFG.counter; blow: what the tower does when it comes down
-//   shape 'doom'  the giant tower of the enrage: raised over him, then brought down on the room. Times in CFG.enrage.tower; blow: as the charge's
+//   shape 'doom'  the giant tower of the enrage: it forms over him for the length of the cast; then the fight is lost, and it is brought down on the room. Times in CFG.enrage; blow: as the charge's
 //   check: { need }  a stagger check: the purple bar is open for the whole telegraph. Hits fill it (each hit's `stagger` in
 //                    abilities.js counts toward `need`); fill it and the boss is stunned and the attack never happens.
 import { CFG } from '../core/config.js';
@@ -28,7 +28,7 @@ export const PATTERNS = {
   // Two rings, three beats (at 100 bpm) apart.
   // Dash into a ring or sideways: one who dashes straight away from it outruns it for a moment and is caught when the invulnerability is over.
   shockwave: { name: 'Shockwave', telegraph: 0.9, recover: 0.8, damage: 2000, repeat: 2, interval: 2.4 /* was 1.8: with the dash on 3 s a bot could not get through both rings clean at 1.8, and could at 2.4 (2026-12-26) */, pose: 'stomp',
-    shape: { type: 'ring', ahead: 2.8, speed: 14, width: 1.3, maxRadius: 43 } },
+    shape: { type: 'ring', ahead: 6.2 /* was 2.8, inside his own arms and head; clear of him now (Patrick, 2026-12-28) */, speed: 14, width: 1.3, maxRadius: 43 } },
 
   // Towers at random places, one after the other. Each hurts whoever stands under it, and sends out a ring like the shockwave's from where it landed.
   // near, far: m from the middle of the arena. They stand all round it, in degrees as seen from there: any two at least `apart` from each other, and all of them together
@@ -56,7 +56,7 @@ export const PATTERNS = {
   // The enrage (CFG.enrage), after the last pass of the loop. Not in LOOP: boss.js begins it.
   enrageBeams: { name: 'Last Revolution', telegraph: E.beams.wind, recover: 0.6, rest: E.beams.rest, damage: E.beams.damage, pose: 'beam',
     shape: { type: 'beam', beams: 2, width: 3.9, range: 44, hub: E.beams.hub, sweep: E.beams.turns * 360 * DEG, duration: E.beams.turns * 360 / E.beams.rate + 0.25, height: 1.3 } },
-  enrageTower: { name: 'Final Monolith', telegraph: E.tower.raise + E.tower.hang + E.tower.slam, recover: 1.0, pose: 'raise', shape: { type: 'doom' },
+  enrageTower: { name: 'Final Monolith', telegraph: E.cast, recover: 1.0, pose: 'raise', shape: { type: 'doom' },
     blow: { name: 'Final Monolith', share: 1, shape: { type: 'room', doom: true } } },
 };
 

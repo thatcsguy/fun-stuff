@@ -81,7 +81,7 @@ export function createVfx(renderer, scene, camera, opts = {}) {
   function release(m) { if (!m || !m.userData.live) return; m.userData.live = false; m.visible = false; free[m.userData.fxType].push(m); }
 
   // ---- ribbons --------------------------------------------------------------
-  const RIB = { bladeTrail: { mat: M.bladeTrail, n: 96, order: 24 }, streak: { mat: M.streak, n: 48, order: 23 }, scar: { mat: M.scar, n: 512, order: 2 } };
+  const RIB = { bladeTrail: { mat: M.bladeTrail, n: 96, order: 24 }, streak: { mat: M.streak, n: 48, order: 23 }, sear: { mat: M.sear, n: 400, order: 2 }, cut: { mat: M.cut, n: 400, order: 6 } };
   const ribFree = {}, ribActive = [];
   /** Take a ribbon. It is recycled once its newest point is older than `life`. */
   function ribbon(type, life) {
