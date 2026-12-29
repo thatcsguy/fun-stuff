@@ -56,7 +56,7 @@ export class Quorum {
     this.scale = o.scale ?? 1; this.root.matrix.makeScale(this.scale, this.scale, this.scale); this.root.matrixWorldNeedsUpdate = true;      // everything in here is in the boss's own metres; the root draws it at this size
     this.position = V(0, 0, 0); this.yaw = 0; this.target = V(0, 1.2, 16); this.attackTarget = V(0, 0, 9); this.turnRate = o.turnRate ?? 55; this.autoTurn = o.autoTurn ?? true; this.lookWeight = 1; this.lights = o.lights || null; this.tune = null;
     this.time = 0; this.form = 'conductor'; this.integrity = 1; this.wear = o.wear ?? 0; this.calm = 0; this._calm = 0; this._counter = 0; this.counterGlow = 0; this._flash = 0; this.charge = 0; this._charge = 0; this.quality = o.quality || 'high';
-    this.bpm = o.bpm ?? 100; this.beatIndex = 0; this._beatT = 0; this.gesture = o.gesture ?? 1; this._pillarK = 1; if (o.towerRadius) this.towerRadius = o.towerRadius; this._bar = 0; this._tick = 0; this._pulse = 0; this.morph = null; this.attack = null; this.pose = null; this._poseW = 0; this._poseName = null; this.palette = null;
+    this.bpm = o.bpm ?? 100; this.beatIndex = 0; this._beatT = 0; this._pillarK = 1; if (o.towerRadius) this.towerRadius = o.towerRadius; this._tick = 0; this._pulse = 0; this.morph = null; this.attack = null; this.pose = null; this._poseW = 0; this._poseName = null; this.palette = null;
     this._swarm = new SwarmDriver(o.swarm, null); this.swarm = this._swarm.cfg;      // the numbers of the living swarm (SWARM in swarm.js), free to change; strength 0 turns it off
     this._initSim(); this._swarm.path = this.sim.swarmPath; this._initScene(); this._setForm('conductor'); this.setTowers(o.towers ?? 'loose'); for (const s of this.towers.conductor) if (s.state === 'loose') s.dissolve = 1;
   }
@@ -81,8 +81,9 @@ export class Quorum {
     for (const p of c.match(/^ribbon_/)) { p.parent = 0; p.bend = 1; } for (const p of c.match(/^(ribbon_\d+|vortex|flocks)$/)) p.free = true;      // the swarm keeps its own bearing in the room
                                  // the braid turns on the floor by itself and only follows the waist (uniform `waist`)
     for (const p of c.match(/^coat_/)) p.bend = 4;
-    const R = c.arms.r, Lm = c.arms.l, arr = (v) => [v.x, v.y, v.z];
-    this.idle = { body: [0, 0, 0], pelvis: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], hr: R ? arr(R.hand0) : [-5, 4, 4], er: R ? arr(R.pole0) : [-1, 0, 0], dr: R ? arr(R.dir0) : [0, -1, 0], nr: R ? arr(R.palm0) : [0, 0, -1], fr: [0, 0], hl: Lm ? arr(Lm.hand0) : [8, 11, 2], el: Lm ? arr(Lm.pole0) : [1, 0, 0], dl: Lm ? arr(Lm.dir0) : [0, 1, 0], nl: Lm ? arr(Lm.palm0) : [0, 0, 1], fl: [0, 0] };
+    const R = c.arms.r, Lm = c.arms.l;
+    // How he stands: bent over the hero, both claws low and wide, the palms to him. The names are those of attacks.js; what an attack's pose leaves out is as here
+    this.idle = { body: [0, -1.0, 0.9], pelvis: [9, 0, 0], chest: [21, 0, 0], head: [-10, 0, 0], hr: [-7.6, 4.6, 4.4], er: [-0.9, 0.35, -0.5], dr: [-0.2, -0.62, 0.75], nr: [0.45, 0.6, 0.65], fr: [9, 8], hl: [7.6, 4.8, 4.2], el: [0.9, 0.35, -0.5], dl: [0.2, -0.62, 0.75], nl: [-0.45, 0.6, 0.65], fl: [9, 8] };
     const copy = () => JSON.parse(JSON.stringify(this.idle)); this._idle = copy(); this._cur = copy(); this._posed = copy(); this._from = copy(); this.shoulders = { hr: R ? R.shoulder0.clone() : V(-4, 9, 0), hl: Lm ? Lm.shoulder0.clone() : V(4, 9, 0) };
     // wyrm: which parts bend along the path, which ride rigidly on the neck
     for (const p of e.match(/^(lid|lashes)_/)) p.bend = 5;
@@ -219,17 +220,12 @@ export class Quorum {
   _poseCopy(a, b) { for (const n in b) for (let i = 0; i < b[n].length; i++) a[n][i] = b[n][i]; }
 
   _updateConductor(dt) {
-    const rig = this.rig, t = this.time, I = this._idle, B = this.idle, U = this.sim && this.sim.U, ph = (this.beatPhase * 2 - 1);
-    // idle: a slow breath, the raised hand keeping time, the claw flexing
-    const br = Math.sin(t * 1.15), sw = Math.sin(t * 0.43);
-    // the raised hand conducts: one slow round stroke in eight beats, down and forward with some weight, out to the side, and up again more slowly. (Not from side to side: that reads as waving.) All of it is made of sines on a clock of its own
-    // (at the tempo, but never reset by a beat), so it cannot step; the elbow goes a little ahead of the hand, the palm and then the fingers trail behind it. `gesture` is how much of it: 0 still, 1 full.
-    this._gest = damp(this._gest ?? this.gesture, this.gesture, 3, dt); this._bar = (this._bar + dt * (this.bpm || 100) / 60 / 8) % 1; const g = this._gest, stroke = (lag) => { const a = (this._bar - lag) * Math.PI * 2; return a - 0.3 * Math.cos(a); };      // 0 at the top, faster on the way down
-    const a0 = stroke(0), a1 = stroke(0.05), a2 = stroke(0.09), ae = stroke(-0.03), dip = (a) => -Math.cos(a);      // dip: -1 at the top, 1 at the bottom
+    const rig = this.rig, t = this.time, I = this._idle, B = this.idle, U = this.sim && this.sim.U;
+    // idle: a slow breath and a sway, and the claws opening and closing, the left one a little after the right. All of it is made of sines, so it cannot step
+    const br = Math.sin(t * 1.15), sw = Math.sin(t * 0.43), a = Math.sin(t * 0.9), b = Math.sin(t * 0.9 - 0.9);
     const set = (n, ...v) => { for (let i = 0; i < v.length; i++) I[n][i] = B[n][i] + v[i]; };
-    set('body', sw * 0.12, 0.10 * br, 0.05 * sw); set('pelvis', 0.6 * br, 1.4 * sw, 0); set('chest', 1.6 * br, 2.4 * sw, 0.7 * Math.sin(t * 0.61)); set('head', 0, 0, 1.2 * Math.sin(t * 0.7));
-    set('hr', 0.2 * sw, 0.18 * Math.sin(t * 0.9), 0.24 * br); set('hl', g * 0.5 * Math.sin(a0), g * (-0.85 * dip(a0) + 0.1 * br), g * 0.5 * dip(a0)); set('fr', 1.5 + 1.2 * br, 3 * Math.sin(t * 0.8)); set('fl', 1 - g * 2.2 * dip(a2), g * (4 + 7 * dip(a2))); set('er', 0, 0, 0); set('el', g * 0.12 * Math.sin(ae), g * -0.1 * dip(ae), 0); set('dr', 0, 0.03 * br, 0); set('dl', g * 0.1 * Math.sin(a1), 0, g * 0.3 * dip(a1)); set('nr', 0, 0, 0); set('nl', 0, 0, 0);
-    void ph;
+    set('body', 0.25 * sw, 0.16 * br, 0.1 * sw); set('pelvis', 0.6 * br, 1.4 * sw, 0); set('chest', 1.8 * br, 3 * sw, 1.2 * sw); set('head', 0, 0, 1.2 * Math.sin(t * 0.7));
+    set('hr', 0.2 * sw, 0.28 * br, 0.2 * a); set('hl', 0.2 * sw, 0.28 * br, 0.2 * b); set('fr', 2.5 * a, 11 * a); set('fl', 2.5 * b, 11 * b);
     const h = this.attack, S = this.shoulders, cur = this._cur; let atkW = 0;
     if (h) { h.t += dt; evalKeys(cur, h.keys, h.t, I, S); atkW = 1; }
     else if (this._asm) evalKeys(cur, this._asm.keys, this._asm.t, I, S);
@@ -349,22 +345,22 @@ export class Quorum {
     if (this.form === 'conductor') this._updateConductor(dt); else if (this.form === 'wyrm') this._updateWyrm(dt); else this._updateEye(dt);
     this.rig.write(this.sim.partQ, this.sim.partT, this.sim.partX);
     // the core
-    const live = _live; if (this.form === 'wyrm') { this.path.toWorld(this.rig.at('head', this.coreRest, _a), live); } else this.rig.at(this.form === 'eye' ? 'iris' : 'chest', this.coreRest, live);
-    const m = this.morph; this._coreK = 1; let palK = 1; this._size = F.coreSize; if (m) { palK = this._morphCore(m, live, this.coreWorld); this._size = lerp(m.from.size, F.coreSize, palK); } else this.coreWorld.copy(live); if (born) this._coreK = born.core;
+    this._updateDoom(dt); const gone = this._gone(), live = _live; if (this.form === 'wyrm') { this.path.toWorld(this.rig.at('head', this.coreRest, _a), live); } else this.rig.at(this.form === 'eye' ? 'iris' : 'chest', this.coreRest, live);
+    const m = this.morph; this._coreK = 1; let palK = 1; this._size = F.coreSize; if (m) { palK = this._morphCore(m, live, this.coreWorld); this._size = lerp(m.from.size, F.coreSize, palK); } else if (this._doom) { this._doomCore(live, this.coreWorld); this._size *= 1 + 0.9 * this._doom.core; } else this.coreWorld.copy(live); if (born) this._coreK = born.core;
     if (m) this._applyPalette(palK, m.from.pal); else this._applyPalette(1 - Math.exp(-(this._counter || this._blue ? 18 : 3) * dt));
     // state
     this._calm = damp(this._calm, this.calm, 5, dt); this.counterGlow = damp(this.counterGlow, Math.max(this._counter, this._blue ? 1 : 0), 28, dt); if (this._blue && !this._wasBlue && !this._counter) this._kick = 1; this._wasBlue = this._blue; this._kick = Math.max(0, (this._kick || 0) - dt * 6); this._flash = Math.max(0, this._flash - dt * 5); this._charge = damp(this._charge, this.charge, 6, dt); const deadK = (this._deadK = damp(this._deadK ?? 0, this._dead ? 1 : 0, 3, dt)); this._deadT = this._dead ? (this._deadT || 0) + dt : 0;
-    const lineK = this._dead ? powerCut(this._deadT) : 1 - deadK;      // what is drawn as lines (filaments, dial) is not made of shards and cannot fall: it flickers out before the body comes down
+    const lineK = this._dead ? powerCut(this._deadT) : (1 - deadK) * (1 - gone);      // what is drawn as lines (filaments, dial) is not made of shards and cannot fall: it flickers out before the body comes down
     U.mPlayer.value.copy(this.target); U.fall.value = damp(U.fall.value, (1 - this.integrity) * this.wear, 3, dt); U.core.value.copy(this.coreWorld); U.chase.value = m && m.style === 'pour' ? 3.2 : m ? Math.max(1.2, Math.min(F.chase, 1.2 + 6 * Math.max(0, m.t - 0.7))) : this.attack ? (this.attack.D.chase ? this.attack.D.chase(this.attack.t, this.attack.wind, this.attack.keys) : 1.1) : (this._chase = damp(this._chase ?? F.chase, F.chase, 2, dt)); if (m || this.attack) this._chase = U.chase.value; if (this.form === 'wyrm') U.chase.value = Math.max(U.chase.value, m ? 1.2 : 5);
     U.breath.value = 0.009 * (1 - 0.5 * this._calm); U.spare.value = this.counterGlow > 0.01 ? 1 : 0; U.tickIdx.value = this._tick; U.tickPulse.value = 1.9 * (0.35 + 0.65 * this._pulse) * (1 - this._calm * 0.6); U.tickFill.value = 0.62; U.flockC.value.copy(this.form === 'conductor' ? this.position : _zero);
     if (this.form === 'conductor') this._swarm.update(dt, U, { down: STUNNED[this._poseName], dead: this._dead, centre: this.position, calm: this._calm, morphing: !!m, chase: F.chase, chest: this.rig.at(this.rig.part('chest'), _a.set(0, 9, 0.6), _d), into: this.rig.at(this.rig.part('chest'), _a.set(0, 9.2, -1.7), _b).sub(this.position), eye: (this.camera.updateMatrixWorld(), _c.setFromMatrixPosition(this.camera.matrixWorld).divideScalar(this.scale)) });
-    if (born) U.swBodyClear.value *= born.chest; this._updateDoom(dt); this.sim.step(this.form, dt, this.time);
+    if (born) U.swBodyClear.value *= born.chest; this.sim.step(this.form, dt, this.time);
 
     const boost = 1 + 0.12 * this._pulse + 0.09 * Math.sin(this.time * 2.1) + 1.6 * this._charge + 0.7 * this._flash, k = this._coreK * (deadK > 0.985 ? 0 : 1 - deadK) * boost * (this.form === 'eye' ? 0.3 + 0.7 * this.eye._open * Math.min(1, 0.15 + this.eye._lid * 1.2) : 1);
     L.corePos.value.copy(this.coreWorld); L.coreInt.value = F.coreInt * k; L.coreR.value = F.coreR; L.coreVisK.value = F.vis; L.calm.value = this._calm; L.quiet.value = this.form === 'conductor' ? this.fight * (this.swarmQuiet ?? 1) : 0; L.flash.value = this.counterGlow * (1.05 + 0.12 * Math.sin(this.time * 18) + 1.8 * this._kick);
     this._applyLights(); const cam = this.camera; cam.updateMatrixWorld(); _c.setFromMatrixPosition(cam.matrixWorld).divideScalar(this.scale); const ctr = _d.copy(F.centre).add(this.form !== 'conductor' ? _zero : m && m.pour ? _live.set(lerp(m.pour[0].x, m.pour[1].x, m.way.at(m.t)), 0, lerp(m.pour[0].z, m.pour[1].z, m.way.at(m.t))) : this.position); L.viewDir.value.copy(ctr).sub(_c).normalize(); const H = this.renderer.getDrawingBufferSize(_v2).y || 1080; L.pixel.value = (2 * Math.tan((cam.fov * DEG) / 2 / (cam.zoom || 1))) / H;
-    this.core.update(dt, this.coreWorld, this._size * (1 + 0.25 * this._charge), Math.min(1.3, k), this._pal.core, this._calm, F.light * this.scale * this.scale * (m ? this._coreK : 1)); this.core.U.halo.value = lerp(this.core.U.halo.value, F.halo ?? 1, 1 - Math.exp(-3 * dt)); this.core.U.pulse.value = 0.25 * this._pulse + this._charge + this._flash;
-    this.glow.update(_c, ctr, F.size, F.glow * this.glowGain * (deadK > 0.985 ? 0 : 1 - deadK) * (1 - 0.6 * this._calm) * (born ? born.glow : 1) * (m ? 0.3 + 0.7 * Math.min(1, this._coreK) : 1));
+    this.core.update(dt, this.coreWorld, this._size * (1 + 0.25 * this._charge), Math.min(1.3, k), this._pal.core, this._calm, F.light * this.scale * this.scale * (m ? this._coreK : 1)); this.core.U.halo.value = lerp(this.core.U.halo.value, F.halo ?? 1, 1 - Math.exp(-3 * dt)); this.core.U.pulse.value = 0.25 * this._pulse + this._charge + this._flash + (this._doom ? 3 * this._doom.flare : 0);
+    this.glow.update(_c, ctr, F.size, F.glow * this.glowGain * (deadK > 0.985 ? 0 : 1 - deadK) * (1 - gone) * (1 - 0.6 * this._calm) * (born ? born.glow : 1) * (m ? 0.3 + 0.7 * Math.min(1, this._coreK) : 1));
     // the second star, in the Conductor's head; the dial; the filaments
     const con = this.form === 'conductor' ? (m ? Math.max(sstep(m.pour ? 0.9 : 0.6, 1, m.way ? m.way.clock(m.t) : m.t), m.pour ? 0 : m.from.form === 'conductor' && m.from.con > 0.5 ? 1 - sstep(0, 0.05, m.t) : 0) : 1) * lineK * (born ? born.lines : 1) : 0; const cm = this.data.forms.conductor.meta, eyeAt = cm.eye, star = eyeAt && !cm.eyes;      // `eyes`: the head has eyes made of shards, so no star is drawn in it, only its faint lamp
     if (eyeAt && this.form === 'conductor') this.rig.at('head', _a.set(...eyeAt), this.eyeWorld); this.core.eye.position.copy(this.eyeWorld); this.core.eye.visible = !!star && con > 0.01; this.core.U.eye.value = con * (1 - 0.5 * this._calm); L.eyePos.value.copy(this.eyeWorld); L.eyeInt.value = star ? 0.5 * this.core.U.eye.value : eyeAt ? 0.22 * this.core.U.eye.value : 0;
@@ -406,19 +402,19 @@ export class Quorum {
       if (this.form === 'eye') for (let i = 0; i < n; i++) { const v = out[i]; if (!v.name.startsWith('lid')) continue; this.rig.at('eye', _a.set(...this.data.forms.eye.meta.center), _b); const k = 0.45 * (this._lidShut || 0), dy = _c.copy(_b).sub(_d.copy(v.a).add(v.b).multiplyScalar(0.5)).multiplyScalar(k); v.a.add(dy); v.b.add(dy); }      // the lids come together
       if (this.form === 'eye' && (this._lidShut || 0) < 0.5) { const f = this.data.forms.eye.meta, v = next('iris', 3.2, false); this.rig.at('iris', _a.set(...f.irisCenter), v.a); v.b.copy(v.a); }
     }
-    if (this._dead) { out.length = 0; return out; }
+    if (this._dead || this._gone()) { out.length = 0; return out; }      // in pieces, or on his way into the giant tower
     if (m && m.pour && !whole) { const v = next('stream', 2.4, false); v.a.copy(this.coreWorld); const k = m.way.tail(m.t); v.b.set(lerp(m.pour[0].x, m.pour[1].x, k), 1.8, lerp(m.pour[0].z, m.pour[1].z, k)); }
     if (this._hammer && this._hammer.w > 0.85) { const v = next('maul', 2.4 * this._hammer.fat, false); v.a.copy(this._hammer.head).addScaledVector(this._hammer.axis, 1.6); v.b.copy(this._hammer.head).addScaledVector(this._hammer.axis, -1.6); }
     const v = next('core', Math.max(0.9, this._size * 2), true); v.a.copy(this.coreWorld); v.b.copy(this.coreWorld); v.exposed = !!m || (this.form === 'eye' && (this._lidShut || 0) < 0.5); out.length = n; return out;
   }
   /** true from the first step of a charge to the end of its last: `position` and `yaw` are then set in here, and the game reads them */
   get charging() { return !!this._own; }
-  /** the giant tower of doomRaise: { radius, height } in the game's metres (as large as it gets), state 'none' | 'raise' | 'up' | 'slam' | 'down', foot (its foot over the floor, game metres) */
-  get doom() { const D = this._doom; return { radius: DOOM.R * this.scale, height: DOOM.H * this.scale, state: D ? D.state : 'none', foot: D ? D.foot * this.scale : 0 }; }
+  /** the giant tower of doomRaise and doomFinish: { radius, height } in the game's metres (height: of the part that is built by then), state 'none' | 'raise' | 'up' | 'finish' | 'down', foot (its foot over the floor, game metres) */
+  get doom() { const D = this._doom; return { radius: DOOM.R * this.scale, height: this._doomTop() * this.scale, state: D ? D.state : 'none', foot: D ? D.foot * this.scale : 0 }; }
   getCorePosition(out = V(0, 0, 0)) { return out.copy(this.coreWorld); }
   /** named points: 'core', 'eye', 'claw', 'hand', 'head', 'mouth'; in a charge 'maul' (the middle of its head, or null when it holds none) and 'slam' (where it lands, or null) */
   getPoint(name, out = V(0, 0, 0)) {
-    if (name === 'doom') { const D = this._doom; return D ? out.set(D.x, D.foot < 0 ? (D.foot + DOOM.H) / 2 : D.foot + DOOM.H / 2, D.z).multiplyScalar(this.scale) : null; }      // like quorum.doom this one is in the game's metres; while it still grows, the middle of what it will be
+    if (name === 'doom') { const D = this._doom; const h = this._doomTop(); return D ? out.set(D.x, D.foot < 0 ? (D.foot + h) / 2 : D.foot + h / 2, D.z).multiplyScalar(this.scale) : null; }      // like quorum.doom this one is in the game's metres; while it still grows, the middle of what it will be
     if (name === 'maul') return this._hammer ? out.copy(this._hammer.head) : null; if (name === 'slam') return this.slamPoint ? out.copy(this.slamPoint) : null;
     const r = this.rig, A = r.arms; if (name === 'claw' && A.r) return r.at(A.r.H, _a.copy(A.r.hand0).addScaledVector(A.r.dir0, 3), out); if (name === 'hand' && A.l) return r.at(A.l.H, _a.copy(A.l.hand0).addScaledVector(A.l.dir0, 2), out);
     if (name === 'head' || name === 'eye') return this.form === 'conductor' ? out.copy(this.eyeWorld) : out.copy(this.coreWorld); return out.copy(this.coreWorld);

@@ -10,7 +10,7 @@ import { wrapAngle } from '../render/camera.js';
 import { COL } from '../render/fx.js';
 import { createBossView } from '../render/bossView.js';
 import { createChargeShot } from '../render/chargeShot.js';
-import { playDoomShot } from '../render/doomShot.js';
+import { playDoomFilm, doomTimes } from '../render/doomFilm.js';
 
 export function createBoss(world, makeView = createBossView) {
   const B = CFG.boss;
@@ -25,7 +25,7 @@ export function createBoss(world, makeView = createBossView) {
     travel: null,            // { x, z } the way it is moving, while it moves over the floor
     timer: 2.2, cast: null, loopIndex: 0, casts: {},      // casts: how often each attack was cast in this fight
     forced: '',
-    enraged: 0,              // 0: not yet. 1: the slow beams have begun. 2: the giant tower. 3: it has come down, and nothing more follows
+    enraged: 0,              // 0: not yet. 1: the slow beams have begun. 2: his last cast, the giant tower. 3: the bar has ended, the fight is lost and nothing can touch him any more. 4: the tower has come down, and nothing more follows
     stats: { casts: 0, countered: 0, stuns: 0, checksBroken: 0, checksFailed: 0 },
     get alive() { return boss.state !== 'dead'; },
     get awake() { return boss.state !== 'dormant'; },     // the fight is on (or over)
@@ -67,7 +67,7 @@ export function createBoss(world, makeView = createBossView) {
     const c = boss.cast;
     if (c) { for (const h of c.hazards) if (!h.done && (!h.fired || h.shape.type === 'beam')) world.hazards.cancel(h); stopCastFx(c); }
     boss.cast = null; boss.check = null; boss.state = nextState; boss.timer = time; boss.travel = null;
-    const fall = nextState === 'dead' && c && c.doom && c.doom < 3 ? CFG.enrage.fall : 0; boss.fall = fall; if (fall && film) { film.duration = film.t + fall; film = null; }      // killed under the giant tower: the picture stays on it for a while
+    const fall = nextState === 'dead' && c && c.doom ? CFG.enrage.fall : 0; boss.fall = fall;      // killed under the giant tower: the picture stays on it for a while
     release();
     if (c && c.phase) { world.cam.include(null, { over: CH.camera.out }); if (c.tower.held) world.hazards.sink(c.tower); if (nextState !== 'stunned') tell('charge:cancel', { phase: c.phase, boss: xz(boss.pos) }); }      // stopped in the middle of its charge: what it holds falls apart
     if (c && c.doom) { world.cam.include(null, { over: 1, after: fall }); if (c.doom < 3) tell('enrage:cancel', { boss: xz(boss.pos) }); }
@@ -118,7 +118,8 @@ export function createBoss(world, makeView = createBossView) {
       phase(c, 'recover'); tell('charge:slam', { boss: xz(boss.pos), impact: c.hit, result: c.blow.result }); shatter('slam'); world.cam.include(null, { after: CH.camera.hold, over: CH.camera.out });
     } else if (at >= c.S.recover) { stopCastFx(c); boss.cast = null; endFilm(c.S.back); goHome(c.S.back); }
   }
-  // ---- the enrage: the slow beams, then the giant tower. The picture's side of the tower: view.doom, and the events 'enrage:raise' and 'enrage:slam' { seconds until it is whole, until it strikes }
+  // ---- the enrage: the slow beams, then his last cast, in which the giant tower forms. The picture's side of the tower: view.doom, and the events 'enrage:raise' { seconds: the cast },
+  // 'enrage:finish' { the times of what follows, see doomTimes in render/doomFilm.js; side } and 'enrage:end' (straight to the wreck). On the bus also 'enrage:seat' (the core is in its place) and 'enrage:blow'
   function beginEnrage() {
     boss.enraged = 1; if (world.hazards.standing().length) { view.event('enrage', { boss: xz(boss.pos) }); shatter('enrage'); }
     world.hud.callout('ENRAGED', true); bus.emit('boss:enrage', {}); startCast('enrageBeams');
@@ -131,11 +132,18 @@ export function createBoss(world, makeView = createBossView) {
     put(0, x, 0, z); put(1, x, boss.height, z); put(2, cx, cy + h, cz); put(3, cx - r, cy, cz); put(4, cx + r, cy, cz); put(5, cx, cy - h, cz);
   }
   function updateDoom(c) {
-    const T = CFG.enrage.tower, K2 = CFG.enrage.camera, left = c.telegraphEnd - c.t;
-    if (c.doom < 3) lookAtDoom(); if (!c.shot && c.doom < 3 && c.t >= T.raise && world.player.state !== 'dead') { c.shot = true; film = playDoomShot(world, left); }
-    if (c.doom === 3 && film && c.t > c.telegraphEnd + CFG.enrage.shot.hold) endFilm(CFG.enrage.shot.out);
-    if (c.doom === 1 && c.t >= T.raise + T.hang) { c.doom = 2; tell('enrage:slam', { boss: xz(boss.pos), yaw: boss.yaw, seconds: left }); c.blow = world.hazards.spawn({ ...c.def.blow, telegraph: left }, c.id, boss.pos, boss.aim); c.hazards.push(c.blow); }
-    else if (c.doom === 2 && c.blow.fired) { c.doom = 3; boss.enraged = 3; world.cam.include(null, { after: K2.hold, over: K2.out }); tell('enrage:blow', { boss: xz(boss.pos), result: c.blow.result }); }
+    if (c.doom === 1) { lookAtDoom(); if (c.t >= c.telegraphEnd) lose(c); return; }
+    const t = c.t - c.at; if (film) film.hint(); if (!c.seated && t >= c.times.seat) { c.seated = true; world.cam.shake(0.3); const A = world.arena; if (A.pulse) A.pulse(1.6); if (A.strike) A.strike(0.5, 0.3); if (!c.skipped) bus.emit('enrage:seat', {}); }
+    if (c.doom === 2 && c.blow.fired) { c.doom = 3; boss.enraged = 4; world.floaters.clear();      // no number over that picture
+      tell('enrage:blow', { boss: xz(boss.pos), result: c.blow.result, skipped: !!c.skipped }); }
+    if (c.doom === 3) { if (t < c.times.blow + 1.2) world.cam.shake((c.times.blow + 1.2 - t) * 0.05); if (c.skipped || t >= c.times.end) endFilm(CFG.enrage.film.out); }
+  }
+  // The bar has ended and he still stands: from here on it only plays. The hero stands where he is and looks at it, and only the blow can reach him.
+  function lose(c) {
+    const T = c.times = doomTimes(), player = world.player, clock = () => c.t - c.at; c.doom = 2; c.at = c.t; c.fired = true; boss.enraged = 3; c.end = c.t + T.end + 0.1; stopCastFx(c); world.hazards.cancelPending(); world.cam.include(null, { after: 0.3, over: 0.6 });
+    player.watching = true; player.goal = null; player.yaw = boss.yawFrom(player.pos);
+    film = playDoomFilm(world, { clock, times: T, skip: () => { if (boss.cast !== c || c.doom !== 2) return; c.skipped = true; c.t = c.at + T.blow; c.blow.t = c.blow.telegraph; tell('enrage:end', {}); } });
+    tell('enrage:finish', { ...T, boss: xz(boss.pos), side: film.side, clock: () => (boss.cast === c ? clock() : null) }); c.blow = world.hazards.spawn({ ...c.def.blow, telegraph: T.blow }, c.id, boss.pos, boss.aim); c.hazards.push(c.blow);
   }
   const shatter = (why) => tell('charge:shatter', { why, towers: world.hazards.shatter() });
   const away = () => Math.hypot(boss.pos.x, boss.pos.z) > 0.01;
@@ -148,7 +156,7 @@ export function createBoss(world, makeView = createBossView) {
     const nth = boss.casts[id] = (boss.casts[id] || 0) + 1, repeat = def.repeats ? def.repeats[Math.min(nth, def.repeats.length) - 1] : def.repeat || 1, interval = def.interval || 0, late = def.lastDelay && repeat > 2 ? def.lastDelay - interval : 0, last = (repeat - 1) * interval + late, charge = def.shape.type === 'charge', doom = def.shape.type === 'doom', fx = world.fx;
     boss.aim = yawTo(world.player.pos);
     const c = boss.cast = { id, def, t: 0, spawned: 0, repeat: charge || doom ? 0 : repeat, startOf: (n) => n * interval + (n === repeat - 1 ? late : 0), hazards: [], fxs: [], aura: null, fired: false,
-      telegraphEnd: last + def.telegraph, end: charge ? Infinity : last + def.telegraph + (def.shape.type === 'beam' ? def.shape.duration + (def.rest || 0) : doom ? CFG.enrage.tower.after : 0.25) };
+      telegraphEnd: last + def.telegraph, end: charge ? Infinity : last + def.telegraph + (def.shape.type === 'beam' ? def.shape.duration + (def.rest || 0) : doom ? Infinity : 0.25) };      // the giant tower: lose() says when
     if (def.shape.type === 'towers') c.plan = world.hazards.towerSpots(def, repeat);   // where all of them will land, settled at the start
     boss.state = 'cast'; boss.stats.casts++;
     // A rune circle for the length of the telegraph: upright behind the boss, or flat under it when the boss turns as it
@@ -166,7 +174,7 @@ export function createBoss(world, makeView = createBossView) {
     view.event('cast', { id, def, telegraph: def.telegraph, telegraphEnd: c.telegraphEnd, end: c.end, target: world.player.pos });
     bus.emit('boss:cast', { id, name: def.name, counterable: !!def.counterable, check: !!def.check, telegraph: c.telegraphEnd });
     if (charge) beginCharge(c);
-    if (doom) { c.doom = 1; if (boss.enraged) boss.enraged = 2; tell('enrage:raise', { boss: xz(boss.pos), yaw: boss.yaw, seconds: CFG.enrage.tower.raise }); lookAtDoom(); world.cam.include(doomView, { over: CFG.enrage.camera.open, view: CFG.enrage.camera }); }
+    if (doom) { c.doom = 1; if (boss.enraged) boss.enraged = 2; tell('enrage:raise', { boss: xz(boss.pos), yaw: boss.yaw, seconds: CFG.enrage.cast }); lookAtDoom(); world.cam.include(doomView, { over: CFG.enrage.camera.open, view: CFG.enrage.camera }); }
   }
 
   // The fight starts. why: 'near' (he crossed the ring) | 'hit' | 'test' (at once, without the waking)
@@ -180,7 +188,7 @@ export function createBoss(world, makeView = createBossView) {
 
   // Damage from the player. Returns what was actually dealt.
   boss.takeHit = (dmg, o = {}) => {
-    if (boss.state === 'dead') return 0; boss.engage('hit');
+    if (boss.state === 'dead' || boss.enraged > 2) return 0; boss.engage('hit');
     const dealt = Math.round(dmg * (boss.state === 'stunned' ? B.stunDamageMult : 1) * (boss.exposed ? 1 + boss.exposed.more : 1));
     boss.hp = Math.max(0, boss.hp - dealt); view.event('hit', { damage: dealt, big: !!o.big, tempoBreak: !!o.tempoBreak });
     if (o.stagger) boss.addStagger(o.stagger);
@@ -235,7 +243,7 @@ export function createBoss(world, makeView = createBossView) {
     } else if (boss.state === 'cast') {
       const c = boss.cast, def = c.def; c.t += dt;
       while (c.spawned < c.repeat && c.t >= c.startOf(c.spawned)) { const at = c.startOf(c.spawned), h = world.hazards.spawn(def, c.id, boss.pos, boss.aim, c.plan, c.spawned); h.late = c.spawned > 0 && at > c.startOf(c.spawned - 1) + def.interval + 0.01; c.hazards.push(h); view.event('hazard', { id: c.id, def, hazard: h, at: at + def.telegraph }); c.spawned++; }
-      if (!c.phase && !c.fired && c.t >= c.telegraphEnd) { c.fired = true; view.event('fire', { id: c.id, def }); }
+      if (!c.phase && !c.doom && !c.fired && c.t >= c.telegraphEnd) { c.fired = true; view.event('fire', { id: c.id, def }); }
       const u = Math.min(1, c.t / def.telegraph);
       if (boss.check) {
         boss.check.t = c.t; if (c.aura) c.aura.intensity = 0.3 + 0.9 * u;
@@ -246,7 +254,7 @@ export function createBoss(world, makeView = createBossView) {
       // counter check: pressed since the glow began, in front, close enough
       if (boss.counterable && player.parryActive && player.action.t <= c.t && boss.counterReach(player.pos)) { player.onCounter(); boss.countered(); }
       else if (c.phase) updateCharge(c);
-      else if (c.t >= c.end) { stopCastFx(c); boss.cast = null; boss.check = null; boss.state = 'recover'; boss.timer = def.recover; if (c.id === 'enrageBeams' && boss.enraged && player.state !== 'dead') stepEnrage(); }      // the tower follows straight on the beams
+      else if (c.t >= c.end) { stopCastFx(c); if (c.doom) release(); boss.cast = null; boss.check = null; boss.state = 'recover'; boss.timer = def.recover; if (c.id === 'enrageBeams' && boss.enraged && player.state !== 'dead') stepEnrage(); }      // the tower follows straight on the beams
       else if (c.doom) updateDoom(c);
     } else if (boss.state === 'return') {
       home.t += dt; const u = Math.min(1, home.t / home.len); move(home.from, MIDDLE, pourBack(u)); turn = 6;

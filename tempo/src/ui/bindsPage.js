@@ -1,5 +1,5 @@
 // The key bindings page: every action, what it does (game/describe.js) and its two keys. It only edits core/binds.js; main.js pauses the
-// fight while it is open. It takes all input through input.capture, so no key reaches the game.
+// fight while it is open. Sound, music and picture quality are set here as well. It takes all input through input.capture, so no key reaches the game.
 import { ACTIONS, FIXED, binds, label, refusal } from '../core/binds.js';
 import { ICONS } from '../game/abilities.js';
 import { icons } from './icons.js';
@@ -10,7 +10,7 @@ const QUIET = /^none$/;   // facts that say "nothing here" are dimmed
 const HINT = 'Click a key to change it, the cross to clear it. An action can have two keys; the ability bar shows the first.';
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
-export function createBindsPage({ input, audio = null, bus = { emit() {} }, onRestart = null, onOpen = () => {}, onClose = () => {} }) {
+export function createBindsPage({ input, audio = null, quality = null, bus = { emit() {} }, onRestart = null, onOpen = () => {}, onClose = () => {} }) {
   const root = document.getElementById('binds'), opener = document.getElementById('open-binds');
   const rows = new Map();          // action id -> { row, what, facts, slots: [{ box, key, clear }] }
   let listening = null;            // { id, slot } while waiting for a key
@@ -33,7 +33,20 @@ export function createBindsPage({ input, audio = null, bus = { emit() {} }, onRe
   const restart = onRestart && el('button', 'act', 'Restart fight'); if (restart) { restart.id = 'restart-fight'; restart.onclick = () => { page.close(); onRestart(); }; head.append(restart); }
   head.append(reset, resume);
   const status = el('div', 'status'), say = el('p', 'say'), warn = el('p', 'warn'); say.setAttribute('role', 'status'); status.append(say, warn);
-  const body = el('div', 'body'); panel.append(head, status, body); root.append(panel);
+  // the picture: a step to stay on, or the game's own judgement, with what that has come to (core/quality.js). Under the head, like the sound: in sight wherever the list below is
+  const strip = el('div', 'quality');
+  if (quality) {
+    const pick = el('div', 'pick'), now = el('p'), which = el('b'), means = el('span'), buttons = [], cap = (s) => s[0].toUpperCase() + s.slice(1), pct = (x) => `${Math.round(x * 100)}%`; now.setAttribute('role', 'status');
+    pick.setAttribute('role', 'radiogroup'); pick.setAttribute('aria-label', 'Quality'); now.append(which, means); strip.append(el('h3', '', 'Quality'), pick, now);
+    for (const name of ['auto', ...quality.steps.map((s) => s.name)]) { const b = el('button', 'act', cap(name)); b.dataset.quality = name; b.setAttribute('role', 'radio'); b.onclick = () => { if (listening) stop('Cancelled. Nothing changed.'); if (name === 'auto') quality.auto(); else quality.hold(name); }; pick.append(b); buttons.push(b); }
+    const says = (k) => {      // from the numbers of the step, so it cannot say anything else than what is done
+      const s = quality.steps[k], top = quality.steps[0]; if (k === 0) return 'The whole picture, nothing left out.';
+      return `${pct(quality.share(k))} resolution, a softer floor reflection with ${pct(s.drones / top.drones)} of the drones${s.echo ? '' : ' and no sparks or smoke in it'}, ${pct(s.sparks)} of the particles${s.shadows > 1 ? ', shadows every other frame' : ''}.`;
+    };
+    const show = () => { for (const b of buttons) { const on = b.dataset.quality === quality.choice; b.classList.toggle('main', on); b.setAttribute('aria-checked', String(on)); } which.textContent = `${quality.forced ? '' : 'Auto: '}${cap(quality.name)}`; means.textContent = `${says(quality.step)}${quality.address ? ' Set by the address, for this visit.' : ''}`; };
+    quality.onChange(show); show();
+  }
+  const body = el('div', 'body'); panel.append(head, ...(quality ? [strip] : []), status, body); root.append(panel);
 
   // which mouse button moves the hero: a choice of two, the other one does nothing
   const other = (code) => (code === 'Mouse1' ? 'Mouse2' : 'Mouse1');

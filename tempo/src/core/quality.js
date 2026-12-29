@@ -1,7 +1,9 @@
 // How much picture this machine can afford. Five steps, chosen from how long its frames really take, never from its name: `full` is the game as it is meant to look, and a machine that holds
 // 60 frames a second never leaves it. The others show the same things, only softer and with fewer drones in the floor's mirror. Everything a step changes can change in the middle of a
 // fight, without a shader being built.
-//   ?quality=full | high | medium | low | lowest   stay on that one     ?quality=auto   forget what was found last time
+//   ?quality=full | high | medium | low | lowest   stay on that one     ?quality=auto   choose by itself, and forget what was found last time
+// The Escape menu has the same choice (ui/bindsPage.js): a step to stay on (hold), or this file's own judgement (auto), which is the default. That choice is kept for the next visit, apart from
+// what auto has found. What the address asks for comes before it, for as long as the address does, and is not kept.
 //
 // First on the title, where the opening's first view stands still behind the black (settle), then all through the fight (frame). What was found is kept for the next visit.
 import { params } from './config.js';
@@ -16,7 +18,8 @@ export const STEPS = [
   { name: 'lowest', pixels: 0.46, mirror: 0.33, drones: 0.25, sparks: 0.4, echo: false, shadows: 2, cost: 0.48 },
 ];
 const LINES = 600;                          // however low the step, never fewer lines than this
-const STORE = 'tempo.quality', VERSION = 1;
+const STORE = 'tempo.quality', VERSION = 1;          // what auto has found
+const CHOICE = 'tempo.quality.choice';               // the step picked in the menu, by name. Nothing there, or a name there is no step for: auto
 const SLOW = 18.5;                          // ms: a frame longer than this, on average, is a machine that does not hold 60
 const ROOM = 11.5;                          // ms: what a frame may take on the next step up, by estimate, for that step to be tried
 const WINDOW = 0.8, PATIENCE = 10;          // s of frames that are judged together; s of room to spare before a step up
@@ -25,19 +28,29 @@ export function createQuality({ R, apply }) {
   const gpu = R.renderer.backend.device || null, info = gpu && gpu.adapterInfo, who = [R.backend, info && info.vendor, info && info.architecture].join(' '), asked = (params.get('quality') || '').toLowerCase();
   const area = () => { const d = Math.min(devicePixelRatio || 1, 2); return innerWidth * innerHeight * d * d; };
   let at = 0, dirty = false, n = 0, sum = 0, work = 0, over = 0, room = 0, tried = 0, wait = 6, chip = 0, asking = false, before = null, rest = 0; const shut = new Set();
-  const forced = STEPS.findIndex((s) => s.name === asked);
-  if (forced >= 0) at = forced;
-  else if (asked === 'auto') { try { localStorage.removeItem(STORE); } catch { /* nothing kept */ } }
+  const named = (name) => STEPS.findIndex((s) => s.name === name), read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }, keep = (key, v) => { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); } catch { /* chosen or found again next time */ } };
+  const byAddress = asked === 'auto' || named(asked) >= 0, saved = byAddress ? null : read(CHOICE);
+  let held = byAddress ? named(asked) : saved && typeof saved === 'object' ? named(saved.step) : -1, address = byAddress; const told = new Set(), tell = () => { for (const f of told) f(); };      // held: the step to stay on, or -1: auto
+  if (asked === 'auto') keep(STORE, null);
+  if (held >= 0) at = held;
   else try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.version === VERSION && s.who === who && STEPS[s.step] && Math.abs(Math.log(s.area / area())) < 0.3) at = s.step; } catch { /* unreadable: from the top */ }
 
   const api = {
-    steps: STEPS, forced: forced >= 0, log: [],
+    steps: STEPS, log: [],
+    /** 'auto', or the name of the step it is held on. address: that came from ?quality= and not from the menu */
+    get choice() { return held < 0 ? 'auto' : STEPS[held].name; }, get address() { return address; }, get forced() { return held >= 0; },
+    onChange(f) { told.add(f); return () => told.delete(f); },
+    /** Stay on a step, by name, now and on the next visits. */
+    hold(name) { const k = named(name); if (k < 0) return; held = k; address = false; keep(CHOICE, { step: name }); rest = 0; before = null; api.set(k, 'picked'); tell(); },
+    /** Back to judging by the frames, now and on the next visits. From the top, with all it had found forgotten: it goes down within seconds, and up only after a long while (on WebGL2 never) */
+    auto() { held = -1; address = false; keep(CHOICE, null); keep(STORE, null); shut.clear(); rest = chip = over = room = n = sum = work = 0; tried = 99; wait = 6; before = null; api.set(0, 'auto'); tell(); },
     get step() { return at; }, get name() { return STEPS[at].name; }, get chip() { return chip; },
     /** share of the window's lines that is drawn */
-    get pixels() { const s = STEPS[at].pixels; return Math.min(1, Math.max(s, LINES / Math.max(1, innerHeight * Math.min(devicePixelRatio || 1, 2)))); },
+    get pixels() { return api.share(at); },
+    share(k) { return Math.min(1, Math.max(STEPS[k].pixels, LINES / Math.max(1, innerHeight * Math.min(devicePixelRatio || 1, 2)))); },
     set(k, why = 'asked') {
       k = Math.max(0, Math.min(STEPS.length - 1, k)); if (k === at) return; api.log.push({ at: Math.round(performance.now()), from: STEPS[at].name, to: STEPS[k].name, why }); at = k; n = sum = work = over = room = 0; wait = 6; before = null; apply(STEPS[at], api.pixels);
-      if (!api.forced) try { localStorage.setItem(STORE, JSON.stringify({ version: VERSION, who, area: area(), step: at })); } catch { /* found again next time */ }
+      if (held < 0) keep(STORE, { version: VERSION, who, area: area(), step: at }); tell();
     },
     /** After every frame of the game. dt: s since the one before; js: ms this one took the processor. Returns true when a step was taken. */
     frame(dt, js) {
@@ -62,5 +75,6 @@ export function createQuality({ R, apply }) {
       return false;
     },
   };
-  tried = 99; apply(STEPS[at], api.pixels); return api;
+  tried = 99; apply(STEPS[at], api.pixels); addEventListener('resize', () => { apply(STEPS[at], api.pixels); tell(); });      // the fewest lines are a larger share of a smaller window
+  return api;
 }

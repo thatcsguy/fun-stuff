@@ -6,13 +6,16 @@
 import { CFG } from '../core/config.js';
 import * as THREE from 'three';
 import { createBasicFx } from './fxBasic.js';
+import { PILLAR } from '../boss/pillar.js';
 
 // Palette. The library is calibrated for ACES at exposure 1 with bloom threshold 1 (see its notes): these are sRGB hex.
 export const COL = {
   blade: 0x4db8ff, bladeBig: 0x8fd8ff, hit: 0xffb45c, crit: 0xffe2a0, hurt: 0xff3a2a, dash: 0x7fe0ff,
   warn: 0xff3a1e, counter: 0x2f8cff, pulse: 0xb4e2ff, hot: 0xff9440, ember: 0xffa050, stun: 0xb47cff, check: 0xa56bff, finisher: 0xffe9b0,
 };
-const UP = new THREE.Vector3(0, 1, 0);
+const UP = new THREE.Vector3(0, 1, 0), MIDDLE = { x: 0, z: 0 };
+// What stops the beam: the curb round the floor (env/structures.js: its face at 40 m, 0.3 m high, then the deck at 0.42), and how high on it the beam ends. CUT: half the height of what it burns into a tower, m
+const WALL = { r: 40, at: 0.22 }, CUT = 0.8;
 const hdrColor = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 
 export function createFx(world, vfx = null) {
@@ -48,7 +51,7 @@ export function createFx(world, vfx = null) {
     () => { fx.skyStrike({ ...at(), radius: 4, delay: 0.3 }); },
     () => { fx.circleFire({ ...at(), radius: 4 }); fx.ringLaunch({ ...at(), radius: 3 }); fx.ringFront({ ...at(), r0: 3, r1: 4, speed: 10 }); },
     () => { fx.towerLand({ ...at(), radius: 2 }); },
-    () => { const l = fx.laser({ from: new THREE.Vector3(0, 2, -FAR), to: new THREE.Vector3(9, 0, -FAR), width: 1.2, charge: 0.2 }); if (l) held.push({ until: show.step + 12, tick: (k) => l.set(new THREE.Vector3(0, 2, -FAR), new THREE.Vector3(9, 0, -FAR + k * 0.4)), stop: () => l.stop() }); },
+    () => { const l = fx.laser({ from: new THREE.Vector3(0, 2, -FAR), to: new THREE.Vector3(9, 0, -FAR), width: 1.2, charge: 0.2, z: -FAR, middle: { x: 0, z: -FAR } }); if (l) held.push({ until: show.step + 12, tick: (k) => l.set(new THREE.Vector3(0, 2, -FAR), new THREE.Vector3(9, 0, -FAR + k * 0.1), k % 8 < 4 ? null : show.pillar), stop: () => l.stop() }); },      // on the wall, and on a tower
     () => { for (const yaw of [null, 0]) { const s = fx.sigil({ ...at(0, yaw == null ? 0 : 5), yaw, layers: 2, duration: 0.4 }); if (!s) return; } },
     () => { const u = fx.aura({ target: new THREE.Vector3(0, 0, -FAR) }); if (u) held.push({ until: show.step + 8, stop: () => u.stop() }); },
     () => fx.counter({ px: 0, py: 2, pz: -FAR, x: 0, z: -FAR + 3 }),
@@ -89,7 +92,7 @@ export function createFx(world, vfx = null) {
      * built and no pool is filled for the first time in the fight. source: the player's Object3D (the after-images are made for it here).
      * fx.warmed turns true when the last one has died away; then call warm(false).
      */
-    warm(on, source = null) { basic.warm(on); if (on && vfx) show = { step: 0, source, tail: 0 }; else show = null; },
+    warm(on, source = null) { basic.warm(on); if (on && vfx) show = { step: 0, source, tail: 0, pillar: { x: 12, z: -FAR, r: 2 } }; else show = null; },
     get warmed() { return !show || show.done === true; },
     /** A new round: nothing of the last one is left. Only once nobody holds an effect of it any more (a cast, a hazard, the player). */
     clear() { waiting = null; quiet = false; dust = FIGHT; basic.clear(); if (vfx && !show) vfx.clear(); },
@@ -220,10 +223,33 @@ export function createFx(world, vfx = null) {
       if (!vfx) { basic.ring({ x, z, from: radius, to: radius * 4, life: 0.5 }); return basic.pillar({ x, z, radius: radius * 1.6, height: 18, life: 0.4 }); }
       vfx.towerImpact({ position: a.set(x, 0, z), radius: radius * 0.6, color: COL.ember });      // 0.6: the dust of a wide pillar would hide the next warning
     },
-    /** The boss's beam. from / to are Vector3s. Returns { set(from, to), stop() } or null. */
-    laser({ from, to, width, charge }) {
+    /**
+     * The boss's beam, turning about (x, z). from / to are Vector3s. Returns { set(from, to, tower), stop() } or null.
+     * The game ends it on the floor just inside the rim, or at the round foot of a tower. The picture goes on to what is really there: the low wall round the floor, or, on the same line down
+     * from his arm, the face of the six-sided tower (tower: { x, z, r }, or null), and is given the place, so that it can burn a cut into that.
+     */
+    laser({ from, to, width, charge, x = 0, z = 0, middle = MIDDLE }) {
       if (!vfx) return null;
-      return vfx.laser({ from, to, color: COL.hot, width, charge, scar: true });
+      const end = new THREE.Vector3(), pair = () => [new THREE.Vector3(), new THREE.Vector3()], face = [pair()], wall = [pair(), pair()], bend = [pair()], touch = { key: null, normal: new THREE.Vector3(), strips: wall, corner: null }; let last = -1;
+      const reach = (f, t, tower) => {
+        const yaw = Math.atan2(t.x - x, t.z - z), sn = Math.sin(yaw), cs = Math.cos(yaw), ox = x - middle.x, oz = z - middle.z, b = ox * sn + oz * cs, far = Math.sqrt(Math.max(0, b * b - ox * ox - oz * oz + WALL.r * WALL.r)) - b, d0 = Math.hypot(f.x - x, f.z - z);
+        const high = (d) => f.y + (WALL.at - f.y) * (d - d0) / Math.max(1, far - d0); touch.corner = null;
+        if (!tower) {
+          end.set(x + sn * far, WALL.at, z + cs * far); const px = (end.x - middle.x) / WALL.r, pz = (end.z - middle.z) / WALL.r, on = (v, r, y) => v.set(middle.x + px * r, y, middle.z + pz * r); touch.key = 'wall'; touch.normal.set(-px, 0, -pz); touch.strips = wall; last = -1;
+          on(wall[0][0], WALL.r - 0.04, 0.02); on(wall[0][1], WALL.r - 0.02, 0.32); on(wall[1][0], WALL.r + 0.12, 0.43); on(wall[1][1], WALL.r + 1.0, 0.45); return;
+        }
+        // into the face of a six-sided tower. The game's tower is round, its corners on that circle: a beam that would pass just beside a corner is taken to that corner
+        const ap = tower.r * Math.cos(Math.PI / 6), u = (x - tower.x) * cs - (z - tower.z) * sn; let wide = 0; for (let i = 0; i < 6; i++) { const a = PILLAR.PHI + (i + 0.5) * Math.PI / 3; wide = Math.max(wide, Math.abs(Math.cos(a) * cs - Math.sin(a) * sn) * tower.r); }
+        const move = Math.max(-wide + 0.02, Math.min(wide - 0.02, u)) - u, x0 = x + cs * move, z0 = z - sn * move; let d = -1e9, k = 0;
+        for (let i = 0; i < 6; i++) { const a = PILLAR.PHI + i * Math.PI / 3, nx = Math.cos(a), nz = Math.sin(a), v = sn * nx + cs * nz, h = (ap - (x0 - tower.x) * nx - (z0 - tower.z) * nz) / v; if (v < -1e-6 && h > d) { d = h; k = i; } }
+        const y = high(d), a = PILLAR.PHI + k * Math.PI / 3, off = 0.1; end.set(x0 + sn * d, y, z0 + cs * d);
+        const strip = (p, px, pz, nx, nz) => { p[0].set(px + nx * off, y - CUT, pz + nz * off); p[1].set(px + nx * off, y + CUT, pz + nz * off); };
+        touch.normal.set(Math.cos(a), 0, Math.sin(a)); strip(face[0], end.x, end.z, Math.cos(a), Math.sin(a)); touch.strips = face;
+        if (touch.key === tower && last >= 0 && last !== k && ((last - k + 7) % 6 === 0 || (last - k + 5) % 6 === 0)) { const c = PILLAR.PHI + ((last - k + 7) % 6 === 0 ? k - 0.5 : k + 0.5) * Math.PI / 3; strip(bend[0], tower.x + Math.cos(c) * tower.r, tower.z + Math.sin(c) * tower.r, Math.cos(c), Math.sin(c)); touch.corner = bend; }
+        touch.key = tower; last = k;
+      };
+      reach(from, to, null); const beam = vfx.laser({ from, to: end, color: COL.hot, width, charge }); beam.about(x, z);
+      return { set(f, t, tower = null) { reach(f, t, tower); beam.set(f, end, touch); }, stop: () => beam.stop() };
     },
     /** A rune circle: flat on the floor, or upright facing `yaw` when one is given. Returns { stop(), set(Vector3) } or null. */
     sigil({ x, y = 0, z, yaw = null, radius = 6, color = COL.ember, duration = Infinity, layers = 1, intensity = 1 }) {

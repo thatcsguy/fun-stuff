@@ -299,13 +299,15 @@ export function installEffects(api, ctx) {
   // laser: the boss's beam. Returns a handle:  set(from, to)  stop()  state ('charge' | 'fire' | 'fade' | 'done')
   //   from, to Vector3   color (default 0xff9440)   width metres: the beam body is about 2 x width across, its white core about 0.35 x (default 1.0)
   //   charge   seconds of gathering before it fires (default 1.2)
-  //   scar     leave a molten scar where `to` touches the floor (default true)
+  //   scar     leave marks (default true): the floor it has swept over is seared from under `from` out to `to`, and what stops it is cut open where it is hit
+  //   set(from, to, touch)   touch: what the beam ends on, or null for nothing. { key: anything, another thing has another; normal: Vector3; strips: [[a, b], ...], up to two strips on its
+  //     surface, given across the way the beam moves; corner: the same at an edge that it has just gone round, or null }
   // =========================================================================
   api.laser = (o = {}) => {
-    const from = (o.from || _a.set(0, 8, 0)).clone(), to = (o.to || _b.set(0, 0, 8)).clone(), prevTo = to.clone();
+    const from = (o.from || _a.set(0, 8, 0)).clone(), to = (o.to || _b.set(0, 0, 8)).clone(), prevTo = to.clone(), middle = from.clone(); let touch = null;
     const col = hdr(o.color ?? 0xff9440), W = o.width ?? 1.0, charge = o.charge ?? 1.2, wantScar = o.scar !== false, seed = rng() * 10;
-    const t0 = ctx.time, vel = V(), axis = V(), side = V(), lastScar = V(), sdir = V();
-    const S = { state: 'charge', tFire: 0, tStop: 0, pulse: 0, splash: 0 };
+    const t0 = ctx.time, vel = V(), axis = V(), sdir = V();
+    const S = { state: 'charge', tFire: 0, tStop: 0, key: null };
 
     const aim = fx('beam'), beam = fx('beam'), shell = fx('shell'), shell2 = fx('shell'), flO = fx('flare'), flI = fx('flare'), pool = fx('glowDecal'), dB = fx('distBeam'), dP = fx('distPuff');
     const fireSet = [beam, shell, shell2, flI, pool, dB, dP];
@@ -317,17 +319,34 @@ export function installEffects(api, ctx) {
     pool.userData.uC.copy(col); dB.userData.uB.set(W * 3.2, 0, 0, seed); dB.userData.uA.w = 60; dP.userData.uA.w = seed;
     const lO = holdLight(), lI = holdLight(), lc = new THREE.Color(col.x + 0.25, col.y + 0.25, col.z + 0.25);
     if (lO) lO.l.color.copy(lc); if (lI) lI.l.color.copy(lc);
-    let scar = null, scarLen = 0;
+    // the marks: one ribbon for the floor and one for each strip of a cut. Each cross-section is where the beam was then
+    let sear = null, turned = 0, reach = 0; const cuts = [null, null], cutAt = [V(), V()], SPAN = 0.012;      // SPAN: radians between two cross-sections
+    const mark = (type, slow) => { const r = ribbon(type, stays(4)); r.hold = true; r.mesh.userData.uA.set(stays(4), slow, 1, seed); r.mesh.userData.uC.copy(col); return r; };
+    const across = (rad, ang, out) => out.set(middle.x + Math.sin(ang) * rad, 0.03, middle.z + Math.cos(ang) * rad);
+    const burn = (now) => {
+      const ang = Math.atan2(to.x - middle.x, to.z - middle.z), r = Math.hypot(to.x - middle.x, to.z - middle.z), r0 = Math.min(r - 0.1, Math.hypot(from.x - middle.x, from.z - middle.z)); let d = ang - turned; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+      if (!sear) { sear = mark('sear', cools(0.21)); sear.mesh.userData.uB.set(middle.x, middle.z, 3, 13); d = 9; } else if (Math.abs(r - reach) > 1) { sear.push(across(r0, ang, _a), across(reach, ang, _b), now); d = 9; }      // stopped by something, or free again: the edge of what is burnt is straight
+      across(r0, ang, _a); across(r, ang, _b); if (d >= SPAN) { sear.push(_a, _b, now); turned = ang; } else sear.setHead(_a, _b, now); sear.lastBirth = now; reach = r;
+      const other = touch && touch.key !== S.key; S.key = touch ? touch.key : null;
+      cuts.forEach((c, i) => {
+        const at = touch && touch.strips[i]; if (!at) { cutAt[i].y = -99; return; } if (!c) c = cuts[i] = mark('cut', cools(0.5));
+        _c.addVectors(at[0], at[1]).multiplyScalar(0.5); if (c.count && (other || cutAt[i].y < -50)) { _d.fromArray(c.pos, c.count * 6 - 6); c.push(_d, _d, now - 9); c.push(_c, _c, now - 9); c.push(at[0], at[1], now); cutAt[i].copy(_c); }      // on another thing: a piece without any width leads there
+        else if (touch.corner && touch.corner[i]) { c.push(touch.corner[i][0], touch.corner[i][1], now); c.push(at[0], at[1], now); cutAt[i].copy(_c); }
+        else if (!c.count || _c.distanceTo(cutAt[i]) > 0.25) { c.push(at[0], at[1], now); cutAt[i].copy(_c); } else c.setHead(at[0], at[1], now); c.lastBirth = now;
+      });
+      if (other) for (const s of [iSpark, iEmber, iSmoke, iFire]) s.prev = null;
+    };
 
     const cGlow = stream('glow', { rate: 0, position: from, radius: [2.6, 4.2], radial: [-8.6, -6.2], tangent: [1.5, 5], axis, life: [0.42, 0.5], size: [0.05, 0.14], sizeEnd: 0.3, color: mul(col, 3.5), colorEnd: hotter(col, 4, 1.5), turbulence: 3 });
     const cSpark = stream('sparks', { rate: 0, position: from, radius: [3.4, 6], radial: [-19, -12], tangent: [2, 7], axis, life: [0.24, 0.32], size: [0.025, 0.05], color: hotter(col, 3, 0.5), colorEnd: hotter(col, 6, 2) });
     const motes = stream('glow', { rate: 0, shape: 'line', position: from, position2: to, radius: [W * 0.3, W * 1.5], axial: [18, 60], radial: [0, 2.5], life: [0.15, 0.5], size: [0.04, 0.12], sizeEnd: 0.4, color: mul(col, 3.5), turbulence: 10 });
     const peel = stream('sparks', { rate: 0, shape: 'line', position: from, position2: to, radius: [W * 0.3, W * 0.6], axial: [12, 45], radial: [1, 7], life: [0.12, 0.38], size: [0.02, 0.045], color: hotter(col, 5, 1.2), colorEnd: mul(col, 1.5), drag: 1.5 });
-    const iSpark = stream('sparks', { rate: 0, position: to, radius: [0, W * 0.5], dir: UP, spread: 1.15, speed: [3, 26], speedPow: 1.7, life: [0.35, 1.5], size: [0.02, 0.055], color: hotter(col, 7, 1.5), colorEnd: cooled(col, 1.6), gravity: 1, drag: 0.8, velocity: vel, colorVar: 0.5 });
+    const iSpark = stream('sparks', { rate: 0, position: to, radius: [0, W * 0.4], dir: UP, spread: 0.95, speed: [3, 24], speedPow: 1.7, life: [0.35, 1.5], size: [0.02, 0.055], color: hotter(col, 7, 1.5), colorEnd: cooled(col, 1.6), gravity: 1, drag: 0.8, velocity: vel, colorVar: 0.5 });
     const iEmber = stream('glow', { rate: 0, position: to, radius: [0, W * 0.9], dir: UP, spread: 1.2, speed: [1, 8], life: [0.6, 2.0], size: [0.03, 0.1], sizeEnd: 0.3, color: mul(col, 4.5), colorEnd: cooled(col), gravity: -0.12, drag: 1.1, turbulence: 7, velocity: vel });
-    const iSmoke = stream('smoke', { rate: 0, position: to, radius: [0, W * 0.7], dir: UP, spread: 0.7, speed: [1, 4.5], life: [1.3, 2.6], size: [0.9, 1.7], sizeEnd: 2.8, color: mul(col, 1.6), colorEnd: [0.04, 0.04, 0.045], gravity: -0.13, drag: 1.2, turbulence: 2 });
+    const iSmoke = stream('smoke', { rate: 0, position: to, radius: [0, W * 0.7], dir: UP, spread: 0.7, speed: [1, 4.5], life: [1.3, 2.6], size: [0.9, 1.7], sizeEnd: 2.8, color: [0.09, 0.06, 0.05], colorEnd: [0.04, 0.04, 0.045], gravity: -0.13, drag: 1.2, turbulence: 2 });      // without a glow of its own: each lit puff the end leaves behind would be a round orange spot
     const iFire = stream('glow', { rate: 0, position: to, radius: [0, W * 0.6], dir: UP, spread: 0.8, speed: [0.5, 3], life: [0.12, 0.3], size: [0.7, 1.3], sizeEnd: 1.4, color: mul(col, 0.07), colorVar: 0.4 });
-    const all = [cGlow, cSpark, motes, peel, iSpark, iEmber, iSmoke, iFire];
+    const low = V(), low2 = V(), fEmber = stream('glow', { rate: 0, shape: 'line', position: low, position2: low2, radius: [0, W * 0.8], dir: UP, spread: 0.9, speed: [0.4, 2.6], life: [0.5, 1.5], size: [0.03, 0.075], sizeEnd: 0.3, color: mul(col, 3.2), colorEnd: cooled(col), gravity: -0.08, drag: 1.2, turbulence: 5 });
+    const all = [cGlow, cSpark, motes, peel, iSpark, iEmber, iSmoke, iFire, fEmber];
 
     const place = () => {
       axis.copy(to).sub(from); const len = axis.length() || 1e-3; axis.divideScalar(len);
@@ -342,7 +361,7 @@ export function installEffects(api, ctx) {
     };
 
     const tick = (dt) => {
-      const now = ctx.time; vel.copy(to).sub(prevTo).divideScalar(Math.max(dt, 1e-4)); const sweep = vel.length(); vel.multiplyScalar(0.3);
+      const now = ctx.time; vel.copy(to).sub(prevTo).divideScalar(Math.max(dt, 1e-4)); const sweep = vel.length(); vel.multiplyScalar(0.18);
       const len = place();
       if (S.state === 'charge') {
         const k = Math.min(1, (now - t0) / Math.max(charge, 1e-3)), k2 = k * k;
@@ -357,7 +376,6 @@ export function installEffects(api, ctx) {
           m = fx('distRing', 0.45); m.position.copy(from); m.quaternion.copy(camera.quaternion); m.scale.setScalar(W * 22); m.userData.uA.z = 1.3; m.userData.uB.x = 0.14;
           m = fx('ring', 0.4); m.position.copy(from); faceDir(m, axis); m.scale.setScalar(W * 12); m.userData.uC.copy(col).multiplyScalar(2.5); m.userData.uB.set(0.1, 0.1, 0.6, 0);
           sparks.emit({ count: 900, position: from, dir: axis, spread: 1.0, speed: [6, 40], speedPow: 1.8, life: [0.25, 0.9], size: [0.02, 0.05], color: hotter(col, 7, 1.5), colorEnd: cooled(col, 1.4), drag: 1.6, gravity: 0.6 });
-          lastScar.copy(to);
         }
       }
       if (S.state === 'fire' || S.state === 'fade') {
@@ -366,30 +384,16 @@ export function installEffects(api, ctx) {
         beam.userData.uA.y = w * 0.34; beam.userData.uB.x = Math.max(w * 3.4, 0.4); beam.userData.uA.z = I;
         shell.scale.set(w * 0.9, len, w * 0.9); shell2.scale.set(w * 1.45, len, w * 1.45); shell.userData.uA.set(t0, 0, 1.0 * I, 34); shell2.userData.uA.set(t0, 0, 0.8 * I, 22);
         flO.scale.setScalar(W * 8); flO.userData.uA.z = 1.2 * I; flI.scale.setScalar(W * 5); flI.userData.uA.z = 0.9 * I;
-        pool.scale.set(W * 10, 1, W * 10); pool.userData.uA.z = 0.22 * I * (to.y < 0.6 ? 1 : 0);
+        pool.scale.set(W * 7, 1, W * 7); pool.userData.uA.z = 0.16 * I * (to.y < 0.6 ? 1 : 0);
         dB.userData.uA.z = 1.2 * I; dP.scale.setScalar(W * 9); dP.userData.uA.z = 1.4 * I;
         if (lO) lO.l.intensity = 110 * I; if (lI) lI.l.intensity = 230 * I;
         const on = S.state === 'fire' ? 1 : 0;
-        motes.rate = 800 * on; peel.rate = 380 * on; iSpark.rate = (1300 + Math.min(1500, sweep * 90)) * on; iEmber.rate = 420 * on; iSmoke.rate = 44 * on; iFire.rate = 55 * on;
-        _c.copy(axis).negate().setY(0).multiplyScalar(0.45).add(UP).normalize(); iSpark.opts.dir = _c;
-        if (on) {
-          // splash rings on the floor
-          S.pulse -= dt; S.splash -= dt;
-          if (S.splash <= 0 && to.y < 0.4) { S.splash = 0.13; const m = fx('ring', 0.38); m.position.set(to.x, 0.05, to.z); faceFloor(m); m.scale.setScalar(W * (7 + rng() * 4)); m.userData.uC.copy(col).multiplyScalar(1.6); m.userData.uB.set(0.09, 0.08, 0.7, 0); }
-        }
-        // floor scar: a ribbon laid across the direction the impact point moves
-        if (wantScar && on && to.y < 0.3) {
-          const cut = scar && scar.count > 1 && Math.abs(len - scarLen) > 3; if (cut) { _c.copy(lastScar).setY(0.03); scar.push(_c, _c, now); _c.copy(to).setY(0.03); scar.push(_c, _c, now); }      // cut short by something, or free again: the scar breaks off (a piece without width) and goes on there
-          scarLen = len; if (!scar) { scar = ribbon('scar', stays(9)); scar.hold = true; scar.mesh.userData.uA.set(stays(9), cools(1.3) * 0.6, 1, seed); scar.mesh.userData.uC.copy(col); sdir.copy(axis).setY(0); if (sdir.lengthSq() < 1e-4) sdir.set(1, 0, 0); sdir.normalize(); side.crossVectors(UP, sdir).normalize(); }
-          _d.copy(to).sub(lastScar).setY(0); const moved = _d.length();
-          if (moved > 0.02) { sdir.lerp(_d.divideScalar(moved), Math.min(1, moved * 2)).normalize(); side.crossVectors(UP, sdir).normalize(); }
-          const hw = W * 0.9; _a.set(to.x, 0.02, to.z).addScaledVector(side, -hw); _b.set(to.x, 0.02, to.z).addScaledVector(side, hw);
-          if (scar.count < 2 || moved > 0.3 || cut) { if (scar.count === 0) { _c.copy(_a).addScaledVector(sdir, -hw * 0.6); _d.copy(_b).addScaledVector(sdir, -hw * 0.6); scar.push(_c, _d, now - 0.5); } scar.push(_a, _b, now); lastScar.copy(to); } else scar.setHead(_a, _b, now);
-          scar.lastBirth = now;
-        }
+        motes.rate = 800 * on; peel.rate = 380 * on; iSpark.rate = (1300 + Math.min(1500, sweep * 90)) * on; iEmber.rate = 420 * on; iSmoke.rate = 44 * on; iFire.rate = touch ? 0 : 55 * on; fEmber.rate = 420 * on; low.copy(from).lerp(to, 0.3).setY(0.08); low2.copy(to).setY(0.08);
+        if (touch) sdir.copy(touch.normal).multiplyScalar(1.3).add(UP).normalize(); else sdir.copy(axis).negate().setY(0).multiplyScalar(0.45).add(UP).normalize(); iSpark.opts.dir = iEmber.opts.dir = sdir;      // thrown back off what it hits
+        if (wantScar && on) burn(now);
         if (S.state === 'fade' && out <= 0) {
           S.state = 'done'; for (const m of [aim, ...fireSet, flO]) release(m); for (const s of all) s.stop();
-          if (lO) lO.release(); if (lI) lI.release(); if (scar) scar.hold = false;
+          if (lO) lO.release(); if (lI) lI.release(); for (const r of [sear, ...cuts]) if (r) r.hold = false;
           prevTo.copy(to); return false;
         }
       }
@@ -399,7 +403,9 @@ export function installEffects(api, ctx) {
 
     return {
       /** Move the beam: call every frame while it sweeps. Either argument may be null to leave that end alone. */
-      set(f, t) { if (f) from.copy(f); if (t) to.copy(t); },
+      set(f, t, on = null) { if (f) from.copy(f); if (t) to.copy(t); touch = on; },
+      /** What it turns about, if that is not where it began. */
+      about(x, z) { middle.set(x, 0, z); },
       /** Shut the beam off (quick collapse). The scar and smoke stay and cool. */
       stop() { if (S.state === 'charge') { S.state = 'fade'; S.tFire = ctx.time; S.tStop = ctx.time - 1; } else if (S.state === 'fire') { S.state = 'fade'; S.tStop = ctx.time; } },
       get state() { return S.state; },

@@ -13,6 +13,7 @@ export const EASE = {
   snap: (x) => x ** 1.35, brake: (x) => 1 - (1 - x) ** 1.35,      // off at once and still faster; at full pace nearly to the end, then stopped
   gather: (x) => x ** 1.8,      // slower off the mark and harder at the end: the hammer's swing
   pour: (x) => { const u = clamp01((x - 0.08) / 0.72); return u * u * (3 - 2 * u); },      // the way across the floor in a charge: a moment before it sets out, and there with a fifth of the time left, in which the last of the stream comes in
+  settle: (x) => sstep(0.3, 0.93, x), lift: (x) => sstep(0, 0.85, x), drop: (x) => x ** 2.3, crumble: (x) => 1 - (1 - x) ** 1.75,      // the giant tower (doom.js)
   back: (x) => { const m = x - 1; return 1 + 2.2 * m * m * m + 1.2 * m * m; },
 };
 const curves = new WeakMap();
@@ -59,8 +60,8 @@ const P = {
   rakeOut: { body: [0.6, -1.7, 1.6], pelvis: [12, 16, -2], chest: [18, 38, -5], head: [-10, -26, 0], hr: [5.2, 3.6, 7.2], er: [-0.6, 0.6, 0.6], dr: [0.86, -0.22, -0.46], nr: [-0.45, -0.1, -0.88], fr: [8, 14], hl: [7.6, 8.4, -3.6] },
   // downbeat: both arms thrown up, forearms gone, then the whole trunk drives down
   beatUp: { body: [0, 0.5, -0.9], pelvis: [-8, 0, 0], chest: [-17, 0, 0], head: [-14, 0, 0], hr: [-3.6, 15.6, 2.2], er: [-0.9, -0.2, -0.3], dr: [0.2, 0.95, 0.2], nr: [0.6, 0, 0.8], hl: [3.6, 15.6, 2.2], el: [0.9, -0.2, -0.3], dl: [-0.2, 0.95, 0.2], nl: [-0.6, 0, 0.8] },
-  beatDown: { body: [0, -1.9, 1.9], pelvis: [14, 0, 0], chest: [34, 0, 0], head: [-14, 0, 0], hr: [-3.6, 3.6, 8.6], er: [-0.9, 0.3, 0], dr: [0.1, -0.8, 0.6], nr: [0.4, -0.5, -0.8], hl: [3.6, 3.6, 8.6], el: [0.9, 0.3, 0], dl: [-0.1, -0.8, 0.6], nl: [-0.4, -0.5, -0.8] },
-  // raise: the conducting hand dips, gathers, and lifts the tower out of the flock
+  beatDown: { body: [0, -1.4, 0.4], pelvis: [10, 0, 0], chest: [24, 0, 0], head: [-16, 0, 0], hr: [-3.0, 4.2, 6.4], er: [-0.9, 0.3, 0], dr: [0.1, -0.8, 0.6], nr: [0.4, -0.5, -0.8], hl: [3.0, 4.2, 6.4], el: [0.9, 0.3, 0], dl: [-0.1, -0.8, 0.6], nl: [-0.4, -0.5, -0.8] },
+  // raise: the left hand dips, gathers, and lifts the tower out of the flock
   raiseDip: { body: [0.2, -0.7, 0.5], pelvis: [3, 8, 0], chest: [9, 16, -3], head: [12, 6, 0], hl: [7.2, 6.0, 5.2], el: [1, -0.1, -0.5], dl: [0.2, 0.25, 0.95], nl: [-0.1, 1, 0.1], fl: [2, 22] },
   raiseUp: { body: [-0.2, 0.7, -0.4], pelvis: [-4, -6, 0], chest: [-14, -8, 4], head: [-22, -4, 0], hl: [5.6, 16.0, 3.0], el: [1, -0.3, 0.1], dl: [0.12, 0.92, 0.36], nl: [-0.3, 0.3, 0.9], fl: [9, -10], hr: [-6.6, 4.8, 1.6] },
   raiseThrow: { body: [0, -0.7, 0.9], pelvis: [6, 2, 0], chest: [17, 4, 0], head: [4, 0, 0], hl: [6.4, 8.6, 7.0], el: [1, 0, 0], dl: [0.05, -0.35, 0.95], nl: [0, -0.95, -0.35], fl: [8, 8] },
@@ -96,7 +97,8 @@ export const ATTACKS = {
       for (const n of [...ARM('r'), ...ARM('l')]) { const p = q.rig.part(n); if (p) p.bits |= 1; }
       c.mode.value = 0; c.frac.value = 0.05; c.stagger.value = 0.7; c.size.value.set(A.d, A.h, A.d);
       const up = 8.5, fall = clamp01((t - W * 0.84) / (W * 0.16)), y = up + 1.4 * sstep(0.5, 0.84, t / W) - (up + 1.4) * fall * fall * fall;
-      c.centre.value.set(target.x, Math.max(y, 0) + A.h * 0.5 + 0.1, target.z); const a = t < W ? 0.5 * (1 - fall) : 0; _q.setFromAxisAngle(_a.set(0, 1, 0), 0.4 + a); c.quat.value.set(_q.x, _q.y, _q.z, _q.w);
+      const dx = target.x - q.position.x, dz = target.z - q.position.z, far = Math.hypot(dx, dz) || 1, back = Math.min(4.6, far * 0.5) * (1 - fall * fall) / far;      // it gathers over his hands and is thrown forward as it comes down, so that it lands clear of him, turned as he is
+      c.centre.value.set(target.x - dx * back, Math.max(y, 0) + A.h * 0.5 + 0.1, target.z - dz * back); const a = t < W ? 0.5 * (1 - fall) : 0; _q.setFromAxisAngle(_a.set(0, 1, 0), Math.atan2(dx, dz) + a); c.quat.value.set(_q.x, _q.y, _q.z, _q.w);
       c.via.value.set(0, 2.5, 0); c.heat.value = 0.35 * sstep(0.6, 0.84, t / W) + 1.2 * Math.exp(-Math.max(0, t - W) * 5) * (t >= W ? 1 : 0);
       c.w.value = t < W ? sstep(0.18, 0.72, t / W) : 1 - sstep(0.22, 0.85, (t - W) / R);
       if (t >= W && !A.hit) { A.hit = true; q.sim.hit(_a.set(target.x, 0.4, target.z), 5.5, 9, 0.5, 0.3); }

@@ -1,6 +1,6 @@
 // The entrance: the boss puts itself together out of nothing. The floor is empty; six rivers of shards come in from far outside the arena, low over the floor, and one falls from the opening overhead.
 // They wind up into a whirlwind that rises and tightens; the body hangs in it as a loose figure, feet first, each shard a metre or two off its place and still circling; and on one moment, `seconds`
-// after the start, all of it slams shut: the core and the lines of light come on, the arms are flung open, and the shock runs out through the whirlwind. By `TAIL` later he stands in his idle pose.
+// after the start, all of it slams shut: the core and the lines of light come on, the arms are flung open and come down into his stance, and the shock runs out through the whirlwind. `TAIL` later it is over.
 //
 // Every shard flies on a path that is a formula of the time (nothing is simulated but the short lag every shard has), so it can be driven from outside: handle.seek(t). Its end is wherever the shard
 // belongs at that moment, so what it runs into is the living swarm and the pose as they always are, and nothing has to be handed over. Lengths in the boss's own metres: the game draws them at 0.7.
@@ -43,14 +43,13 @@ export function assemblePose({ U, loose, p, q, scale, glow, heat, open, swim, fl
   swim.assign(max(swim, max(flying, ex.mul(0.5)))); fly.assign(max(fly, flying.mul(0.9))); jumped.assign(jumped.and(away.not()));
 }
 
-const P = {
+const IDLE = {}, P = {
   // drawn in on itself, arms before the chest; then thrown open
   curl: { body: [0, -1.7, 0.5], pelvis: [9, 0, 0], chest: [30, 0, 0], head: [26, 0, 0], hr: [-2.6, 6.6, 4.6], er: [-0.95, -0.35, 0.1], dr: [0.6, 0.6, 0.4], nr: [0.2, -0.3, -0.9], fr: [2, 30], hl: [2.6, 6.2, 4.8], el: [0.95, -0.35, 0.1], dl: [-0.6, 0.6, 0.4], nl: [-0.2, -0.3, -0.9], fl: [2, 30] },
   open: { body: [0, 1.0, -0.6], pelvis: [-7, 0, 0], chest: [-19, 0, 0], head: [-15, 0, 0], hr: [-9.6, 10.6, 2.0], er: [-0.5, -0.8, -0.3], dr: [-0.72, 0.62, 0.3], nr: [0.45, 0.1, 0.88], fr: [15, -14], hl: [9.6, 11.0, 2.0], el: [0.5, -0.8, -0.3], dl: [0.72, 0.62, 0.3], nl: [-0.45, 0.1, 0.88], fl: [15, -14] },
-  stand: { body: [0, 0.7, -0.4], pelvis: [-5, 0, 0], chest: [-14, 0, 0], head: [-8, 0, 0], hr: [-9.3, 9.8, 2.6], er: [-0.5, -0.8, -0.3], dr: [-0.68, 0.58, 0.42], nr: [0.45, 0.1, 0.88], fr: [12, -8], hl: [9.3, 10.4, 2.6], el: [0.5, -0.8, -0.3], dl: [0.68, 0.62, 0.42], nl: [-0.45, 0.1, 0.88], fl: [12, -8] },
 };
 
-ASSEMBLE.poses = P; ASSEMBLE.keys = (W, R) => [[0, P.curl], [W - 0.16, P.curl], [W + 0.13, P.open, 'out'], [W + 0.6, P.stand, 'inOut'], [W + 1.05, P.stand], [W + R, {}, 'inOut']];
+ASSEMBLE.poses = P; ASSEMBLE.keys = (W, R) => [[0, P.curl], [W - 0.16, P.curl], [W + 0.13, P.open, 'out'], [W + 0.6, IDLE, 'inOut'], [W + R, IDLE]];      // straight from the burst into his stance: he has it while the name card is up
 
 /** The methods this file adds to Quorum. */
 export const assembleMethods = {

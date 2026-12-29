@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { Fn, If, uniform, uniformArray, instancedArray, instanceIndex, vec2, vec3, vec4, float, int, uint, bool, sin, cos, mix, exp, normalize, dot, length, max, min, smoothstep, hash, saturate, select, floor, fract, atan, asin, sqrt, abs, pow, round } from 'three/tsl';
 import { qrot, qmul, qAxisAngle, qFromTo, qnlerp, qFacing, irand, rndDir, flow, blotch, rotY } from './tsl.js';
 import { pillarPlaces, PILLAR, PLACE } from './pillar.js';
-import { doomPlaces, doomUniforms, doomLetsGo, doomClear, DOOM } from './doom.js';
+import { doomPlaces, doomUniforms, doomLetsGo, doomClear, doomStream, doomWreck, DOOM } from './doom.js';
 import { assemblePose, assembleUniforms } from './assemble.js';
 import { swarmPose, swarmSkin, swarmHero, swarmClear, swarmFree, swarmMember, swarmBurst, swarmFall, swarmFloor, swarmLie, swarmTower, swarmUniforms, PATH } from './swarm.js';
 
@@ -182,18 +182,18 @@ export class Sim {
               aG.assign(select(isHaft, select(face.abs().lessThan(0.5), float(0.8), float(0)), select(isCap, float(0.5), select(row.equal(floor(float(rows / 2))), float(0.95), h6.mul(h6).mul(0.3)))));
               e.assign(smoothstep(0, 1, saturate(ch.w.mul(1.7).sub(select(slides, h6.mul(0.45).add(0.2), select(isHead, h6.mul(0.25).add(yy.mul(0.4)), h6.mul(0.2).add(saturate(r.y.sub(U.hGrip).div(4)).mul(0.25)))).mul(1)).div(1.05))));
               lag.assign(select(isHead.and(h1.greaterThan(0.76)), U.hTrail, float(0)));
-            }).Else(() => {              // hexagonal prism, axis local Y: rows of plates like the towers, two layers deep, with a studded striking face
-              const face = floor(h2.mul(6)), cap = h3.lessThan(0.34), rows = 7.0, cols = 9.0;
+            }).Else(() => {              // hexagonal prism, axis local Y: rows of plates like the towers, two layers deep, with a studded striking face and a lid of plates on top
+              const face = floor(h2.mul(6)), cap = h3.lessThan(0.34), lid = h3.lessThan(0.15), rows = 7.0, cols = 9.0;
               const row = floor(h4.mul(rows)).toVar(), colI = floor(h1.mul(cols)), lx = colI.add(0.5).add(fract(row.mul(0.5)).sub(0.25)).div(cols).sub(0.5), layer = select(h5.lessThan(0.35), float(0.82), float(1));
               const a = face.mul(TAU / 6), n = vec3(cos(a), 0, sin(a)), t = vec3(sin(a).negate(), 0, cos(a)), R = ch.size.x.mul(0.5), ap = R.mul(0.866).mul(layer);
               const yy = row.add(0.5).div(rows).sub(0.5).mul(ch.size.y);
               const side = n.mul(ap).add(t.mul(lx.mul(R).mul(layer))).add(vec3(0, yy, 0));
-              const rad = sqrt(h4).mul(R).mul(0.86), ca = h1.mul(TAU), capP = vec3(cos(ca).mul(rad), ch.size.y.mul(-0.5).sub(h6.mul(0.25)), sin(ca).mul(rad));
+              const rad = sqrt(h4).mul(R).mul(0.86), ca = h1.mul(TAU), capP = vec3(cos(ca).mul(rad), ch.size.y.mul(-0.5).sub(h6.mul(0.25)).mul(select(lid, float(-0.92), float(1))), sin(ca).mul(rad));
               const L = ch.size.y.div(rows).mul(1.35), W = R.div(cols).mul(1.25);
               alt.assign(ch.centre.add(qrot(ch.quat, select(cap, capP, side))));
-              altQ.assign(qmul(ch.quat, select(cap, qFacing(normalize(vec3(cos(ca), 0.4, sin(ca))), vec3(0, -1, 0)), qFacing(n, vec3(0, -1, 0)))));
-              aS.assign(select(cap, float(0.75), L)); aW.assign(select(cap, float(0.16), W).div(kw.mul(aS))); aT.assign(1.6);
-              aG.assign(select(row.greaterThan(rows - 1.5).or(row.lessThan(0.5)).or(cap), select(cap, float(0.4), float(0.75)), h6.mul(h6).mul(0.25)));
+              altQ.assign(qmul(ch.quat, select(cap, qFacing(normalize(vec3(cos(ca), select(lid, float(-0.12), float(0.4)), sin(ca))), vec3(0, select(lid, float(1), float(-1)), 0)), qFacing(n, vec3(0, -1, 0)))));
+              aS.assign(select(lid, float(1.1), select(cap, float(0.75), L))); aW.assign(select(lid, float(0.42), select(cap, float(0.16), W)).div(kw.mul(aS))); aT.assign(1.6);
+              aG.assign(select(row.greaterThan(rows - 1.5).or(row.lessThan(0.5)).or(cap), select(lid, h6.mul(h6).mul(0.2), select(cap, float(0.4), float(0.75))), h6.mul(h6).mul(0.25)));
             });
             const mid = mix(p, alt, 0.5).add(ch.via.add(flow(p.mul(0.35).add(h4.mul(3)), time.mul(0.6)).mul(0.7)).mul(select(maul, float(0), float(1))));
             const mv = sin(e.mul(PI)).mul(select(maul, float(0.55), float(1))).toVar();
@@ -204,19 +204,21 @@ export class Sim {
         });
       }
 
-      // ---- the giant tower: everything that flies round him is drawn up into it, the foot first (doom.js)
+      // ---- the giant tower: everything that flies round him is drawn up into it, the foot first; in the end his body too, into its top (doom.js)
       const dE = float(0).toVar(), ground = bool(false).toVar(), struck = bool(false).toVar(), dAt = vec3(0).toVar();
       if (formId === 'conductor') If(U.dmOn.greaterThan(0.5), () => {
         const d0 = this.wide.element(i.mul(uint(5)).add(uint(3))).toVar(), d1 = this.wide.element(i.mul(uint(5)).add(uint(4))).toVar();
-        If(d0.w.greaterThan(-0.5), () => {
+        const his = d0.w.greaterThan(5), what = select(his, floor(d0.w.sub(10)), d0.w).toVar();
+        If(d0.w.greaterThan(-0.5).and(his.not().or(U.dmB.greaterThan(0))), () => {
           const s = saturate(U.dmK.sub(d0.y.div(DOOM.H).pow(0.8).mul(0.68).add(h6.mul(0.09)).add(0.04)).div(0.19)).toVar(), e = smoothstep(0, 1, s).toVar(), C = vec3(U.dmC.x, 0, U.dmC.z), bell = sin(e.mul(PI)).toVar();
           dE.assign(e); dAt.assign(d0.xyz);
           const to = rotY(d0.xyz, U.dmYaw).add(vec3(0, U.dmC.y, 0)).toVar(), from = p.sub(C).toVar(), A = float(-2.4), m = mix(rotY(from, A.mul(e)), rotY(to, A.mul(e.sub(1))), e).toVar();
           const r0 = max(length(m.xz), 0.05).toVar(), r = max(r0, mix(length(from.xz), length(to.xz), e).mul(0.8)).add(bell.mul(h3.mul(4).add(1))), y = mix(from.y, to.y, smoothstep(0, 0.85, e));      // up along a wide turn round the shaft, never through its middle
-          p.assign(C.add(vec3(m.x.div(r0).mul(r), y, m.z.div(r0).mul(r))));
-          const a = d1.x.sub(U.dmYaw), out = vec3(cos(a), 0, sin(a)), dq = select(d0.w.greaterThan(1.5), qFacing(vec3(0, -1, 0), out), qFacing(out, vec3(0, 1, 0)));
-          q.assign(qnlerp(q, dq, smoothstep(0.55, 1, e))); oScale.assign(mix(oScale.mul(flySize), d1.y, e)); flySize.assign(1); oWm.assign(mix(oWm, d1.z.div(kindW(kind).mul(d1.y)), e)); oTm.assign(mix(oTm, float(1.5), e)); oFlip.assign(mix(oFlip, select(d0.w.greaterThan(0.5).and(d0.w.lessThan(1.5)), float(1), float(0)), e));
-          glow.assign(mix(glow, d1.w.mul(U.dmLit), e)); heat.assign(max(heat.mul(e.oneMinus()), bell.mul(0.75))); swim.assign(max(swim.mul(e.oneMinus()), bell)); open.assign(max(open, smoothstep(0.3, 1, e).mul(0.6))); oc.z.assign(2); oc.w.mulAssign(e.oneMinus());
+          const way = vec3(m.x.div(r0).mul(r), y, m.z.div(r0).mul(r)).toVar(); If(his, () => { const S = doomStream({ U, from, to, ord: fract(d0.w).div(0.9) }); e.assign(S.e); way.assign(S.at); bell.assign(sin(e.mul(PI))); dE.assign(e); });
+          p.assign(C.add(way));
+          const a = d1.x.sub(U.dmYaw), out = vec3(cos(a), 0, sin(a)), dq = select(what.greaterThan(1.5), qFacing(vec3(0, select(what.greaterThan(2.5), float(1), float(-1)), 0), out), qFacing(out, vec3(0, 1, 0)));
+          q.assign(qnlerp(q, dq, smoothstep(0.55, 1, e))); oScale.assign(mix(oScale.mul(flySize), d1.y, e)); flySize.assign(1); oWm.assign(mix(oWm, d1.z.div(kindW(kind).mul(d1.y)), e)); oTm.assign(mix(oTm, float(1.5), e)); oFlip.assign(mix(oFlip, select(what.greaterThan(0.5).and(what.lessThan(1.5)), float(1), float(0)), e));
+          glow.assign(mix(glow, d1.w.mul(U.dmLit.add(U.dmFull.mul(smoothstep(U.dmWave.sub(2), U.dmWave.add(5), d0.y)))), e)); heat.assign(max(heat.mul(e.oneMinus()), bell.mul(0.75))); swim.assign(max(swim.mul(e.oneMinus()), bell)); open.assign(max(open, smoothstep(0.3, 1, e).mul(0.6))); oc.z.assign(2); oc.w.mulAssign(e.oneMinus());
           rigid.assign(max(rigid, smoothstep(0.9, 1, e).mul(U.dmRigid))); jumped.assign(jumped.and(e.lessThan(0.3)));
           ground.assign(U.dmHit.greaterThan(-0.5).and(to.y.lessThan(0.15)).and(e.greaterThan(0.5))); struck.assign(ground.and(d0.y.add(U.dmFoot0).greaterThanEqual(0.15)));
         });
@@ -344,8 +346,8 @@ export class Sim {
           tgtP.assign(vec3(c.x.add(rel.x), tgtP.y.add(sin(e.mul(PI)).mul(h5.mul(h5).mul(5).add(1.2))), c.y.add(rel.z))); swim.assign(max(swim, left)); fly.assign(max(fly, min(left.mul(3), float(1)))); heat.assign(max(heat, sin(e.mul(PI)).mul(h6.mul(0.6).add(0.2))));
         });
       });
-      // the shaft of the giant tower is ground away on the floor and flung out to all sides
-      if (formId === 'conductor') If(struck, () => { const o = cur.xz.sub(U.dmC.xz).toVar(), l = max(length(o), 0.3); v.assign(vec3(o.x.div(l), 0, o.y.div(l)).add(vec3(h3.sub(0.5), 0, h4.sub(0.5)).mul(0.9)).mul(h5.mul(h5).mul(40).add(9)).add(vec3(0, h6.mul(h6).mul(h6).mul(26).add(2), 0))); cur.y.assign(max(cur.y, 0.2)); timer.assign(0); });
+      // the giant tower is ground away on the floor, and all of it is flung out over the arena (doomWreck)
+      if (formId === 'conductor') If(struck, () => { v.assign(vec3(0, h6.mul(h6).mul(h6).mul(38).add(2), 0)); cur.y.assign(max(cur.y, 0.2)); timer.assign(0); });
       // a part that breaks (a tower, or the maul as it strikes): it cracks into pieces a metre or two across, and each flies its own way
       If(abs(ta.w).greaterThan(0.01), () => {
         const cell = floor(restP.mul(0.6)).add(200).toVar(), ci = uint(cell.x).add(uint(cell.y).mul(uint(401))).add(uint(cell.z).mul(uint(160801))), c1 = hash(ci).toVar(), c2 = hash(ci.add(uint(77777))).toVar(), c3 = hash(ci.add(uint(555555))).toVar(), k = abs(ta.w);
@@ -369,7 +371,9 @@ export class Sim {
           curQ.assign(qnlerp(curQ, qAxisAngle(vec3(0, 1, 0), h4.mul(TAU)), saturate(dt.mul(10))));
         }).Else(() => { curQ.assign(normalize(qmul(qAxisAngle(rndDir(h5, h6), dt.mul(h1.mul(6).add(2))), curQ))); });
         timer.assign(0); open.assign(1);
-      }).ElseIf(downed.and(heavy.not().or(timer.lessThanEqual(0))).or(ground), () => {      // after `timer`: the pieces of a tower have their own flight first
+      }).ElseIf(ground, () => {
+        doomWreck({ If, U, dt, cur, curQ, v }); const fast = saturate(length(v).div(15)).toVar(); heat.assign(max(heat, fast.mul(0.8))); oScale.mulAssign(fast.mul(0.4).add(h4.mul(0.8)).add(0.5)); timer.assign(0); open.assign(1);
+      }).ElseIf(downed.and(heavy.not().or(timer.lessThanEqual(0))), () => {      // after `timer`: the pieces of a tower have their own flight first
         swarmFall({ If, U, dt, cur, curQ, v }); const fast = saturate(length(v).div(15)).toVar(); heat.assign(max(heat, fast.mul(0.8))); oScale.mulAssign(fast.mul(0.55).add(1)); timer.assign(0); open.assign(1);
       }).ElseIf(timer.greaterThan(0), () => {
         v.addAssign(flow(cur.mul(0.4).add(h1.mul(7)), time).mul(dt.mul(1.5)));
@@ -393,10 +397,10 @@ export class Sim {
         v.mulAssign(exp(dt.mul(-8)));
         timer.assign(max(timer.sub(select(late, dt.div(max(U.swBack, 0.05)), dt)), -1));
       });
-      If(U.snapNow.greaterThan(0.5).and(fallen.not()), () => { cur.assign(tgtP); curQ.assign(tgtQ); timer.assign(-1); v.assign(vec3(0)); stretch.assign(1); });
+      If(U.snapNow.greaterThan(0.5).and(fallen.not()).and(ground.not()), () => { cur.assign(tgtP); curQ.assign(tgtQ); timer.assign(-1); v.assign(vec3(0)); stretch.assign(1); });
 
       if (formId === 'conductor') {
-        const few = irand(32).greaterThan(select(U.dmDead.greaterThan(-0.5), float(0.22), float(0.4))), gone = select(few, max(smoothstep(h2.mul(0.8).add(0.7), h2.mul(0.8).add(1.3), U.dmHit).mul(select(ground, float(1), float(0))), smoothstep(h2.add(1.8), h2.add(2.6), U.dmDead)), float(0));      // two in five of what falls stay to be seen on the floor, one in five when he dies
+        const few = irand(32).greaterThan(select(U.dmDead.greaterThan(-0.5), float(0.22), float(0.5))), gone = select(few, max(smoothstep(h2.mul(0.8).add(1.2), h2.mul(0.8).add(2), U.dmHit).mul(select(ground, float(1), float(0))), smoothstep(h2.add(1.8), h2.add(2.6), U.dmDead)), float(0));      // half of what falls stays to be seen on the floor, one in five when he dies
         oScale.mulAssign(max(mix(swarmClear({ form: data.forms.conductor, U, partId: pA, px, cur }).mul(swarmLie({ form: data.forms.conductor, U, partId: pA, px })), doomClear({ U, cur, y: dAt.y }).mul(gone.oneMinus()), dE), 0.002));
       }
 
