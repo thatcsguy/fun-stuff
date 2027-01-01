@@ -60,7 +60,7 @@ function noise(t, len, { f = 2000, to, q = 1, type = 'bandpass', v = .2, a = .00
 }
 const bell = (m, t, v = .12, len = .9, pan = 0) => { const f = mtof(m); tone(f, t, len, { v, wet: .5, pan }); tone(f * 2.76, t, len * .4, { v: v * .35, pan }); tone(f * 5.4, t, len * .16, { v: v * .2, pan }); };
 const brass = (m, t, len, v = .07) => { for (const d of [-7, 6]) tone(mtof(m), t, len, { type: 'sawtooth', v, a: .02, det: d, lp: 3600, wet: .3 }); };
-let lastTick = 0, streak = 0, streakT = 0;
+let lastTick = 0, lastPin = 0, lastWood = 0, lastMill = 0, streak = 0, streakT = 0;
 const S = {
   click: t => { tone(1500, t, .04, { v: .07, to: 900 }); },
   back: t => { tone(700, t, .06, { v: .07, to: 420 }); },
@@ -85,17 +85,27 @@ const S = {
   wild: t => { tone(300, t, .25, { type: 'sawtooth', v: .08, to: 1200, lp: 5000 }); bell(88, t + .1, .12, .9); noise(t + .1, .2, { f: 5000, v: .12, wet: .5 }); },
   after: t => { duckMusic(3); [57, 60, 64, 67, 71, 74, 79].forEach((m, i) => { bell(m + 12, t + i * .11, .11, 1.6); }); brass(45, t, 1.8, .06); brass(52, t + .1, 1.7, .05); },
   // pachinko
-  shoot: t => { noise(t, .05, { f: 1200, v: .1 }); tone(220, t, .07, { v: .1, to: 480 }); },
-  pin: (t, v = 1, x = 5) => { if (t - lastTick < .012) return; lastTick = t; const f = 3600 + Math.random() * 1800; tone(f, t, .035, { v: Math.min(.05, .008 + v * .005), pan: (x - 5) / 6 }); },
-  wood: (t, v) => noise(t, .03, { f: 900, v: Math.min(.1, .02 * v) }),
-  mill: t => { if (t - lastTick < .03) return; lastTick = t; tone(1400 + Math.random() * 500, t, .05, { type: 'triangle', v: .035 }); },
+  shoot: (t, p = .6) => { noise(t, .035, { f: 2400, v: .16, q: .8 }); tone(150 + p * 90, t, .09, { v: .3, to: 70 }); tone(420, t, .16, { type: 'triangle', v: .05 + p * .05, to: 760 + p * 500 }); noise(t + .03, .3 + p * .45, { f: 2600 + p * 1400, to: 900, v: .025 + p * .03, a: .04, q: 1.6, pan: -.5 }); },
+  // every pin a ball meets rings one step higher than the last, on a scale that fits the music, so a long fall is a tune
+  pin: (t, v = 1, x = 5, n = 1) => { if (t - lastPin < .016) return; lastPin = t; const k = Math.min(14, n - 1), m = 72 + [0, 2, 4, 7, 9][k % 5] + Math.floor(k / 5) * 12, l = Math.min(1, v / 8), pan = (x - 5) / 6, f = mtof(m); tone(f, t, .07 + l * .16, { v: .012 + l * .045, a: .001, pan, wet: .12 }); tone(f * 2.76, t, .05, { v: .005 + l * .018, a: .001, pan }); tone(5200 + Math.random() * 1500, t, .018, { v: .008 + l * .028, a: .001, pan }); },
+  wood: (t, v) => { if (t - lastWood < .03) return; lastWood = t; const l = Math.min(1, v / 9); noise(t, .035, { f: 800 + l * 500, v: .03 + l * .1 }); tone(190 + l * 60, t, .05, { v: .03 + l * .09, to: 110 }); },
+  clack: (t, v = 3) => { if (t - lastPin < .016) return; lastPin = t; const l = Math.min(1, v / 9); tone(3100, t, .03, { v: .02 + l * .05, a: .001 }); tone(4700, t, .02, { v: .01 + l * .03, a: .001 }); },
+  rim: (t, v = 2) => { if (t - lastWood < .03) return; lastWood = t; const l = Math.min(1, v / 7); tone(1180, t, .1, { type: 'triangle', v: .02 + l * .05, wet: .2 }); tone(1770, t, .06, { v: .01 + l * .03 }); },
+  stop: (t, v = 5) => { const l = Math.min(1, v / 12); tone(130, t, .16, { v: .14 + l * .2, to: 58 }); noise(t, .05, { f: 500, v: .08 + l * .14 }); tone(300, t + .01, .12, { type: 'triangle', v: .03 + l * .05, to: 180 }); },
+  home: t => { tone(210, t, .08, { v: .12, to: 120 }); noise(t, .03, { f: 1500, v: .08 }); },
+  mill: (t, v = 2) => { if (t - lastMill < .035) return; lastMill = t; const l = Math.min(1, v / 9); tone(980 + Math.random() * 120, t, .07, { type: 'triangle', v: .025 + l * .05 }); noise(t, .025, { f: 3400, q: 3, v: .03 + l * .06 }); },
+  // time slows down around a ball that is about to matter
+  hush: t => { duckMusic(.7, .25); noise(t, .5, { f: 1800, to: 260, v: .09, a: .02, q: 1.2, wet: .3 }); tone(62, t + .03, .16, { v: .4, to: 42 }); tone(56, t + .27, .2, { v: .32, to: 36 }); },
+  miss: t => { tone(330, t, .2, { type: 'triangle', v: .06, to: 208, wet: .2 }); },
   pocket: t => { if (t - streakT > 3) streak = 0; streakT = t; streak = Math.min(streak + 1, 7); [0, 4, 7].forEach((m, i) => bell(76 + m + streak, t + i * .05, .07, .35)); },
   start: t => { [79, 83, 86, 91].forEach((m, i) => bell(m, t + i * .055, .1, .5)); },
   drain: t => tone(240, t, .1, { v: .035, to: 120 }),
   lantern: (t, n = 1) => { [0, 7, 12].forEach((m, i) => bell(70 + n * 4 + m, t + i * .06, .13, 1.1)); noise(t, .35, { f: 700, to: 3500, v: .12, wet: .4 }); },
   split: t => { tone(700, t, .12, { type: 'triangle', v: .12, to: 1500 }); tone(900, t + .06, .14, { type: 'triangle', v: .1, to: 1900 }); noise(t, .06, { f: 3000, v: .14 }); },
   glug: (t, lv = 0) => { for (let i = 0; i < 3; i++) tone(170 + lv * 260 + i * 40, t + i * .075, .09, { v: .2, to: 330 + lv * 420 + i * 60 }); },
-  wtick: (t, gold) => { noise(t, .018, { f: gold ? 2600 : 3400, q: 4, v: gold ? .2 : .09 }); tone(gold ? 640 : 900, t, .03, { type: 'triangle', v: gold ? .09 : .04 }); },
+  wtick: (t, gold, n = 1) => { noise(t, .018, { f: gold ? 2600 : 3400, q: 4, v: gold ? .2 : .09 }); tone(gold ? 560 + n * 80 : 900, t, .03, { type: 'triangle', v: gold ? .09 : .04 }); },
+  // what one spin of the gold wheel lands on, a step higher each time
+  goldstop: (t, n = 1, key = false) => { tone(82, t, .2, { v: .32, to: 48 }); const m = 69 + [0, 3, 5, 7, 10][(n - 1) % 5]; (key ? [0, 4, 7, 12, 16] : [0, 7]).forEach((k, i) => bell(m + k, t + i * .05, key ? .14 : .1, key ? 1 : .6)); if (key) brass(m - 12, t + .05, .5, .05); },
   goldwheel: t => { duckMusic(6, .25); for (let i = 0; i < 12; i++) bell(72 + [0, 4, 7, 12][i % 4] + Math.floor(i / 4) * 3, t + i * .05, .08, .7); noise(t, .7, { f: 400, to: 5000, v: .14, a: .4, wet: .4 }); for (let i = 0; i < 30; i++) tone(95, t + .6 + i * .14, .1, { v: .1 + i * .003, to: 60 }); },
   heart: t => { tone(62, t, .16, { v: .4, to: 40 }); tone(55, t + .2, .2, { v: .3, to: 36 }); },
   fever: t => { duckMusic(4); for (let i = 0; i < 24; i++) tone(mtof(72 + [0, 4, 7, 12, 16, 12, 7, 4][i % 8] + Math.floor(i / 8) * 2), t + i * .07, .12, { type: 'square', v: .08, lp: 5000 }); [60, 64, 67, 72].forEach(m => brass(m, t + 1.7, 1.3, .05)); noise(t + 1.7, 1.2, { type: 'highpass', f: 5000, v: .08, wet: .5 }); },
@@ -111,7 +121,7 @@ const S = {
   four: t => { duckMusic(3, .3); [64, 68, 71, 75].forEach((m, i) => { bell(m + 12, t + i * .06, .11, 1.6); brass(m, t + .02, .9, .028); }); },
   slash: t => { noise(t, .28, { f: 7000, to: 900, v: .3, wet: .5 }); tone(2400, t, .2, { type: 'sawtooth', v: .05, to: 200 }); tone(70, t + .03, .4, { v: .45, to: 38 }); },
   five: t => { duckMusic(8, .06); const C = [[50, 57, 62, 66, 69, 73], [55, 62, 66, 69, 74, 78], [57, 64, 67, 73, 76, 81], [62, 66, 69, 74, 78, 86]]; C.forEach((c, k) => c.forEach((m, i) => { brass(m, t + k * .42, k === 3 ? 3.2 : .5, .03); bell(m + 12, t + k * .42 + i * .03, .06, 2.4, (i - 2.5) / 4); })); tone(37, t + 1.26, 2.4, { v: .5 }); noise(t + 1.26, 2.8, { type: 'highpass', f: 5000, v: .11, wet: .8 }); for (let i = 0; i < 30; i++) bell(86 + [0, 4, 7, 11, 12, 16][i % 6], t + 1.6 + i * .08, .035, .8, Math.sin(i * 1.7)); },
-  star: (t, i) => { bell(81 + i * 2, t, .13, 1.1); noise(t, .08, { f: 6000, v: .07 }); },
+  star: (t, i = 0) => { bell(81 + i * 2, t, .13, 1.1); noise(t, .08, { f: 6000, v: .07 }); },
   pop: t => { noise(t, .06, { f: 700, v: .45 }); tone(320, t, .1, { v: .35, to: 900 }); noise(t + .06, .9, { type: 'highpass', f: 5000, v: .07 }); },
   murmur: (t, f) => { tone(f, t, .05, { type: 'triangle', v: .05, lp: 1400, to: f * .93 }); },
   poke: t => { tone(560, t, .06, { type: 'triangle', v: .1, to: 900 }); bell(88, t + .04, .05, .4); },

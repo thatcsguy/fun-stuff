@@ -32,10 +32,10 @@ ball2|pachinko|Keeping Them in the Air|Shoot 500 pachinko balls|balls|500|keys:1
 ball3|pachinko|A Firm Grip|Shoot 1,000 pachinko balls|balls|1000|keys:2||
 ball4|pachinko|It's All in the Wrist|Shoot 2,000 pachinko balls|balls|2000|keys:3||
 ball5|pachinko|Absolutely Loaded|Shoot 10,000 pachinko balls|balls|10000|neon:sea|Has Seen Every Pin Up Close|
-gold1|pachinko|Golden Touch|Spin the gold wheel|goldWheels|1|keys:1||
-gold2|pachinko|Good as Gold|Spin the gold wheel 5 times|goldWheels|5|keys:1||
-gold3|pachinko|Gilty Pleasure|Spin the gold wheel 10 times|goldWheels|10|keys:2||
-gold4|pachinko|The Lamplighter|Spin the gold wheel 100 times|goldWheels|100|click:lanterns||
+gold1|pachinko|Golden Touch|Win the gold wheel|goldWheels|1|keys:1||
+gold2|pachinko|Good as Gold|Win the gold wheel 5 times|goldWheels|5|keys:1||
+gold3|pachinko|Gilty Pleasure|Win the gold wheel 10 times|goldWheels|10|keys:2||
+gold4|pachinko|The Lamplighter|Win the gold wheel 100 times|goldWheels|100|click:lanterns||
 fever1|pachinko|Is It Hot in Here?|Start a fever|fevers|1|keys:1||
 fever2|pachinko|Running a Temperature|Start 5 fevers|fevers|5|keys:2||
 fever3|pachinko|Call a Doctor|Start 10 fevers|fevers|10|shot:1||

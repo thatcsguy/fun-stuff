@@ -1,36 +1,40 @@
 // Pachinko physics and rules. Units: the board is 10 wide and 13 tall, y up.
 // Balls really fall through the pins; nothing about where they land is decided in advance.
-export const W = 10, R = .15, PIN = .055, G = 26;
+// A ball is a solid steel sphere with spin: every touch is one impulse along the contact (bounce) and one across it (grip, never more than friction allows).
+export const W = 10, R = .18, PIN = .055, G = 32, H = 1 / 300;
 export const ARC = { x: 5, y: 8, r: 5 };
-export const LANE = { x: .52, top: 7.4 };        // the ball climbs between the left wall and this rail
+export const LANE = { x: .52, top: 7.4, foot: .6, pull: .36, flap: .55 };        // the ball climbs between the left wall and this rail. It starts on the plunger at the foot, which comes down by as much as pull; the flap above the rail only lets balls out
+// Bounciness and grip of what a ball can touch.
+export const STUFF = { pin: [.54, .22], rail: [.3, .05], wood: [.45, .25], cup: [.42, .22], drum: [.5, .3], rubber: [.34, .5], mill: [.4, .2], ball: [.86, .08] };
+export const STOP = { a: .5, r: .2 };           // the rubber stop on the rail at the top right: its angle on the arc, and its size
 // Three lanterns, far apart. With all of them lit the next spin uses the gold wheel, and then they go out.
 export const LANTERNS = [
-  { id: 'll', x: 2.03, y: 6.4, w: .56, lantern: true },
-  { id: 'lc', x: 4.94, y: 8.53, w: .56, lantern: true },
+  { id: 'll', x: 2.03, y: 6.4, w: .6, lantern: true },
+  { id: 'lc', x: 4.94, y: 8.53, w: .58, lantern: true },
   { id: 'lr', x: 8.71, y: 8.02, w: .66, lantern: true },
 ];
 export const WHEEL = { x: 5, y: 2.62, r: 1.5 };  // the prize wheel stands on the board and balls bounce off it
-export const WCUP = { x: 5, y: 5.0, w: .64 };
+export const WCUP = { x: 5, y: 5.0, w: .56 };
 // The wheel cup sits on its own sign: sloped shoulders under the rim, then straight down to the wheel.
 export const SIGN = { w: 1.5, top: 4.74, foot: 4.0 };
-export const GATE = { x: 8.1, y: 3.2, w: 2.16, deep: 1.1 };
+export const GATE = { x: 8.1, y: 3.2, w: 1.6, deep: 1.1 };
 // Balls are free. One row of cups along the bottom, side by side, so every ball lands in one. Most pay nothing, some a little gold (see src/state.js).
 export const SLOT_TOP = .74, SLOT_IN = .46;
 export const POCKETS = (() => {
-  const no = null, heat = { heat: 1 }, c = n => ({ dust: n }), row = [no, heat, no, c(1), no, c(50), no, heat, no, c(5), no], w = (W - LANE.x) / row.length;   // the middle cup sits under the wheel, so it is the hard one
+  const no = null, heat = { heat: 1 }, c = n => ({ dust: n }), row = [no, heat, no, c(1), no, c(20), no, heat, no, c(5), no], w = (W - LANE.x) / row.length;   // the middle cup sits under the wheel, so it is the hard one
   return row.map((pay, i) => ({ id: `b${i}`, x: LANE.x + (i + .5) * w, y: SLOT_IN, w, pay }));
 })();
 // What a shot of each strength mostly reaches, for the strength meter and the slider.
-export const ZONES = [{ id: 'll', from: .3, to: .56, name: 'Left lantern' }, { id: 'lc', from: .56, to: .72, name: 'Middle lantern' }, { id: 'wheel', from: .72, to: .8, name: 'Wheel cup' }, { id: 'lr', from: .82, to: .94, name: 'Right lantern' }];
+export const ZONES = [{ id: 'll', from: .34, to: .62, name: 'Left lantern' }, { id: 'lc', from: .64, to: .74, name: 'Middle lantern' }, { id: 'wheel', from: .74, to: .84, name: 'Wheel cup' }, { id: 'lr', from: .87, to: .98, name: 'Right lantern' }];
 export const zoneAt = p => ZONES.find(z => p >= z.from && p < z.to);
 // Holding the button fills the meter from LOW to 1 and back down again, this many seconds each way.
 export const LOW = .15, FILL = 1.5;
 export const meterAt = t => { const k = (t / FILL) % 2; return LOW + (1 - LOW) * (k < 1 ? k : 2 - k); };
 export const MILLS = [{ x: 3.55, y: 6.86, r: .5 }, { x: 6.55, y: 7.7, r: .5 }];
-export const GATE_KEYS = 1, GATE_TIME = 10, GATE_GRACE = 4, GATE_POWER = .95, FEVER_RATE = .17;
+export const GATE_KEYS = 1, GATE_TIME = 10, GATE_GRACE = 4, GATE_POWER = .95, FEVER_RATE = .21;
 export const AUTO_RATE = 1.2, HAND_RATE = .4;     // seconds between balls: auto keeps the pace of a hand on the meter, and no key can be hammered faster than this
-export const HEAT_FULL = 360;                    // the red tube: full means fever
-export const LANTERN_HEAT = 3;                   // lighting a lantern warms the tube
+export const HEAT_FULL = 340;                    // the red tube: full means fever
+export const LANTERN_HEAT = 1;                   // lighting a lantern warms the tube
 // What a lantern that is already lit does with a ball: 'split' throws two back into play, anything else just takes it.
 export const LIT_LANTERN = 'split';
 
@@ -44,11 +48,11 @@ export const PINS = [];
   const clear = (x, y) => {
     if (x < 1.0 && y > 5.2) return false;
     if (Math.hypot(x - ARC.x, y - ARC.y) > ARC.r - .75 && y > ARC.y) return false;
-    if (Math.hypot(x - WHEEL.x, y - WHEEL.y) < WHEEL.r + .42) return false;
-    for (const m of MILLS) if (Math.hypot(x - m.x, y - m.y) < m.r + .4) return false;
+    if (Math.hypot(x - WHEEL.x, y - WHEEL.y) < WHEEL.r + .52) return false;
+    for (const m of MILLS) if (Math.hypot(x - m.x, y - m.y) < m.r + .44) return false;
     for (const p of LANTERNS) if (Math.abs(x - p.x) < p.w / 2 + .24 && y > p.y - .75 && y < p.y + .42) return false;
     if (Math.abs(x - WCUP.x) < WCUP.w / 2 + .35 && y > WCUP.y - .3 && y < WCUP.y + .7) return false;
-    if (Math.abs(x - WCUP.x) < SIGN.w / 2 + .33 && y > SIGN.foot - .3 && y < SIGN.top + .2) return false;
+    if (Math.abs(x - WCUP.x) < SIGN.w / 2 + .46 && y > SIGN.foot - .3 && y < SIGN.top + .2) return false;
     if (Math.abs(x - GATE.x) < GATE.w / 2 + .55 && y > GATE.y - GATE.deep - .32 && y < GATE.y + .75) return false;
     return true;
   };
@@ -57,7 +61,8 @@ export const PINS = [];
       const px = x + Math.sin(j * 7.3 + x * 5.1) * .035;
       if (clear(px, y)) PINS.push([px, y]);
     }
-    for (const p of LANTERNS) for (const s of [-1, 1]) PINS.push([p.x + s * (p.w / 2 + .1), p.y + .32]);
+    // two guards over every lantern, and no other pin so near one that a ball could sit between them
+    for (const p of LANTERNS) for (const s of [-1, 1]) { const x = p.x + s * (p.w / 2 + .1), y = p.y + .32, near = PINS.findIndex(q => Math.hypot(q[0] - x, q[1] - y) < 2 * (R + PIN) + .08); if (near >= 0) PINS.splice(near, 1); PINS.push([x, y]); }
 }
 const GRID = new Map(), CELL = .5;
 PINS.forEach((p, i) => {
@@ -70,12 +75,18 @@ PINS.forEach((p, i) => {
 export const SEGS = [[LANE.x, 0, LANE.x, LANE.top], ...POCKETS.slice(1).map(p => [p.x - p.w / 2, 0, p.x - p.w / 2, SLOT_TOP])];
 
 const cupSegs = (c, deep) => [-1, 1].map(s => [c.x + s * (c.w / 2 + RIM), c.y, c.x + s * (c.w * .4 + RIM), c.y - deep]);
+const ROUGH = .16;                               // how much a pin may turn a bounce, in radians either way, doubled
+// How fast the plunger throws: the softest shot, what full power adds, and how much no two shots are alike.
+export const SHOT = { from: 21.2, more: 10.6, shake: .5 };
 const CUPS = [
   { c: WCUP, deep: WCUP.y - SIGN.foot, wide: SIGN.w / 2, segs: [-1, 1].flatMap(s => { const a = WCUP.x + s * (WCUP.w / 2 + RIM), b = WCUP.x + s * SIGN.w / 2; return [[a, WCUP.y, b, SIGN.top], [b, SIGN.top, b, SIGN.foot]]; }) },
   { c: GATE, deep: GATE.deep, segs: [...[-1, 1].map(s => [GATE.x + s * (GATE.w / 2 + RIM), GATE.y, GATE.x + s * (GATE.w / 2 + RIM), GATE.y - GATE.deep]), [GATE.x - GATE.w / 2, GATE.y - GATE.deep, GATE.x + GATE.w / 2, GATE.y - GATE.deep]], lid: [-1, 1].map(s => [GATE.x, GATE.y + LID, GATE.x + s * (GATE.w / 2 + RIM), GATE.y]) },
   ...LANTERNS.map(p => ({ c: p, deep: CUP_DEEP, segs: cupSegs(p, CUP_DEEP) })),
 ];
 for (const q of CUPS) q.reach = Math.max(q.c.w / 2, q.wide || 0) + RIM * 2 + R;
+
+STOP.x = ARC.x + Math.cos(STOP.a) * (ARC.r - R); STOP.y = ARC.y + Math.sin(STOP.a) * (ARC.r - R);
+const MILL_I = .16, SPIN = 2.5;                  // how heavy a windmill is to turn, and 1 / (2/5) for a solid sphere
 
 export class Board {
   constructor(rnd = Math.random, on = () => {}) {
@@ -86,10 +97,12 @@ export class Board {
     this.acc = 0; this.nextId = 1;
   }
   get allLit() { return this.lit.ll && this.lit.lc && this.lit.lr; }
+  // how far the clock is into the next tick, 0 to 1: the view draws balls between their last two places
+  get between() { return this.acc / H; }
   // power 0..1: low drops on the left, high goes all the way right.
   launch(power) {
-    const v = 19.2 + power * 9.5 + (this.rnd() - .5) * .55;
-    const b = { id: this.nextId++, x: .26, y: .6, vx: 0, vy: v, lane: true, age: 0, spin: 0 };
+    const v = SHOT.from + power * SHOT.more + (this.rnd() - .5) * SHOT.shake;
+    const b = { id: this.nextId++, x: LANE.x / 2, y: LANE.foot - LANE.pull * power, vx: 0, vy: v, w: 0, a: 0, lane: true, age: 0, hits: 0 }; b.ox = b.x; b.oy = b.y;
     if (this.gate) this.gate.run = true;
     this.balls.push(b);
     return b;
@@ -98,24 +111,23 @@ export class Board {
   openGate(time = GATE_TIME) { this.gate = { time, run: false, caught: 0 }; this.on('gateOpen', this.gate); }
   step(dt) {
     this.acc = Math.min(this.acc + dt, .1);
-    const h = 1 / 300;
-    while (this.acc >= h) { this.acc -= h; this.tick(h); }
+    while (this.acc >= H) { this.acc -= H; this.tick(H); }
   }
   tick(h) {
     this.t += h;
     if (this.gate?.run && (this.gate.time -= h) < -GATE_GRACE) { const g = this.gate; this.gate = null; this.on('gateClose', g); }
-    for (const m of this.mills) { m.a += m.w * h; m.w *= 1 - .9 * h; }
+    for (const m of this.mills) { m.a += m.w * h; m.w *= 1 - .7 * h; }
     const B = this.balls;
     for (let i = B.length - 1; i >= 0; i--) {
       const b = B[i];
-      b.age += h;
+      b.age += h; b.ox = b.x; b.oy = b.y;
       // a ball balanced on a pin gets a tap, the way a player would knock on the glass
-      b.still = b.vx * b.vx + b.vy * b.vy < 1.2 ? (b.still || 0) + h : Math.max(0, (b.still || 0) - h * 2);
+      b.still = b.vx * b.vx + b.vy * b.vy < .8 ? (b.still || 0) + h : Math.max(0, (b.still || 0) - h * 2);
       if (b.still > .3 && !b.lane) { b.still = 0; b.vx += (this.rnd() < .5 ? -1 : 1) * (1.5 + this.rnd() * 1.5); b.vy += 2.5; }
-      b.vy -= G * h;
+      b.vy -= G * h; b.a += b.w * h;
       const py = b.y;
       b.x += b.vx * h; b.y += b.vy * h;
-      if (this.collide(b, py, h)) { B.splice(i, 1); continue; }
+      if (this.collide(b, py)) { B.splice(i, 1); continue; }
       if (b.age > 25) { B.splice(i, 1); this.on('drain', b); }
     }
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
@@ -124,81 +136,60 @@ export class Board {
       const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, o = (2 * R - d) / 2;
       a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
       const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-      if (v < 0) { const k = v * .8; a.vx += nx * k; a.vy += ny * k; b.vx -= nx * k; b.vy -= ny * k; }
+      if (v >= 0) continue;
+      const jn = -(1 + STUFF.ball[0]) * v / 2, slip = -(b.vx - a.vx) * ny + (b.vy - a.vy) * nx - (a.w + b.w) * R, max = STUFF.ball[1] * jn, jt = Math.max(-max, Math.min(max, -slip / 7));
+      b.vx += nx * jn - ny * jt; b.vy += ny * jn + nx * jt; a.vx -= nx * jn - ny * jt; a.vy -= ny * jn + nx * jt; a.w -= SPIN * jt / R; b.w -= SPIN * jt / R;
+      if (-v > 2) this.on('clack', b, -v);
     }
   }
-  bounce(b, nx, ny, depth, e, fr = 0) {
+  // One contact. The normal points at the ball; returns how hard it hit, or 0 when it was already leaving.
+  hit(b, nx, ny, depth, [bounce, grip]) {
     b.x += nx * depth; b.y += ny * depth;
-    const v = b.vx * nx + b.vy * ny;
-    if (v < 0) {
-      b.vx -= (1 + e) * v * nx; b.vy -= (1 + e) * v * ny;
-      if (fr) { const t = -b.vx * ny + b.vy * nx; b.vx += t * fr * ny; b.vy -= t * fr * nx; }
-    }
-    return -v;
+    const v = -(b.vx * nx + b.vy * ny); if (v <= 0) return 0;
+    // steel rings off a hard knock and settles after a soft one
+    const jn = (1 + bounce * Math.min(1, v / 1.5)) * v, slip = b.vy * nx - b.vx * ny - b.w * R, max = grip * jn, jt = Math.max(-max, Math.min(max, -slip * 2 / 7));
+    b.vx += nx * jn - ny * jt; b.vy += ny * jn + nx * jt; b.w -= SPIN * jt / R;
+    return v;
   }
-  seg(b, s) {
-    const ex = s[2] - s[0], ey = s[3] - s[1], t = Math.max(0, Math.min(1, ((b.x - s[0]) * ex + (b.y - s[1]) * ey) / (ex * ex + ey * ey)));
-    const dx = b.x - s[0] - ex * t, dy = b.y - s[1] - ey * t, d = Math.hypot(dx, dy), m = R + RIM;
-    return d < m && d > 0 ? this.bounce(b, dx / d, dy / d, m - d, .3) : 0;
+  // a wall from one point to another, r thick on both sides
+  wall(b, x0, y0, x1, y1, r, stuff) {
+    const ex = x1 - x0, ey = y1 - y0, t = Math.max(0, Math.min(1, ((b.x - x0) * ex + (b.y - y0) * ey) / (ex * ex + ey * ey)));
+    const dx = b.x - x0 - ex * t, dy = b.y - y0 - ey * t, d2 = dx * dx + dy * dy, m = R + r; if (d2 >= m * m || !d2) return 0;
+    const d = Math.sqrt(d2); return this.hit(b, dx / d, dy / d, m - d, stuff);
   }
-  collide(b, py, h) {
-    // still climbing the launch lane: fell back down means the ball comes home
+  collide(b, py) {
     if (b.lane) {
-      if (b.y < .3 && b.vy < 0) { this.on('return', b); return true; }
-      if (b.x < R + .02) { b.x = R + .02; if (b.vx < 0) b.vx = 0; }
-      if (b.y > LANE.top + .25 && b.x > LANE.x - .05) b.lane = false;
-    } else if (b.y < LANE.top + .55 && b.x < LANE.x + R + .02) {    // the flap over the lane is shut behind it
-      this.bounce(b, 1, .15, LANE.x + R + .02 - b.x, .35);
+      // a shot too soft to leave the lane comes home to the plunger
+      if (b.y < LANE.foot && b.vy < 0) { this.on('return', b, -b.vy); return true; }
+      if (b.y > LANE.top + .25 && b.x > LANE.x - .05) { b.lane = false; this.on('flap', b); }
+      else if (b.y < LANE.top && b.x > LANE.x - R) this.hit(b, -1, 0, b.x - LANE.x + R, STUFF.rail);
+    } else if (b.y < LANE.top + LANE.flap && b.x < LANE.x + R) {    // the flap over the lane is shut behind it
+      const v = this.hit(b, 1, 0, LANE.x + R - b.x, STUFF.rail); if (v > 1.5) this.on('wall', b, v);
     }
-    // outer wall
+    // outer wall: a polished rail the shot rolls along
     if (b.y > ARC.y) {
-      const dx = b.x - ARC.x, dy = b.y - ARC.y, d = Math.hypot(dx, dy), lim = ARC.r - R;
-      if (d > lim) {
-        const hit = this.bounce(b, -dx / d, -dy / d, d - lim, b.lane || b.vx > 6 ? 0 : .3);
-        // rubber stop at the top right
-        if (dx > 3.4 && b.vx > 0 && dy > 0) { b.vx *= -.18; b.vy *= .3; if (hit > 0) this.on('wall', b, 8); }
-      }
-    } else if (b.x > W - R) { if (this.bounce(b, -1, 0, b.x - W + R, .45) > 2) this.on('wall', b, 3); }
-    // pins
+      const dx = b.x - ARC.x, dy = b.y - ARC.y, d2 = dx * dx + dy * dy, lim = ARC.r - R;
+      if (d2 > lim * lim) { const d = Math.sqrt(d2), v = this.hit(b, -dx / d, -dy / d, d - lim, STUFF.rail); if (v > 2.5) this.on('wall', b, v); }
+      const sx = b.x - STOP.x, sy = b.y - STOP.y, s2 = sx * sx + sy * sy, m = R + STOP.r;
+      if (s2 < m * m) { const s = Math.sqrt(s2) || .001, v = this.hit(b, sx / s, sy / s, m - s, STUFF.rubber); if (v > 1.5) this.on('stop', b, v); }
+    } else if (b.x > W - R) { const v = this.hit(b, -1, 0, b.x - W + R, STUFF.wood); if (v > 2) this.on('wall', b, v); }
+    else if (b.x < R) this.hit(b, 1, 0, R - b.x, STUFF.rail);
+    // pins: brass nails that give a little, and no two of them are quite round
     const list = GRID.get(Math.floor(b.x / CELL) * 100 + Math.floor(b.y / CELL));
-    if (list && !(b.lane && b.x < LANE.x)) for (const i of list) {
+    if (list && !b.lane) for (const i of list) {
       const p = PINS[i], dx = b.x - p[0], dy = b.y - p[1], d2 = dx * dx + dy * dy, m = R + PIN;
-      if (d2 < m * m) {
-        const d = Math.sqrt(d2) || .001;
-        const v = this.bounce(b, dx / d, dy / d, m - d, .52);
-        b.vx += (this.rnd() - .5) * .5;
-        if (v > .9) this.on('pin', b, v, i);
-      }
+      if (d2 >= m * m) continue;
+      const d = Math.sqrt(d2) || .001, k = (this.rnd() - .5) * ROUGH, nx = (dx - dy * k) / d, ny = (dy + dx * k) / d, n = Math.hypot(nx, ny), v = this.hit(b, nx / n, ny / n, m - d, STUFF.pin);
+      if (v > .7) { b.hits++; this.on('pin', b, v, i, nx, ny); }
     }
-    for (let i = 0; i < (b.y < SLOT_TOP + R ? SEGS.length : 1); i++) {
-      const s = SEGS[i];
-      if (i === 0 && b.lane && b.x < LANE.x) { if (b.y < LANE.top && b.x > LANE.x - R) { b.x = LANE.x - R; if (b.vx > 0) b.vx = 0; } continue; }
-      const ex = s[2] - s[0], ey = s[3] - s[1];
-      const t = Math.max(0, Math.min(1, ((b.x - s[0]) * ex + (b.y - s[1]) * ey) / (ex * ex + ey * ey)));
-      const dx = b.x - s[0] - ex * t, dy = b.y - s[1] - ey * t, d = Math.hypot(dx, dy);
-      if (d < R && d > 0) { if (this.bounce(b, dx / d, dy / d, R - d, .35) > 1.5) this.on('wall', b, 2); }
-    }
-    { const dx = b.x - WHEEL.x, dy = b.y - WHEEL.y, d = Math.hypot(dx, dy); if (d < WHEEL.r + R && this.bounce(b, dx / d, dy / d, WHEEL.r + R - d, .45) > 1.5) this.on('wall', b, 3); }
-    MILLS.forEach((m, i) => {
-      const dx = b.x - m.x, dy = b.y - m.y, d = Math.hypot(dx, dy);
-      if (d > m.r + R) return;
-      const s = this.mills[i];
-      for (let k = 0; k < 4; k++) {               // four paddles
-        const a = s.a + k * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
-        const t = Math.max(0, Math.min(m.r, dx * ux + dy * uy)), qx = dx - ux * t, qy = dy - uy * t, q = Math.hypot(qx, qy);
-        if (q < R + .03 && q > 0) {
-          const nx = qx / q, ny = qy / q, sv = s.w * t;
-          b.vx += uy * sv * .3; b.vy -= ux * sv * .3;
-          const v = this.bounce(b, nx, ny, R + .03 - q, .3);
-          if (v > 0) { s.w -= (ux * ny - uy * nx) * v * t * 1.6; s.w = Math.max(-9, Math.min(9, s.w)); this.on('mill', b, v); }
-        }
-      }
-    });
+    if (!b.lane) for (let i = 0; i < (b.y < SLOT_TOP + R ? SEGS.length : 1); i++) { const s = SEGS[i], v = this.wall(b, s[0], s[1], s[2], s[3], 0, STUFF.wood); if (v > 1.5) this.on('wall', b, v); }
+    { const dx = b.x - WHEEL.x, dy = b.y - WHEEL.y, d2 = dx * dx + dy * dy, m = WHEEL.r + R; if (d2 < m * m) { const d = Math.sqrt(d2), was = b.w, v = this.hit(b, dx / d, dy / d, m - d, STUFF.drum); if (v) this.on('drum', b, v, (b.w - was) * .02); } }
+    for (let i = 0; i < MILLS.length; i++) this.mill(b, MILLS[i], this.mills[i]);
     // cup walls and the gate's lid
     for (const q of CUPS) {
       if (b.lane || Math.abs(b.x - q.c.x) > q.reach || b.y > q.c.y + .8 || b.y < q.c.y - q.deep - .25) continue;
-      for (const s of q.segs) this.seg(b, s);
-      if (q.lid && !this.gate && this.seg(b, q.lid[b.x < q.c.x ? 0 : 1]) > 1.5) this.on('lid', b);
+      for (const s of q.segs) { const v = this.wall(b, s[0], s[1], s[2], s[3], RIM, STUFF.cup); if (v > 1) this.on('rim', b, q.c, v); }
+      if (q.lid && !this.gate) { const s = q.lid[b.x < q.c.x ? 0 : 1]; if (this.wall(b, s[0], s[1], s[2], s[3], RIM, STUFF.cup) > 1.5) this.on('lid', b); }
     }
     // a cup catches a ball that drops below its rim; compare with where the ball last stood, so a shove from another ball counts too
     const was = b.py ?? py; b.py = b.y;
@@ -208,45 +199,63 @@ export class Board {
     for (const p of LANTERNS) if (cross(p.x, p.y, p.w)) {
       const was = this.lit[p.id]; this.lit[p.id] = true;
       const split = was && LIT_LANTERN === 'split' && !b.kid; this.on('lantern', b, p, was ? (split ? 'split' : 'pay') : 'lit');
-      if (split) for (const s of [-1, 1]) this.balls.push({ id: this.nextId++, x: p.x + s * (p.w / 2 + RIM * 2 + R + .06), y: p.y + .12, vx: s * (1 + this.rnd() * 1.6), vy: 5 + this.rnd() * 2, age: 0, kid: true });
+      if (split) for (const s of [-1, 1]) { const x = p.x + s * (p.w / 2 + RIM * 2 + R + .06), y = p.y + .12; this.balls.push({ id: this.nextId++, x, y, ox: x, oy: y, vx: s * (1 + this.rnd() * 1.6), vy: 5.4 + this.rnd() * 2.2, w: -s * 12, a: 0, age: 0, hits: b.hits, kid: true }); }
       return true;
     }
     // the bottom row; an empty cup is a lost ball
     if (b.y < SLOT_IN && !b.lane) { const p = POCKETS[Math.max(0, Math.min(POCKETS.length - 1, Math.floor((b.x - LANE.x) / POCKETS[0].w)))]; this.on(p.pay ? 'pocket' : 'drain', b, p); return true; }
     return false;
   }
+  // A windmill turns freely on its axle: what the ball loses the paddle gains, and a fast paddle throws the ball.
+  mill(b, m, s) {
+    const dx = b.x - m.x, dy = b.y - m.y, far = m.r + R + .03; if (dx * dx + dy * dy > far * far) return;
+    for (let k = 0; k < 4; k++) {
+      const a = s.a + k * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), t = Math.max(0, Math.min(m.r, dx * ux + dy * uy)), qx = dx - ux * t, qy = dy - uy * t, q = Math.hypot(qx, qy), o = R + .03 - q;
+      if (o <= 0 || !q) continue;
+      const nx = qx / q, ny = qy / q, arm = t * (ux * ny - uy * nx); b.x += nx * o; b.y += ny * o;
+      const v = -(b.vx * nx + b.vy * ny) + s.w * arm; if (v <= 0) continue;       // the paddle's own speed counts too
+      const j = (1 + STUFF.mill[0] * Math.min(1, v / 1.5)) * v / (1 + arm * arm / MILL_I); b.vx += nx * j; b.vy += ny * j; s.w = Math.max(-22, Math.min(22, s.w - j * arm / MILL_I));
+      if (v > .8) this.on('mill', b, v);
+    }
+  }
 }
 
+// Gold pays this many spins in a row, and every one of them counts.
+export const GOLD_SPINS = 5;
 // The prize wheels. Each wedge is drawn exactly as wide as its chance, in percent.
 export const WHEELS = {
   plain: [
     { w: 1.5, kind: 'keys', n: 1 },
-    { w: 20, kind: 'dust', n: 2 },
-    { w: 9, kind: 'dust', n: 5 },
+    { w: 20, kind: 'dust', n: 1 },
+    { w: 9, kind: 'dust', n: 3 },
     { w: 10, kind: 'heat', n: 2 },
-    { w: 15, kind: 'dust', n: 3 },
-    { w: 9, kind: 'dust', n: 5 },
+    { w: 15, kind: 'dust', n: 2 },
+    { w: 9, kind: 'dust', n: 3 },
     { w: 10, kind: 'heat', n: 2 },
-    { w: 20, kind: 'dust', n: 2 },
+    { w: 20, kind: 'dust', n: 1 },
     { w: 5.5, kind: 'dust', n: 10 },
   ],
   gold: [
-    { w: 1.5, kind: 'fever', n: 0 },
-    { w: 7, kind: 'keys', n: 1 },
-    { w: 12, kind: 'heat', n: 15 },
-    { w: 12, kind: 'dust', n: 10 },
-    { w: 8, kind: 'keys', n: 1 },
-    { w: 11, kind: 'dust', n: 20 },
-    { w: 1, kind: 'keys', n: 10 },
-    { w: 12, kind: 'dust', n: 10 },
-    { w: 8, kind: 'keys', n: 1 },
-    { w: 11, kind: 'heat', n: 15 },
-    { w: 2, kind: 'keys', n: 3 },
-    { w: 7, kind: 'keys', n: 1 },
-    { w: 7.5, kind: 'dust', n: 20 },
+    { w: .4, kind: 'fever', n: 0 },
+    { w: 10, kind: 'dust', n: 5 },
+    { w: 4, kind: 'keys', n: 1 },
+    { w: 9, kind: 'heat', n: 2 },
+    { w: 11, kind: 'dust', n: 3 },
+    { w: 2, kind: 'dust', n: 20 },
+    { w: 10, kind: 'dust', n: 5 },
+    { w: 11, kind: 'dust', n: 3 },
+    { w: .4, kind: 'keys', n: 10 },
+    { w: 11, kind: 'dust', n: 3 },
+    { w: 4, kind: 'keys', n: 1 },
+    { w: 9, kind: 'heat', n: 2 },
+    { w: 10, kind: 'dust', n: 5 },
+    { w: 2, kind: 'dust', n: 20 },
+    { w: 6.2, kind: 'dust', n: 10 },
   ],
-};;
+};
 // A newcomer's first spin always lands on a key, so everyone gets to see behind a door early on.
+// What a ball in the wheel cup has won: the wedges still to be shown, and how many spins that was to begin with.
+export function winSpins(rnd, gold, first) { const of = gold ? GOLD_SPINS : 1; return { gold, of, list: Array.from({ length: of }, (_, i) => spinWheel(rnd, gold, first && !i)) }; }
 export function spinWheel(rnd, gold, first = false) {
   const WEDGES = WHEELS[gold ? 'gold' : 'plain'];
   if (first) return WEDGES.findIndex(d => d.kind === 'keys');

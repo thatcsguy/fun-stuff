@@ -7,8 +7,8 @@ export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 // tweens run on the game clock
 const T = new Set();
-export function tween(sec, f, e = ease.inOut) { return new Promise(done => T.add({ t: 0, sec, f, e, done })); }
-export function tickTweens(dt) { for (const w of [...T]) { w.t += dt; const k = clamp(w.t / w.sec); w.f(w.e(k), k); if (k >= 1) { T.delete(w); w.done(); } } }
+export function tween(sec, f, e = ease.inOut, rate = null) { return new Promise(done => T.add({ t: 0, sec, f, e, done, rate })); }       // rate: how many times faster than normal, asked every frame
+export function tickTweens(dt) { for (const w of [...T]) { w.t += dt * (w.rate?.() ?? 1); const k = clamp(w.t / w.sec); w.f(w.e(k), k); if (k >= 1) { T.delete(w); w.done(); } } }
 
 export const KINDS = ['petals', 'embers', 'snow', 'bubbles', 'coins', 'feathers', 'stars', 'leaves', 'lightning', 'butterflies', 'notes', 'cards', 'rain', 'smoke', 'hearts', 'ink'];
 let sheet;

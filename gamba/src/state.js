@@ -14,7 +14,7 @@ const fresh = () => ({
   v: 1, started: Date.now(), seen: Date.now(),
   dust: 0, keys: 0, gold: 0, fizz: 0,
   pity5: 0, pity4: 0, owned: {}, met: [], newIds: [], host: null,
-  pot: JACKPOT_SEED, power: .55, log: [],
+  pot: JACKPOT_SEED, power: .83, log: [],
   love: {}, dates: {},          // affection points and finished dates, by guest
   heat: 0, lit: {}, spins: [], fever: 0,          // pachinko: the red tube, lit lanterns, wheel spins still to show, seconds of fever left
   mis: noMissions(),            // the mission board, the crew that is out, who is resting, and the gift bag
@@ -35,6 +35,8 @@ export function load() {
     const t = JSON.parse(localStorage.getItem(KEY));
     if (t && t.v === 1) { const f = fresh(); st = { ...f, ...t, stats: { ...f.stats, ...t.stats }, mis: { ...f.mis, ...t.mis }, unlocked: { ...f.unlocked, ...t.unlocked }, tips: { ...t.tips }, ...awards(f, t) }; }
   } catch { storageOk = false; }
+  // the pachinko board was rebuilt, and the best spot for Auto moved a little to the right
+  if (!st.tips.aim2) { st.tips.aim2 = true; if (st.power >= .7 && st.power < .82) st.power = .83; }
   const old = 'coins' in st; return { old, traded: trade(st) };
 }
 // Saves from when the machines took coins and pearls: the house buys what is left. A hundred pearls used to come to about thirteen keys.
