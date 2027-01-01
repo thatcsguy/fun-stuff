@@ -20,9 +20,15 @@ export const POCKETS = (() => {
   const no = null, heat = { heat: 1 }, c = n => ({ coins: n }), row = [no, heat, no, c(5), no, c(100), no, heat, no, c(10), no], w = (W - LANE.x) / row.length;   // the middle cup sits under the wheel, so it is the hard one
   return row.map((pay, i) => ({ id: `b${i}`, x: LANE.x + (i + .5) * w, y: SLOT_IN, w, pay }));
 })();
+// What a shot of each strength mostly reaches, for the strength meter and the slider.
+export const ZONES = [{ id: 'll', from: .3, to: .56, name: 'Left lantern' }, { id: 'lc', from: .56, to: .72, name: 'Middle lantern' }, { id: 'wheel', from: .72, to: .8, name: 'Wheel cup' }, { id: 'lr', from: .82, to: .94, name: 'Right lantern' }];
+export const zoneAt = p => ZONES.find(z => p >= z.from && p < z.to);
+// Holding the button fills the meter from LOW to 1 and back down again, this many seconds each way.
+export const LOW = .15, FILL = 1.5;
+export const meterAt = t => { const k = (t / FILL) % 2; return LOW + (1 - LOW) * (k < 1 ? k : 2 - k); };
 export const MILLS = [{ x: 3.55, y: 6.86, r: .5 }, { x: 6.55, y: 7.7, r: .5 }];
 export const GATE_KEYS = 1, GATE_TIME = 10, GATE_GRACE = 4, GATE_POWER = .95, FEVER_RATE = .17;
-export const HEAT_FULL = 180;                    // the red tube: full means fever
+export const HEAT_FULL = 65;                     // the red tube: full means fever
 export const LANTERN_HEAT = 2, LANTERN_PEARLS = 1;   // lighting a lantern warms the tube and gives the ball back
 // What a lantern that is already lit does with a ball: 'split' throws two back into play, 'pearl' pays one.
 export const LIT_LANTERN = 'split';

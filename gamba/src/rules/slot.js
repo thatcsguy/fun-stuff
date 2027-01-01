@@ -7,10 +7,10 @@ export const S = Object.fromEntries(SYM.map((n, i) => [n, i]));
 const COUNTS = [
   //        wild 7 dia lips champ rose cherry dice pearl moon door
   /* r1 */ [0, 2, 2, 3, 4, 5, 6, 6, 3, 3, 0],
-  /* r2 */ [2, 1, 2, 3, 4, 5, 6, 6, 3, 0, 3],
-  /* r3 */ [2, 1, 2, 3, 4, 5, 6, 5, 3, 3, 2],
+  /* r2 */ [2, 1, 2, 3, 4, 5, 6, 6, 3, 0, 4],
+  /* r3 */ [2, 1, 2, 3, 4, 5, 6, 5, 3, 4, 3],
   /* r4 */ [2, 1, 2, 3, 4, 5, 6, 6, 3, 0, 3],
-  /* r5 */ [2, 1, 2, 3, 4, 5, 6, 6, 3, 2, 0],
+  /* r5 */ [2, 1, 2, 3, 4, 5, 6, 6, 3, 3, 0],
 ];
 // A fixed shuffle keeps the same strips for everyone, with no symbol next to itself.
 function strip(counts, seed) {
@@ -47,6 +47,7 @@ export const PAY = {
   7: [.24, .8, 3.6],
 };
 export const PEARL_PAY = { 3: 3, 4: 9, 5: 24, 6: 60 };   // pearls at a 50-coin bet
+export const pearlsAt = (n, bet, mult = 1) => Math.max(1, Math.round(n * (bet / 50) ** .6 * mult));   // a bigger bet pays more pearls, but not in step, or the biggest bet would finish the game in a third of the time
 export const DOORS_NEED = 3;
 export const FREE_SPINS = 7;
 export const BETS = [25, 50, 100, 250, 500];
@@ -87,17 +88,18 @@ export function score({ grid, wilds }, bet, mult = 1, pot = 0) {
   });
   const cells = k => { const o = []; g.forEach((c, r) => c.forEach((v, j) => v === k && o.push([r, j]))); return o; };
   const pearlCells = cells(8), moonCells = cells(9), doorCells = cells(10);
-  const pearls = pearlCells.length >= 3 ? Math.round((PEARL_PAY[Math.min(6, pearlCells.length)]) * bet / 50 * mult) : 0;
+  const pearls = pearlCells.length >= 3 ? pearlsAt(PEARL_PAY[Math.min(6, pearlCells.length)], bet, mult) : 0;
   return { grid: g, wins, coins, jackpot, pearls, pearlCells, moonCells, doorCells, free: moonCells.length >= 3 ? FREE_SPINS : 0, doors: doorCells.length >= DOORS_NEED };
 }
 
 export const windowAt = stops => stops.map((p, r) => [0, 1, 2].map(k => STRIPS[r][(p + k) % STRIPS[r].length]));
 
 // --- Hold and nudge: some spins that win nothing come back as an offer, and the player decides what to do with it.
-export const OFFER_ODDS = .16;
+export const OFFER_ODDS = .24, OFFER_MULT = 1.5, OFFER_KEY = .1;   // what a hold or nudge wins is doubled, and one win in four drops a key
+export const HEAT_KEYS = [5];                               // After Hours pays a key each time the heat reaches one of these
 const mod = (a, n) => ((a % n) + n) % n;
 export const bump = (stops, r, d) => stops.map((p, i) => i === r ? mod(p + d, STRIPS[r].length) : p);
-export const worth = (stops, bet) => { const q = score({ grid: windowAt(stops) }, bet); return { ...q, value: q.coins + q.pearls * 25 + (q.free ? bet * 12 : 0) + (q.doors ? bet * 10 : 0) }; };
+export const worth = (stops, bet, mult = 1) => { const q = score({ grid: windowAt(stops) }, bet, mult); return { ...q, value: q.coins + q.pearls * 25 + (q.free ? bet * 12 : 0) + (q.doors ? bet * 10 : 0) }; };
 export function bestNudge(stops, n, bet) {      // best result within n bumps, for deciding whether an offer is fair and for the simulation
   let best = { value: 0, moves: [] };
   const go = (s, left, moves) => { const v = worth(s, bet).value; if (v > best.value) best = { value: v, moves }; if (left) for (let r = 0; r < 5; r++) for (const d of [-1, 1]) go(bump(s, r, d), left - 1, [...moves, [r, d]]); };
@@ -112,18 +114,19 @@ export function offer(rnd, stops, bet) {
 }
 export const respin = (rnd, stops, held) => { const s = stops.map((p, r) => held[r] ? p : Math.floor(rnd() * STRIPS[r].length)); return { stops: s, grid: windowAt(s), wilds: null }; };
 
-// --- The velvet doors: nine doors, two bouncers. Prizes are multiples of the bet; pearls are for a 50-coin bet.
-export const DOORS = [{ kind: 'coins', n: 1 }, { kind: 'coins', n: 2 }, { kind: 'coins', n: 5 }, { kind: 'pearls', n: 5 }, { kind: 'pearls', n: 12 }, { kind: 'double' }, { kind: 'bribe' }, { kind: 'bouncer' }, { kind: 'bouncer' }];
+// --- The velvet doors: nine doors, two bouncers. Coins are multiples of the bet, pearls are for a 50-coin bet, keys are the same at any bet.
+export const DOORS = [{ kind: 'coins', n: 2 }, { kind: 'coins', n: 5 }, { kind: 'pearls', n: 5 }, { kind: 'pearls', n: 10 }, { kind: 'keys', n: 1 }, { kind: 'double' }, { kind: 'bribe' }, { kind: 'bouncer' }, { kind: 'bouncer' }];
 // The doors are shuffled before the first pick, so which door is picked decides nothing the shuffle has not.
 export function doors(rnd, bet) {
   const deck = DOORS.map(d => ({ ...d })); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   // nobody is thrown out at the first door
   if (deck[0].kind === 'bouncer') { const k = deck.findIndex(d => d.kind !== 'bouncer'); [deck[0], deck[k]] = [deck[k], deck[0]]; }
-  let coins = 0, pearls = 0, bribe = false, n = 0;
+  let coins = 0, pearls = 0, keys = 0, bribe = false, n = 0;
   for (const d of deck) {
-    n++; if (d.kind === 'coins') coins += d.n * bet; if (d.kind === 'pearls') pearls += Math.max(1, Math.round(d.n * bet / 50));
-    if (d.kind === 'double') { coins *= 2; pearls *= 2; } if (d.kind === 'bribe') bribe = true;
-    d.coins = coins; d.pearls = pearls; if (d.kind === 'bouncer') { if (!bribe) break; bribe = false; d.bribed = true; }
+    n++; if (d.kind === 'coins') coins += d.n * bet; if (d.kind === 'pearls') pearls += pearlsAt(d.n, bet);
+    if (d.kind === 'keys') keys += d.n;
+    if (d.kind === 'double') { coins *= 2; pearls *= 2; keys *= 2; } if (d.kind === 'bribe') bribe = true;
+    d.coins = coins; d.pearls = pearls; d.keys = keys; if (d.kind === 'bouncer') { if (!bribe) break; bribe = false; d.bribed = true; }
   }
-  return { deck, picks: n, coins, pearls };
+  return { deck, picks: n, coins, pearls, keys };
 }

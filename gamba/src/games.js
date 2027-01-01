@@ -31,7 +31,7 @@ export const slot = {
     const pass = st.passOn; pay('coins', st.bet); played(); st.pot += st.bet * SR.JACKPOT_CUT; st.stats.spins++;
     ui.win(0); SV.pullLever(); await wait(130);
     const s = SR.spin(Math.random, { favour: Object.keys(st.owned).length > 0 }); let r = await this.one(s, 1);
-    if (!r.any && !s.wilds) { const o = SR.offer(Math.random, s.stops, st.bet); if (o && this.auto) this.passed(); else if (o) { r = await (o.kind === 'hold' ? this.holds(s) : this.nudges(s, o.n)); if (r.any) count(o.kind === 'hold' ? 'holdWins' : 'nudgeWins'); } }
+    if (!r.any && !s.wilds) { const o = SR.offer(Math.random, s.stops, st.bet); if (o && this.auto) this.passed(); else if (o) { r = await (o.kind === 'hold' ? this.holds(s) : this.nudges(s, o.n)); if (r.any) { count(o.kind === 'hold' ? 'holdWins' : 'nudgeWins'); if (Math.random() < SR.OFFER_KEY) this.key('A key fell out too!'); } } }
     st.stats.dry = r.any ? 0 : (st.stats.dry || 0) + 1; peak('dryBest', st.stats.dry);
     const auto = this.auto > 0, big = r.coins / st.bet; fond((auto ? FOND.autoSpin : FOND.spin) * Math.sqrt(st.bet / 50) + FOND.big[r.jackpot ? 4 : big >= 25 ? 3 : big >= 8 ? 2 : 0] + (r.free ? FOND.after : 0));
     let doors = r.doors ? 1 : 0; if (r.free) doors += await this.after();
@@ -39,6 +39,7 @@ export const slot = {
     if (pass && st.passOn) await this.doors(PASS_BET, true);
     if (!r.any) { ui.quip('lose', .1); }
   },
+  key(text) { give('keys', 1); ui.fly('keys', 1, SV.world(0, 2, .7)); play('gate', 2); ui.toast(text); },
   // Auto lets holds and nudges go by; the player hears about it once
   passed() { if (!st.tips.passed) { st.tips.passed = true; changed('tips'); ui.toast('Auto passes on holds and nudges. Spin by hand to use them, they pay well.', null, null, 7000); } },
   // wait for the player to press the big button; the dock and the buttons on the reels are drawn from this.offer
@@ -48,23 +49,23 @@ export const slot = {
   async holds(s) {
     await this.here();     play('offer'); SV.bulbs.mode = 'party'; ui.badge('HOLD!'); const held = [false, false, false, false, false]; await this.ask({ kind: 'hold', held }); SV.bulbs.mode = 'chase';
     fond(FOND.offer); if (held.every(Boolean)) held.fill(false);
-    return this.one(SR.respin(Math.random, s.stops, held), 1, held);
+    return this.one(SR.respin(Math.random, s.stops, held), SR.OFFER_MULT, held);
   },
   async nudges(s, n) {
-    await this.here();     play('offer'); SV.bulbs.mode = 'party'; ui.badge(n > 1 ? `${n} NUDGES!` : 'NUDGE!'); let stops = s.stops, res = SR.worth(stops, st.bet);
+    await this.here();     play('offer'); SV.bulbs.mode = 'party'; ui.badge(n > 1 ? `${n} NUDGES!` : 'NUDGE!'); let stops = s.stops, res = SR.worth(stops, st.bet, SR.OFFER_MULT);
     while (n > 0) {
       const m = await this.ask({ kind: 'nudge', n, stops, res }); if (!m) break;
       fond(FOND.offer);
-      stops = SR.bump(stops, m[0], m[1]); n--; await SV.nudge(m[0], m[1], stops[m[0]]); res = SR.worth(stops, st.bet);
+      stops = SR.bump(stops, m[0], m[1]); n--; await SV.nudge(m[0], m[1], stops[m[0]]); res = SR.worth(stops, st.bet, SR.OFFER_MULT);
       if (n) SV.showWins(res.wins, { extra: SV.extras(res) });
     }
-    SV.bulbs.mode = 'chase'; return this.settle({ stops, grid: SR.windowAt(stops), wilds: null }, 1);
+    SV.bulbs.mode = 'chase'; return this.settle({ stops, grid: SR.windowAt(stops), wilds: null }, SR.OFFER_MULT);
   },
   // Nine doors, two bouncers. The money is banked before the first door opens.
   async doors(bet = st.bet, pass) {
-    this.auto = 0; const d = SR.doors(Math.random, bet); if (pass) st.passOn = false; st.coins += d.coins; st.pearls += d.pearls; ui.hold(d.coins, d.pearls); changed('quiet'); count('doors'); { const out = d.deck[d.picks - 1], thrown = out.kind === 'bouncer' && !out.bribed; if (thrown) count('bounced'); peak('doorsDeep', d.picks - (thrown ? 1 : 0)); }
+    this.auto = 0; const d = SR.doors(Math.random, bet); if (pass) st.passOn = false; st.coins += d.coins; st.pearls += d.pearls; st.keys += d.keys; ui.hold(d.coins, d.pearls, d.keys); changed('quiet'); count('doors'); { const out = d.deck[d.picks - 1], thrown = out.kind === 'bouncer' && !out.bribed; if (thrown) count('bounced'); peak('doorsDeep', d.picks - (thrown ? 1 : 0)); }
     await this.here(); play('after'); SV.bulbs.mode = 'party'; hall.cheer(10); await wait(500); SV.clearWins(); await ui.velvetDoors(d, bet); fond(FOND.doors); SV.bulbs.mode = 'chase'; SV.hot([]);
-    if (d.coins) SV.coins(Math.min(140, 10 + d.coins / bet * 8)); if (d.pearls) ui.fly('pearls', d.pearls, SV.world(0, 2, .7)); ui.release(); ui.win(d.coins); if (d.coins >= bet * 8) { play('big'); ui.quip('win'); }
+    if (d.coins) SV.coins(Math.min(140, 10 + d.coins / bet * 8)); if (d.pearls) ui.fly('pearls', d.pearls, SV.world(0, 2, .7)); if (d.keys) ui.fly('keys', d.keys, SV.world(0, 2, .7)); ui.release(); if (d.keys) { st.keys -= d.keys; give('keys', d.keys); } ui.win(d.coins); if (d.coins >= bet * 8) { play('big'); ui.quip('win'); }
     await wait(500);
   },
   async one(s, mult, held) {
@@ -113,7 +114,7 @@ export const slot = {
     while (this.free > 0) {
       this.free--; SV.potLabel.text = `FREE ${this.free}   HEAT`; SV.potLabel.value = mult; ui.slotBar(); st.stats.spins++;
       const r = await this.one(SR.spin(Math.random, { free: true }), mult); total += r.coins; pearls += r.pearls; if (r.doors) doors++;
-      if (r.coins || r.pearls) { mult = Math.min(8, mult + 1); play('special', mult / 2); }
+      if (r.coins || r.pearls) { const was = mult; mult = Math.min(8, mult + 1); play('special', mult / 2); if (mult > was && SR.HEAT_KEYS.includes(mult)) this.key(`Heat ${mult}! That’s worth a key.`); }
       if (r.free && added < 12) { this.free += 4; added += 4; ui.toast('4 more free spins'); play('after'); }
       await wait(260);
     }
@@ -125,7 +126,7 @@ export const slot = {
 
 // ------------------------------------------------------------- pachinko
 export const pachi = {
-  active: false, firing: false, lock: false, cool: 0, busy: false,
+  active: false, firing: false, lock: false, cool: 0, busy: false, charge: null,          // firing: the button is down; charge: how long the strength meter has been filling
   board: new PR.Board(Math.random, (e, b, x, i) => pachi.on(e, b, x, i)),
   on(e, b, x, i) {
     const loud = this.active;
@@ -170,26 +171,38 @@ export const pachi = {
     if (d.kind === 'keys' || big) { PV.shower.spray(big ? 90 : 30, PV.wheelAt(), { up: 3, out: 1.6, z: 1.4 }); ui.quip('win'); hall.cheer(big ? 20 : 6); }
   },
   async feverTime() {
-    const held = this.lock; if (!st.fever) { st.fever = PR.GATE_TIME; st.aim = st.power; st.stats.fevers++; fond(FOND.fever); } st.heat = 0; changed('heat');
-    this.lock = this.firing = false; this.wait = true; play('fever'); PV.bulbs.mode = 'party'; hall.cheer(20); fade.flash = .7; ui.quip('win');
-    st.power = PR.GATE_POWER; ui.pachiBar(); await ui.banner('fever', `Hold Shoot! Balls are free for ${Math.ceil(st.fever)} seconds, and every ball in the gate is a key.`, 2600);
+    const held = this.lock; if (!st.fever) { st.fever = PR.GATE_TIME; st.stats.fevers++; fond(FOND.fever); } st.heat = 0; changed('heat');
+    this.lock = false; this.charge = null; this.wait = true; play('fever'); PV.bulbs.mode = 'party'; hall.cheer(20); fade.flash = .7; ui.quip('win');
+    ui.pachiBar(); await ui.banner('fever', `Hold the button! Balls are free for ${Math.ceil(st.fever)} seconds, and every ball in the gate is a key.`, 2600);
     this.wait = false; this.board.openGate(st.fever); ui.pachiBar();
     await new Promise(r => { this.done = r; });
-    st.power = st.aim ?? .55; this.firing = false; this.lock = held && this.active; ui.pachiBar();
+    if (st.aim) { st.power = st.aim; st.aim = 0; }                  // a save from when fevers borrowed the slider
+    this.lock = held && this.active; ui.pachiBar();
   },
   endFever(g) {
     PV.bulbs.mode = 'chase'; st.fever = 0; changed('fever'); peak('feverBest', g.caught); if (g.caught >= 5) play('big');
     ui.toast(g.caught ? `Fever over: ${g.caught} ${g.caught > 1 ? 'keys' : 'key'} won` : 'The gate closed'); this.done?.();
   },
-  fire() {
+  // By hand: hold to fill the meter, let go to shoot. In a fever holding sprays balls at full power.
+  press() {
+    if (this.lock) { this.lock = false; play('click'); return ui.pachiBar(); }
+    this.firing = true; if (this.board.gate || this.wait || PV.wheel.zoom) return;
+    if (st.pearls < 1) { this.firing = false; return this.fire(); }
+    this.charge = 0; this.step = -1;
+  },
+  release() { const t = this.charge; this.charge = null; this.firing = false; if (t === null || !this.active) return; const p = PR.meterAt(t); this.last = p; if (!PV.wheel.zoom) this.fire(p); },
+  stop() { this.firing = this.lock = false; this.charge = null; },
+  fire(power = st.power) {
     const g = this.board.gate; if (this.wait || (g && g.time <= 0)) return;
     if (!g) { if (st.pearls < 1) { this.firing = this.lock = false; play('deny'); if (!this.board.balls.length && !this.busy) ui.noPearls(); ui.pachiBar(); return; } pay('pearls', 1); played(); }
-    st.stats.balls++; if (!g) fond(this.lock ? FOND.autoBall : FOND.ball); this.board.launch(st.power).free = !!g; play('shoot');
+    st.stats.balls++; if (!g) fond(this.lock ? FOND.autoBall : FOND.ball); this.board.launch(g ? PR.GATE_POWER : power).free = !!g; play('shoot');
   },
   update(dt) {
     this.cool -= dt; const g = this.board.gate;
     // balls wait while the gold wheel is out in front of the board
-    if (this.active && (this.firing || this.lock) && this.cool <= 0 && !PV.wheel.zoom) { this.cool = g ? PR.FEVER_RATE : .55; this.fire(); }
+    if (this.charge !== null) { if (!PV.wheel.zoom) this.charge += dt; const n = Math.floor(this.charge / PR.FILL * 10); if (n !== this.step) { this.step = n; play('count', PR.meterAt(this.charge)); } }
+    if (this.active) { const p = this.charge !== null ? PR.meterAt(this.charge) : g || this.wait ? (this.firing ? PR.GATE_POWER : 0) : null; PV.pull.v = p ?? (this.lock ? st.power : .15); ui.meter(p, this.last, !!(g || this.wait)); }
+    if (this.active && ((this.firing && g) || this.lock) && this.cool <= 0 && !PV.wheel.zoom) { this.cool = g ? PR.FEVER_RATE : .55; this.fire(); }
     if (g && !this.active) return;               // a fever waits for the player to come back
     if (g?.run && g.time > 0) st.fever = Math.max(.01, g.time);
     if (this.board.balls.length || g) this.board.step(Math.min(dt, .05)); else for (const m of this.board.mills) { m.a += m.w * dt; }

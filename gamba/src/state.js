@@ -2,7 +2,7 @@
 import { FIZZ_FULL } from './rules/gacha.js';
 import { fresh as noMissions } from './rules/missions.js';
 import { fresh as noAwards, merge as awards } from './rules/achievements.js';
-export const COIN_CAP = 10000, REFILL_SECONDS = 86400;
+export const COIN_CAP = 10000, REFILL_SECONDS = 2 * 3600;
 // ?admin in the address opens a separate save, so testing never reads or writes the real one
 export const TEST = new URLSearchParams(globalThis.location?.search || '').has('admin');
 export const KEY = TEST ? 'pleasure-casino-test' : 'pleasure-casino-v1', TAB = KEY + '-tab';
@@ -51,7 +51,7 @@ export const isFrozen = () => frozen;
 export function replace(t) { localStorage.setItem(KEY, t); frozen = true; }
 export function wipe() { frozen = true; if (!TEST) localStorage.removeItem('pleasure-casino-sync'); localStorage.removeItem(KEY); location.reload(); }
 
-// Coins trickle in at one steady rate, a full bank per day, and stop at the cap.
+// Coins trickle in at one steady rate, a full purse every two hours, and stop at the cap.
 export function refill() {
   const now = Date.now(), dt = Math.max(0, now - st.seen) / 1000;
   st.seen = now;
@@ -72,6 +72,7 @@ export function give(kind, n, from) {
   st[kind] += n;
   if (kind === 'fizz') while (st.fizz >= FIZZ_FULL) { st.fizz -= FIZZ_FULL; st.gold++; changed('tower'); }
   if (kind === 'pearls' && !st.unlocked.pearls) { st.unlocked.pearls = true; changed('unlock', 'pearls'); }
+  if (kind === 'gold') st.unlocked.keys = true;
   if ((kind === 'keys') && !st.unlocked.keys) { st.unlocked.keys = true; changed('unlock', 'keys'); }
   changed(kind, { n, from });
 }

@@ -30,11 +30,13 @@ export const fresh = () => ({
 });
 export const merge = (f, t) => ({ ach: { ...f.ach, ...t.ach }, items: { ...f.items, ...t.items }, looks: { ...f.looks, ...t.looks, on: { ...f.looks.on, ...t.looks?.on } }, stamps: { ...f.stamps, ...t.stamps } });
 
+const WARMUP = 20;                            // the welcome present: this many spins and this many balls
 // --- counters. c is { A: this content, M: mission content, byId, roster, rnd, now }
 const size = o => Object.keys(o || {}).length;
 export function value(c, st, k) {
   const s = st.stats, own = f => c.roster.filter(g => st.owned[g.id] && f(g)).length;
   switch (k) {
+    case 'warmup': return Math.min(WARMUP, s.spins || 0) + Math.min(WARMUP, s.balls || 0);
     case 'guests': return own(() => true);
     case 'fiveMet': return own(g => g.stars === 5);
     case 'suitH': case 'suitS': case 'suitD': case 'suitC': return own(g => g.suit === k[4]);
@@ -67,7 +69,7 @@ export function claim(c, st, id) {
     if (ITEMS.includes(r.kind)) { st.items[r.kind] += r.n; out.push(r); }
     else if (r.kind === 'gift') { const L = Object.keys(c.M.gifts); for (let i = 0; i < r.n; i++) { const g = L[Math.floor(c.rnd() * L.length)]; st.mis.gifts[g] = (st.mis.gifts[g] || 0) + 1; out.push({ kind: 'gift', id: g, n: 1 }); } }
     else if (r.kind === 'neon' || r.kind === 'click') { if (!st.looks[r.kind].includes(r.id)) st.looks[r.kind].push(r.id); out.push(r); }
-    else if (['coins', 'pearls', 'fizz'].includes(r.kind)) out.push(r);
+    else if (['coins', 'pearls', 'fizz', 'gold'].includes(r.kind)) out.push(r);
   }
   if (a.title) { if (!st.looks.title.includes(a.title)) st.looks.title.push(a.title); out.push({ kind: 'title', id: a.title }); }
   return out;
