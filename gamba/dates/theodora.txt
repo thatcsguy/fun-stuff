@@ -1,0 +1,31 @@
+place study
+ask See me after my evening lecture. Bring your homework. Bring a cushion.
+after You wake to find that you've been marked. Front and back, in red ink, with comments. "B plus. Shows promise. Must learn to slow down in the middle section."
+keepsake Signed First Edition | "To my most disruptive student, who finally did the reading. Aloud. On my desk."
+
+~ She's perched on the edge of the desk with one stockinged ankle crossed over the other, and a piece of chalk. On the board behind her is a very long equation. At the bottom, it's equal to your name.
+[wide] Close the door. Sit. No, at the front, where I can see you fidget. Adult education. I do finally see why they call it that.
+[mid] Then we'll do it orally.
+> ...Sorry?
+  The exam. What did you think that I meant? No, do tell me. Show your working.
+>* I was told I'm good at orals.
+  [beat] By whom? Were they peer reviewed? I shall need to replicate those results myself. Several times. It's the method.
+~ She takes off her glasses, polishes them, and looks at you over the top of them as if you were a footnote that had turned out to be more interesting than the page.
+[near] The theory's perfectly simple. Two bodies, one confined space, a steady increase in temperature. What happens to the system?
+> It expands?
+  In places. Markedly. I can see you've grasped it. Or you're about to.
+>* Somebody takes off the waistcoat.
+  There are eleven buttons. It's a practical. I'll be marking you on dexterity, and on not skipping to the end.
+[mid] I've proved, rigorously, that nobody who plays long enough can win. Then you sat down in my lecture, late, in the rain, with your collar open, and I lost my place for six minutes.
+> I thought that was a pause for effect.
+  It was. The effect was on me.
+>* So I'm an outlier.
+  [near beat] You're a catastrophe. You're four standard deviations out, and I'd like to spend the whole night regressing you to my mean.
+?2 [face] You're insolent, and distracting, and you've been staring at my blackboard. That's NOT the blackboard. That's chapter two, and it's also in very good condition.
+!2 [face] Chin up. There are no stupid questions. There are only ones that I'd rather you whispered.
+> Is there extra credit?
+  There's a great deal. It's under the desk. You'll need to get down on your knees to find it.
+>* I learn best by doing.
+  Good. I teach best from on top of things. I like to be able to see the whole class.
+[face dim] Detention is from now until I say so. I've a loud voice. I was trained to reach the back of the hall.
+[face beat] Begin. You may turn me over whenever you're ready.

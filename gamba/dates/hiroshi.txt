@@ -1,0 +1,32 @@
+place onsen
+ask The evening's mild, and the bath house owes me a favour. Would you keep an old regular company?
+after You wake late. He's left tea under a little cosy, and a note: "Gone to say good morning to her. Told her about you. She paid out."
+keepsake One Steel Ball, Polished | From his first jackpot, in 1994. He's carried it since. "It's your turn to be lucky."
+
+~ He's sitting by the water with his jacket neatly buttoned, two highballs on a tray, and a folded towel laid out beside him, just so, for you.
+[wide] Ah. You found it. Sit, sit. There's no hurry. There never was, you know. It took me until forty to notice.
+[mid] I've had the same seat, the same drink and the same Thursday for thirty years. I want you to know that I've moved all three.
+> You didn't have to do that.
+  No. That's what made it interesting.
+>* Was I worth a Thursday?
+  [beat] You were worth it by about a quarter past six. The rest has been profit.
+~ The steam drifts. He tells you about the machine, and the year she wouldn't pay, and how he brought her flowers. He tells it well. He has a laugh like a well-kept door.
+[near] The young ones all push the dial. Harder, harder. You ease it. You listen. She tells you.
+> Does that work on people?
+  ~ He looks at you over the rim of his glass.
+  I'm easing the dial as we speak.
+>* And what am I telling you?
+  That you're tired, that you're happier than you were an hour ago, and that you've been looking at my hands. I wore the good cufflinks for it.
+[mid] I thought that part of my life was closed, if I'm honest. Shutters down. I'd swept up. I was quite content.
+> And now?
+  Now somebody's left a light on, and I find I keep walking past to look.
+>* I like a man who knows what he's doing.
+  [near beat] ...Hm. Thirty years of highballs, and I've never once spilled one before.
+?2 [face] You're a shameless flirt. I approve. At my age one wants things said clearly, and if possible, twice.
+!2 [face] You're easy to be quiet with. Do you know how rare that is? I've known one machine, and now you.
+> Another highball?
+  Half a one. I'd like to remember tonight properly.
+>* Your hands are very warm.
+  Steel balls. You roll them in your palm for thirty years, and the hands stay clever. Give me your shoulders. ...There. See?
+[face dim] No rush. We'll let the lanterns go down on their own.
+[face beat] The good ones always drop in their own time.

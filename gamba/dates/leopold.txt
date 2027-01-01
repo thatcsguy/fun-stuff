@@ -1,0 +1,31 @@
+place terrace
+ask Dine with me! I'm good for it! Well, not for the dinner. I'm good for what comes after.
+after You wake beneath a curtain. It's the only bedding he had left. He's wearing the other one, with enormous style.
+keepsake I.O.U., Gilt Edged | "One (1) magnificent night." He's crossed out "one". He's crossed out "two". It now just says "ongoing".
+
+~ The terrace is laid for a banquet. There's gold plate, crystal, a swan carved out of ice, and nothing whatsoever to eat. He bows so low that his lace goes in the finger bowl.
+[wide] You radiant creature! Sit! I'd offer you a chair, but I had to sell it. Pray, take my lap. It's been in the family for generations.
+[mid] I've lost the duchy, the horses and the spoons. But they can't repossess what a man is born with.
+> What were you born with?
+  Posture! ...And one or two other things that stand up very well for themselves.
+>* I've heard about the crown jewels.
+  [beat] From WHOM? The bailiffs? They were only meant to value them! They were gone for HOURS!
+~ A bailiff appears at the top of the stairs, takes the ice swan, tips his hat, and goes. Leopold watches it leave with perfect dignity. His stockings don't match.
+[near] I've been painted by nine masters, you know. All of them nude. All of them said, your Grace, we shall require a longer canvas.
+> Have you still got the paintings?
+  Alas. One's in the Louvre, and one's in a public house in Dover. It's very popular. There's a dartboard.
+>* I'd have to see the original.
+  I'm afraid that there's a small viewing charge. One kiss. No? It's free, then. It's FREE. I'm ruined. I can't even negotiate.
+[mid] When one has nothing, people stop laughing at one's jokes. It's quite a thing to find out. You laughed on Monday. I'd only said "good evening".
+> It was how you said it.
+  I've said it seventy times since, in the mirror. I had a mirror on Monday.
+>* I don't want you for your money.
+  [near beat] That's just as WELL. Oh, but say it once more. I've been loved for six castles and a lake, and never once for my calves.
+?2 [face] You're a shameless thing, and I'm a bankrupt one. Strip me of my last assets. I'd only lose them at cards.
+!2 [face] You lower your eyes like a maiden at court. I ought to warn you that I was asked to leave court. It was over several maidens, and a bishop.
+> Is that a ladder in your stocking?
+  It goes all the way up. One could follow it, if one had nothing else on this evening. I shortly won't.
+>* On your knees, your Grace.
+  At ONCE! Do you know, I've ruled nine valleys, and I've never in my life been so pleased to be told.
+[face dim] I can't afford another candle. Providential, really. I'm devastating in the dark.
+[face beat] The duchy, my darling, is about to RISE.

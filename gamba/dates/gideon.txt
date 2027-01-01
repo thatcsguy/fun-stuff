@@ -1,0 +1,31 @@
+place study
+ask I've made some changes to my security. There's a gap in it. Nine o'clock. It's about your size.
+after You wake in a room with a round steel door. It's standing wide open. "I know," he says, drowsily. "I left it. I left EVERYTHING open."
+keepsake The Combination | It's your birthday. It's been your birthday since October.
+
+~ The library lamp is angled at a single blueprint. He stands beside it with his hands behind his back. He's wearing the tie with the little locks on. He's ironed it.
+[wide] Good evening. You came in through the east window. I'd left it unlatched. I'd also left a ladder, some biscuits, and an arrow.
+[mid] Nobody's ever got into my vault. Eleven years. It's very secure. It's very tight. It's... been a long time.
+> Would you like someone to?
+  I couldn't POSSIBLY comment. There's a soft spot on the left, two inches down. I couldn't possibly comment on that either.
+>* I'd want to go in through the back.
+  [beat] The ventilation shaft. Yes. You mean the... yes. I've just walked into my own desk.
+~ He unrolls the plans and weighs down the corners. His hand is steady, his voice is steady, and his ears are scarlet. He points things out with a very sharp pencil.
+[near] So you'd start at the outer ring. You'd work it slowly, one way and then the other. It resists. It's meant to. You'd have to be patient, and very sure of your hands.
+> And if I trip the alarm?
+  Then there'd be a good deal of shaking, and noise, and I'd have to start all over again. I've thought about that a lot. I've done it with the lights off.
+>* How do I know when it's going to open?
+  It makes a noise. It's... sort of a gasp. I'm told I do it as well.
+[mid] I design things that keep people out. I'm so good at it. I got home one night, and did up nine locks, and I thought, what are you actually guarding, Gideon? A fern?
+> What did the fern say?
+  It was very supportive.
+>* So let me in.
+  [near beat] ...Nobody's ever used the front door. I hadn't even thought of that. It isn't on the PLANS.
+?2 [face] You've a criminal mind. It's extraordinary. I want to be cased. I want to be thoroughly, THOROUGHLY cased. You may make a list of weak points.
+!2 [face] You haven't touched a thing. You're just looking. I can hear my own tumblers. Please. I've left the gloves out and everything.
+> What would I be stealing?
+  I've emptied it, to be honest. It's just me in there, tonight, with a blanket. I thought it'd be efficient.
+>* Put your hands up against the wall.
+  Oh, good LORD. I've waited my entire professional life... Which wall? Any wall? I've reinforced all of them.
+[face dim] There. It's on a time lock. It won't open again until morning. I'm afraid that you're quite trapped.
+[face beat] You'll find I'm a good deal easier to crack. Do please take all night about it.

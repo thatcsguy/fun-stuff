@@ -1,0 +1,32 @@
+place stage
+ask I've rigged the theatre! There's a trapeze for two! Well, there is if we hold on tight!
+after You wake on the floor, in a nest of ribbons. She fell out of bed twice. Both times she landed on you, and both times she bowed.
+keepsake Chalk Handprint on Your Shirt | Right over the heart. "That's where I grabbed on. Don't wash it. It's lucky."
+
+~ She comes down from the dark on a pink ribbon, spinning slowly, perfect in every line. Then she steps off it, and trips over the stage.
+[wide] Ta-da! Ow! I'm fine! Hello! Did you see the first bit? Only remember the first bit!
+[mid] Everyone holds their breath when I'm up there. I can hear it. It's so quiet. And then last week I heard somebody go "oh, WELL DONE", out loud. That was you.
+> I couldn't help it.
+  I nearly missed the bar! I've never nearly missed the bar! I was smiling so much that my eyes shut!
+>* I've been holding my breath ever since.
+  [beat] Oh! You can breathe now! Or... or don't. I think I'd like to be something you forget to breathe about.
+~ She shows you how to sit on the swing. Her hands cover yours on the ropes, dusty with chalk. The stage gets a little smaller, and then a good deal smaller.
+[near] The secret is, you don't look down, and you don't look up. You look at whoever's going to catch you.
+> And who catches you?
+  Nobody. There's only a net. Nets are all right. They don't ever say well done.
+>* Look at me, then.
+  ~ She does. She forgets to swing. You both hang there, perfectly still, forty feet above everything.
+  Oh. Well. There it is.
+[mid] I'm very brave up here. On the ground, I knock over vases. I've been trying to tell you that I like you since Thursday, and I've broken three.
+> Tell me up here, then.
+  I like you! Oh, that was EASY! I LIKE you! It echoes!
+>* I'd have bought more vases.
+  [near beat] Would you? That's the most romantic thing that anyone's ever said about my elbows.
+?2 [face] You make my tummy do the thing. The thing at the top, just when you let go. I've only ever had that from heights.
+!2 [face] Are you frightened? You're holding on so tight. ...No, don't stop. I was only asking.
+> What if I let go?
+  Then I'll catch you. I've got very strong wrists, and I'd really rather not lose you now.
+>* On three?
+  On three. One... two... I can't wait for three. I've never in my life waited for three.
+[face dim] The spotlight man's gone home. It's just us, and a very long way down.
+[face beat] Catch me?

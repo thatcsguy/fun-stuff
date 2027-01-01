@@ -1,0 +1,32 @@
+place suite
+ask One private game, amico. No chips. I thought we might wager what we're wearing.
+after You wake in his shirt. He's trying to fold the sheet. He's been at it for an hour. He won't discuss it.
+keepsake The Queen of Hearts, Bent | The only card he has ever fumbled. You'd just taken off your shoe.
+
+~ One lamp, a green cloth, a fresh deck. He has laid out two glasses of something amber, and hung up his jacket as though it will be some time before he needs it.
+[wide] Buonasera. Sit. I shuffled eleven times. Ten for luck, and one because I was watching the door.
+[mid] The rules are simple. Lose a hand, lose something you're wearing. I should tell you that I never lose.
+> Then why play?
+  Because you do, tesoro. Often. I've been looking forward to it since Wednesday.
+>* Then I should have worn less.
+  [beat] Madonna. Please. I'm holding cards. They'll curl.
+~ The cards pour from one hand to the other like water. Three hands later you're down both shoes, and he's down both cufflinks, his waistcoat and a good deal of composure.
+[near] That's odd. I dealt myself the ace. I know I did. Then you crossed your legs, and I seem to have given it to you.
+> You're cheating for me?
+  I'm cheating badly. I've never done that before. It's oddly exciting.
+>* What do I get for a flush?
+  You'll have one from your throat to your knees, if I do my job. I have excellent hands. Ask anyone. No, don't ask anyone.
+[mid] A dealer isn't supposed to want a card, you know. That's how you drop the deck. My father told me that. He had nine children.
+> Have you ever dropped it?
+  ~ He glances at your bare ankle. Fifty-two cards hit the table.
+  Once.
+>* So pick one. Any card.
+  [near beat] I've had my eye on the same one all season. It keeps coming to my table in that shirt.
+?2 [face] You bluff with your whole body. I've been reading it very closely, and I'd like to start again from the first page, with the lights up.
+!2 [face] You have no poker face at all. Everything you want goes straight across it. Oh. Oh, THAT one was very specific.
+> Last hand?
+  Last hand. I win, you stay. You win, I stay. I haven't even looked at the cards.
+>* You still have your trousers on.
+  I do. And you've got a pair, and a very good kicker. Call me, amico. I want so badly to be called.
+[face dim] The house rules say that the dealer keeps his hands where you can see them.
+[face beat] So I'll leave one lamp on.

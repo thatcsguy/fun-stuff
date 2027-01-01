@@ -1,0 +1,32 @@
+place study
+ask A mystery! Somebody in this building is completely in love with you! Come at nine, I've narrowed it down!
+after You wake covered in string. It goes from your wrist to his, to the teapot, to the window, to a card that says "SOLVED". He's asleep with the magnifying glass still on.
+keepsake Exhibit A | A button, in a small labelled bag. It's off your coat. He's been carrying it since the third of the month.
+
+~ Every wall is covered with cards, photographs and red string. All of it, once you follow it round, arrives at you. He's halfway up a ladder with a biscuit in his mouth.
+[wide] Mmf! Don't tell me! You walked. You went past the bakery, and turned back, and then you were brave, and didn't. Left pocket! Is it an éclair?
+[mid] Right! The case! Someone's been leaving you a cup of tea by the slots every night for a month! No note! Milk just so! Who'd DO such a thing?
+> I thought it was you.
+  Me?! Ha! What a... no, I'd considered that. I had an alibi. I was there. Making the tea. Hm.
+>* Have you checked your own pockets?
+  [beat] ~ He checks. He takes out a tea strainer. He looks at it with his mouth open.
+  Good LORD.
+~ He climbs down and walks around you, once, with the glass up. One enormous blue eye goes by. It lingers.
+[near] I notice things. I can't help it. You've a freckle there that wasn't there in June. You hum when you lose. You've got four different laughs, and there's one that you only do near me. I've a graph.
+> What does the graph show?
+  It goes up! It just goes UP! I thought I'd plotted it wrong!
+>* What did you deduce?
+  Nothing! That's just it! Three weeks! I can tell you what a man had for breakfast from his HAT, and I couldn't see it! It was like looking for my own glasses!
+[mid] They say that I'm reckless. I do go through a lot of windows. I think that I've always been afraid of the cases closing. It gets so quiet when you know.
+> Is this one closed?
+  It can't be. I've only got to the good bit.
+>* Some cases are worth staying on.
+  [near beat] Indefinitely? You mean just... keep finding things out? About one person? For YEARS? Oh, that's the best offer that I've ever had.
+?2 [face] You've been flirting since the door! I've only just caught up! I'm four remarks behind! The one about the pockets was FILTHY!
+!2 [face] You're nervous. So am I. Feel my wrist. That's a hundred and thirty. I'm usually hanging off a clock tower, when it does that.
+> What's your final theory?
+  That it was the detective. In the library. With an enormous crush.
+>* Then question me.
+  Properly? Right. Where were you on the night of... no. Blast. It's gone. Would you like to be kissed? That's the question. It's the only one I've got.
+[face dim] I ought to write this up. Date, time, weather. I'll do it tomorrow. I'll want to check the evidence again.
+[face beat] And again after that, I should think. One has to be so thorough.

@@ -1,0 +1,9 @@
+# id|name|description
+sweets|Box of Sweets|Half the box is already missing. Nobody saw anything.
+bottles|Good Bottle|Dusty on the outside, dangerous on the inside.
+flowers|Armful of Flowers|Picked at midnight from a garden that isn't yours.
+jewels|Loose Jewel|It was in a necklace until quite recently.
+books|Rare Book|First edition. The margins are full of secrets.
+records|Old Record|One side is slow. The other side is worse.
+blades|Fancy Blade|Mostly decorative. Mostly.
+oddities|Strange Oddity|Nobody knows what it does. It hums.

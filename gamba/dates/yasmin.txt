@@ -1,0 +1,32 @@
+place onsen
+ask Dance with me or fight me! Bring water, you'll be thirsty after either!
+after You wake with a coin belt round your waist, and no memory of how it got there. It jingles when you breathe. She giggles each time.
+keepsake One Silver Coin, From the Belt | It flew off at some point and hit a lantern. "That's a compliment, habibi. That's the highest one."
+
+~ Steam, and drums from nowhere. She comes through it hips first. The rest of her follows a moment later, laughing.
+[wide] YES! You came! Shoes off! Jacket off! What's this, a BELT? What are you keeping in there, secrets?
+[mid] Tonight you pick. Dance, or duel. In both, I end up on top of you. I only want to know how you'd like to get there.
+> Dance.
+  Good choice! Much more dangerous! In the duel I only use my legs to knock you DOWN!
+>* Duel. And I intend to lose slowly.
+  [beat] HA! Oh, I know your kind! You drop your sword in the first minute! And then it's my whole EVENING to get it back up!
+~ She puts your hands on her waist and begins to move something that you hadn't realised could be moved by itself. The coins shiver. So do you.
+[near] You feel? It's all in here. I can do the top without the bottom. I can do the left without the right. I once shelled a walnut.
+> How?
+  I'd have to show you. I don't have a walnut. I expect that we can find something.
+>* Don't stop.
+  Habibi, I can go for three hours. They bring food. They bring new DRUMMERS.
+[mid] They clap, they throw flowers. Then they're frightened, because I flipped a man over a fountain. Why can I not be BOTH? I'm soft! I'm very soft! Feel! And then I'll throw you in the pool!
+> I like both.
+  Both! You see? It's so SIMPLE! I've been saying "both" for YEARS!
+>* Throw me, then.
+  ~ The world turns over. You're on your back on warm stone, and she's astride you with her veil in her teeth, delighted.
+  [near beat] You didn't even bend your knees! You WANTED to go down!
+?2 [face] You've got clever hands and no shame. I've had sparring partners who asked for a breather, and not one of them was being that naughty with the towel.
+!2 [face] You're blushing! Under ME! Oh, that's so pretty! Let me make it worse! I've got this thing that I do with my stomach!
+> Do you surrender?
+  Never! Oh, wait. You're asking nicely. With your thumb. Yes! Yes, all right, a little bit! Just there!
+>* Your coins are coming loose.
+  Let them! It's very bad for the drains, and VERY good for me! Pull the string, habibi. No. The other string.
+[face dim] The drums have sped up. Do you hear? I think that one's you.
+[face beat] Balance! Breathe! And now, we go AGAIN.

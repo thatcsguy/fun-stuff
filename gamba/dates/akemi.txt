@@ -1,0 +1,33 @@
+place garden
+ask I have mended two cups. They don't match. I thought that we might use them.
+after You wake to a soft gold light. There's a fine bright line across your old chipped mug. She has mended it without asking, and put it where the sun comes in.
+keepsake Mended Cup, Gold Seam | It's stronger where it broke. She told you that about the cup, and then she looked at you for a while.
+
+~ A low table under the lanterns, and two bowls of tea. One is blue and one is brown, and both of them are crossed with gold like small maps of rivers.
+[wide] Welcome. Please, choose whichever you like. They have both been dropped. Neither of them minds any more.
+[mid] I used to hide mine.
+The scars, I mean. A woman on the train moved seats. Now I wear my sleeves up.
+> I think they're beautiful.
+  People say so. They say it quickly. You took your time over it.
+>* May I?
+  ~ You hold out a hand. After a moment she lays her arm across it, gold side up, and lets you follow the line with one finger.
+  ...Nobody has asked before. It's warm. I didn't know that it would be warm.
+~ A petal falls in her tea. She leaves it there.
+[near] When you mend a thing, you can't hurry. You hold two edges together, and you wait. For hours, sometimes. People think it's the gold that does it. It's only the holding.
+> That sounds like hard work.
+  It's the quietest thing I know. I thought that it was, until this evening.
+>* I've got a few cracks you could hold.
+  Yes. I saw them on the first night. I thought, oh, there's someone who was dropped. And got up, and was kind anyway.
+[mid] I decided that I wouldn't be held again. It seemed sensible. One doesn't put a mended cup back on the high shelf.
+> And now?
+  Now I find that I've left it at the very edge of the table, and I'm watching your elbow.
+>* I've got careful hands.
+  [near beat] I know. I've watched you carry other people's drinks. That was when I began to be in trouble.
+?2 [face] You're bolder than you look. I like it. It goes through me like light through a crack.
+!2 [face] How gently you sit. I keep waiting to be frightened. It keeps not arriving.
+> The tea's gone cold.
+  So it has. I've never let it go cold in my life. What an extravagant evening.
+>* If you break, I'll hold you until you set.
+  That is exactly how it's done. Who taught you that?
+[face dim] Leave the lanterns. I don't need to hide from them.
+[face beat] Come here. Slowly. That's the only way that it lasts.

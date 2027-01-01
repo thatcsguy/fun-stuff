@@ -1,0 +1,47 @@
+place study
+ask I finish at five. Be in the library at six. Don't bring anyone.
+after He is asleep with a book open on his chest and your hand held firmly on top of it, as if to keep the place.
+keepsake Page Forty-One | He tore it out himself. In the margin, in very small writing: "Read eleven times. Retained nothing. See: you."
+
+~ The library is shut. The fire is lit, the rain has settled in, and one chair has been moved much closer to the other.
+[wide] You're four minutes early. Good. I was seven minutes impatient.
+[mid] Sit. That one. I tested the distance.
+> Tested it for what?
+  Reading aloud without raising my voice. And another reason, which I'll get to.
+>* It could be closer.
+  It could. I wanted to see whether you'd say so.
+> It's after five. I thought you hated company after five.
+  I do. Note the exception. I have only made one.
+~ He opens the teal book. A minute passes. He doesn't turn the page.
+[near] This is page forty-one. I have now read it eleven times. Ask me what it says.
+> What does it say?
+  No idea. You have a way of sitting that is extremely loud.
+>* Am I distracting you?
+  Yes. Don't stop. I'm establishing a baseline.
+> I can be quiet.
+  You've been silent since you sat down. It hasn't helped at all.
+[mid] I'll be plain, since hinting wastes both our evenings. I think about you at work. I resent it. I've started to look forward to resenting it.
+> That's the worst love confession I've ever heard.
+  It's accurate. I have a pretty one as well, but I'd have to be standing closer.
+>* What do you think about, exactly?
+  [beat] Your hands, mostly. Your laugh. On Tuesday, the back of your neck, through an entire budget meeting.
+> You could have just asked me to dinner.
+  I calculated the odds of you saying yes. Then I noticed I'd done it four times, hoping for a better number.
+~ He reaches up and takes the gold pieces from his ears, one and then the other, and sets them on the table.
+[near] These keep the noise out. I don't take them off for people.
+[eyes] Say something.
+> Something.
+  Hm. Hopeless. Again, please. Slower.
+>* Come here, Idris.
+  [beat] ... There. That was the sound I wanted.
+> What are the odds of a kiss?
+  Before you walked in, sixty-eight percent. It has been climbing since. I stopped counting when you looked at my mouth.
+~ He closes the book without marking the page. You have never seen him do that.
+?2 [face] You've been trying to fluster me all evening. It worked at 6:09. I was hoping you'd keep going.
+!2 [face] You're nervous. So am I. I'm simply better at having a face like this.
+[face] I have no shift tomorrow, no patience left, and a very thorough nature.
+> Thorough how?
+  I don't skim.
+>* Prove it.
+  Gladly. I'll show my working.
+[face dim] Leave the lamp. I'd like to be able to see what I'm studying.

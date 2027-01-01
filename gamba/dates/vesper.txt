@@ -1,0 +1,31 @@
+place stage
+ask Come to the theatre after dark, darling. I'll be the one who isn't breathing.
+after You wake alone, in a cold spot the exact shape of somebody's arm. Then the blanket lifts itself and tucks you in.
+keepsake Long Satin Glove | Always cool. On bad days it holds your hand back.
+
+~ The spotlight comes on by itself. It lands on her, and passes very slightly through.
+[wide] There you are. Warm as toast. I could feel you coming in from the lobby. I've been dead for ninety years, and I still know a good body when one sits down.
+[mid] You may stare. It's what I stayed for. Where would you like me to begin?
+> With the gloves?
+  A traditionalist. I do one finger at a time, and by the third they've usually stopped remembering their own names.
+>* Wherever takes longest.
+  [beat] Mmm. Somebody's done this before. Or somebody's been lying awake rehearsing. Which hand do you rehearse with, darling?
+~ The glove comes off as though it had all of eternity to do it in. She draws it across your throat, and it's cold, and nothing else about you is.
+[near] I can walk through walls, you know. Dreadful for surprises. Marvellous for other things. I can get in almost anywhere, and you wouldn't know until you gasped.
+> Is that a threat?
+  It's an encore, if you behave.
+>* You'd better not rattle my chains.
+  Darling, I BROUGHT chains. What did you think all that moaning was, up in the attic? I was trying them out.
+[mid] I died in the middle of a number. Right at the good part. Do you know how frustrating it is, to have been left right at the good part since 1931?
+> That's a long time to wait.
+  It's a great deal of build-up. I'd wear something you don't mind losing.
+>* Then let's finish it.
+  [near beat] ...Oh. Well. There go the lights. All of them. I do that when I'm touched. I'm hoping to be touched a good deal more.
+?2 [face] You talk to me as though I had a pulse. I've been checking, just in case. Put your hand here. Lower. I'm not sure where I left it.
+!2 [face] You're shivering, and it's only half the cold. Come under the feathers. There's room for two, and I hardly take up any.
+> Can I even hold you?
+  If I concentrate. If I REALLY concentrate, I go quite solid. You'll have to keep me focused. I'd suggest not stopping.
+>* I've always wanted to be haunted.
+  Every night. Under the sheets. I'll make the bed shake, and you can blame the trams.
+[face dim] The applause is what keeps me here, you know. So do be vocal.
+[face beat] Boo, darling.

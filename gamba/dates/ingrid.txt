@@ -1,0 +1,31 @@
+place suite
+ask I have redesigned your room. I removed almost everything. I kept the bed, and you. Nine o'clock.
+after You wake to one chair, one window, and one flower in a glass. It's the first decoration she has ever used. "It's structural," she says. It's a daisy.
+keepsake Ice Model of Two Chairs | It should have melted by now. She keeps checking on it. She's started to leave the fridge a light on.
+
+~ The suite is white, bare, and very beautiful. There was a painting. There's now the absence of a painting. She's standing exactly in the middle of it, with her arms folded.
+[wide] Good evening. You've moved the chair. ...No. Leave it. It's wrong there. I dislike how much I like it.
+[mid] I believe in one good line. People clutter. They put up cushions. A cushion is a confession of failure.
+> I like cushions.
+  I know. I saw your sofa. I lay awake.
+>* What does that make me?
+  [beat] Extremely cluttered. You've got pockets, and opinions, and hair that does that. I've walked round you eleven times looking for what to take out.
+~ She sits on the edge of the bed, perfectly straight. Two inches along from her, you sit down in a heap. She looks at the two of you reflected in the black window. Her head goes slowly to one side.
+[near] My best building melts every April. Everybody asks why I don't use stone. If it can't be lost, they don't look at it.
+> Doesn't it make you sad?
+  Every April. I stand there in my good coat. I've told them it's the wind.
+>* I'd look at you if you were made of stone.
+  That's not at all the... hm. It's sentimental, it's badly constructed, and I'd like you to say it again.
+[mid] I live alone. It's a white room. It won nine awards. I came home last week, and there was one of your gloves on the table, and I sat down opposite it.
+> Did you throw it away?
+  I got it its own shelf. It's the only shelf.
+>* Maybe the room was missing something.
+  [near beat] I don't MISS things, I leave them out. ...Those are two different... oh. Oh, how infuriating.
+?2 [face] You've no restraint at all. You say a thing, and it just stands there, with no supports. It ought to fall down. I keep waiting for it to fall down.
+!2 [face] You speak so little. You're the only other person I've ever met who knows when a thing's finished.
+> You're melting a bit.
+  It's four degrees warmer than I specified. I haven't touched the thermostat. I expect that it's you.
+>* Shall I hang up my coat?
+  There aren't any hooks. ...Drop it on the floor. Go on. Just there. God. That's the best thing in the room.
+[face dim] I removed the lamps. I thought that there should only be one source of light. I'm looking at it.
+[face beat] No cushions. You'll have to use my shoulder. It's load-bearing.

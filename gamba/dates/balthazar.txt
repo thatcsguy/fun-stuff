@@ -1,0 +1,31 @@
+place suite
+ask I've made you soup. It's an aphrodisiac. It's also a varnish stripper. Shall we say eight?
+after You wake to purple smoke, and eggs that are looking at you. All the varnish has come off the headboard. And the wardrobe. And, somehow, the lift.
+keepsake Wooden Spoon, Enchanted | It stirs by itself when he's thinking of you. You've had to put it in a drawer. It's very loud.
+
+~ There's a cauldron on the hotel carpet, and the flames beneath it have turned a deep and interesting violet. He's stirring without looking at it. He's looking at you, and the spoon's speeding up.
+[wide] Ah. My brave taster. Lock the door, would you? Not for any reason. I simply like the sound that it makes.
+[mid] One spoonful. For science. I need to know where you feel it first.
+> All right. One sip.
+  Well? Tongue? Chest? Knees? ...Oh. Further up than the knees. I'll write that down. I'll underline it.
+>* Put it in my mouth.
+  [beat] ...The spoon. Yes. I have bound princes of hell with a steadier hand than this. Open. Wider. Mm. Don't spill.
+~ It tastes of cherries, woodsmoke and a dare. Your shirt has begun to seem unreasonably thick. He licks the back of the spoon, slowly, and makes a note with the other hand.
+[near] How do you feel? Be specific. Warm? Loose? A sudden interest in my belt?
+> Is this the potion?
+  Ah. No. I confess I left that out. It's tomato. The rest of this is entirely your own doing, and I'm DELIGHTED.
+>* Your belt's undone.
+  Is it? How careless. I did that at six, in case I got nervous later on, and couldn't work the buckle.
+[mid] I've made it for a hundred people, you know. They always want somebody else to drink it. Nobody's ever sat down here, and looked at me, and asked for seconds.
+> It's really quite bad soup.
+  It's VILE! And you had two bowls! I've never been so moved. I put a newt in the third one, and I think you'd have let me.
+>* I wasn't here for the soup.
+  [near beat] No. I'd begun to suspect it, when you started eating with your eyes on me, and missed the bowl.
+?2 [face] You've a wicked tongue, and I've only seen what it does to a spoon. I find that I'd like to offer it something with more substance.
+!2 [face] You flush so prettily. I haven't even cast anything. I could, you know. I've one that makes it last until Thursday.
+> What's in the little black bottle?
+  Massage oil. It's self-heating. I tested it on the banister. The banister has written to me twice.
+>* What do you want in return, sorcerer?
+  Your voice. Only for tonight. I want it hoarse by sunrise, and I'll give it back to you with breakfast.
+[face dim] I'll bank the fire. It likes to watch, and it gets ideas.
+[face beat] I said that it needed simmering. Lie back. I'm going to bring you to the boil, and take you off the heat, and do it all again.

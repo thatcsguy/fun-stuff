@@ -1,0 +1,32 @@
+place terrace
+ask I have made a salad. It is a very good salad. I would value your opinion, and your company.
+after You wake to olive trees, sun and birdsong. He's gone from the bed to water his tomatoes. He's left his laurel wreath on your head.
+keepsake Small Bottle, Sealed | The vinaigrette. He's never given anyone the recipe. There's a label with four ingredients on it, and the fourth is you.
+
+~ A stone table, a wooden bowl, and a sunset the colour of old coins. He has lit no torches. He's put on a clean cape.
+[wide] You've come. Good. No, don't salute. Everyone does that. Take an olive.
+[mid] They chant my name when I walk in, you know. For years now. Nobody has ever once asked me what I think of the lettuce.
+> What do you think of the lettuce?
+  ~ His whole scarred face lights up like a boy's.
+  I think it wants LEMON.
+>* I'd rather chant something else.
+  [beat] ...I've faced lions. I had a shield for that. I'd like a moment to find out where I put it.
+~ You eat with your fingers. He pretends not to be watching your face. When you close your eyes at the dressing, he puts down his bread, and breathes out, like a man who's been handed his freedom.
+[near] The thumb goes up, or the thumb goes down. Twelve years, I lived by another man's thumb. You do get very tired of looking up.
+> So look over here.
+  Yes. It's a better view. It's at a much better height.
+>* Here's mine.
+  ~ You hold up your thumb. He takes it, and looks at it, and kisses it, gravely, as if something had been settled.
+[mid] I know how to win a crowd. I know how to fall, so it doesn't hurt. I have no training whatever in this.
+> In what?
+  Sitting next to someone that I hope will stay for the second course. There are figs.
+>* You're doing very well.
+  [near beat] Am I? My hands are shaking. Look at that. They were steady for the tiger.
+?2 [face] You strike without warning. I'd have feared you in the sand. I'd have laid down my sword, and asked you about your day.
+!2 [face] You have a quiet way with you. It's like stepping out of the gate after, when the noise stops, and there's a breeze.
+> Do you miss it?
+  Not a minute of it. I missed this. I only didn't know yet what it was.
+>* Then I claim the champion.
+  By what right? ...No. I withdraw that. By every right. I yield. I've never said it before. It's a wonderful word.
+[face dim] The sun has gone down. No trumpets. Isn't that fine?
+[face beat] Come here, and let an old fighter put his arms down.

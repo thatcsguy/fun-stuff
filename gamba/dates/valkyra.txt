@@ -1,0 +1,49 @@
+place rooftop
+ask Champ! Rooftop, tonight! I put on the GOOD jacket!
+after You wake up under a champion's belt and a very heavy arm. She is snoring. It is, somehow, a power ballad.
+keepsake Hand Wrap, Left | Pink, a little frayed, signed: "WINNER: YOU. (Rematch pending. Rematch ALWAYS pending.)"
+
+~ She has cleared the whole rooftop bar. There are forty candles. Thirty-one of them are lit, and one is on fire in a way candles shouldn't be.
+[wide] CHAMP! You came! I mean, obviously you came. I had a speech for if you didn't. It was mostly yelling. I've saved the yelling for later.
+[mid] Okay. So. This is a date. I'm doing a date. How am I doing?
+>* Best I've ever been on, and I just got here.
+  [beat] HA! Okay! First round to you! My face is so hot! Everything's hot! I've got coolant, and it is NOT keeping up with you!
+> That candle is on fire.
+  They're ALL on fire, that's the... oh. Oh no. One second.
+  ~ She claps it out between two chrome palms and grins at you through the smoke.
+> Did you carry this sofa up here?
+  Under one arm! I took the stairs! It's rated for six hundred kilos and "vigorous use". I asked the guy. I asked him TWICE.
+[near] Thumb war. Right now. Loser has to say one true thing.
+> You're undefeated in thumb wars.
+  Thirty-four and oh, baby. You would not believe what I can do with just the thumb.
+>* And if I'd like to lose?
+  Then you're gonna LOVE being under me. In the RANKINGS! ...And the other thing. Yeah, no, mostly the other thing.
+~ Her hand closes around yours. It's warm. It lasts nine seconds, and then her thumb just stops, and lets you win.
+[mid] Huh. Would you look at that. Thirty-four and one.
+> You let me win.
+  Yeah, well. I had a true thing I wanted to say.
+>* Pay up. One true thing.
+  Ooh, bossy! Keep that up! I've got a whole drawer of medals and nobody ever tells me what to do with my knees.
+[near] Everybody I meet wants to fight me or get a picture of my arm. You asked if I'd eaten.
+[eyes] I went home and thought about that for a week. I bench trucks, champ. You nearly put me on the floor with a sandwich.
+>* I'd still like to get you on the floor.
+  [beat] ...I. Hold on. My cooling fan just came on. You can pin me any time you like, champ. I'd tap out. I'd tap out so LOUD.
+> You deserve someone who asks.
+  Don't be nice to me on a roof, I'll cry, and this eye shorts out.
+> Did you eat today?
+  See! SEE! That! You can't just DO that to a person!
+~ The rain starts, soft and neon pink. She pulls you in under her jacket without asking, then remembers, and asks.
+[near] This okay?
+> More than okay.
+  Good. There's not a lot of room in here, so you're gonna have to put your hands somewhere. I've got suggestions. I've got a LIST.
+>* Closer.
+  Yes, coach. Any closer and I'm gonna have to buy you breakfast. I already bought breakfast. It's in the fridge. I had a good feeling.
+[near] Wanna know a secret? The chrome one feels everything. I can turn it down for fights.
+[face beat] Tonight I turned it all the way up.
+?2 [face] And you've been running your fingers up it for ten minutes, you absolute menace. Do you know how many hours of warm-up that is?
+!2 [face] So if you hold that hand, hold it like you mean it. It's got four speeds, champ. I've only ever needed two.
+>* Which round is this?
+  Last one before the bell. Then it's straight to the mat. I go twelve rounds, champ. Hydrate.
+> What happens if I kiss you?
+  I break this sofa. I'll feel bad about it. I'll feel bad about it for maybe one second.
+[face dim] I'm gonna pick you up now, and then I'm gonna put you down somewhere soft. I've been practising on eggs. I won't break you. You might limp.

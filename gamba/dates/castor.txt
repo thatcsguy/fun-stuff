@@ -1,0 +1,32 @@
+place rooftop
+ask Hello! I've located a high place with good visibility. I'd like to show you where I was supposed to be.
+after You wake to him talking quietly into a radio that isn't plugged in. "Houston, I've found signs of life. They snore a bit. It's wonderful."
+keepsake Mission Patch, Hand-Sewn | Two little figures on a rooftop. Motto: "Close Enough."
+
+~ He's on the roof in the whole spacesuit, with a telescope and a tartan blanket. He waves, slowly, as if there were less gravity over there.
+[wide] You came! I've checked the atmosphere. It's breathable. Ninety percent. The other ten is somebody's kebab.
+[mid] So, that's the Moon. That's where I was meant to go. I overshot, or undershot. Something shot. I landed by the roulette wheel.
+> Do you miss it?
+  I never actually got there! I miss the idea. I had a flag and everything.
+>* I'm glad you missed.
+  [beat] Oh! That's... may I log that? "Local inhabitant expressed gladness." I'm going to underline it. Is it warm up here? It's the suit.
+~ He shares out the freeze-dried peaches. They taste like sweet chalk. He's watching your face for the result, with enormous hope.
+[near] I've been making notes on Earth. People hold doors. Dogs exist. And there's a thing where somebody says your name, and your stomach floats. They didn't cover that in training.
+> That one's quite common.
+  Is it? How does anyone get anything DONE?
+>* Castor.
+  ~ He holds on to the railing.
+  There! That! Say it again, I want to check the instruments.
+[mid] They gave me eight years of preparation for being alone. I'm extremely good at it. I've got a certificate. And then you came and sat down, and now I seem to be rubbish at it.
+> You don't have to be good at it.
+  No? I could just... not renew the certificate?
+>* So stay on this planet.
+  [near beat] I did think about that. I've had a look round. This one's got you on it. I don't think they've got that on the other ones.
+?2 [face] You keep saying these wonderful things, and my visor would be completely fogged up by now. It's why I left it off.
+!2 [face] You've got a lot of stars in your eyes. Actual ones. Reflections. I've counted nine. I could've just stayed home and looked at these.
+> What's the next step in the mission?
+  First contact. There's a protocol. It's forty pages. I think I'd just like to hold your hand.
+>* Prepare for docking.
+  That's... ha! That's really quite a delicate manoeuvre. Slowly. Slowly. Line up the... oh. Oh, WOW. Contact.
+[face dim] I'm going radio silent for a bit. They'll worry. I'll send a postcard.
+[face beat] One small step. Come here.

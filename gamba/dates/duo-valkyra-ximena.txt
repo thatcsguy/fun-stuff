@@ -1,0 +1,50 @@
+pair valkyra ximena
+place stage
+ask TAG TEAM! You, her and me! Mariposa says no trousers, and I say hydrate!
+after You wake at the bottom of a pile. Somebody's elbow is famous. Somebody's arm is humming on standby. Neither of them will agree on who won, so there has to be a rematch. They've already booked the ring.
+keepsake Tag Rope, Well Used | Two handwritings on one label. "TAG US IN." "ANY TIME." "ANY TIME!!"
+
+~ The ring's been set up on the stage, with the ropes still swinging. They're standing in the middle of it, nose to nose, breathing hard. Neither of them has noticed you yet.
+[a wide] I'm telling you, the champ likes ARMS. You've seen how they look at my arms.
+[b] HA! The challenger looks at your arms when MARIPOSA'S THIGHS are not in the room!
+[a] ...Okay, that's fair. I look at 'em too. I walked into a door on Tuesday.
+[b beat] You WHAT? You never told me this! That was for ME? I thought you were fighting the door!
+> Should I come back later?
+  [a near] CHAMP! No! Get in here! Under the ropes! Slowly! With your back to us!
+  [b] Ooooh. The entrance! The crowd is ALREADY on its feet!
+>* Don't stop on my account.
+  [b near] You hear that? They want to WATCH.
+  [a beat] My cooling fan's on. That's two people it does that for now. I'm gonna need a bigger fan.
+[a near] So here's the thing, champ. We had a match, her and me. Loser had to ask you out. We went forty minutes.
+[b] Nobody would pin anybody! Every time I had her down, I thought, ay, but it's so NICE here!
+[a] She's got this hold, the Chrysalis. I could've got out. I can bench a TRUCK. I just sort of... lay there, and said "oh no".
+> So who lost?
+  [b] We DREW! So you get both! It is in the rules! I wrote the rules this morning!
+  [a] She did. There's a drawing. I had to sit down after I saw the drawing.
+>* Show me this hold.
+  ~ Ximena has Valkyra on her back in under a second. There's a clang. Valkyra's gone pink to the roots of her hair, including the part that was pink already.
+  [a beat] See? SEE? It's VERY effective!
+~ Ximena looks up at you through the mask, sitting exactly where she's sitting, and crooks one finger. Beneath her, a chrome hand pats the empty bit of canvas on the other side.
+[b near] You know how a tag team works, caterpillar? One of us goes until she's out of breath. Then she slaps the other one on the behind, and the other one comes in FRESH.
+[a] It's not normally on the behind.
+[b] It is NOW.
+> Does anybody get a rest?
+  [a] We do! In turns! You don't, champ. You're sort of the venue.
+  [b] THE VENUE! Ladies and gentlemen, it is SOLD OUT!
+>* What if I tag you both at once?
+  [b beat] BOTH? That's ILLEGAL! That's a DISQUALIFICATION! ...Do it. Do it, do it, the referee's looking at the ceiling!
+  [a] I've got four speeds, she's got no brakes, and you just said THAT. Somebody hold my water.
+[a near] Her elbow's sore, so we'll go easy on that side. Her hips are fine. I did a full inspection. I was very thorough.
+[b] She has gentle hands! For a tank! She asked me "is this okay" ELEVEN times! I've never been so angry and so ready in my LIFE!
+?2 [b face] And now YOU, with that mouth! Two lines and I can't feel my legs! I NEED my legs! They're how I'm going to hold you still!
+!2 [b face] And look at this one, so quiet, so pink! Valkyra! They're shy! Can I have the shy one first? I'll give them back WARM!
+> What do I have to do to win?
+  [a near] Just make one of us tap. She taps if you get her neck. I tap if you say "good girl". ...I said that out loud, didn't I?
+  [b] I am writing it on my ARM!
+>* On the mat, both of you.
+  ~ There are two enormous thuds. The ring posts shake. They've landed side by side, grinning up at you, and they've taken each other's hand without noticing it.
+  [b beat] The challenger's in CHARGE! What an UPSET!
+  [a] I've never lost this fast, and I've never been this happy about it.
+[a face dim] Okay. Lights down. I've got you, and she's got you, and nobody's getting dropped.
+[b face] The mask stays ON. Everything else, I leave to the tag team champions of the world.
+[a face beat] Ring the bell, babe.

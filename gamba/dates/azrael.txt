@@ -1,0 +1,42 @@
+place ballroom
+ask Tonight there is a red moon. I've waited one hundred and twelve years for it. Dance with me.
+after You wake at dusk, behind heavy curtains. He has been watching the door all day, in case the sunlight got any ideas.
+keepsake One Black Rose | It should have withered by now. He says it's embarrassed to do so in front of you.
+
+~ A thousand candles, and not one servant in sight to have lit them. He crosses the whole length of the ballroom without making a sound.
+[wide] You wore something with a collar. How thoughtful. How cruel.
+[mid] Forgive the candles. I lit them myself. It took me from sunset until now, and I burnt my thumb. Four centuries, and I had forgotten what it is to be nervous.
+> You, nervous?
+  I changed my shirt six times. They are all black. I assure you, there were differences.
+>* Shall I kiss the thumb better?
+  [beat] ...You are going to be the death of me. I'd like it noted that I've been hoping for one.
+> It's beautiful.
+  Yes. And then you came in, and now it is merely well lit.
+~ There's no orchestra. He offers you his hand anyway, and somewhere beyond the windows the thunder keeps time.
+[near] Your heart has just tripped. There. And again. Do you know it's the only music I've listened to since you first sat down at the bar?
+> Is it loud?
+  It's ruinous. I've lost the thread of every conversation for weeks.
+>* It's speeding up because of you.
+  I know. I've been leaning closer on purpose. I am very old, and very badly brought up.
+[mid] I should tell you that I am a bore. I've said "forever" before. I've meant it, even. It always turned out to be about forty years.
+> That's a sad way to count.
+  One grows used to last drinks. I have kept that tab open since 1626 because a closed tab means going home.
+>* Then don't promise forever. Promise tonight.
+  Tonight. What a small word. Why does it make my hands shake?
+> What makes me different?
+  You laughed at my cape. Everyone trembles at the cape. I went home and looked at it, and you were right.
+~ The dance has slowed until it's barely a dance. His hand is cool at the small of your back, and growing warmer, as though it were borrowing.
+[eyes] I won't bite. I want you to understand that I'm thinking about it. Constantly. In verse.
+> I trust you.
+  Three words. Wars have been fought for less. Come here, before I kneel and disgrace us both.
+>* And if I asked nicely?
+  [beat] Then I would make you ask twice. I've learned to savour things.
+?2 [face] You've offered me your hand, your wit and your throat, all before midnight. I have met queens with less nerve.
+!2 [face] You needn't be brave. Only stay close. I'll be careful with you. I've had a great deal of time to practise careful.
+~ The moon clears the last arch and turns the whole floor red. One by one, from the far end of the room, the candles begin to go out.
+> Is that you doing that?
+  I'm being tasteful. Allow me one theatrical thing.
+>* Leave one burning.
+  As you wish. I could find you in the dark by your pulse, but I should like to see your face.
+[face dim] Put your arms around my neck. The stairs are long, and I don't intend to let you touch a single one.
+[face beat] Dawn is nine hours off, my darling. I mean to be late for it.

@@ -1,0 +1,32 @@
+place garden
+ask Something's flowering tonight. Thought you should see it. I'll bring a coat for you.
+after You wake to an open window and a row of small green shoots. He's planted something for you. He says it takes three years to flower. He says it as if three years were nothing.
+keepsake Rose Cutting in a Jam Jar | Labelled in pencil: "Variety: yours."
+
+~ He's on one knee beside a flowerbed, and doesn't hear you. He's a very big man talking in a very low voice to a very small plant.
+[wide] Ah. You're here. I was just telling her.
+[mid] Brought you these. They're only from the roof. You don't have to do anything with them. They just like being held.
+> They're lovely.
+  They had a good summer. Took them a while to trust it.
+>* So do I, you know.
+  [beat] So do you what? ...Like being held. Right. Right. I'll just put the shears down.
+~ He shows you round, one plant at a time. He tells you where each of them came from, and what had been wrong with it. All of them had been thrown away by somebody.
+[near] I used to do other work. Going in places, and making them empty. I was good at it. I don't dream about it so much now.
+> What do you dream about?
+  Greenfly. ...And you came by once, in a yellow scarf. You were just looking at the beans.
+>* You make things grow now.
+  I keep them company. They do it themselves. I'd have liked to know that sooner.
+[mid] I don't have much talk. I've got about ten things to say, and I've said eight of them to a fern.
+> What did the fern say?
+  She said get on with it.
+>* Tell me the ninth.
+  [near beat] That it's better when you're up here. All of it. I've been leaving the gate open.
+?2 [face] You say things straight out. I like that. It's like a good frost. Clears the air. ...Makes my ears go red, but it clears the air.
+!2 [face] You've got a way of standing that doesn't scare the birds. I've watched them come right up to you. I know how they feel.
+> Is this the flower?
+  ~ It's small and white, and it's opening as you watch. He isn't watching it.
+  That's the one. Seven years. First time. She picked tonight.
+>* And the tenth thing?
+  I'd sooner show you that one, if it's all the same. If you'd hold the flowers a minute.
+[face dim] Gets cold up here once the sun's off it. Come in under the coat.
+[face beat] There. That's it. Stay put a while. See what comes up.

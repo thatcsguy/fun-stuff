@@ -1,0 +1,23 @@
+# id|trait|card text|when|flavor line on the claim screen
+# when: claim = the player chooses when claiming, crew = changes odds, slots or pay before leaving, return = happens by itself
+# Exact rules are in README.md.
+seraphine|House Edge|On success, go double or nothing.|claim|The house will take that bet. Darling, I am the house.
+haru|The Fold|Before the result is shown, fold for a sure half.|claim|A wise man folds once. I would know.
+azrael|Open Tab|Leave the haul on his tab. It grows daily, up to double.|claim|Put it on my tab. What is one more century?
+silas|Fine Print|Take double now. Your next mission pays nothing.|claim|Sign here. And here. Don't read there.
+ophelia|Life Insurance|If it fails, give up both crewmates until tomorrow and collect in full.|claim|They were insured, dear. I always check.
+valkyra|Count's Only at Six|If it fails, try once more. Lose again and the whole crew is out until tomorrow.|claim|We're not done! Ring that bell!
+nyx|Dark Side Deal|On success, pick one of three cards: half, normal or triple pay.|claim|Three cards. One is kind. I won't say which.
+corvin|Name the Culprit|If it fails, guess who blew it. Get it right and keep half.|claim|One of them is lying. I've already ruled out the door.
+solenne|Encore!|On success, send the same crew straight back out for 50% more.|claim|They want more, baby! Do we give them more?
+marisol|One More Song|On success, keep asking for songs. Each adds 40%, but any one can sink the haul.|claim|One more? The last ship only leaked a little.
+dante|Cold Feet|On success, leave the haul at the altar and run off with a mystery one.|claim|It's a lovely haul. But have you seen the one by the exit?
+minase|Kingmaker|On success, crown a crewmate. Their next mission pays double.|claim|Choose carefully. I already know whom you'll choose.
+idris|Page Forty-One|He tells you the number this mission has to beat.|crew|It's on page forty-one. You were never going to look.
+kirill|Best of Three|Rolled three times, and the majority wins.|crew|Best of three! Everybody stretch!
+yuelan|Nine Tails|Counts as any suit.|crew|Which suit would you like, sweet thing? I brought nine.
+aurelian|Extra Baggage|Brings a fourth guest along.|crew|There is always room for one more. I'll carry them.
+zephyr|Three-Part Harmony|If the whole crew shares a suit, the pay is doubled.|crew|From the top! And this time, all in one key.
+leontine|Allergic to Maps|They end up on a random other mission, for 50% more.|crew|Hard to starboard! No, the other one. Oh, this is nicer.
+thaddeus|Long Lunch|On success, everyone resting is ready again.|return|Up, up! Naps are over! Mine was magnificent.
+isolde|On Ice|If it fails, the mission is frozen. Your next try gets 25 points better odds.|return|It will keep. Things do, around me.

@@ -1,0 +1,34 @@
+place harbor
+ask Fog's coming in. Lamp's lit. Thought you might like to see it from the quiet side.
+after You wake to gulls and grey light. He's been up to see the boats in. He's come back. He's never come back to bed in his life, he says. It's warm.
+keepsake Small Brass Lantern | It points at you. You can turn it any way you like. It still points at you.
+
+~ He's sitting at the end of the pier with a flask and two tin mugs, watching the dark the way other people watch a fire.
+[wide] You made it. Mind the rope. ...Mind the other rope.
+[mid] I don't talk much. I thought I should say so. Some folk think I'm cross.
+> I don't think you're cross.
+  No. You sat next to me for an hour last week and didn't say a word. I've thought about that hour a lot.
+>* I can think of other things to do with a mouth.
+  [beat] ...Hm.
+  ~ He drinks his whole tea, which is scalding.
+  Aye. So can I, now.
+~ A foghorn sounds, far out. He takes off his coat without comment and puts it round you. It smells of salt and lamp oil, and it's still warm from him.
+[near] Eleven years I've kept that light. You learn to look far out. You stop looking at what's next to you.
+> What's next to you now?
+  ~ He turns and looks, for a good long time, the way he'd look at weather.
+  Clear skies.
+>* I've been waving at you since March.
+  I know. I logged it. "Small light, near shore. Friendly. Seems to want something." I underlined it.
+[mid] I took a night off once. Three ships ended up in a vineyard. I've been careful since, about wanting things.
+> You're allowed to want things.
+  That's what the vineyard fella said. He was very drunk. He was right, though.
+>* So who's minding the lamp?
+  [near beat] My sister. I told her I'd met someone. She rowed four hours to get here. She brought a banner.
+?2 [face] You're a bit of a storm, you. I keep meaning to come in off the rocks. I keep not doing it.
+!2 [face] You've got a restful face. I'd steer by that. I think I've been doing it already.
+> Listen to that. It's so quiet.
+  That's the best bit. You can hear when something's coming home.
+>* You can kiss me, you know. Any time.
+  I was waiting for the tide. It's turned now. ...It turned a while ago. I was working up to it.
+[face dim] The light goes round every nine seconds. You get nine seconds of dark in between.
+[face beat] That's plenty, if you don't waste any.

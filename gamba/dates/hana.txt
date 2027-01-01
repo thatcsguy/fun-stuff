@@ -1,0 +1,33 @@
+place rooftop
+ask gg today. wanna hang out after? like, out out. outside. i hear there's a sky
+after You wake to the sound of buttons. She's playing with the volume off, tucked up against your side. "Morning. I paused it for you." It's an online game. She lost forty points, and doesn't care.
+keepsake Player Two Controller | Brand new. Still had the film on it. She's had it in a drawer for three years, just in case.
+
+~ She's twenty-six, she's ranked first in the world, and she's standing in front of a completely ordinary rooftop sunset as though somebody has just shown her the final boss.
+[wide] Oh, hey. Have you seen this? The graphics on this are insane. Who did the LIGHTING?
+[mid] Okay, so full disclosure, I looked up how to do a date. There were, like, nine guides. They all said different things. One was just about boats.
+> You're doing fine.
+  Am I? There's no health bar. There's no ANYTHING. How do people do this without a HUD?
+>* Skip the tutorial.
+  [beat] Oh. OH. Okay. You're one of THOSE players. Haha. Cool. I'm so calm. I've got a heart rate monitor for streams, and I'm SO glad it's off.
+~ You share ramen out of the pot. She gets the good egg, looks at it, and puts it in your bowl. From her, you're starting to understand, this is a declaration.
+[near] I'm really good at stuff. Like, annoyingly good. I play something for a week, and then I've won it. And then I kinda don't care any more.
+> And the slots?
+  I can't beat them! There's no skill! It's the WORST! I came back every night, and I said that it was the slots.
+>* And it wasn't the slots?
+  ~ She pulls her hood down over her whole face.
+  It was not the slots.
+[mid] I've had people who wanna be seen with number one. They're fine. But you came over when I was tilted, and losing, and eating crisps off my own jumper, and you went "want some company?"
+> You looked like you could use it.
+  I've thought about it, like, a normal amount. Every day.
+>* I still do.
+  [near beat] Critical hit. That's... I'm stunlocked. I can't move. You've got, like, four free turns.
+?2 [face] You're so smug! That's MY thing! You can't come in here and out-smug me on a ROOFTOP!
+!2 [face] You're really easy to be next to. I don't have to be clever. I keep forgetting to be clever.
+> What do we do now?
+  I think there's a dialogue option. I can see it. I'm just scared to click on it.
+>* Press any button to continue.
+  Hahaha. Oh my god. That's so bad. Okay. Okay. Um. This one.
+  ~ She takes your hand.
+[face dim] I'm gonna put my phone on do not disturb. That's basically a wedding.
+[face beat] No save point. No do-over. ...Okay. I'm ready. Kiss me.

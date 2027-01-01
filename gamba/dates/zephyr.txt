@@ -1,0 +1,47 @@
+place rooftop
+ask Babe. BABE. I gave my security team the night off and told them I have a cold. Roof. Dumplings. Go!
+after You wake to humming. He's on the floor in your shirt, with a guitar and eleven pages of lyrics. They're all about how you take your coffee.
+keepsake Demo Tape, Do Not Leak | Track one is forty seconds of him trying to say something nice, laughing, and giving up. He says it's the best thing he's ever recorded.
+
+~ The most famous face in the city is crouched behind a potted plant. He's wearing glitter, a mint-green streak, and a jacket with his own name on it.
+[wide] Hi, gorgeous! Shh! I'm undercover. My name's Kevin. I'm a plumber.
+[mid] I got soup ones, crispy ones, and one that's just cheese. I wrote a song about the cheese one on the way up. It's a ballad. It's got a key change.
+>* Sing it to me.
+  [beat] Nobody ever asks for the dumpling songs! You have to let me marry you! Sorry! Too soon! It's in the second verse!
+> Nice to meet you, Kevin.
+  Likewise, ma'am, sir, gorgeous. I'm here about the... pipes? I didn't write him a second line.
+> Your name's on your jacket.
+  It's... oh NO. I came on the TRAIN like this.
+~ You eat with your backs against the warm side of the water tank. He steals your last crispy one and gives you two soup ones back, with interest.
+[near] Can I tell you a weird thing? I did two hours in front of sixty thousand people last night. Then I went home and ate cereal in the dark, and I thought, I wish I'd had company. Not the sixty thousand. You.
+> You could have called.
+  At four in the morning? To say what? "Hi, I've got cereal"? ...Would you have picked up?
+>* I'd have brought the milk.
+  ~ He turns to face the water tank and makes a noise only dogs can hear.
+  Okay. Okay! I'm normal. I'm being so normal.
+[mid] Everyone gets this version. The wink, the "hi gorgeous", the whole thing. I'm good at it! I love it! But it's a bit like a really nice coat. I can't tell if anyone likes me in just, like, a T-shirt.
+> I like this version.
+  Even with Kevin?
+  ~ You tell him Kevin can go home. He laughs, and what's left when he stops is quieter, and much more nervous.
+>* So take off the coat.
+  [near beat] Oh, that's smooth. I've got writers who aren't that smooth. I'm stealing it. I'm also doing it.
+[eyes] No bit. No bridge. I like you so much that I keep losing the beat. I've never lost the beat. I did a show with a broken foot.
+> What does it sound like?
+  Like just before the lights go up. You know? When it's dark, and everyone breathes in.
+>* Put your head here. Listen to mine.
+  ~ He does. He taps it out on your knee with two fingers, very softly.
+  [beat] A hundred and twelve. That's a dance track, babe. That's a BANGER.
+?2 [face] You've had me blushing since the soup ones. I've got a stylist who'd kill to get this colour. You just SAY things at me!
+!2 [face] You're quiet tonight. That's okay. I like the quiet songs best. I only ever put them on last.
+~ Down in the street, somebody's radio starts to play one of his. He groans, and laughs, and holds out a hand.
+> Dance with me?
+  I was about to ask! I had a whole spin planned! Get in here. I'll do the spin anyway.
+>* This one's about somebody. Who?
+  Nobody. I made them up. I had to guess what it felt like. I got the whole second verse wrong, by the way. It's way worse than that. It's so much better.
+[near] Hey. If I kiss you right now, it's just me doing it. No crowd. I might be rubbish. I've only got the one take.
+> I'll give you as many takes as you like.
+  Oh, you're in trouble. I'm a PERFECTIONIST.
+>* Kiss me before the chorus.
+  Three, two...
+[face dim] My phone's off. My lights are off. I'm going to miss a flight tomorrow, and I've never been so happy about it.
+[face beat] So. That was the bridge, babe. Want to hear the chorus?

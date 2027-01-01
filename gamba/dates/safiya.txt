@@ -1,0 +1,33 @@
+place study
+ask Library, midnight! There's a secret door behind the atlases, and I need someone to hold my whip!
+after You wake to sand in the bed and a stone idol on the nightstand. "It's fine," she says. "It's only slightly cursed. I've cited it."
+keepsake Gold Coin of Uncertain Date | With a label: "Found: beneath the covers. Period: last night. Significance: considerable."
+
+~ She's halfway up a bookcase with a torch in her teeth. She points at the floor. You step back just as a large stone ball rolls by, quite slowly, and goes out into the corridor.
+[wide] Mmf! ...Sorry. Torch. HELLO! Don't stand on the blue bit! I've been so looking forward to this!
+[mid] So legend says that there's a chamber back here, and whoever goes in with a pure heart will find what they most desire. It's in a footnote. I LOVE a footnote.
+> Is your heart pure?
+  Not since Cairo. I thought that we could average it out.
+>* What do you most desire?
+  [beat] The... lost... tablets.
+  You've made me misremember. I NEVER misremember. I've got a doctorate in not doing that.
+~ The bookcase swings round. Behind it is a small, dusty room with a bench, a lamp, and no treasure whatever. The door swings shut. She tries the handle. She doesn't try it very hard.
+[near] Oh, no. We're trapped. Dear me. Just the one bench. Whatever shall we do until the mechanism resets, at ten past six?
+> Did you know about this?
+  I may have been in here on Tuesday with a cushion.
+>* How are you with tight spaces?
+  Calm! Professional! Usually alone! That last part's turning out to be a bigger factor than I'd thought.
+[mid] You know, I always grab the thing and run. Everything's falling down, it's marvellous. And then I'm on a plane with a pot on my knee, and there's nobody in the next seat.
+> Save me the seat.
+  It's the window one. I'd give you the WINDOW. I don't think you understand what I'm saying.
+>* So don't run off with anything tonight.
+  [near beat] No. I'd rather like to stay, and study it. In situ. With proper notes.
+?2 [face] You're a hazard. I've dodged darts, pits, a swinging axe. I've been hit square in the chest by somebody eating crisps.
+!2 [face] You followed me into a hole in the wall without asking why. Do you know how many research assistants I've gone through, looking for that?
+> What does this lever do?
+  Don't touch it. ...Fine, touch it. Everybody always touches it. So do I.
+  ~ The lamp goes out. A small music box begins to play.
+>* X marks the spot.
+  Where? ...Oh. On me? That's not even a real map, that's... go on, then. Dig.
+[face dim] The air's good until morning. I checked. I'm reckless, not stupid.
+[face beat] It belongs in a museum, this. But I think we'll keep it.

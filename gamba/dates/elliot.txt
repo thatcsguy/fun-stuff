@@ -1,0 +1,32 @@
+place stage
+ask I've got the theatre piano until midnight. I thought I might play. If you'd sit near it.
+after You wake to a piano somewhere, very softly. It's the same old song. He's changed the ending.
+keepsake A Single Grey Glove | He took it out of his pocket last night and looked at it, and gave it to you to throw away. You kept it. He was relieved.
+
+~ One lamp on the piano. He's already playing when you come in, something blue and unhurried, and he misses a note when he sees you.
+[wide] Oh. You came. I'd written a piece for if you didn't. It's rather good, actually. I'm glad it's been wasted.
+[mid] Would you sit here? On the bench. There's room, if we don't mind it being a small bench.
+> I don't mind at all.
+  No. Nor do I. I'll... just play the low notes, then. You're on the high ones.
+>* I was hoping it was small.
+  [beat] I sawed a bit off. ...That was a joke. I moved the lamp, though.
+~ His shoulder is warm against yours. He plays a chord, frowns at it, and plays it again, brighter.
+[near] You'll have heard about the glove. Everyone has. I've been playing her the same song for six years.
+> Did she ever come back?
+  Once. She didn't recognise it. I think I'd changed it so much by then that it wasn't about her.
+>* Who's it about now?
+  ~ He stops playing altogether. It's the first time you have ever heard him do that.
+  I changed the last eight bars the night you sat down by the slots. I didn't know why. I do now.
+[mid] I only really know sad ones. I'm afraid if I try a happy one, I'll look foolish.
+> Try. I won't laugh.
+  ~ He tries. It's clumsy, and much too fast, and he's smiling by the fourth bar.
+>* Look foolish with me.
+  [near beat] That's the nicest lyric anyone's ever given me. I haven't got a tune good enough.
+?2 [face] You keep saying things like that, and my hands go to the wrong keys. I've played for kings. I've played in an earthquake.
+!2 [face] You listen so quietly. Most people talk over the piano. You talk just after, as if you'd been waiting for it to finish.
+> Any requests?
+  That's my line. But go on. Ask me for something I don't already know how to play.
+>* Play me that last bit again. Slower.
+  I'd have to put my arm round you to reach. ...There. That's much harder to play. I don't mind at all.
+[face dim] I usually close the lid at midnight and go home in the rain.
+[face beat] I don't think it's raining. I don't think I'd notice.

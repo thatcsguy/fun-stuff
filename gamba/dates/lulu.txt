@@ -1,0 +1,31 @@
+place rooftop
+ask I invented a drink called YOU! It's pink and it's very strong and I've had two!
+after You wake with a paper umbrella behind each ear. She's made a hangover cure. It's blue, and it's whistling.
+keepsake Recipe Card: "The You" | "One part trouble. Two parts legs. Shake until somebody moans. Serve in bed."
+
+~ She has commandeered the rooftop bar. Something in the shaker is glowing, and she's shaking it in a way that seems entirely unnecessary, and very well rehearsed.
+[wide] You're HERE! Sit, sit, sit at my bar! What'll it be? I do a Screaming Lulu, but you have to earn that one.
+[mid] Okay, first round. Close your eyes, open your mouth. That's usually how I get people to like me.
+> What's in it?
+  Gin, peach, thunder, and something I got off a man called Dave. You'll feel it in your knees first.
+>* And how do I earn the other one?
+  [beat] Oh, patience and good wrist action! Same as any cocktail! HA! I've been saving that one since bar school!
+~ It tastes of peaches and bad decisions. She licks a drop off the rim of your glass without breaking eye contact, and then misses the counter with her elbow.
+[near] I'm being very sexy right now. I fell off my stool a minute ago, but before that I was being very sexy.
+> You still are.
+  Even on the floor? Good! That's where I've planned most of the evening!
+>* You can sit on my stool.
+  With you ON it? Oh, that's a double. I'll have a double. I'll spill a bit, I always spill a bit.
+[mid] I measure everything wrong, you know. Everyone complains. Too much, Lulu. Too strong, Lulu. Lulu, the ceiling.
+> I like too much.
+  ...Yeah? You do, don't you? You always finish the glass. I think that's when it happened, for me.
+>* Then don't hold back with me.
+  [near beat] Babe, I've never held back in my life. I don't even know where it's kept.
+?2 [face] You flirt like a triple on an empty stomach. I'm all tingly, and it's only partly Dave.
+!2 [face] You've gone pinker than the drink! I want to see how far down it goes! For colour matching!
+> Shall we have one more?
+  One more, and then I'll show you what I can do with a cherry stem. It's tongue, mostly. Nearly everything I'm good at is tongue, mostly.
+>* I think it's last orders.
+  Ooh, say it stern! Ring my bell! I've got an actual bell, and then also there's me!
+[face dim] Bar's closed! Everybody out! It was only us! Everybody IN!
+[face beat] I like mine shaken, by the way. Just putting it out there.

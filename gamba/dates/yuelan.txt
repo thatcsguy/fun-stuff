@@ -1,0 +1,45 @@
+place garden
+ask Are you lost, little guest? No? Would you like to be?
+after You wake under nine warm tails. Your purse is missing. It's on the pillow, and there is rather more in it than before.
+keepsake One White Hair, Pink at the Tip | Tied in a bow. It moves when you aren't looking. She says it's only being friendly.
+
+~ You followed a pink lantern through the garden for ten minutes before you noticed that nobody was carrying it.
+[wide] There you are. You took the wrong turn twice. I moved the path. I wanted to watch you walk. Both ways. I'd have made it three if the wine weren't getting warm.
+[mid] Sit, sit. I've poured you some wine. Or it's pond water and a lovely illusion. Guess.
+> It's wine.
+  So trusting! Yes, it's wine. I'm almost disappointed in both of us.
+>* I'd drink it from your hand either way.
+  [beat] Oh, my. I was told the new ones bite back. Nobody said how nicely, and nobody said I'd be checking myself for marks and feeling cheated that there aren't any.
+> It's pond water.
+  Clever! Just for that, no more illusions. The wine's real, the moon's real. The dress is... well. Don't look away from it too quickly.
+~ A tail settles across your lap as if by accident. Then a second. She is looking in the other direction, perfectly innocent.
+[near] Let's play. I'll tell you three things, and one of them is a lie. Catch me, and you may have a wish.
+One. I've cheated every god I ever sat down with. Two. I've never once let a mortal win. Three. I asked you here to rob you.
+> The third one.
+  Mm. Correct. I only lured you here to ravish you. The robbing was a little extra, for afterwards.
+>* The second. You've been letting me win for weeks.
+  ~ All nine tails go still at once.
+  ...Who told you that? Nobody told you that. You noticed. How dreadful.
+> They're all lies.
+  Flatterer. Only one. Here's a fourth for free: I'm wearing nothing at all under this, and you can't tell if that's the lie.
+[mid] I don't usually stay until the end of an evening. One takes the prize, one leaves a leaf in its place, one is gone by moonset. It's tidy.
+> Did you leave me a leaf?
+  It's tucked somewhere on my person. You may look for it. I'll say "warmer". I expect I'll be saying it rather breathlessly.
+>* Then I'd better hold on to a tail.
+  [beat] That one is... oh, that's the base of the... you beast, that's practically a proposal. Don't you dare let go. A little firmer. Oh, I'm going to be unbearable about this.
+~ The lanterns have crept closer. So has she, though you never saw her move.
+[eyes] Do you know what happens when a fox gives up her ninth fortune? No? Nor do I. Nobody has ever been worth the experiment.
+> Don't give up anything for me.
+  See, that's the right answer. I hate it when they know the right answer.
+>* What would you want in return?
+  One night of not being clever. I'm so tired of being clever. Be clever for me, just until morning.
+?2 [face] You've teased me all evening, and I am nine hundred years old, and I FELL for it. I'm furious. Come here so I can be furious all over you.
+!2 [face] You keep blushing and looking at the pond. I've got nine tails, little guest, and I can be very gentle with the first five.
+[near] Now, that wish I owe you. Be careful. I grant exactly what people say.
+> I wish you'd stay.
+  ~ She takes the leaf out of her sleeve, looks at it, and lets the breeze have it.
+  Now I'm stuck here, all night, with nothing to do but you.
+>* I wish you'd stop talking.
+  [beat] Rude. Granted. You'll have to give my mouth something better to do. I've nine hundred years of suggestions. We could go alphabetically.
+[face dim] The lanterns will lead everybody else the wrong way until sunrise. I told them to.
+[face beat] So be as loud as you like. I certainly intend to be.

@@ -1,0 +1,31 @@
+place rooftop
+ask Got a tune I can't finish, baby. I think it needs somebody lying down.
+after You wake to a low note going on and on. It isn't the saxophone. He's just looking at you and humming. The couple downstairs have got back together again.
+keepsake Sax Reed, Bitten | "Happened in the bridge. I had to hold on to SOMETHING."
+
+~ One table, one candle, and the city down there doing its thing. He sees you come in, and plays you across the floor, one step to a note. Then he plays your hips, separately.
+[wide] Mmm. There it is. I've been tryin' to write that walk down all week. There ain't enough paper.
+[mid] You ever notice, people say a sax sounds like somebody havin' a real good time in the next room?
+> Now that you mention it.
+  I don't ever think about it. I just think about what I'd like to be doin', and I do it to this instead.
+>* Which room?
+  [beat] ...Oh, baby. We're gonna need a bigger band. Mmm-mm. Say that again, on the two and the four.
+~ He plays something so low that you don't so much hear it as sit on it. The ice moves in your glass. One eyebrow goes up, asking how that was for you.
+[near] It's all in the breath. In through the nose, nice and slow, and then you let it out long, and you use your tongue to shape it. I can go eleven minutes without comin' up.
+> Is that with the saxophone?
+  It's been verified with the saxophone.
+>* What's your range?
+  Three octaves. I got a high one that I can only get with a little help. You gotta find just the right spot, and lean.
+[mid] I get 'em all swayin'. They go home together, and I pack up the case. I been playin' the soundtrack to everybody else's good night for twenty years.
+> Who plays for you?
+  Nobody. Huh. Nobody ever turned that one around on me. Hold on, I gotta sit in that for a minute.
+>* Put down the horn.
+  [near beat] She's been around my neck since I was nineteen. ...Look at that. Came right off. You got a place I can put my mouth?
+?2 [face] You got a way of sayin' things that goes straight down my spine and orders a drink. And now it's askin' for the whole bottle.
+!2 [face] You a quiet one. I love the quiet ones. They got all those notes that they've never let anybody hear. I'm patient. I'll get 'em.
+> Is there a name for this song?
+  "Take It Off Slow, There's Another Set." Workin' title. I wrote it for your shirt.
+>* I want to be played like that.
+  Then lie back, baby. I start soft, I go down to the low register, and I don't touch the big note till you're beggin' me for it.
+[face dim] Candle's goin'. That's all right. I do my best stuff by feel.
+[face beat] From the top. Nice, and slow, and all the way to the bottom.

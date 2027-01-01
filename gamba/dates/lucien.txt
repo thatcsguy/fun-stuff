@@ -1,0 +1,31 @@
+place garden
+ask Come and stand in the roses at dusk. I want to know what you smell like when you're wanted.
+after You wake in a cloud of rose, fig and something he won't name. He's holding the pillow to his face. "Shh," he says. "I'm working."
+keepsake Unlabelled Perfume, No. 1 | He calls it "You, 4 a.m." There's only one bottle. He'll make more, but he says he'll need more research.
+
+~ He's lying along a bench with one arm trailing in the petals and his collar open to the third button. He doesn't look round. He breathes in, and smiles.
+[wide] Ah. Soap. Rain. You ran the last part. And you put something on your wrists, and then lost your nerve and washed it off. Come here.
+[mid] I compose with my nose, you understand. I must get very close. People find it alarming. I do so enjoy that.
+> Where do you usually start?
+  The throat. It's where the lies evaporate. Lift your chin for me. ...Mm. Oh, you're a terrible liar.
+>* Take all the notes you need.
+  [beat] Top, heart and base, chéri. I do them in order. By the time I get to the base, they're generally speaking in vowels.
+~ He takes your hand, turns it over, and breathes in along the inside of your wrist to the elbow, so slowly that two petals land on you before he's finished.
+[near] There's a note here I can't place. I've smelled every flower that opens at night. What were you thinking about, just then?
+> Dinner?
+  Ha. No. That's cedar. This is much warmer. This is something one thinks face down.
+>* You. Doing that somewhere else.
+  There it is. Look, it's blooming. It's all the way up your neck. If I could bottle that, they'd have to arrest me.
+[mid] I'm a lazy man. I've never chased a scent in my life. They come to me. And yet I've walked past your chair every night this week, like a hound.
+> I thought you were looking for the bar.
+  I don't know where the bar is. I've been here for two years.
+>* You could've just asked for a sniff.
+  [near beat] I don't want a sniff. I want to be face first in you until it's indecent, and then write it all down.
+?2 [face] You've got a mouth like the second bottle of wine. I've been good for an hour. I'm languid. I'm not DEAD.
+!2 [face] You hold so still for me. Shy is such a lovely note. It always sits right on top of something filthy.
+> What do I smell like now?
+  Warm skin and "please". It's my favourite. You haven't even said it aloud yet.
+>* Is it true that heat brings it out?
+  Heat, friction, and time. I'm generous with all three. I'll need you on the linen. Silk lies.
+[face dim] I never open my eyes when I work.
+[face beat] But do talk to me. I'll want to know which ones are the good ones.

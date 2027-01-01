@@ -1,0 +1,32 @@
+place rooftop
+ask Hi! I'm about to blow something up, and I thought, who'd I like to be standing next to? IT'S YOU!
+after You wake on a mattress of bubble wrap. Every time that either of you moves, it pops. You're both trying so hard to keep still, and you're both laughing far too much.
+keepsake Plunger Box, Red Handle | Not connected to anything. Label: "Press if you miss me." It goes "boop". That's her. She recorded it.
+
+~ She's on the roof in a hard hat, and she's brought one for you. She has written your name on it, and a heart, and then tried to turn the heart into a bomb.
+[wide] You CAME! Hat! Goggles! Ear things! Sorry, I know that it's not very glamorous! I want you to have all your bits!
+[mid] See that old casino over there? The Golden Goose. It comes down at ten. I went in yesterday, and I said goodbye to every room. I always do. I patted the stairs.
+> That's really lovely.
+  Is it? People think I'm MAD! I just think that if something's been nice to people for sixty years, somebody ought to say so!
+>* Were you always this sweet?
+  [beat] I'm not sweet! I'm EXPLOSIVE! It's on my van! ...Was I, though? Say a bit more about that.
+~ She shows you the plans. It's all tiny neat handwriting, every number checked three times. Her tongue sticks out when she concentrates. There's soot on her nose, and there has been since you met her.
+[near] Everyone thinks it's the bang. It isn't! It's just before! You've counted down, you've checked it all, and you take a big breath, and everything's still standing, and you KNOW.
+> Know what?
+  That it's all about to be different! It's my favourite! It's how I feel when your name comes up on my phone!
+>* I've got that feeling now.
+  Have you? Oh, no. Oh no, oh no. So have I. That's TWO of us. That's over the safe LIMIT.
+[mid] I'm ever so careful, you know. I've never hurt anybody, not once. I check everything. And I can't work out how to do this one safely. I did a risk assessment.
+> What did it say?
+  Likelihood: high. Severity: my whole HEART. I ticked "proceed anyway". I've never ticked that.
+>* I'll hold your hand on the button.
+  [near beat] Nobody ever holds my hand on the button! They stand behind the FENCE! Oh, you're RIGHT here!
+?2 [face] You keep saying things like that with a completely straight face, and I've got sparks coming out of my HAT!
+!2 [face] You put your goggles on straight away, and didn't moan. I don't think you know how happy that's made me.
+> It's nearly ten.
+  Ready? Three! Two! ...Hang on. I want to remember this bit. Okay. ONE!
+>* Kiss me when it goes.
+  In front of the GOOSE? Oh, she'd have LOVED that! Okay! Okay! Three, two...
+~ Far off across the town, sixty years of carpets and chandeliers fold up, gently, like somebody sitting down after a long day. Neither of you sees a thing.
+[face dim] Did we miss it? I think we missed it. I don't even mind! I ALWAYS mind!
+[face beat] Kablooey. That's what you are. You're my kablooey.

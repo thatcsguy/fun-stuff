@@ -1,0 +1,46 @@
+place onsen
+ask There's a hot spring on the north ridge. I've swept the path. I would like your company.
+after You wake to the sound of a broom. He did his dawn drills an hour late today. He has never been late before, and he's smiling about it.
+keepsake Maple Leaf, Singed | Folded once, very neatly. "I have only ever folded twice in my life. The second time, I was glad."
+
+~ Somebody has swept every single leaf from the path, and then put three of the best ones back. He's sitting at the water's edge with his sword laid well out of reach.
+[wide] You came. Good. Mind the third step. It's loose. I meant to mend it, and then I thought you might take my arm.
+[mid] I brought noodles. They're hot. Some have wept.
+> How hot?
+  A merchant saw his grandmother. She was well.
+>* Hotter than you?
+  [beat] ...No. I am a dragon. But it was a kind question.
+> You planned for me to trip?
+  I planned to catch you. It's a different discipline.
+~ You eat side by side with your feet in the steaming water. He watches the first bite go down, and quietly slides the milk towards you.
+[near] I'm not good at talk. I've had three hundred years to practise, and I used them on sword work.
+> You're doing fine.
+  My hands are shaking. Look. That hasn't happened since 1702.
+>* Then don't talk. Sit closer.
+  ~ He moves exactly one hand's width. He considers it. He moves another.
+  Hm. Yes. That's the correct distance.
+[mid] You know the story. I folded a winning hand. Everyone thinks I've trained ever since because I was angry.
+> Weren't you?
+  For a century or so. After that, I think I was only waiting for something worth not folding for.
+>* What hand have you got now?
+  This one.
+  ~ He has taken yours, without seeming to decide to.
+[eyes] I'm going to tell you something, and then I'll look at the mountain for a while. When you sit down at the machines, the fire in my chest goes quiet. Nothing else has ever made it quiet.
+> Look at me, not the mountain.
+  The mountain's easier. ...There. I'm looking. I see now why I was avoiding it.
+>* Only quiet?
+  [beat] No. At first it's quiet. Then it's very much not. I have had to go outside. Snow has melted.
+~ The steam thickens until there's no shore, no path, and no sky. The tattoo on his shoulder has begun to glow, slow and steady, like an ember being breathed on.
+?2 [face] You've been testing my guard all night. You're good. You found the opening an hour ago. I left it there for you.
+!2 [face] You needn't be careful with me. And I'll be careful with you. I have carried candles through storms.
+> Does it hurt when it glows?
+  No. Touch it, if you like. It's only telling you what I'm too slow to say.
+>* Your move, swordsman.
+  I don't strike first. It's a rule. ...It's a foolish rule. I made it before I met you.
+[near] Say stop, and I'll stop. Say nothing, and I'll take it that you're as tired of waiting as I am.
+> Don't stop.
+  Understood. I do not do things by halves.
+>* (Say nothing, and hold his gaze.)
+  [beat] ...That was the loudest thing anyone has ever said to me.
+[face dim] The lanterns will go out on their own. I'm warm enough for us both.
+[face beat] This time, I'm all in.

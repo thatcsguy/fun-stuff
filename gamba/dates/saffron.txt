@@ -1,0 +1,32 @@
+place harbor
+ask I've got a boat, a blindfold and eleven spices. Nobody's asking you to do maths. Just come.
+after You wake up sticky, tingling and smelling of cardamom. So does she. So, for some reason, does the ceiling.
+keepsake Unlabelled Vial, Red | "Two drops. NOT three. You remember three."
+
+~ Her little smuggling sloop is riding low, and smells like the best kitchen in the world. She's sitting on a barrel marked FLOUR. It's not flour.
+[wide] Quick, quick, get in before the customs man looks up! Ooh, look at you. I'd pay duty on that. I'd declare that at the BORDER.
+[mid] So here's the game. I put something on your tongue, and you tell me what it is. Get it right, and I take something off. Get it wrong, and you do.
+> That seems fair.
+  It isn't! I've got four scarves and a belt! You've got a shirt and a dream!
+>* And if I get it wrong on purpose?
+  [beat] Ha! I knew it! First day, I said, that one's mild on the label and ghost pepper underneath!
+~ Cinnamon. Clove. Something that starts sweet and then walks slowly down your spine in boots. Her fingertip stays on your lip a good while longer than the spice does.
+[near] That one's my own. Sailors have proposed over that one. Where do you feel it?
+> Everywhere.
+  Then I've used too much. Or exactly enough. Stand up, let me see. ...Exactly enough.
+>* Do you want me to point?
+  Point, describe it, and don't leave anything out. I'm a professional. I may need to taste the area.
+[mid] Nine ports want me. NINE. It's always the same. Everybody wants a bit of spice, and then it's "oh, Saffron, it's a lot, every night, and on the table".
+> I like it on the table.
+  Haggle with me a little! I'd have thrown in the CHAIRS!
+>* I've never sent a dish back.
+  [near beat] Hm. Hmm! That's a good price. That's a stupidly good price. What's wrong with you? No. Don't tell me. Sold.
+?2 [face] You're pure chilli, you. I keep going back for another bite, and I'm sweating, and my eyes are watering, and I want the whole bowl.
+!2 [face] You've gone all quiet. That's what the good stuff does. Wait till it gets to your toes. Then you won't be quiet at all.
+> Is there any water?
+  Water makes it worse, my sweet. You have to suck on something. I've got mango, I've got honey, I've got a list.
+>* Put some on you. I'll guess where.
+  ~ She's already uncorked the vial with her teeth.
+  You're going to have to go slowly, and you're going to have to be very, very thorough. I've hidden it WELL.
+[face dim] Blindfold on. No peeking. That's cheating, and I love cheating, so, all right, a bit of peeking.
+[face beat] Open up.

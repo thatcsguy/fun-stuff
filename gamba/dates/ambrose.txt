@@ -1,0 +1,34 @@
+place ballroom
+ask Dinner is at eight. For once, I shall be sitting down. I confess that I have been practising.
+after You wake to a pressed suit, a boiled egg and a single rose. He's been up for hours. He's also, you notice, wearing your socks. He won't be drawn on it.
+keepsake White Glove, Left Hand | He's worn them for two hundred years. You're the only one who has seen what's underneath. It's just a hand. He was worried that it wouldn't be.
+
+~ The table's laid for two. He pulls out your chair and seats you, then walks round to his own, looks at it, and dusts it. He dusts it again.
+[wide] You are expected. You always were. I hope you'll forgive the candles. I lit them in order of height.
+[mid] I find that I don't know how to sit in the presence of a guest. One's knees object.
+> Just bend them.
+  ~ He sits. He's so upright that the chair looks slovenly.
+  Remarkable. One can see the tablecloth from here.
+>* Then come and sit on my side.
+  [beat] That would be most irregular. ...I'll fetch my napkin.
+~ He serves the soup, remembers he's having some too, and serves himself with exactly the same bow.
+[near] I've kept house for two dukes and one pit. I know how everybody takes their tea. In two centuries, nobody's ever asked me how I take mine.
+> How do you take it?
+  I... haven't the faintest idea. I believe I've only ever made it.
+>* Let me make you one.
+  ~ He watches you pour it. You get a good deal of it in the saucer. He has never seen anything so beautiful in his life.
+  Perfect, if I may say so.
+[mid] A good butler anticipates. I know that you'll be cold before you are. I know which stair you'll trip on. It's been brought to my attention that I think of very little else.
+> Who brought it to your attention?
+  The silver. I've polished the same spoon since Tuesday. I can see my own face in it, and it looks quite foolish.
+>* So anticipate what I want now.
+  [near beat] ...Ah.
+  If I'm mistaken, I shall have to resign, and quite possibly burst into flames.
+?2 [face] You're a deeply unsettling guest. I have served at tables where the host ate the other guests, and I was never so flustered as this.
+!2 [face] You said "thank you" to me, the first night. You looked at me when you said it. I had to go and stand in the pantry.
+> You can take the gloves off.
+  May I? I've been so careful. They do say that one's hands give one away.
+>* Is there anything you'd like, Ambrose?
+  Yes. What an astonishing question. Yes. I'd like to be late for something, with you.
+[face dim] I shall see to the candles in the morning. Good heavens. Listen to me.
+[face beat] Will that be all? ...Do please say no.

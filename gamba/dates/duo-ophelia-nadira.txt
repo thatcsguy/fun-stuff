@@ -1,0 +1,54 @@
+pair ophelia nadira
+place garden
+ask My lawyer and I have a small matter to settle, dear. It's you. Wear something that comes undone.
+after You wake between black lace and green silk, thoroughly itemised. They're sharing one cup of coffee over the top of you. "Shall we renew?" says one. "Oh, in perpetuity," says the other.
+keepsake Joint Custody Agreement | You, alternate evenings. Both, on weekends. It's signed in two shades of lipstick, and the witness was a snake.
+
+~ A small iron table beneath the wisteria. Three glasses, and one chair. They are standing on either side of it, and it seems that the chair's for you.
+[a wide] There you are. Do sit. This is Nadira, my solicitor. She's got me off six times.
+[b] Seven, darling. You're forgetting the boat.
+[a] I never forget the boat. I still have the marks from the railing.
+[b] So do I.
+> I thought she was your lawyer.
+  [b near] I am. I bill by the hour, and she's never once let me finish early.
+  [a] One believes in getting one's money's worth. I've had her on retainer, and on the piano.
+>* How closely do you two work together?
+  [b near beat] Hip to hip, mostly. There's a great deal of paperwork, and she will insist on signing it lying down.
+  [a] She has such a firm grasp of my affairs, dear. Both hands.
+~ Gloved fingers settle on your left shoulder. On the right, something long and cool pours itself slowly over your collarbone, and then decides to stay there. It's the snake. You think that it's the snake.
+[b near] We've a dispute. She saw you first. I had you signed first. There's precedent for both.
+[a] I proposed that we cut the poor thing in half. Nadira pointed out that we'd only squabble about which.
+[b] The lower. Obviously.
+[a] Obviously.
+> Do I get a say?
+  [b] Of course. You may say "yes", "please" or "don't stop". I've left you some space for initials.
+  [a] She's very fair. Gerald only ever got the one.
+>* I'd rather be shared.
+  [a beat] Oh, how WELL brought up. Nadira, did you hear? It wants to be shared.
+  [b] I heard. I've just dropped my pen down my front. Would one of you mind? ...Not you, Ophelia, you'll never come back out.
+~ Ophelia reaches across you with perfect composure to take the pen. She doesn't hurry. Nadira's eyes go half shut, and for a moment the contract's forgotten by everyone.
+[a near] She's all coil, you see. People think she's cold. I've found that one simply needs to start at the ankle and be patient.
+[b] She talks like that in court. I've had to ask for a recesss. I've had to ask for a cold flannel.
+[a] You hissed, dear.
+[b beat] I did not hisss.
+> You two are trouble.
+  [a] We're a full-service firm. She ties you down, and I make sure that you enjoy the garden.
+  [b] And if you should expire from it, we've an excellent record at the inquest.
+>* Do it again. Slower.
+  [b near] They're giving INSTRUCTIONS. Ophelia. They're giving us instructions, and I find I've no objection at all.
+  [a] Sustained. Come here, my venomous thing. Let's show our guest what a cross-examination looks like.
+[b near] You'll want to know the terms. She begins, as she's the patient one. I'm brought in when you start making promises you can't keep.
+[a] And then she squeezes, dear, and I talk. I'm told it's the talking that does it. I describe what she's about to do, about three seconds before she does.
+?2 [a face] You've been answering back since you sat down, in that low little voice. I had six husbands, and not one could keep up with me. I had to send out for her. And now there's you.
+!2 [a face] You've gone so very still between us. Don't be frightened. We've never once broken anybody that we meant to keep.
+> What does the snake do?
+  [b] He minds the door. He's seen the two of us at it before. He says it's like watching a knot being tied by people who don't want it to hold.
+  [a] He's a dreadful gossip. Turn him to the wall.
+>* Which of you should I kiss first?
+  [a beat] Me. I'm older.
+  [b] Me. I'm quicker.
+  ~ They look at one another over your head. There's a pause. Then they kiss each other, thoroughly, and come back up for you together.
+  [a] There. Now it doesn't matter where you start.
+[b face dim] Court's adjourned. The lanterns may go out one at a time. She likes to be able to see my face for the first part.
+[a face] I do. It's the only time she ever pleads.
+[b face beat] Hold still, sssweet thing. We're about to enter into it.

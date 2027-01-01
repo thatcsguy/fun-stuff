@@ -1,0 +1,31 @@
+place garden
+ask I'm six foot two and I've a pot of gold. Come find out which one's the exaggeration.
+after You wake at the foot of a rainbow. It has ended directly on the bed. "Would you look at that," he says. "First time they've been accurate."
+keepsake One Gold Coin, Warm | With a contract attached: "On loan. Interest payable in person, weekly, without trousers."
+
+~ He's sitting on a low wall with a fiddle, a bottle and his top hat tipped over one eye. He looks you up and down, and whistles the last bit of it.
+[wide] Well now! And they told me the treasure was at the OTHER end. Come here to me. Mind the clover, it's fierce excitable.
+[mid] Get it over with. Go on. Everyone has one. "Shouldn't you be smaller?"
+> I wasn't going to say anything.
+  You were looking, though. Everybody looks. I've had the trousers let out.
+>* Is everything in proportion?
+  [beat] HA! Oh, you're bold! It is not! It's well out of proportion! There's been LETTERS!
+~ The bottle goes back and forth. It's the kind that makes the stars lean in to listen. His boot has got itself hooked around yours.
+[near] You know the rule, I take it. Catch one of us, and you get three wishes. But you've to keep a good tight hold of him the entire time.
+> Hold him where?
+  The law's silent on it. I've read it cover to cover. It says "firmly".
+>* As tight as this?
+  ...Oh, now THAT'S firmly.
+[mid] They all want the gold. I don't mind it. But it does get so a man would like to be dug up for himself.
+> I never asked about the gold.
+  You didn't. I kept jingling it at you, and you asked me was I cold.
+>* I'd rather have the pot.
+  [near beat] God, and it's a GOOD pot! Nobody ever says! It's cast iron! Do you want to come and see it? It's beside the bed!
+?2 [face] You've a tongue on you that could charm the drawers off a bishop, and I'm a far easier man than any bishop.
+!2 [face] The blush on you! I could toast bread on it! I've a fair idea how to make it worse, and I'm not a small-print man in the dark.
+> What about my three wishes?
+  Make them good ones. Last one used all three on "don't stop". Waste of two, if you ask me. I'd never any notion of stopping.
+>* First wish: lose the trousers.
+  Granted! Would you look at that! Magic! You've two left, and I'm already out of ideas that aren't illegal in Cork!
+[face dim] The rainbow's gone in. It's shy. I'm not.
+[face beat] Come on so. Let's see about getting lucky.

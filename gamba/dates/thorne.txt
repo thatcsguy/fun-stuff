@@ -1,0 +1,33 @@
+place study
+ask I finish at six. I've reserved a table for two in the reading room. It isn't small talk. I've prepared topics.
+after You wake to him reading beside you, one hand turning pages, the other one holding yours. He's been on the same page for an hour. "I am aware of it," he says.
+keepsake Bookmark, Used | It was at page 212 when you walked in. "I never learned how that one ended. It no longer seems urgent."
+
+~ He doesn't look up when you come in. He does move his bag from the chair beside him. There were eleven empty chairs. He had put his bag on that one.
+[wide] You're on time. Sit. I've brought coffee. It's how you take it. I observed.
+[mid] I don't go on dates. They're an inefficient way of finding out something you could simply ask. So I'll ask. Why did you come?
+> Because you invited me.
+  That's the cause. I asked for the reason. Take your time. I've cleared the evening.
+>* To see if you'd take the glasses off.
+  [beat] ...Hm. They're for reading. I'm not currently reading. I hadn't noticed that.
+~ He closes the book. He doesn't mark the page. Somewhere in a far corner, a librarian who has known him for six years puts down her pen.
+[near] I dislike noise, interruptions and people who stand too close to me at the gym. You talk through my third set. Every time.
+> I'll stop, if you like.
+  No. I tried it on Thursday, when you were away. My form was worse. I checked it twice.
+>* You could have moved to another machine.
+  There are four. I've considered it at length. I move whichever way you're going.
+[mid] There's a word in the old script that nobody's translated well. It's for the quiet when someone else is in the room, and it's still quiet. I wrote a paper. I said it was theoretical.
+> And it isn't?
+  ~ He looks at your hand on the table, a half inch from his. He closes the gap as if he were correcting a margin.
+  I shall have to issue a retraction.
+>* Say it for me.
+  [near beat] ~ He says it, low. It has a great many soft sounds in it.
+  It doesn't work at a distance. You'll need to be nearer than that.
+?2 [face] You're trying to fluster me. I know the technique. I could footnote it. It's working, and I'd like you to go on.
+!2 [face] You haven't filled a single silence. Do you have any idea how rare that is? I'd have given you my library card.
+> So what are your conclusions?
+  That I've been walking home the long way for a month because it goes past your door. I told myself it was cardio.
+>* You've been staring at my mouth.
+  I've been lip-reading. ...You weren't speaking. Yes. I see the flaw in that.
+[face dim] The lamps go off by themselves at ten. I know where the switch is. I'm not going to get up.
+[face beat] You asked what I do after six. Nothing that I've ever wanted to share. Come here.

@@ -1,0 +1,34 @@
+place ballroom
+ask I've got the night off from killing him. He said you'd be good for me. I hate it when he's right.
+after You wake to garlic bread. She's put it on the pillow. She's also salted all the windows, and she has slept, for the first time in months, without her boots on.
+keepsake Silver Bolt, Engraved | "For emergencies." On the other side, smaller: "You're not one. You can come round any time."
+
+~ Azriel has lent her the ballroom. He's also left flowers, a bottle, and a note, which she reads, crumples up, and then flattens out again and puts in her pocket.
+[wide] Evening. He's upstairs. He's promised to keep the thunder down. I'm not here to talk about him.
+[mid] Eighty nights I've been coming to this place to put a stake in one man. You know what we do? Cards. He's teaching me to waltz. It's a disgrace.
+> You sound fond of him.
+  He sends my mother a birthday card. What am I SUPPOSED to do with that?
+>* So you've got a free hand tonight?
+  [beat] ...Huh. I've got two. I've had a crossbow in them for eleven years. I'd forgotten they came off.
+~ She drops into a chair and puts her boots up. There's a stake in one of them, a flask in the other, and a dance card with your name on it that falls out of somewhere and that she stamps on.
+[near] I don't date. You know why? You lean in close, and you find out they haven't got a pulse. It puts you off.
+> I've got one.
+  Yeah. I checked. First night. I shook your hand for a good long while. You thought that I was being friendly.
+>* Check again.
+  ~ She puts two fingers to your throat. She counts. She loses count, and starts again, and doesn't seem annoyed about it.
+  ...It's going like the clappers, that.
+[mid] I'm tired, is the truth. You sit up all night with your back to a wall. You forget what the rest of it's for.
+> You can put your back to me instead.
+  That's... I don't do that. That's the one thing you never...
+  Budge up, then.
+>* I'll keep watch for a bit.
+  [near beat] Nobody keeps watch for me. That's my whole JOB. You've gone and got me right in the... I never miss, and you never even aimed.
+?2 [face] You've got a neck like an invitation, and a mouth like a dare. I've been on the wrong side of this business for years.
+!2 [face] You're warm, and you're quiet, and you've got a reflection. You've no idea how attractive that is.
+> Is that thunder?
+  ~ She throws a boot at the ceiling. The thunder stops.
+  Sorry, he's being supportive.
+>* You don't need the crossbow.
+  I know. I just don't know where to put my hands without it. ...There? All right. There.
+[face dim] Dawn's at six. First time I've ever hoped it'd be late.
+[face beat] Come here, you. And you ARE invited in.

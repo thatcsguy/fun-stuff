@@ -1,0 +1,36 @@
+# kind|id|name|main color|second color or shape
+# neon = the casino's lights. click = what bursts out when you click a guest. The defaults are always available.
+neon|rose|House Rose (default)|#ff4f86|#ffcf6b
+neon|tangerine|Tangerine Dream|#ff8a3c|#ffe08a
+neon|gold|Solid Gold|#ffc940|#fff3c4
+neon|sea|Deep Sea|#2f8cff|#2ff0dc
+neon|ruby|Fever Pitch|#ff2638|#ff9a6b
+neon|violet|Ultraviolet|#9a4dff|#ff7ae6
+neon|ice|Cold Shoulder|#a9e4ff|#ffffff
+neon|amber|Old Whiskey|#e08a2c|#ffd9a0
+neon|absinthe|Absinthe|#4dff9a|#d8ff6b
+neon|blush|Morning After|#ffb3c7|#ffe9d6
+neon|twilight|Ménage|#ff5fa8|#6f6bff
+neon|champagne|Champagne|#f3dca2|#fff9e6
+neon|midnight|Midnight Job|#4b5dff|#9fb4ff
+neon|spotlight|Spotlight|#fff6d8|#ff4f4f
+neon|noir|Noir|#e6e6e6|#8c8c94
+neon|carpet|The Carpet|#c2413a|#3f8f6b
+neon|prism|Prism (slowly cycles)|cycle|cycle
+click|default|Hearts and Sparkles (default)|guest|hearts, sparkles
+click|petals|Rose Petals|#ff6b8f|petals
+click|stars|Seeing Stars|#ffe27a|stars
+click|coins|Loose Change|#ffcf4a|coins
+click|lanterns|Lanterns|#ff9a4a|lanterns
+click|keys|House Keys|#f0d9a0|keys
+click|crowns|Crowns|#ffd75a|crowns
+click|hearts|Too Many Hearts|#ff3f72|hearts
+click|kisses|Kiss Marks|#ff2f5e|kiss marks
+click|bows|Gift Bows|#ff8fc0|bows
+click|sparks|Sparks|#ffb04a|sparks
+click|lips|Lip Service|#e8264f|lips
+click|moons|Stolen Moons|#dfe6ff|moons
+click|smoke|Smoke Rings|#cfc8d8|smoke rings
+click|comets|Comets|#9fd8ff|comets
+click|winks|Winks|#ffe9a0|winking faces
+click|confetti|Confetti|cycle|confetti

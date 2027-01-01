@@ -1,0 +1,5 @@
+# test mode: works on this PC at ?admin, left out of the public game
+src/admin.js
+# working copies the game does not load
+looks/champagne/screens-*.jpg
+looks/champagne/changes.patch

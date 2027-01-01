@@ -1,0 +1,31 @@
+place study
+ask Your contract is up for renewal. There are new clausesss. I'd like to go over you thoroughly.
+after You wake to find you've been initialled. In eleven places. In lipstick. "For completeness," she says, and turns you over to check that she hasn't missed a page.
+keepsake Page Nine | Clause 9(b): "The Party of the First Part shall come whenever the Party of the Second Part says so." You did sign that. You signed it twice.
+
+~ One desk, one pen, one green lamp. The serpent on her shoulders lifts its head and tastes the air, and then looks at her, and then back at you, rather meaningfully.
+[wide] Sssit. He likes you. He's been saying so all week. He says that you taste of soap, and bad ideas.
+[mid] It's all standard. You give me your evenings, your undivided attention, and full access. I've put in some diagrams.
+> Should I have a lawyer?
+  I am your lawyer. I'm also mine. I'm acting for both sides. I intend to be acting for both your sides for most of the night.
+>* Full access to what?
+  [beat] Turn the page. ...Turn it the other way up. Yes. THAT. I did think you'd ask me to strike it out. You've just ticked it.
+~ She comes round the desk in one long movement with no corners in it. She leans across you to point to a line. She doesn't lean back. Something warm and smooth slides round your ankle, and it's not the snake.
+[near] I'm a constrictor, professionally. I start loose. Every time that you breathe out, I take up just a little of the slack.
+> And when I breathe in?
+  You can't, darling. That's what makes it such a good agreement.
+>* Tighter.
+  ...Oh, that isn't in the draft. I'll add it by hand. My hand's shaking. It's never done that. Hold the page for me. Hold me to it.
+[mid] They all sign. They never read it, and then they're shocked. You sat in my courtroom, and you read every word aloud, in that voice. The small print. I had to call a recess.
+> I liked the small print.
+  I WROTE the small print. No one's EVER... Say "notwithstanding" again. Slower.
+>* I found a loophole.
+  [near beat] Did you? Where? ...Oh. OH. So you have. Nobody's ever put a finger on that before.
+?2 [face] You're a very slippery client. I like that. I like to have to hold on with everything I've got.
+!2 [face] Look at you, as still as a mouse. They do go so still. Shhh. I'm not going to eat you all at once.
+> What's the penalty for breach?
+  I punish you. And for full compliance, I reward you. I'd better be frank. It's the same thing. I only change my shoes.
+>* Where do I sign?
+  Right here. Use your mouth. Press hard, it's going through to three copies.
+[face dim] He's gone to curl up under the lamp. He knows when I'm about to shed something.
+[face beat] Now then. Let'sss get you bound.

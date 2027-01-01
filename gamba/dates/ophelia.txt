@@ -1,0 +1,48 @@
+place ballroom
+ask I've opened a bottle, dear. I've even had it tested. Do come and be my seventh mistake.
+after You wake, which, she remarks over the newspaper, puts you ahead of the others. There is toast. She has eaten a piece first, so that you could see.
+keepsake Her Lawyer's Card | On the back: "Retained on your behalf, against me. He's very good. I want you to have a sporting chance."
+
+~ A hundred candles, and one small table. Six framed portraits on the far wall have been turned politely to face it.
+[wide] There you are. Punctual, well dressed and breathing. My three favourite qualities.
+[mid] Do sit. Not there, that's Reginald's. Nor there. ...Yes, here, beside me. Nobody's ever had this one.
+> Are those your husbands?
+  I thought they'd be happier not watching. Gerald was always so jealous. And so flammable.
+>* I like a woman with experience.
+  [beat] Six husbands' worth, dear. I know precisely where everything is, and what it does when you press it.
+> Should I be worried?
+  Only about your back. They all died smiling, you know. The coroner kept remarking on it. He sends me a card at Christmas.
+~ Two glasses, dark red. She turns the tray slowly round with one gloved finger, until even you aren't sure which was whose.
+[near] Choose.
+> The left one.
+  Not the slightest hesitation. I do like someone who knows what they want and puts it straight to their lips.
+>* The one you've already sipped.
+  Oh, very good.
+  ~ She passes you her own glass, turned so that the lipstick faces you.
+  You may put your mouth where mine has been. Do pace yourself. It's a long evening, and there are several places.
+> I'll trust you to pick.
+  [beat] You'll do as you're given, and say thank you? Oh, my dear. Do you know how long it takes to train a husband to that?
+[mid] They were both only wine, of course. I'd never spoil a Burgundy. I do so like to see what a person looks like when they're brave.
+> And what do I look like?
+  Like dessert. I've been in mourning for six years. One gets so dreadfully hungry in black.
+>* You were hoping I'd stay brave.
+  I was hoping you'd last. I had a book ready in case you didn't. I've read it through four marriages.
+[eyes] I'll tell you what no court has ever got out of me. I loved one of them. Only the one. It's very bad for business, and I swore that I'd never be so careless again.
+> Which one?
+  The third. He grew sweet peas. I still do. Nobody has ever asked me which.
+>* Be careless with me.
+  [beat] Dear me. That went straight through the corset and kept on going. I shall have to cross my legs, and it won't help in the slightest.
+~ She draws out the long hatpin, lays it on the table beside your hand, and tips back the brim of her hat. With no shadow on them, her eyes are very green, and not at all sure of themselves.
+?2 [face] You flirt like somebody with nothing to lose. I ought to have you insured. I've got the form in my garter. The left one. You may fetch it yourself. Don't feel you have to hurry back.
+!2 [face] You're being so very careful of me. I am not the one who breaks, sweet thing. I've a very sturdy four-poster, and it's the headboard that wants replacing. Every time.
+> What's the poison ring for?
+  Habit. Here, take it. Put it in your pocket, where I can't reach it. ...In your trouser pocket, dear. Now I shall simply have to go in after it.
+>* You've kept the hatpin in reach.
+  I have, haven't I? Do you want it, or shall I go on giving you orders with it? You sat up so beautifully straight just then.
+[near] I don't intend to marry you. I want that understood. I've grown fond of you, and I should like you to last.
+> I intend to last all night.
+  Promises, promises. Lionel said that. Four minutes, and then he thanked me. I had to finish the crossword myself.
+>* Then just ruin me a little.
+  Slowly. I'm a gardener. One kneels, one uses both hands, and one never stops just as a thing is about to bloom.
+[face dim] Blow out the candle, dear. And the gentlemen had better not turn round. They'd only be jealous. I never did this for Gerald.
+[face beat] I give you my word you'll wake up. I can't promise that you'll be able to sit down.

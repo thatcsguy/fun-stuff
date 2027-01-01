@@ -1,0 +1,40 @@
+place terrace
+ask I've written you a poem, cariño. It's filthy. It's also about the sunset. Come and hear it.
+after You wake to the smell of coffee. He's still here. He looks more surprised about it than you do.
+keepsake Rose, No Thorns | He sat up half the night taking them off, one at a time. "I have never stayed long enough to do the whole stem."
+
+~ The table is set for two. There's a guitar, a bottle of red, and a horse, saddled, waiting politely by the stairs.
+[wide] Ay, look at you. The sun took one look at you in that and had to go and lie down. I thought we might join it.
+[mid] Sit, sit. Ignore the horse. The horse is a habit.
+> Why is there a horse?
+  In case of feelings. I have been engaged eleven times, cariño. One learns to park facing the road.
+>* You won't be needing the horse.
+  [beat] No? You'd like me to ride something else tonight? Ay, forgive me. It was right there. You left it right there.
+> Does that line about the sun usually work?
+  Every time! ...It isn't usually true, though. That's new. I didn't care for how that felt.
+~ He pours the wine without looking at the glass. He hasn't looked at the glass, the view or the horse in some time.
+[near] I had a whole speech. Eyes like this, thighs like that. It's a good speech. It has worked on two duchesses at once, and on a bishop by accident. And now I can't remember one word.
+> Just talk to me, then.
+  Without the speech? Dios. I'd feel more dressed without my trousers. ...That was a suggestion. It came out as a joke, but look at it. It's a suggestion.
+>* Improvise.
+  Your laugh has a little catch at the start, like a key in a lock. I'd like to find out what other noises you make. I'd write every one of them down. I'd need a great deal of paper.
+[mid] Do you want to know the secret of the bullfight? Everyone watches the cape. Nobody watches the man's feet. I've been running away beautifully since I was nineteen.
+> What are your feet doing now?
+  ~ Under the table, one of them has found your ankle, and is climbing.
+  Running. But look which way they're going.
+>* Put down the cape, Dante.
+  [near beat] You can't just say a man's name like that. I've had that name screamed from balconies, and it never once went straight to my belt.
+[eyes] Everyone I ever loved, I loved for one sunset. You I looked at on a Tuesday. At lunch. You had soup.
+> Is that a love poem?
+  It's the worst one I've ever written, and it's the only one that's true.
+>* Say it again. Slower.
+  Tuesday. Lunch. Soup. You licked the spoon, cariño. I had to sit there with a napkin on my lap until they closed.
+?2 [face] You've had me on the run all evening, and I keep running towards you. I've been charging at that cape for an hour, mi vida, and I would very much like to be caught on the horns of something.
+!2 [face] You're so quiet. I know that quiet. That's the quiet where I kiss someone's hand and leave. Tonight I thought I'd start with the hand, and work my way south.
+> And the second half?
+  The second half is where I find out if you're ticklish. I'm very thorough. I've had complaints from the neighbours and none from the bed.
+>* Start higher than the hand.
+  As you wish. I was going to start lower and be a gentleman about the rest. No? Ay, then we'll meet in the middle.
+~ Down by the stairs, the horse gives up on him and wanders off to eat the roses.
+[face dim] There goes my only ride home. What a pity. I'll have to be on my best behaviour. Or my very worst, twice.
+[face beat] I've got a second verse, mi vida. It doesn't have any words in it, but I expect you'll be joining in on the chorus.

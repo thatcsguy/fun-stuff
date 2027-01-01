@@ -1,0 +1,31 @@
+place stage
+ask One fire extinguisher. One bottle of red. Two of us. You do the sums, cariño.
+after You wake to the sound of castanets. She's doing them in her sleep. There's a small scorch on the headboard, and a bucket of sand beside it, just in case.
+keepsake Singed Ruffle | The first one that ever caught. She says it was you, not the candles.
+
+~ She has lit a ring of fire on an empty stage and is stamping inside it. She has also put out a wet floor sign.
+[wide] Stop there! Look at me! Now the exits, here and here! Now look at ME again! Good. You learn fast.
+[mid] Flamenco isn't dancing. It's an argument with the floor. Come, I'll show you. Put your hands on my hips.
+> Here?
+  Lower. That's ribs. Lower. That's still polite. There. Now don't be polite.
+>* I know where they are.
+  [beat] Ay, the confidence! You've studied! You've been sitting in the front row studying!
+~ She turns against you slowly, one heel at a time. Her shoulder blades say one thing, and the rest of her says it again, harder.
+[near] You feel that? The heat, the pressure, the building up and up? That's technique. I can keep that going for nine minutes.
+> What happens after nine?
+  After nine, I scream olé, and somebody usually faints. Last time it was the guitarist.
+>* I can beat nine.
+  [beat] Nobody beats nine. ...I'll need a timer, and a towel, and for you to take that off.
+[mid] They all love the fire. Then it gets a little warm, and they run for the doors. I marked the doors! I made it so EASY for them!
+> I'm still here.
+  Yes. You've got smoke in your hair, and you're still here. It's making me very, very hard to extinguish.
+>* I'm not looking at the doors.
+  [near beat] No. I've noticed where you're looking. Breathe, cariño. The ruffles only open from the back.
+?2 [face] You've been blowing on this all night. You know what happens when you blow on a thing like me? Keep doing it. A bit lower down.
+!2 [face] So quiet! So well behaved! I've had wet matches like you. You only have to rub them the right way.
+> Is this safe?
+  Of course it's safe! I've got sand, a blanket and a safe word! It's "sprinklers"!
+>* I think you're on fire.
+  Yes. Put me out. Take your time. Get it ALL. You have to be so thorough, or it starts up again.
+[face dim] In case of emergency, do not stop.
+[face beat] One more time, from the heels. Olé.

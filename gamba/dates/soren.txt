@@ -1,0 +1,34 @@
+place harbor
+ask The lights are out over the water tonight. Bring a hat. I've got soup.
+after You wake under three blankets and a slow green glow. He's caught one of the lights, just a small one, to read by. He'll let it go at noon.
+keepsake Carved Wooden Float | It bobs by itself when he's thinking of you. It hasn't stopped bobbing.
+
+~ He's at the end of the pier with a rod, a flask and a folding stool. There are two stools. The second one has a cushion on it, and the cushion is new.
+[wide] Hello. Good. Sit. They're just starting to come up.
+[mid] You don't need to do anything. That's what I like about it. Mostly people ask what the point is.
+> What is the point?
+  ~ He thinks about it for so long that a star sets.
+  Soup, I think.
+>* I just came to sit by you.
+  [beat] ...Ah.
+  Then you've understood fishing better than anybody I ever met.
+~ He casts. The line goes up, not out. Somewhere overhead a ribbon of green gives a small tug. He hums to it, and after a while you notice that he's humming slightly towards you.
+[near] You can't chase them, you know. I watched my father chase them. You keep still, and keep a warm place next to you, and sometimes one comes down.
+> Did one come down?
+  Mm. A few weeks ago. Sat down by the slot machines. Said "is this seat taken?"
+>* I felt a tug.
+  Did you? That was me. I was being as subtle as I know how.
+[mid] I'm told that I'm hard to read. My sister says I've got one face. She says that this is the excited one.
+> It looks like the other one.
+  Yes. But look.
+  There's a bit by the left eye.
+>* Let me see it up close.
+  [near beat] That's very close. Now it's doing the other one. I've not had that other one in years.
+?2 [face] You're making me warm right through the jumper. My grandmother knitted it to stop that from happening to anyone.
+!2 [face] Listen. Can you hear? They crackle a bit, when there's two people being quiet underneath.
+> They're beautiful.
+  They are. I've mostly been looking a bit lower down, to be honest. About your height.
+>* Reel me in, Søren.
+  No need. Look at you. You swam right up.
+[face dim] I'll put the rod down. I never put the rod down.
+[face beat] They'll still be there tomorrow. Come under the blanket.

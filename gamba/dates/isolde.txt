@@ -1,0 +1,40 @@
+place stage
+ask The hall will be empty at midnight. You may sit in the front row. You may sit closer.
+after You wake warm. So does the whole opera house. Management has found the fountain running and would like to speak to somebody.
+keepsake A Melted Snowflake | Kept in a tiny glass vial. On the ribbon: "You did this. I have not decided whether to forgive you."
+
+~ Frost has drawn ferns along every seat but one. That one has a cushion on it, and a blanket, folded with ruthless precision.
+[wide] You are on time. I had prepared a remark for if you were late. It was devastating. I'll save it.
+[mid] The blanket is for you. I'm told that I am difficult to be near. People lose the feeling in their fingers.
+> I don't mind the cold.
+  Everyone says that. Then they find a reason to go and fetch their coat.
+>* Then you'll have to warm my hands.
+  [beat] That is... not how it works. I would only make it worse. Give them here anyway.
+> You got me a blanket?
+  I asked four shops for the softest one they had. If you tell anyone, I'll deny it in two languages.
+~ She sings. There's no orchestra, and she doesn't look at the empty house. She looks at you, and somewhere above, a chandelier begins to drip.
+[near] You may applaud. ...You're not applauding. You are crying. Good heavens. Was I flat?
+> It was perfect.
+  I know that it was perfect. I've been perfect for eleven years. Nobody has ever needed a handkerchief.
+>* Come down here and ask me again.
+  ~ She steps off the stage without using the stairs, and lands like snow.
+  I do not do that. Come down, I mean. I want you to know that it's never been done.
+[mid] Do you know why I like singing to an empty hall? An empty hall can't leave before the end.
+> I'm staying until the end.
+  Be careful. I have a great many encores saved up, and no one to spend them on.
+>* I'd stay for the silence after it, too.
+  [beat] ...That's the best part. No one else has ever noticed that there was a best part.
+[eyes] Look at my hand. No frost. I've been holding yours for four minutes, and there's no frost at all. I don't know what that means. I dislike not knowing what things mean.
+> It means you're warm.
+  Hush. It'll hear you, and stop.
+>* It means you should try the rest of me.
+  [beat] That was an outrageous thing to say. Say it in a lower key.
+?2 [face] You've been perfectly shameless all evening. I've thrown out dukes for a tenth of it. I seem to have forgotten where the door is.
+!2 [face] You are being very gentle with me. I am not made of ice, you know. ...That was a joke. I've been rehearsing it since Sunday.
+> That was a good joke.
+  It was adequate. You laughed. I may have to learn a second one.
+>* What happens when you melt?
+  I've no idea. It lasts exactly one song, as a rule. Tonight I'd like to find out what comes after the song.
+~ High in the dark, the last of the ice lets go of the ropes. The great red curtain sighs, and starts to fall.
+[face dim] There's the curtain. You may stop clapping now, and use your hands for something else.
+[face beat] No, not quietly. I've changed my mind about quietly.

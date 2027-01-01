@@ -1,0 +1,131 @@
+# id|group|name|what it takes|counter|target|reward|title|hide
+# reward = kind:amount, several separated by commas. hide = secret, a guest's id (hidden until met), or empty. See README.md.
+# --- slots
+spin1|slots|Just One Spin|Spin the slots 100 times|spins|100|coins:100||
+spin2|slots|Just One More Spin|Spin the slots 500 times|spins|500|pearls:10||
+spin3|slots|Who's Counting?|Spin the slots 1,000 times|spins|1000|pass:1||
+spin4|slots|We Are. It's Two Thousand.|Spin the slots 2,000 times|spins|2000|gift:3,espresso:2||
+spin5|slots|Lever Elbow|Spin the slots 10,000 times|spins|10000|neon:tangerine|Professional Lever Enthusiast|
+nudge1|slots|Nudge, Nudge|Win with a nudge|nudgeWins|1|coins:100||
+nudge2|slots|Wink, Wink|Win with a nudge 5 times|nudgeWins|5|pearls:5||
+nudge3|slots|Say No More|Win with a nudge 10 times|nudgeWins|10|espresso:1||
+hold1|slots|Hold That Thought|Win with a hold|holdWins|1|coins:100||
+hold2|slots|Hold Me|Win with a hold 5 times|holdWins|5|pearls:5||
+hold3|slots|Hold Me Closer|Win with a hold 10 times|holdWins|10|espresso:1||
+vip1|slots|Through the Curtain|Open the velvet doors|doors|1|coins:100||
+vip2|slots|On the List|Open the velvet doors 5 times|doors|5|gift:2||
+vip3|slots|Don't You Know Who I Am?|Open the velvet doors 10 times|doors|10|gift:3||
+vip4|slots|He Likes Me|Open seven doors before the bouncer throws you out|doorsDeep|7|fizz:20||
+bounced|slots|Known to the Staff|Get thrown out by the bouncer 25 times|bounced|25|click:stars|Banned From Blackjack (We Don't Have Blackjack)|
+after1|slots|Last Call|Reach After Hours|after|1|gift:1||
+after2|slots|The Lights Stay On|Reach After Hours 5 times|after|5|gift:2||
+after3|slots|What Sunrise?|Reach After Hours 10 times|after|10|pass:1||
+big1|slots|Well, Hello|Win 25 times your bet in one spin|megaWins|1|coins:100||
+big2|slots|Oh, Behave|Win 25 times your bet in one spin, 5 times|megaWins|5|gift:3||
+big3|slots|Simply Obscene|Win 25 times your bet in one spin, 10 times|megaWins|10|neon:gold||
+jackpot|slots|The Whole Pot|Win the slots jackpot|jackpots|1|click:coins,gift:3|The Reason We Can't Have Nice Things|
+# --- pachinko
+ball1|pachinko|Finding Your Balls|Shoot 100 pachinko balls|balls|100|pearls:5||
+ball2|pachinko|Keeping Them in the Air|Shoot 500 pachinko balls|balls|500|gift:1||
+ball3|pachinko|A Firm Grip|Shoot 1,000 pachinko balls|balls|1000|gift:2||
+ball4|pachinko|It's All in the Wrist|Shoot 2,000 pachinko balls|balls|2000|gift:3||
+ball5|pachinko|Absolutely Loaded|Shoot 10,000 pachinko balls|balls|10000|neon:sea|Has Seen Every Pin Up Close|
+gold1|pachinko|Golden Touch|Spin the gold wheel|goldWheels|1|pearls:5||
+gold2|pachinko|Good as Gold|Spin the gold wheel 5 times|goldWheels|5|gift:1||
+gold3|pachinko|Gilty Pleasure|Spin the gold wheel 10 times|goldWheels|10|fizz:15||
+gold4|pachinko|The Lamplighter|Spin the gold wheel 100 times|goldWheels|100|click:lanterns||
+fever1|pachinko|Is It Hot in Here?|Start a fever|fevers|1|coins:100||
+fever2|pachinko|Running a Temperature|Start 5 fevers|fevers|5|gift:2||
+fever3|pachinko|Call a Doctor|Start 10 fevers|fevers|10|shot:1||
+fever4|pachinko|Do Not Call a Doctor|Start 50 fevers|fevers|50|neon:ruby|Medically Inadvisable|
+catch1|pachinko|Both Hands|Catch 12 keys in one fever|feverBest|12|gift:1||
+catch2|pachinko|Greedy Little Thing|Catch 16 keys in one fever|feverBest|16|gift:4||
+split|pachinko|Two for One|Split 100 balls on lit lanterns|splits|100|pearls:10||
+tenkeys|pachinko|A Perfect Ten|Hit the ten-key wedge on the gold wheel|tenWedge|1|gift:3||
+# --- the Velvet Floor
+pull1|floor|Knock, Knock|Open 100 doors on the Velvet Floor|pulls|100|gift:2||
+pull2|floor|Who's There?|Open 500 doors on the Velvet Floor|pulls|500|gift:4||
+pull3|floor|It's Me Again|Open 1,000 doors on the Velvet Floor|pulls|1000|gift:5,espresso:2||
+pull4|floor|They've Stopped Locking Them|Open 2,000 doors on the Velvet Floor|pulls|2000|click:keys|Has a Door Named After Them|
+five1|floor|Seeing Stars|Be visited by a five-star guest|five|1|gift:1||
+five2|floor|Starstruck|Be visited by five-star guests 5 times|five|5|gift:3||
+five3|floor|A Whole Constellation|Be visited by five-star guests 10 times|five|10|neon:violet||
+tower1|floor|Pop!|Use a diamond key|diamonds|1|gift:1||
+tower2|floor|Bottle Service|Use 5 diamond keys|diamonds|5|espresso:3||
+tower3|floor|Drinking on the Job|Use 10 diamond keys|diamonds|10|car:2||
+again|floor|Can't Stay Away|Meet the same guest 5 times|copiesMax|5|gift:2||
+# --- collection
+guest1|guests|It's a Party|Meet 10 guests|guests|10|car:1,gift:1||
+guest2|guests|Standing Room Only|Meet 25 guests|guests|25|espresso:3||
+guest3|guests|Fire Code Violation|Meet 50 guests|guests|50|espresso:3,gift:3||
+guest4|guests|Nobody's Sleeping Tonight|Meet 75 guests|guests|75|espresso:3,gift:2||
+guest5|guests|Full House|Meet all 100 guests|guests|100|comp:3,neon:prism,click:confetti|The House|
+stars1|guests|High Society|Meet 5 different five-star guests|fiveMet|5|gift:3||
+stars2|guests|The VIP Table|Meet 10 different five-star guests|fiveMet|10|click:crowns||
+stars3|guests|Out of Your League|Meet all 20 five-star guests|fiveMet|20|gift:5,espresso:3|Everyone's Type|
+hearts|guests|Flush With Charm|Meet all 25 Charm guests|suitH|25|gift:5,click:hearts|Charmed, I'm Sure|
+spades|guests|Flush With Nerve|Meet all 25 Nerve guests|suitS|25|gift:5,neon:ice|Nerves of Steel|
+diamonds|guests|Flush With Craft|Meet all 25 Craft guests|suitD|25|gift:5,neon:amber|Good With Their Hands|
+clubs|guests|Flush With Cunning|Meet all 25 Cunning guests|suitC|25|gift:5,neon:absinthe|Up to Something|
+# --- dates and gifts
+date1|hearts|First Date|Go on a date|dates|1|gift:2||
+date2|hearts|Playing the Field|Go on dates with 5 guests|dates|5|click:petals||
+date3|hearts|Busy Calendar|Go on dates with 10 guests|dates|10|espresso:3||
+date4|hearts|No Free Evenings|Go on dates with 25 guests|dates|25|neon:blush|Hopeless Romantic|
+date5|hearts|Scheduling Conflict|Go on dates with 50 guests|dates|50|espresso:3,gift:3||
+date6|hearts|Everybody Calls You Back|Go on a date with every guest|dates|100|comp:3,click:kisses|The Main Attraction|
+duo1|hearts|Three's Company|Go on a double date|duos|1|gift:3||
+duo2|hearts|The Full Arrangement|Go on all four double dates|duos|4|neon:twilight|Needs a Bigger Bed|
+give1|hearts|It's the Thought That Counts|Give 10 gifts|giftsGiven|10|coins:100||
+give2|hearts|Shameless Bribery|Give 50 gifts|giftsGiven|50|gift:5||
+loved1|hearts|Good Guess|Find the gift one guest loves|lovedFound|1|gift:1||
+loved2|hearts|I Know What You Like|Find the gift 10 guests love|lovedFound|10|gift:3||
+fav1|hearts|You Remembered|Give someone their favorite thing|favorites|1|coins:100||
+fav2|hearts|Pays Attention|Give 5 guests their favorite thing|favorites|5|gift:3||
+fav3|hearts|Dangerously Thoughtful|Give 10 guests their favorite thing|favorites|10|click:bows||
+foil1|hearts|Worth Framing|Earn a gold-foil card|foils|1|gift:2||
+foil2|hearts|Gilded Lily|Earn 10 gold-foil cards|foils|10|neon:champagne|Collector of Fine Company|
+poke1|hearts|Just Checking|Click the guest at your side 100 times|pokes|100|click:sparks||
+poke2|hearts|Handsy|Get 50 cheeky reactions|cheeky|50|click:lips|Hands Where We Can See Them|
+# --- missions
+job1|missions|Partners in Crime|Finish a mission|jobs|1|coins:100||
+job2|missions|Organized Crime|Finish 5 missions|jobs|5|espresso:3||
+job3|missions|Disorganized Crime|Finish 10 missions|jobs|10|car:1||
+job4|missions|Family Business|Finish 100 missions|jobs|100|neon:midnight|Allegedly|
+won1|missions|Clean Getaway|Win 5 missions|jobsWon|5|gift:2||
+won2|missions|Nobody Saw a Thing|Win 25 missions|jobsWon|25|car:1||
+won3|missions|The Perfect Crime Spree|Win 75 missions|jobsWon|75|car:2,espresso:3||
+moon1|missions|Over the Moon|Steal the Moon|moons|1|gift:3|Owner of One (1) Moon|
+moon2|missions|They Put It Back. You Took It Again.|Steal the Moon 3 times|moons|3|click:moons||
+invite1|missions|Be My Guest|Win an Invitation|invites|1|gift:2||
+invite2|missions|You're All Invited|Win 5 Invitations|invites|5|espresso:3||
+allnine|missions|Done It All|Win every kind of mission|missionKinds|9|shot:1||
+cast1|missions|Star Power|Win missions with 5 different five-stars|starsWon|5|espresso:3||
+cast2|missions|All-Star Cast|Win a mission with every five-star|starsWon|20|neon:spotlight|The Director|
+bail1|missions|Good for It|Bail out 5 guests|bails|5|coins:600||
+# --- the house
+days1|house|Regular|Play on 7 different days|days|7|gift:3||
+days2|house|Part of the Furniture|Play on 30 different days|days|30|click:smoke|Gets Mail Here|
+item1|house|Treat Yourself|Use an item from your bag|itemsUsed|1|coins:100||
+look1|house|Redecorating|Change the neon color|neonChanged|1|coins:100||
+meta1|house|Overachiever|Complete 25 achievements|achieved|25|car:1,espresso:2||
+meta2|house|Insufferable|Complete 50 achievements|achieved|50|car:1,espresso:4||
+meta3|house|Nothing Left to Prove|Complete 90 achievements|achieved|90|neon:noir|Insufferable, With Honors|
+# --- secrets
+broke|secret|Completely Cleaned Out|Have fewer than 25 coins, no pearls and no keys|brokeOnce|1|coins:250|Financial Adviser|secret
+unlucky|secret|It's Not You, It's the Machine|Win nothing at all 20 paid spins in a row|dryBest|20|pass:1||secret
+pity42|secret|Rock Bottom|Open 42 doors in a row without a five-star|pityBest|42|gift:5|Forty-Two Doors Deep|secret
+early|secret|Already?|Get two five-stars within 5 doors of each other|quickFive|1|click:comets||secret
+miss95|secret|Five Percent|Fail a mission at 95%|failed95|1|espresso:3|The Five Percent|secret
+long5|secret|That Shouldn't Have Worked|Win a mission at 15% or less|won15|1|gift:3||secret
+pokemany|secret|Yes? Yes? Yes?|Click the same guest 20 times in a row|pokeStreak|20|coins:200|Very Much Like a Cat|secret
+relive|secret|Purely for the Plot|Relive a date|relived|1|gift:1||secret
+idle|secret|Just Here for the Carpet|Stand on the casino floor for 10 minutes without playing|idleBest|10|neon:carpet||secret
+gateshut|secret|It's Shut, Sweetheart|Hit the shut fever gate 50 times|lidHits|50|coins:200||secret
+sixtynine|secret|Nice|Hold exactly 69 pearls|niceOnce|1|click:winks||secret
+# --- hidden until you've met the guest they belong to
+songs|secret|Against All Maritime Advice|Get five songs out of Marisol|fiveSongs|1|gift:3|Lashed to the Mast|marisol
+tabfull|secret|Compound Interest|Let Azriel's tab grow to double|tabFull|1|coins:600||azrael
+debt|secret|You Did Sign|Hand a whole haul to Silas|debtsPaid|1|gift:2||silas
+sold|secret|Strictly Business|Cash in two crewmates with Ophelia|insured|1|car:1||ophelia
+lost|secret|Scenic Route|End up somewhere else with Leontine 5 times|detours|5|fizz:20||leontine

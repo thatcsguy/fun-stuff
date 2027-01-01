@@ -1,0 +1,33 @@
+place harbor
+ask Night dive! Warm water, glowy bits, one octopus I'd like you to meet! Coming?
+after You wake to sea light wobbling on the ceiling. She's holding her breath, watching you sleep. Six minutes, so far. "I didn't want to make a noise," she gasps.
+keepsake Tiny Crooked Pearl | "It said hello back. That's the first one that ever has. I said it was for you, and it did a little roll."
+
+~ She pops up at the end of the pier in a ring of blue sparkle, with her hair stuck flat and a huge grin. The whole bay is glowing wherever she's been.
+[wide] You came! Get in, it's like a bath! Watch this!
+See? Every time you move, it lights up! It does it to everyone! It's really, really bad for sneaking!
+[mid] There's my secret spot, down there. Nobody's seen it. Well, Kevin has. He's the octopus.
+> Hello, Kevin!
+  ~ An arm comes out of the water and shakes your hand, thoughtfully, for quite some time.
+  Oh, he's keeping your watch. That means you're family.
+>* You're lit up all over.
+  [beat] Am I? Where? Oh, gosh. That's just where you're looking. Look over there for a second. ...Now it's over there!
+~ You float side by side on your backs. Every star is up there, and every star's down here too, and her little finger has hooked itself through yours.
+[near] You know what's funny? I can hold my breath for six minutes. Not a problem. Then you say "morning, Coralie", and I've got about four seconds.
+> Morning, Coralie.
+  Hhhh! Don't! I'm FLOATING! I'll sink!
+>* Breathe with me, then.
+  In. And out. And... oh, that's nice. I've only ever counted on my own.
+[mid] It's so quiet, underneath. I love it. I used to wish that I didn't have to come up.
+> Used to?
+  Well, now when I come up, you're sitting there with a towel.
+>* What's worth coming up for?
+  [near beat] You, silly. I nearly got the bends on Friday. I thought that you were leaving.
+?2 [face] You're trouble! You've got me glowing like a jellyfish! They're going to see us from the SHORE!
+!2 [face] You've got a lovely calm heartbeat. I can hear it in the water. It goes all the way round me.
+> Is it time to go in?
+  The water's warmer than the air. I think we should stay. Scientifically.
+>* How about a kiss under water?
+  I've never done that! I've done everything under water! I've done my TAXES! Okay! Big breath!
+[face dim] Three, two, one. Hold on to my hands.
+[face beat] Don't let go till we see stars.

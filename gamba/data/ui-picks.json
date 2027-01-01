@@ -1,0 +1,141 @@
+{
+ "hall": {
+  "n": 0
+ },
+ "board": {
+  "n": 1,
+  "crop": [
+   0.03,
+   0.02,
+   0.97,
+   0.98
+  ]
+ },
+ "doors": {
+  "n": 1,
+  "crop": [
+   0.02,
+   0.02,
+   0.98,
+   0.99
+  ]
+ },
+ "carpet": {
+  "n": 1
+ },
+ "lounge": {
+  "n": 1
+ },
+ "sign_title": {
+  "n": 3
+ },
+ "sign_jackpot": {
+  "n": 2
+ },
+ "sign_bigwin": {
+  "n": 0
+ },
+ "sign_megawin": {
+  "n": 2
+ },
+ "sign_fever": {
+  "n": 0
+ },
+ "sign_after": {
+  "n": 1
+ },
+ "sign_velvet": {
+  "n": 0
+ },
+ "sign_moonlight": {
+  "n": 2
+ },
+ "sym_wild": {
+  "n": 1
+ },
+ "sym_seven": {
+  "n": 0
+ },
+ "sym_diamond": {
+  "n": 2
+ },
+ "sym_lips": {
+  "n": 2
+ },
+ "sym_champagne": {
+  "n": 0
+ },
+ "sym_rose": {
+  "n": 1
+ },
+ "sym_cherry": {
+  "n": 1
+ },
+ "sym_dice": {
+  "n": 1
+ },
+ "sym_pearl": {
+  "n": 0
+ },
+ "sym_moon": {
+  "n": 1
+ },
+ "ico_coin": {
+  "n": 1
+ },
+ "ico_key": {
+  "n": 1
+ },
+ "ico_goldkey": {
+  "n": 0
+ },
+ "ico_fizz": {
+  "n": 0
+ },
+ "ico_pearl": {
+  "n": 2,
+  "crop": [
+   0.33,
+   0.35,
+   0.665,
+   0.685
+  ]
+ },
+ "sym_door": {
+  "n": 2
+ },
+ "door": {
+  "n": 2,
+  "src": "sym_door"
+ },
+ "bouncer": {
+  "n": 1
+ },
+ "place_rooftop": {
+  "n": 2
+ },
+ "place_study": {
+  "n": 1
+ },
+ "place_harbor": {
+  "n": 2
+ },
+ "place_garden": {
+  "n": 1
+ },
+ "place_stage": {
+  "n": 2
+ },
+ "place_ballroom": {
+  "n": 2
+ },
+ "place_onsen": {
+  "n": 0
+ },
+ "place_terrace": {
+  "n": 0
+ },
+ "place_suite": {
+  "n": 2
+ }
+}

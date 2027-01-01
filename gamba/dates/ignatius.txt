@@ -1,0 +1,31 @@
+place stage
+ask I've cleared the building, I've had two antacids, and I'm WEARING the good trousers. Get down here!
+after You wake to the smell of smoke and peppermint. He's lying on his back, fanning himself with a programme. "Best notices of my career," he croaks.
+keepsake Box of Matches, One Left | "I struck all the others. Some on you."
+
+~ Hoops of flame blaze all the way up into the rafters. He strides out in the middle of them with his coat thrown open, and the painted flames on his chest point helpfully downwards.
+[wide] LADIES! GENTLEMEN! Just you, then! BETTER! Tonight, for one night only, I shall put something EXTREMELY hot in my mouth!
+[mid] Every night they sit there and they gasp. And they all ask me the same thing afterwards. Go on. You want to know.
+> How do you not get burned?
+  Lots of spit, a loose jaw, and you never, EVER breathe in. I've had letters from wives about that sentence.
+>* How long can you hold it in there?
+  [beat] ...I've swallowed swords, my dear. I've swallowed swords in front of a CARDINAL. And I've just choked on nothing.
+~ He breathes a slow ribbon of fire over your head. It's warm on your face. Then he hiccups, and a smaller one goes off to the left and lights a curtain.
+[near] Ignore that. That's the chilli. I get heartburn, I get indigestion, I get RECKLESS. You do something to the whole pipe.
+> Should you see someone?
+  I saw a doctor. He said avoid excitement. I said, you haven't SEEN them. I showed him your picture. He prescribed himself a brandy.
+>* I've got something for that heat.
+  Have you? Is it cold? Is it wet? Does it need to be rubbed in? I can take my coat off. It's off. It's been off since "something".
+[mid] They clap for the fire, you know. Never for me. I could be anybody, stood behind it. I could be a DRAGON with a MORTGAGE.
+> I came to see you.
+  ...Not the hoops? I lit seventeen hoops! ...Say it again, and I'll put them all out with my bare hands.
+>* I'd clap with the lights off.
+  [near beat] Ohh, that's gone straight past the stomach. That's the first thing in YEARS that's gone past the stomach.
+?2 [face] You've been stoking me since you sat down. You poke a fire like that, you'd better be ready for it to get up and poke back.
+!2 [face] You've gone such a pretty pink! That's what I call medium rare! Give me an hour, and I'll have you falling off the bone!
+> What's the finale?
+  I lie back, I open wide, and somebody from the audience lowers in the torch. I've been holding auditions. You got it. You got it WEEKS ago.
+>* Want me to blow it out?
+  Start at the top! Work your way down! Don't stop if I shout! I'm a SHOUTER!
+[face dim] Ring of fire, ladies and gentlemen! Do NOT try this at home!
+[face beat] We'll try it at yours.

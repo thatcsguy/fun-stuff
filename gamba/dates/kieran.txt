@@ -1,0 +1,31 @@
+place rooftop
+ask You'll find a key in your left pocket. Don't look round. Nice coat, by the way. Roof. Ten minutes.
+after You wake to three passports on the pillow, all with different names. He's written the same thing in each one, under "address": yours.
+keepsake Earpiece, Switched Off | "Whoever's on the other end of that has been listening since we met. I thought last night should be just us. Mostly because of the noise."
+
+~ The roof's empty. Then a voice says "Left a bit," very close to your ear, and it isn't empty any more.
+[wide] Don't scream. Or do, I suppose. It's early, but I do like a keen one. Hello, you.
+[mid] I've got your whole file, you know. Where you go, who you see. What you said about me to your friend on the twelfth. In some DETAIL.
+> You weren't supposed to hear that.
+  I had it transcribed. I've got it laminated. I particularly liked the bit about the harness.
+>* And did I get anything wrong?
+  [beat] Only the size. You guessed low. ...I had to take a day off after that. I told them that I'd been poisoned.
+~ He leans back against the railing with his coat hanging off his shoulders and the city glowing behind him. One buckle on the harness has come undone. It's the kind of thing that he'd never let happen by accident.
+[near] See, I could make you talk. I've had training. There's a thing I do with just two fingers. Grown men have given me the codes, and then asked for my number.
+> I don't know any codes.
+  No. Tragic, isn't it? I'd have to keep going for hours before I was absolutely sure.
+>* I won't break easily.
+  Oh, I was HOPING that you'd say that. I've packed for the weekend.
+[mid] I lie for a living. I've told so many, I don't always know which side I get up on. And then you ask if I've had my dinner, and I go and tell you the truth. Like an AMATEUR.
+> Have you had your dinner?
+  ...No. See? SEE? I've been tied to a chair for a week, and they got less.
+>* Whose side are you on tonight?
+  [near beat] Whichever side of the bed you're not. Failing that, I thought I'd go underneath. I'm very experienced undercover.
+?2 [face] You've turned me. Do you know how many people have tried? They used money. They used a yacht. You used one eyebrow, and "sit".
+!2 [face] You're not fooling anybody, sweetheart. Your breathing's changed. Third button. That's the one you keep looking at. Go on. It's not wired. I checked.
+> Is somebody watching us?
+  Four agencies. I've been waving you to the left, so they'd get my good side. Shall I shut the blinds, or shall we give them something to put in a report?
+>* Hand over the handcuffs.
+  They're in my back pocket. No, other one. ...No, that's just me. Bit lower. There's really no rush.
+[face dim] And there go the searchlights. I know a man. I AM the man.
+[face beat] By the morning, you'll know all my secrets. And I'll have got every last sound out of you.

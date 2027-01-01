@@ -1,0 +1,33 @@
+place onsen
+ask Long day at the forge. I'm sore all over. Need somebody with strong hands. Bring them.
+after You wake to the ring of a hammer. She's making breakfast. With the hammer. "Eggs," she says, over the noise. "Nearly done. How're your legs?"
+keepsake Small Iron Ring | "Made it from the bed bolts. They'd sheared. I've never been so proud of anything."
+
+~ She lowers herself into the steam with a groan that frightens a heron. She rolls one shoulder, and it cracks like a branch. Then she opens one eye, and a slow grin comes up.
+[wide] Evening. Don't just stand about. You'll set. Water's hot, I'm hotter, and there's a knot back here the size of a plum.
+[mid] You want to lean your whole weight on it. I'm not porcelain. Harder. HARDER. There, that's it. I've had an anvil fall on me and felt it less.
+> Is that too much?
+  Too much? I've got a two-hundred-pound hammer called Mister Wiggles. Go on. Use the elbow.
+>* You're very tense.
+  [beat] I've been swinging at something all day long, and thinking about you. You do it a few thousand times, and it gets to be a lot of both.
+~ Under your hands, her back is a landscape. The water's beginning to hiss slightly where it touches her. She laughs, and there really are sparks. One of them singes your eyebrow.
+[near] Know what makes good steel? You get it red. You get it so it's soft all through, and then you bend it how you want. Then you dunk it. Then you do it again.
+> How many times?
+  Till it sings. I'm patient. I've had some take all night.
+>* I think I'm getting red.
+  Yeah, I can see it from here. That's cherry. That's past cherry. At that colour, you could take any shape I like.
+[mid] I tell jokes, and nobody laughs. Here's one. What did the blade say to the scabbard?
+> What did it say?
+  "Budge up." ...You laughed! You LAUGHED! Oh, you're in real trouble now!
+>* "I'm coming in."
+  [near beat] HAAA!
+  ~ Three lanterns catch fire.
+  That's BETTER than mine! That's FILTHY! Where've you BEEN?
+?2 [face] You've been blowing on the coals since you sat down, and now the whole forge is going. That's on YOU. You'll have to stand there and take the heat.
+!2 [face] You've gone quiet. Good metal goes quiet right before it gives. Don't worry. I've got the hands for it. Big strokes, nice and even.
+> What's that noise?
+  That's me. I ring a bit, when I've been struck right. I've not rung in years. You did it with your THUMBS.
+>* My turn to be worked on.
+  Lie down. Face first, arms out. Shout if it's too hot. Shout if it's good, too, and I'll go by which shout it is.
+[face dim] I'll let the lanterns burn down. I can see by the glow.
+[face beat] And I strike while it's hot. So you'd better come here. NOW.

@@ -1,0 +1,33 @@
+place harbor
+ask Hey hey! Snow on the docks! Bring mittens! Actually don't, I want an excuse!
+after You wake up in a snow fort. Indoors. He's the big spoon, the little spoon and most of the blanket. "I won," he mumbles. You weren't playing anything.
+keepsake Red Scarf, Half | He cut it down the middle. "Now they match. Now if you get cold, I'll know. Don't ask how. It's the bear's fault."
+
+~ A snowball takes your hat off. Nobody's there. There's only a pile of snow with a fluffy orange tuft at the top, giggling.
+[wide] HA! Right in the hat! Oh, you should've seen your face! Come here, come here, you're all snowy, I'll brush you off. Ooh. You've got it EVERYWHERE.
+[mid] Okay, truce! I've got dumplings! They're hot, they're juicy, and you have to sort of suck it a bit first, or it goes all down your front.
+> Like this?
+  ~ He watches. He misses his own mouth entirely with a dumpling.
+  Yeah. Yeah, that's... you're a natural. Have nine more.
+>* I don't mind a mess.
+  [beat] ...I fought a bear this morning. Bare-handed. I wasn't even breathing hard. And now look at me. Look at my KNEES.
+~ The wind gets up. He opens his big fur-collared coat without a word and wraps it round you both. He's like a stove in there. Something's digging into your hip.
+[near] That's my bow! It's the bow! ...It's MOSTLY the bow. Stop wriggling. No, don't stop.
+> Is it always this warm in here?
+  Only since you got in. I run hot. It's a Rudin thing. My babushka could melt a window.
+>* You've got a very big bow.
+  HAHA! And I can pull it back all day! I've got the shoulders for it! I don't shoot till somebody says please!
+[mid] I love a fight. You know that. Something big, and it wants to eat you, and you don't know who'll be on top! It's the BEST! And then you said "want to get a hot chocolate?" and I felt it WORSE.
+> Worse how?
+  Like falling off a roof! But nice! Like there's a you at the bottom!
+>* I'd put up a fight.
+  [near beat] Don't. Don't tease. You'd wrestle me? On PURPOSE? With the biting? I've waited my whole LIFE for someone to ask about the biting.
+?2 [face] You've got a wicked mouth, and I want to find out everything it can do, and then I want a rematch, and then breakfast, and then a rematch.
+!2 [face] You're all pink, and it isn't the cold. I'll be good. I'll be so good to you. I'll only be bad in the ways that you'd like.
+> What do I get if I pin you?
+  You? Pin ME? I'd put up, oh, a whole four seconds of resistance. Look, I'm already lying down.
+>* Hands above your head, Aleksei.
+  ~ They're up before you've finished saying it. He's beaming.
+  Oh no. Oh, NO. Captured. Whatever will you do to me. I've got a list, if you need it.
+[face dim] There's a cabin up there, with one bed, and a big fur rug, and no neighbours. I checked about the neighbours.
+[face beat] Last one there takes it all off. ...I'm going to walk SO slowly.

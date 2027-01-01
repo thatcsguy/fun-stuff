@@ -1,0 +1,33 @@
+place garden
+ask Moon's nearly full. I get a bit... You should come over. Or you shouldn't. You should, though.
+after You wake face down with a very heavy, very warm arm across your back. He's asleep. His leg is kicking. He's got one of your socks in his mouth.
+keepsake Dog Tag, Worn | One side: "If found, return to Orion." The other side is freshly scratched: "If found, return to YOU."
+
+~ He's pacing under the wisteria with his jacket half off, and stops dead when the wind changes. His head comes up. So do his ears.
+[wide] Hey. Smelled you from the car park. You had a shower. You used the good one. ...S'nice.
+[mid] I should say. It's that time of the month. I get warm. I get hungry. I get sort of... chewy.
+> Should I be worried about my shoes?
+  Nah. I've grown out of shoes. I've moved up.
+>* Where would you start chewing?
+  [beat] ...Neck. Then shoulder. Then the back of the...
+  Grr. Sorry. Hang on. Gotta walk round the tree.
+~ He comes back round the tree. His tail is giving him away, and he's holding it still with one hand. You reach up and scratch him behind one ear. His eyes roll back, and his leg begins to go.
+[near] Oh, that's... no. That's not fair. I'm a big scary... left a bit. LEFT. Oh, hell.
+> Who's a good boy?
+  ~ The tail knocks over a lantern.
+  ME. I mean, don't. I mean... is it me?
+>* Does this work anywhere else?
+  Yeah. There's a few places. There's one at the bottom of my back where I just sorta fall over. You'd have to come round behind me.
+[mid] Everyone gets the gate locked by eight when it's full. Fair enough. I've done a few sofas. Nobody's ever come down here on purpose, and brought me a steak.
+> It's just a steak.
+  It's RARE. You got it RARE. You have no idea. I've known you three weeks, and I'd bury you in the garden. That's good. That's a GOOD thing.
+>* I like you better off the lead.
+  [near beat] ...You can't say that. You can't say that to me under a moon that size. I've just heard a seam go.
+?2 [face] You've been winding me up since you got here, and you know EXACTLY what you're doing. I can smell it. You smell like "go on, then".
+!2 [face] You don't smell scared. Everyone smells scared. You smell like laundry, and wanting something, and being too polite to say. Say.
+> What happens if you lose control?
+  I pick you up, I carry you in, I put you on the bed, and I circle three times. After that, it's howling. You're allowed to join in.
+>* Stay. Sit. Good. Now come.
+  I can't believe that worked. I can't believe how MUCH that worked.
+[face dim] Moon's out. Look at my hands. Look at the size of my... hands.
+[face beat] Run, if you like. I'd love that. Just don't run very fast.

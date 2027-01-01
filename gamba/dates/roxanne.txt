@@ -1,0 +1,32 @@
+place stage
+ask OI! Soundcheck! You, me, no band! Wear something you don't mind getting RUINED!
+after You wake to the smell of lemon drizzle. She's baked. She's got flour on her studs. "Tell anyone and I'll cry," she says.
+keepsake Bass String, Snapped | Low E. It went at 2:14 a.m. She says you were a bit flat, and also perfect.
+
+~ The amps are on. She kicks one, and it howls, and she grins at you through the red light with a plectrum in her teeth.
+[wide] There you are, you absolute SORT! Get up here! Mind the cables! Don't trip, unless it's on to me!
+[mid] So I play bass, yeah? Nobody notices the bass. But it's the one you feel in your pants. Stand there. Against the amp. Go on.
+> Like this?
+  ~ You lean back on the amp. She hits one note, and holds it. Your eyes cross.
+  See? See?! That's an E! That's only ONE of 'em! I've got a whole SCALE!
+>* Turn it up.
+  [beat] HA! Oh, I'm gonna wreck you! In a caring way! I've got water bottles and everything!
+~ By the third song, your knees have resigned. She slings the bass round to her back, and drops down to sit on the edge of the stage with her boots on either side of you.
+[near] Everyone thinks I'm the rough one. I am! I LOVE it rough! But I also, like, moisturise.
+> Your hands are soft.
+  Shut UP! They're hard as nails! ...It's shea butter. You can feel them some more. In different places. For evidence.
+>* How rough?
+  Hair, yes. Neck, YES. Throw me about a bit, call me trouble, then I want a biscuit and a cuddle. I've got it on a laminated card.
+[mid] I smash stuff 'cause it's easier than saying sorry first. Forty basses. And I like you so much I've been stood backstage eyeing up a PIANO.
+> You don't have to smash anything.
+  I know! It's horrible! I've just got all this FEELING and nowhere to put it!
+>* Take it out on me.
+  [near beat] Oh, you... you can't just SAY that into a live mic! That went out to the CAR PARK!
+?2 [face] You've got a filthy mouth on you. I wanna sit down and have a proper long listen to it.
+!2 [face] Look at you, all sweet. I'm gonna get lipstick on places you didn't know you were shy about.
+> Is there a slow one in the set?
+  One. I never play it. It's just me going really, really slow on the low string till somebody begs. It's called "Tuesday".
+>* Encore. Right here on the stage.
+  On the STAGE? Under the LIGHTS? With the smoke machine? ...I'll get the smoke machine.
+[face dim] One, two! One two three FOUR!
+[face beat] Don't worry about the neighbours. I AM the neighbours.

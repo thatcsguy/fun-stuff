@@ -1,0 +1,44 @@
+place rooftop
+ask I've turned up your card. It says tonight. It also says bring a jumper.
+after You wake to ordinary daylight. Astronomers are reporting a new star, slightly to the left of where you slept. It's winking.
+keepsake The Lovers, Reversed | She turned it the right way up when she thought you were asleep. It hums if you hold it to your ear.
+
+~ She has switched off the city. Not the bar, not the street. The city. Above you, for the first time in a century, there are stars.
+[wide] Hello. You're four seconds later than I foresaw. You stopped to pet a dog. What kind of dog?
+[mid] I only ask because I couldn't see it. I see most things. There's a small dog-shaped gap.
+> A little brown one. Very brave.
+  Good. That's good. I'll put him in the sky somewhere.
+>* You switched off a whole city for me?
+  It was in the way. You look better by older light.
+> Did you foresee me being cold?
+  Yes. I also foresaw you refusing my shawl, and then taking it. Here. Let's skip the middle.
+~ She deals three cards on to the velvet of the sofa. They're warm, and they weigh slightly more than they ought to.
+[near] Past. A door. Present. A cup of something. Future... hm.
+> What does it say?
+  It's blank. That doesn't happen. I've had that deck since before there were Tuesdays.
+>* Maybe the future's up to us.
+  [beat] That's a dreadful thing to tell a fortune teller. I'll be unemployed. Move a little closer and ruin me.
+[mid] I know how everything ends. It makes me poor company at the theatre. But I lean towards you, and it all goes quiet. Like snow on a radio.
+> Is that frightening?
+  It's very dark, and I can't see the edges. So, no. It's a bit like home.
+>* So you don't know what I'm about to do?
+  No. I've no idea. I have a pulse, apparently. Is it meant to be this fast?
+[eyes] I've watched a great many lives. Every one of them has a moment like this in it, and I've always been outside the window. I never thought to ask what it was like in the room.
+> It's warm.
+  Yes. That's what the cards never mention.
+>* Come in, then.
+  [beat] ...I'm in. I'm here. Hello. It's much louder than it looks.
+~ A planet, small and ringed, has drifted out of its orbit round her shoulder. It bumps into your collarbone, and stays there.
+?2 [face] They don't do that. They don't like anyone. You've flirted with my moons all evening, and now they're hopeless. So am I.
+!2 [face] Oh. He likes you. He's shy as well. He hides behind me when there are comets.
+> May I hold him?
+  Yes. Support the rings. ...You're very gentle. I'd like a turn.
+>* Which way do you orbit?
+  Closer, each time round. That's what falling is. You just keep missing, until one night you don't.
+[near] I could look ahead. Just a little. Just to see whether this goes well.
+> Don't look.
+  All right. I'll close my eyes. Is this how the rest of you do it? How brave you all are.
+>* Look at me instead.
+  Oh, that's easy. I've been doing that since before you were born. It's only that now you can look back.
+[face dim] I'll put the stars out, one by one. They gossip.
+[face beat] It's very dark out here. You'll have to find me by touch.

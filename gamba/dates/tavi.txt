@@ -1,0 +1,32 @@
+place harbor
+ask Canoe's in the water, stars are out, and my auntie packed enough food for nine. Come on, eh?
+after You wake to her big laugh. She's drifted you both right round the headland. "I can find Tahiti," she says, "and I can't find the car park."
+keepsake Star Map, Drawn on a Napkin | There's one she's put in that isn't on any other chart. It's got your name on it. "That's how I get home."
+
+~ She's knee deep in the shallows with a hand on the prow, and she waves at you with the whole of her arm, as if you might otherwise miss her.
+[wide] Ayyy, there you are! I was about to come and get you! I'd have got lost. Good thing that you turned up!
+[mid] In the front or in the back? Back steers. Front looks pretty.
+> I'll take the front.
+  Good call. You're overqualified.
+>* I thought you'd want to be the one in front.
+  [beat] HA! Then who'd be looking at you? I've thought this THROUGH!
+~ She paddles without a sound. The town goes small behind you. She tells you the names of the stars in her grandmother's language, and you say them back, and she doesn't laugh at how.
+[near] You know how we find islands? You don't look for them. You look at the birds. You feel the swell come back off the land. It's there a long time before you see it.
+> So you just feel it?
+  Right in the belly. Like, oh. There's something out there. It's been in there a few weeks now, and I'm not even at sea.
+>* And what does this feel like?
+  ~ You rest your hand over hers on the oar. She stops paddling.
+  Like land, eh.
+[mid] Everyone calls me steady. Tavi's a rock. Tavi'll sort it out. It's true! But you know what a rock doesn't get? Nobody ever asks a rock if it wants a cuddle.
+> Do you want a cuddle?
+  I thought you'd NEVER ask! Mind the coconut buns!
+>* Lean on me for a while.
+  [near beat] You sure? I'm heavy. ...Oh. Oh, that's good. I didn't know how long I'd been holding that up.
+?2 [face] You cheeky thing. You're rocking the boat. Keep rocking it. I've crossed an ocean in this, she can take it.
+!2 [face] You've got a nice quiet about you. Like a lagoon. You can see all the way down, and there's fish and everything.
+> Are we lost?
+  Never been less lost in my life. I know exactly where I am. Just don't ask me to drive you home.
+>* You've got a crumb, just there.
+  Where? Here? ...Oh, I know this one. This is the one where there's no crumb. Yeah, okay, come on then, get the crumb.
+[face dim] Tide's taking us out a bit. Let it. I'll feel it when it's time to turn.
+[face beat] Read the swell. Here it comes. And... go.

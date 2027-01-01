@@ -1,0 +1,32 @@
+place garden
+ask You have been under my protection for some time. I would like to discuss the terms.
+after You wake to find your shoes polished, your schedule rewritten and your phone confiscated. Today has one entry: "Stay in bed. Mandatory."
+keepsake Her Calendar, Thursday Page | "19:00, relax. 19:05, hold hands. 19:10 onwards, no further plans." She has never written that before.
+
+~ There are men in sunglasses behind four of the trees. She looks at each tree in turn. The men leave.
+[wide] Good evening. The perimeter is secure. You look very nice. Those are two separate reports.
+[mid] I've been told that I must take a holiday. I have set aside forty minutes. You are the holiday.
+> What do you usually do to relax?
+  I clean a knife. Then I clean it again. I've brought the knife, in case this goes badly.
+>* Only forty minutes?
+  [beat] ...I could move Friday. I could move most of Friday. I have people for that.
+~ She has brought two melon sodas in a cool box with a combination lock. She opens yours, tastes it for poison, and passes it over with a trace of lipstick on the straw.
+[near] You smile at my men. You asked Goro about his mother. He's useless now. He hums.
+> I like Goro.
+  Everybody likes Goro. I'm trying to tell you something, and I'm using Goro. Please keep up.
+>* Do you hum, Kaori?
+  ~ A very long pause.
+  Once. In the lift. I had the recording destroyed.
+[mid] Everyone who stands this near me wants something, or is afraid. I've watched your hands all evening. They aren't doing either.
+> What are they doing?
+  Holding a soda. Very calmly. I find that I can't look away from it.
+>* They want to hold yours.
+  [near beat] That's a request. I have a procedure for requests. ...I appear to be skipping it.
+?2 [face] You've been very forward. I've broken fingers for less. I've been sitting here thinking about your fingers in quite another way.
+!2 [face] You needn't be nervous. I've made sure that there's nothing within two miles to be nervous of. Except me. And I'm on your side.
+> Your forty minutes are up.
+  I know. I took off my watch at minute three. Please don't tell Goro.
+>* Let me protect you for a while.
+  Nobody has ever... Hm. Stand there. Closer. Yes. That's a very good position. It can be defended all night.
+[face dim] I've told everyone not to disturb us unless the building's on fire.
+[face beat] I have since told them to let it burn.

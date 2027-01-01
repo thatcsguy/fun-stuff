@@ -1,0 +1,32 @@
+place study
+ask It was a slow night. I needed a drink, a clue, or you. I had a drink.
+after You wake to rain, black coffee, and a man at the window saying, quietly, "The dame, or the gent, or whoever it was, had stayed."
+keepsake Case File, Marked Closed | Inside, a single sheet: your name, and "Found."
+
+~ Rain on the glass. Blinds, though there's no reason for a library to have any. He's brought them with him.
+[wide] The door opened, and in you walked. I'd seen trouble before. It never took its coat off and said "hi" so nicely.
+[mid] I figured you wanted something. They always want something.
+> I just wanted to see you.
+  That was the first thing that didn't add up.
+>* You know you're saying this out loud?
+  [beat] ...I did not. How long have I been doing that? Since the WAR?
+~ He pours two fingers of rye, and a coffee for himself, and sits with the lamp behind him, so that you'll have to imagine the expression. You can see it perfectly well. It's fond.
+[near] Every case starts with a look like yours. Ends with me on a pier, in the rain, holding somebody's shoe.
+> That sounds lonely.
+  It's atmospheric. ...Yeah. It's lonely.
+>* I've got sensible shoes on.
+  ~ He looks. He puts his coffee down very slowly.
+  You do. Arch support and everything. Oh, sweetheart. I've been waiting for those my whole career.
+[mid] I've been tailing you, a little. Don't look so pleased. You feed the cat in the alley. You tip the piano. You wave at my window.
+> You never wave back.
+  I do. I do it after you've gone. It's a pacing problem.
+>* You could've just asked me out.
+  [near beat] And spoil a good stakeout? I had a thermos. I had the best seat in the city.
+?2 [face] You had a mouth on you that could open a locked room. I didn't have a warrant. I didn't have a chance.
+!2 [face] You didn't say much. You didn't have to. It was the kind of quiet that a tired man could hang his hat on.
+> So what's the verdict, detective?
+  Guilty. Breaking and entering. I never even heard you come in. I just looked around one day, and the place was warmer.
+>* Narrate what happens next.
+  "He crossed the room. It was four steps. He'd been putting them off for a month."
+[face dim] The lamp went out. It had been a good lamp. Nobody missed it.
+[face beat] And for the first time in a long time, he shut up.
