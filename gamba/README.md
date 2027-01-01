@@ -2,7 +2,7 @@
 
 A browser casino in three.js. Coins play the slots, slots pay pearls, pearls play pachinko, pachinko pays keys, and keys open doors on the Velvet Floor, where one of 100 guests might be waiting. Everyone you meet moves into the casino hall.
 
-Play it: `node gamba/tools/serve.mjs`, then open http://localhost:8137. There is no build step. Progress is saved in the browser (`localStorage`, key `pleasure-casino-v1`).
+Play it: `node gamba/tools/serve.mjs`, then open http://localhost:8137. There is no build step, but run `node gamba/tools/stamp.mjs` before publishing: it puts a version in the address of every script and style sheet, so browsers never mix old files with new ones. Progress is saved in the browser (`localStorage`, key `pleasure-casino-v1`).
 
 ## Economy
 

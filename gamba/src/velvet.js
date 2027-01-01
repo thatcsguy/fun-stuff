@@ -1,7 +1,7 @@
 // The Velvet Floor: the key, the lamps, the doors, and the full-screen reveals.
 import * as THREE from 'three';
 import * as hall from './hall.js';
-import { camera, tex, dropTex, mats, view, pointer, setScene, fade, bloom, onResize, neon, renderer, grade } from './stage.js';
+import { camera, tex, dropTex, mats, view, setScene, fade, bloom, onResize, neon, renderer, grade } from './stage.js';
 import { Drift, tween, ease, clamp, damp, lerp, wait } from './fx.js';
 import { play, duckMusic } from './audio.js';
 import { byId } from './roster.js';
@@ -129,7 +129,7 @@ let shineT = 4;
 export function update(dt, t) {
   fade.ab = damp(fade.ab, 0, 5, dt); if (!showing || !cur) return;
   for (const m of [bgM, charM, rayM, eyeM]) m.uniforms.time.value = t; back?.update(dt); front?.update(dt); if (front) front.mesh.visible = back.mesh.visible;
-  const px = pointer.sx, py = pointer.sy; cam.position.x = px * .28; cam.position.y = py * .16; cam.lookAt(0, 0, -1.5); const z = zoom.v; ch.position.x = cur.x * (2 - z) + px * -.05; ch.position.y = cur.y - (z - 1) * cur.h * .36; ch.scale.y = cur.h * z; const im = charM.uniforms.map.value?.image; if (im) ch.scale.x = ch.scale.y * im.width / im.height;
+  cam.position.x = cam.position.y = 0; cam.lookAt(0, 0, -1.5); const z = zoom.v; ch.position.x = cur.x * (2 - z); ch.position.y = cur.y - (z - 1) * cur.h * .36; ch.scale.y = cur.h * z; const im = charM.uniforms.map.value?.image; if (im) ch.scale.x = ch.scale.y * im.width / im.height;
   ghosts.forEach(g => { g.g.position.set(ch.position.x + (g.off || 0), ch.position.y, -.3); g.g.scale.copy(ch.scale); g.g.visible = g.m.uniforms.a.value > .01; }); em.rotation.z += dt * .05;
   if ((shineT -= dt) < 0 && cur.stars === 5) { shineT = 6; tween(1.4, k => { charM.uniforms.shine.value = -.3 + k * 2; }); }
 }

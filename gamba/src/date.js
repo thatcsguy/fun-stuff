@@ -4,7 +4,6 @@ import { st, changed, save, give } from './state.js';
 import { byId } from './roster.js';
 import { loadDate, DATE_KEYS, PAIR_KEYS } from './love.js';
 import { play, duckMusic } from './audio.js';
-import { pointer } from './stage.js';
 import { firstName } from './ui.js';
 import { clamp } from './fx.js';
 
@@ -50,17 +49,17 @@ export async function date(id) {
   const frame = n => {
     if (!on || cur !== self) return; requestAnimationFrame(frame); const dt = Math.min(.05, (n - last) / 1000); last = n; t += dt;
     const k = 1 - Math.exp(-2.6 * dt); for (const p of ['h', 'y', 'z']) now[p] += (shot[p] - now[p]) * k; dim += (dimTo - dim) * k * .6; beat = Math.max(0, beat - dt * 1.1);
-    const still = st.calm ? .25 : 1, px = pointer.sx * still, py = pointer.sy * still, close = clamp((now.h - 1) / 2, 0, 1);
+    const still = st.calm ? .25 : 1, close = clamp((now.h - 1) / 2, 0, 1);
     const tall = Math.max(0, 1 - W / H);      // on a phone held upright the pair spreads out over the narrow screen
     cast.forEach((p, i) => {
       const lead = !duo || i === star, to = duo ? { x: .5 + p.side * (lead ? shot.on : shot.off) * (1 + tall * .7), s: lead ? 1 : shot.back, up: lead ? 1 : shot === S.wide ? .86 : .6 } : { x: shot.x, s: 1, up: 1 };
       for (const q in to) p.now[q] += (to[q] - p.now[q]) * k; p.talk = Math.max(0, p.talk - dt * 2.2);
       const o = i * 2.3, h = now.h * p.now.s * p.grow * H * (1 + .05 * Math.max(0, Math.sin(beat * Math.PI * 2)) * beat * still) * (1 - (duo ? tall * .22 : 0)), w = h * p.pic.width / p.pic.height, breath = Math.sin(t * 1.5 + o) * .0045 * still;
-      const sx = Math.sin(t * .5 + o) * 5 * (1 + close) * still, sy = Math.sin(t * .83 + o) * 3 * still - Math.sin(p.talk * Math.PI) * 9 * still, X = p.now.x * W - p.face[0] * w + sx - px * 18 * (1 + close), Y = now.y * H - p.face[1] * h + sy + py * 9;
+      const sx = Math.sin(t * .5 + o) * 5 * (1 + close) * still, sy = Math.sin(t * .83 + o) * 3 * still - Math.sin(p.talk * Math.PI) * 9 * still, X = p.now.x * W - p.face[0] * w + sx, Y = now.y * H - p.face[1] * h + sy;
       p.el.style.width = p.pic.width + 'px'; p.el.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) rotate(${(Math.sin(t * .41 + o) * .45 * still).toFixed(3)}deg) scale(${(w / p.pic.width).toFixed(5)},${(h / p.pic.height * (1 + breath)).toFixed(5)})`;
       if (duo) { p.el.style.zIndex = lead ? 1 : 0; p.el.style.setProperty('--up', p.now.up.toFixed(3)); }
     });
-    bg.style.transform = `translate(${(-px * 8).toFixed(2)}px,${(py * 4).toFixed(2)}px) scale(${(now.z + Math.sin(t * .2) * .008).toFixed(4)})`;
+    bg.style.transform = `scale(${(now.z + Math.sin(t * .2) * .008).toFixed(4)})`;
     const f = flick === 'fire' ? .78 + .13 * Math.sin(t * 9) * Math.sin(t * 5.3) + .09 * Math.sin(t * 2.1) : flick === 'candle' ? .84 + .09 * Math.sin(t * 6.1) * Math.sin(t * 2.7) : flick === 'neon' ? .8 + .2 * Math.sin(t * .9) : flick === 'water' ? .85 + .1 * Math.sin(t * 1.7) + .05 * Math.sin(t * 3.1) : .92;
     lit.style.opacity = ((st.calm ? .85 : f) * (1 - dim * .35)).toFixed(3); glow.style.opacity = (.55 * f + spark * .06).toFixed(3); e.style.setProperty('--dim', dim.toFixed(3)); e.style.setProperty('--beat', (beat * .6 + spark * .05).toFixed(3));
     g.clearRect(0, 0, W, H); const big = Math.min(1.4, H / 800);

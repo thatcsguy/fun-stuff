@@ -44,9 +44,6 @@ export function render(dt, still) {
   grade.uniforms.amount.value = clamp(fade.flash); grade.uniforms.dark.value = clamp(fade.dark); grade.uniforms.ab.value = fade.ab;
   if (scene) composer.render(dt);
 }
-export const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = 1 - e.clientY / innerHeight * 2; });
-export function tickPointer(dt) { pointer.sx = damp(pointer.sx, pointer.x, 4, dt); pointer.sy = damp(pointer.sy, pointer.y, 4, dt); }
 
 const loader = new THREE.TextureLoader(), cache = new Map();
 export function tex(url, { srgb = true, repeat = false } = {}) {

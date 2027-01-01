@@ -7,7 +7,7 @@ import * as GR from './rules/gacha.js';
 import * as PR from './rules/pachinko.js';
 import { play, volumes, start as audioStart } from './audio.js';
 import { wait, clamp, damp } from './fx.js';
-import { camera, view, pointer } from './stage.js';
+import { camera, view } from './stage.js';
 import { slot, pachi } from './games.js';
 import * as SV from './slotview.js';
 import { setBeside } from './hall.js';
