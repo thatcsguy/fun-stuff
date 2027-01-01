@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Reflector } from '../lib/three/addons/Reflector.js';
 import { RoundedBoxGeometry } from '../lib/three/addons/geometries/RoundedBoxGeometry.js';
-import { camera, tex, mats, sign, blob, neon, neonLight, Bulbs, view, pointer, makeEnv, makeMats } from './stage.js';
+import { camera, tex, mats, sign, blob, neon, neonLight, Bulbs, view, makeEnv, makeMats } from './stage.js';
 import { clamp, damp, ease, lerp, Drift } from './fx.js';
 import { byId } from './roster.js';
 

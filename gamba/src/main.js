@@ -4,7 +4,7 @@ import { load, st, refill, changed, give, save, count, peak, TEST } from './stat
 const away = load();
 // ?admin: test mode on its own save. Delete src/admin.js to leave it out of a public version.
 const admin = TEST ? await import('./admin.js').catch(() => null) : null; admin?.seed();
-const { camera, resize, render, setScene, pointer, tickPointer, view, fade, canvas, bloom } = await import('./stage.js');
+const { camera, resize, render, setScene, view, fade, canvas, bloom } = await import('./stage.js');
 const hall = await import('./hall.js');
 const SV = await import('./slotview.js');
 const PV = await import('./pachiview.js');
@@ -181,7 +181,6 @@ function moments() {
 }
 // --- the loop
 let prev = performance.now(), T = 0, slowTick = 0;
-let lean = 1;                                    // how much the view follows the mouse: not at all at the machines
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(.0005, (now - prev) / 1000)); prev = now; T += dt; step(dt);
 }
@@ -190,9 +189,9 @@ const covered = () => room !== 'hall' || busy || !!viewing || D.on || velvet.isS
 function step(dt) {
   TB.sync(); LK.step(dt);
   if (covered()) { $('tag').classList.remove('on'); hall.setHover(null); chat = null; }
-  if (D.on) { tickTweens(dt); tickPointer(dt); return; }      // the casino holds still during a date
-  tickTweens(dt); tickPointer(dt); pachi.update(dt); velvet.update(dt, T);
-  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } lean = damp(lean, { hall: 1, slot: 0, pachi: 0 }[room] ?? .22, k, dt); const a = lean < .002 ? 0 : lean; camera.position.set(P.x + pointer.sx * .75 * a, P.y + pointer.sy * .28 * a, P.z); camera.lookAt(L.x + pointer.sx * .35 * a, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
+  if (D.on) { tickTweens(dt); return; }      // the casino holds still during a date
+  tickTweens(dt); pachi.update(dt); velvet.update(dt, T);
+  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } camera.position.set(P.x, P.y, P.z); camera.lookAt(L.x, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
   if ((slowTick += dt) > .5) { if (!document.hidden) st.stats.playMs += slowTick * 1000; slowTick = 0; refill(); if (started) moments(); }
   if (!velvet.isShowing()) bloom.strength = damp(bloom.strength, room === 'hall' ? .42 : .3, 3, dt); ui.tick(dt); const f = fade.flash, still = TB.menuOpen() || !$('sheet').hidden; if (st.calm) fade.flash = Math.min(f, .3); render(dt, still); fade.flash = f; if (f > 0 && !velvet.driving && !velvet.isShowing()) fade.flash = Math.max(0, f - dt * 2.5);
 }
