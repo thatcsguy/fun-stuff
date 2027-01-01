@@ -27,7 +27,7 @@ Add to the save, and merge each one with its defaults in `load()` the way `stats
 - Rewards are **claimed by hand** on the achievements page, one at a time or with "Claim all". The menu dot shows while anything is waiting.
 - Finishing one shows a small toast with its name. Hold toasts during big wins, fevers, door scenes and dates, and show them afterwards. Several at once become one toast.
 - **First load with an older save:** credit everything below without toasts, then show one line: "You've already earned 23 achievements. Go and claim them."
-- Reward kinds: `coins`, `pearls`, `fizz`; `gift:n` is n random gifts from the gift bag's types; `comp`, `espresso`, `car`, `shot`, `pass` are items; `neon:id` and `click:id` unlock looks. A filled `title` field also unlocks that title.
+- Reward kinds: `coins`, `pearls`, `fizz`, `gold` (diamond keys); `gift:n` is n random gifts from the gift bag's types; `comp`, `espresso`, `car`, `shot`, `pass` are items; `neon:id` and `click:id` unlock looks. A filled `title` field also unlocks that title.
 - Claimed coins may go over 10,000, like winnings do. Pay fizz through `give('fizz', n)` so a full tower still pops.
 - Show tiers of the same thing together: one row per family, with the next target and a progress bar.
 
@@ -43,6 +43,7 @@ Add to the save, and merge each one with its defaults in `load()` the way `stats
 
 | Counter | Read from |
 |---|---|
+| `warmup` | spins plus balls, each counted up to 20: the present of five diamond keys for newcomers |
 | `spins` `balls` `fevers` `pulls` `five` | `st.stats`. Spins include After Hours spins and balls include fever balls, as today |
 | `doors` | `st.stats.doors`. It was added partway, so early bonuses are missing |
 | `guests` | number of ids in `st.owned` |

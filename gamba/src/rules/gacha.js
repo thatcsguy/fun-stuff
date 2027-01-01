@@ -1,6 +1,7 @@
 // The Velvet Floor: pull rules, pity and the champagne tower.
 export const RATE5 = .008, SOFT5 = 36, SOFT_STEP = .065, HARD5 = 50;
 export const RATE4 = .07, HARD4 = 10;
+export const LATE = 95, FRESH = .5;          // once this many guests have been met, half of all repeats are swapped for somebody new, so the end does not drag
 export const FIZZ_FULL = 150;               // a full tower is one Diamond Key: always somebody new
 export const DUPE_FIZZ = { 4: 6, 5: 30 };
 export const MAX_HEARTS = 5;
@@ -40,7 +41,8 @@ export function pull(rnd, state, pool, golden = false) {
     const f = FILLER.find(f => (r -= f.w) < 0) || FILLER[0];
     return { stars: 3, item: { kind: f.kind, n: f.n, name: f.name } };
   }
-  const c = pick(pool.filter(c => c.stars === stars));
+  const all = pool.filter(c => c.stars === stars); let c = pick(all);
+  if (state.owned[c.id] && Object.keys(state.owned).length >= LATE && rnd() < FRESH) { const fresh = all.filter(c => !state.owned[c.id]); if (fresh.length) c = pick(fresh); }
   const isNew = !state.owned[c.id];
   state.owned[c.id] = (state.owned[c.id] || 0) + 1;
   return { stars, id: c.id, isNew, fizz: isNew ? 0 : DUPE_FIZZ[stars] };

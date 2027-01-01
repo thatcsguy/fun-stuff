@@ -33,7 +33,8 @@ const bulbPts = [];
 }
 export const bulbs = new Bulbs(bulbPts, .028, ['#ff7fae', '#4ff5e2'], ['a', 'b']); root.add(bulbs.m);
 
-// dial
+// dial: turns with the strength of the shot
+export const pull = { v: .15, show: .15 };
 export const dial = new THREE.Group(); dial.position.set(.98, .74, Z + .34); root.add(dial);
 { const b = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .14, 36), mats.chrome); b.rotation.x = Math.PI / 2; const c = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .16, 36), mats.ruby); c.rotation.x = Math.PI / 2; dial.add(b, c); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new RoundedBoxGeometry(.07, .12, .1, 3, .025), mats.gold); const a = i * .5 + .4; f.position.set(Math.cos(a) * .23, Math.sin(a) * .23, 0); f.rotation.z = a - Math.PI / 2; dial.add(f); } }
 
@@ -198,7 +199,7 @@ export const shower = new Shower(scene, new THREE.SphereGeometry(.032, 14, 10), 
 const wp = new THREE.Vector3(); export const world = (x, y, z) => root.localToWorld(wp.set(x, y, z)).clone();
 export const at = (x, y) => world(X(x), Y(y), Z + .1);
 export function update(dt, t, B, active) {
-  bulbs.update(dt); shower.update(dt); dial.rotation.z = -st.power * 2.6 + .4;
+  bulbs.update(dt); shower.update(dt); pull.show = damp(pull.show, pull.v, 24, dt); dial.rotation.z = -pull.show * 2.6 + .4;
   const bs = B.balls; balls.count = Math.min(MAX, bs.length); for (let i = 0; i < balls.count; i++) { const b = bs[i]; o.position.set(X(b.x), Y(b.y), Z - .01); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); balls.setMatrixAt(i, o.matrix); } o.scale.setScalar(1); balls.instanceMatrix.needsUpdate = true;
   mills.forEach((m, i) => { m.rotation.z = B.mills[i].a; });
   if (pinHot.size) { for (const [i, v] of pinHot) { heads.setColorAt(i, cT.lerpColors(cA, cB, v)); const n = v - dt * 5; n <= 0 ? (pinHot.delete(i), heads.setColorAt(i, cA)) : pinHot.set(i, n); } heads.instanceColor.needsUpdate = true; }

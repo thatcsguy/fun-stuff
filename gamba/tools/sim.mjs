@@ -18,18 +18,19 @@ function holds(stops) {                         // what a sensible person would 
 function play(bet, st) {   // one paid spin including any free spins
   st.pot += bet * SL.JACKPOT_CUT;
   const first = SL.spin(rnd); let r = SL.score(first, bet, 1, st.pot), off = 0;
-  if (HAND && !first.wilds && !r.coins && !r.pearls && !r.free && !r.doors) { const o = SL.offer(rnd, first.stops, bet); if (o) { off = 1; if (o.kind === 'nudge') { let s = first.stops; for (const [a, d] of SL.bestNudge(s, o.n, bet).moves) s = SL.bump(s, a, d); r = SL.score({ grid: SL.windowAt(s) }, bet, 1, st.pot); } else r = SL.score(SL.respin(rnd, first.stops, holds(first.stops)), bet, 1, st.pot); } }
+  if (HAND && !first.wilds && !r.coins && !r.pearls && !r.free && !r.doors) { const o = SL.offer(rnd, first.stops, bet); if (o) { off = 1; if (o.kind === 'nudge') { let s = first.stops; for (const [a, d] of SL.bestNudge(s, o.n, bet).moves) s = SL.bump(s, a, d); r = SL.score({ grid: SL.windowAt(s) }, bet, SL.OFFER_MULT, st.pot); } else r = SL.score(SL.respin(rnd, first.stops, holds(first.stops)), bet, SL.OFFER_MULT, st.pot); } }
+  let keys = 0; if (off && (r.coins || r.pearls || r.free || r.doors) && rnd() < SL.OFFER_KEY) keys++;
   let dr = r.doors ? 1 : 0, coins = r.coins, pearls = r.pearls, spins = 1, any = coins || pearls || r.free, fs = 0;
   if (r.jackpot) st.pot = SL.JACKPOT_SEED;
   let left = r.free, mult = 1;
-  while (left-- > 0) { fs = 1; spins++; const q = SL.score(SL.spin(rnd, { free: true }), bet, mult, st.pot); if (q.jackpot) st.pot = SL.JACKPOT_SEED; coins += q.coins; pearls += q.pearls; if (q.doors) dr++; if (q.coins || q.pearls) mult = Math.min(8, mult + 1); if (spins < 30) left += q.free ? 4 : 0; }
-  for (let i = 0; i < dr; i++) { const d = SL.doors(rnd, bet); coins += d.coins; pearls += d.pearls; }
-  return { offKind: off ? (r.coins || r.pearls || r.free || r.doors ? 1 : 0) : 0, off, dr, coins, pearls, spins, any, fs, jp: r.jackpot ? 1 : 0 };
+  while (left-- > 0) { fs = 1; spins++; const q = SL.score(SL.spin(rnd, { free: true }), bet, mult, st.pot); if (q.jackpot) st.pot = SL.JACKPOT_SEED; coins += q.coins; pearls += q.pearls; if (q.doors) dr++; if ((q.coins || q.pearls) && mult < 8 && SL.HEAT_KEYS.includes(++mult)) keys++; if (spins < 30) left += q.free ? 4 : 0; }
+  for (let i = 0; i < dr; i++) { const d = SL.doors(rnd, bet); coins += d.coins; pearls += d.pearls; keys += d.keys; }
+  return { keys, offKind: off ? (r.coins || r.pearls || r.free || r.doors ? 1 : 0) : 0, off, dr, coins, pearls, spins, any, fs, jp: r.jackpot ? 1 : 0 };
 }
 {
-  const N = 4e5, st = { pot: 2500 }; let c = 0, p = 0, h = 0, fs = 0, jp = 0, off = 0, dr = 0, ch = 0, big = 0;
-  for (let i = 0; i < N; i++) { const r = play(50, st); c += r.coins; p += r.pearls; h += r.any ? 1 : 0; ch += r.coins >= 50; fs += r.fs; jp += r.jp; off += r.off; dr += r.dr; big += r.coins >= 500; }
-  console.log(`SLOT ${HAND ? 'by hand' : 'auto   '} coin return ${(c / N / 50).toFixed(3)}  pearls/spin ${(p / N).toFixed(3)}  hit ${(h / N).toFixed(3)}  win>=bet ${(ch / N).toFixed(3)}  offers 1/${(N / (off || 1)).toFixed(1)}  doors 1/${(N / dr).toFixed(0)}  free 1/${(N / fs).toFixed(0)}  10x 1/${(N / big).toFixed(0)}  jackpot 1/${(N / (jp || 1)).toFixed(0)}`);
+  const N = 4e5, st = { pot: 2500 }; let c = 0, p = 0, h = 0, fs = 0, jp = 0, off = 0, dr = 0, ch = 0, big = 0, ks = 0;
+  for (let i = 0; i < N; i++) { const r = play(50, st); ks += r.keys; c += r.coins; p += r.pearls; h += r.any ? 1 : 0; ch += r.coins >= 50; fs += r.fs; jp += r.jp; off += r.off; dr += r.dr; big += r.coins >= 500; }
+  console.log(`SLOT ${HAND ? 'by hand' : 'auto   '} coin return ${(c / N / 50).toFixed(3)}  pearls/spin ${(p / N).toFixed(3)}  hit ${(h / N).toFixed(3)}  win>=bet ${(ch / N).toFixed(3)}  offers 1/${(N / (off || 1)).toFixed(1)}  doors 1/${(N / dr).toFixed(0)}  free 1/${(N / fs).toFixed(0)}  keys per 100 spins ${(100 * ks / N).toFixed(1)}  10x 1/${(N / big).toFixed(0)}  jackpot 1/${(N / (jp || 1)).toFixed(0)}`);
 }
 if (process.env.SLOT) process.exit();
 // --- pachinko: real balls on the real board. Which power reaches what, then whole strategies.
@@ -55,75 +56,54 @@ function report(name, c) {
   const g = k => (c[k] || 0) + c.plain * E0[k] + c.gold * E1[k], wheelKeys = g('keys'), fk = g('heat') / PA.HEAT_FULL * feverAvg, spent = 1 - g('pearls');
   console.log(name.padEnd(12), `gold 1/${(1 / c.gold).toFixed(0)} plain 1/${(1 / c.plain).toFixed(0)} fever 1/${(PA.HEAT_FULL / g('heat')).toFixed(0)} balls  pearls back ${g('pearls').toFixed(2)}  keys per 100 pearls: wheel ${(100 * wheelKeys / spent).toFixed(1)} + fever ${(100 * fk / spent).toFixed(1)} = ${(100 * (wheelKeys + fk) / spent).toFixed(1)}`);
 }
-const L = strategy(chase, +process.env.BALLS || 12000);
+const SLIP = +(process.env.SLIP ?? .03), L = strategy(B => Math.max(.2, Math.min(1, chase(B) + (rnd() + rnd() + rnd() - 1.5) * 2 * SLIP)), +process.env.BALLS || 12000);
 if (!process.env.Q) {
   for (const p in hits) console.log('power', p, Object.entries(hits[p]).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join('  '));
   console.log('aim', AIM, 'fever keys', feverAvg.toFixed(1), Math.min(...fevers), Math.max(...fevers));
   for (let p = .35; p < .91; p += .05) report('always ' + p.toFixed(2), strategy(() => p, 6000));
 }
 report('chase', L);
-// --- whole economy, one full bank a day
-const CAP = 10000, BET = +process.env.BET || 50;
-// missions: how many a day, sent out the way a sensible person would (MISSIONS=0 leaves them out)
-const JOBS = +(process.env.MISSIONS ?? 4), txt = f => fs.readFileSync(new URL(`../missions/${f}.txt`, import.meta.url), 'utf8');
-const M = MI.parse({ missions: txt('missions'), traits: txt('traits'), guests: txt('guests'), gifts: txt('gifts') }), byId = Object.fromEntries(roster.map(c => [c.id, c]));
-const WORTH = { keys: 1, pearls: .09, coins: .0015, fizz: .1, gift: .1, favorite: .3, crewlove: .02, guest: 20 }, WILD = { seraphine: .1, nyx: .5, silas: .2, azrael: .5, ophelia: .5, valkyra: .3, corvin: .15, solenne: .5, marisol: .2, minase: .3, leontine: .5, kirill: .1, yuelan: .3, aurelian: .3, haru: .2, isolde: .1, zephyr: .1, thaddeus: .05, idris: .05, dante: .05 };
-// achievements, items and the stamp card (ACH=0 leaves them out). The player here claims at once, spends items well, goes on two dates a day once people know them, and gives every gift.
-const ACH = process.env.ACH !== '0', atxt = f => fs.readFileSync(new URL(`../achievements/${f}.txt`, import.meta.url), 'utf8'), A = AC.parse({ achievements: atxt('achievements'), items: atxt('items'), looks: atxt('looks') }), paidOut = {};
-const tally = { sent: 0, won: 0, keys: 0, invites: 0 };
-function job(c, st, give) {
-  MI.refresh(c, st); const m = st.mis; if (!MI.isOpen(st)) return;
-  if (m.tab && c.now - m.tab.from > 4.9 * 864e5) give(MI.takeTab(c, st));
-  const free = Object.keys(st.owned).filter(i => MI.canGo(st, i, c.now)), four = free.filter(i => byId[i].stars === 4); let best = null;
-  for (const p of MI.posters(st)) for (const f of [null, ...free.filter(i => byId[i].stars === 5)]) {
-    const crew = f ? [f] : [], want = p.suits.slice(); if (f && f !== 'yuelan') { const k = want.indexOf(byId[f].suit); if (k >= 0) want.splice(k, 1); }
-    for (const s of want) { const g = four.find(i => byId[i].suit === s && !crew.includes(i)); if (g && crew.length < MI.slots(c, crew)) crew.push(g); } for (const g of four) if (crew.length < MI.slots(c, crew) && !crew.includes(g)) crew.push(g);
-    if (!MI.crewOk(c, crew)) continue; const v = MI.odds(c, st, p, crew).chance / 100 * M.missions[p.id].pay.reduce((a, x) => a + x.n * WORTH[x.kind], 0) * (1 + (f && !MI.satOut(f, p.id) ? WILD[f] || 0 : 0)); if (!best || v > best.v) best = { v, p, crew };
-  }
-  if (!best || !MI.send(c, st, best.p, best.crew)) return;
-  for (let legs = 0; m.out && legs < 3; legs++) {
-    c.now = m.out.end; MI.open(c, st); tally.sent++;
-    for (let d; !d?.done;) { const v = MI.view(c, st).map(a => a.id), o = m.out; d = MI.act(c, st, v.includes('fold') ? (o.chance < 50 ? 'fold' : 'see') : v.find(a => /^(double|sign|card0|encore|claim|again)$/.test(a)) || v.find(a => /^(blame|crown)/.test(a)) || (v.includes('tab') ? 'tab' : v.includes('song') && o.songs < 2 ? 'song' : v.at(-1))); if (d?.done) { if (d.done.win) tally.won++; give(d.done.paid); } }
-  }
-}
-const kindOf = { shot: true };
-function run(days, log) {
-  let spun = false, fv = 0; const st = { pot: 2500, coins: CAP, pearls: 0, heat: 0, keys: 0, fizz: 0, pity5: 0, pity4: 0, owned: {}, dates: {}, love: {}, stats: {}, unlocked: { pearls: true }, mis: MI.fresh(), ...AC.fresh() };
-  const S = st.stats, up = (k, n = 1) => { S[k] = (S[k] || 0) + n; }, max = (k, v) => { S[k] = Math.max(S[k] || 0, v); }; let dry = 0;
-  const c = { M, byId, roster, rnd, now: 0 }, give = list => { for (const h of list) { if (h.kind === 'guest') { const id = st.mis.invite; st.owned[id] = 1; st.mis.invite = null; tally.invites++; } else if (h.kind in st && h.kind !== 'mis') { st[h.kind] += h.n; if (h.kind === 'keys') tally.keys += h.n; } } };
-  let t = 0, pulls = 0, day = 0, first = null, half = 0;
-  for (day = 1; day <= days; day++) {
-    if (day > 1) st.coins = Math.max(st.coins, CAP);
-    t = 0; const p0 = pulls; if (ACH) { up('days'); if (AC.stamps(st).full) AC.pickStamp(st, 'shot'); for (const id of Object.keys(st.owned).filter(i => !st.dates[i]).slice(0, day > 1 ? 2 : 0)) st.dates[id] = 1; }
-    for (let guard = 0; guard < 40 && pulls - p0 < 2000; guard++) {
-      while (st.coins >= BET || (ACH && AC.use(st, 'comp', null, c.now))) { st.coins -= BET; const r = play(BET, st); st.coins += r.coins; st.pearls += r.pearls; up('spins', r.spins); up('doors', r.dr); up('after', r.fs); up('jackpots', r.jp); if (r.coins >= BET * 25) up('megaWins'); if (r.offKind) up(rnd() < .5 ? 'holdWins' : 'nudgeWins'); dry = r.any || r.coins ? 0 : dry + 1; max('dryBest', dry); if (AC.use(st, 'pass', null, c.now)) { st.passOn = false; const d = SL.doors(rnd, AC.PASS_BET); st.coins += d.coins; st.pearls += d.pearls; up('doors'); } t += r.spins * 4.2 + (r.fs ? 8 : 0) + r.off * 6 + r.dr * 20; }
-      let n = 0;
-      for (let g2 = 0; st.pearls >= 1 && g2 < 20000; g2++) {
-        st.pearls--; n++; t += .6; up('balls'); if (kindOf.shot && AC.use(st, 'shot', null, c.now)) st.heat = PA.HEAT_FULL;
-        const w = rnd(), kind = w < L.gold ? 'gold' : w < L.gold + L.plain ? 'plain' : null;
-        if (kind) { const d = PA.WHEELS[kind][PA.spinWheel(rnd, kind === 'gold', !spun)]; spun = true; if (kind === 'gold') up('goldWheels'); if (d.kind === 'keys' && d.n === 10) up('tenWedge'); t += kind === 'gold' ? 7 : 0; if (d.kind === 'fever') st.heat = PA.HEAT_FULL; else st[d.kind] += d.n; }
-        st.heat += L.heat; if (st.heat >= PA.HEAT_FULL) { st.heat = 0; fv++; up('fevers'); const k = fevers[Math.floor(rnd() * fevers.length)]; max('feverBest', k); st.keys += k; t += PA.GATE_TIME + 7; }
-        st.pearls += L.pearls; st.coins += L.coins;
-      }
-      const take = g => { const r = GA.pull(rnd, st, roster, g); pulls++; up('pulls'); if (g) up('diamonds'); if (r.stars === 5) up('five'); max('pityBest', st.pity5); if (r.item) { r.item.kind === 'fizz' ? st.fizz += r.item.n : st[r.item.kind] += r.item.n; t += .8; } else { st.fizz += r.fizz; t += r.stars === 5 ? 15 : 6; } };
-      while (st.keys >= 1) { st.keys--; take(false); while (st.fizz >= GA.FIZZ_FULL) { st.fizz -= GA.FIZZ_FULL; take(true); } }
-      if (ACH) { const q = { A, M, byId, roster, rnd, now: c.now }; AC.check(q, st); for (const a of AC.waiting(q, st)) for (const h of AC.claim(q, st, a.id)) { if (['coins', 'pearls', 'fizz'].includes(h.kind)) st[h.kind] += h.n; if (h.n) paidOut[h.kind] = (paidOut[h.kind] || 0) + h.n; } }
-      if (st.coins < BET && st.pearls < 1 && !(ACH && st.items.comp)) break;
+// --- whole economy, by hours of play
+// HOURS is how long a sitting lasts, BET the bet (0 = the highest the purse allows, which is the hard case for coins), DATES=0 skips the dates.
+const CAP = 10000, REFILL = CAP / 7200, BET = +(process.env.BET ?? 50), SIT = +process.env.HOURS || 4, BALL = .8, DATE = process.env.DATES === '0' ? 0 : 170;
+const txt = f => fs.readFileSync(new URL(`../missions/${f}.txt`, import.meta.url), 'utf8'), atxt = f => fs.readFileSync(new URL(`../achievements/${f}.txt`, import.meta.url), 'utf8');
+const A = AC.parse({ achievements: atxt('achievements'), items: atxt('items'), looks: atxt('looks') }), M = MI.parse({ missions: txt('missions'), traits: txt('traits'), guests: txt('guests'), gifts: txt('gifts') }), byId = Object.fromEntries(roster.map(c => [c.id, c]));
+const LOOK = 1.15;                             // people are slower than this: they look around, read and talk
+const MARKS = [1, 10, 25, 50, 75, 90, 100];
+function run() {
+  const st = { pot: 2500, coins: CAP, pearls: 0, heat: 0, keys: 0, gold: 0, fizz: 0, pity5: 0, pity4: 0, owned: {}, dates: {}, love: {}, stats: {}, unlocked: { pearls: true }, mis: MI.fresh(), ...AC.fresh() }, S = st.stats;
+  const up = (k, n = 1) => { S[k] = (S[k] || 0) + n; }, c = { A, M, byId, roster, rnd, now: 0 }, at = {}, src = { wheel: 0, fever: 0, slots: 0, jobs: 0 }, hour = [];
+  let t = 0, sit = 0, pulls = 0, fv = 0, broke = 0, dry = 0, next = 0, spun = false, warm = 0, jobAt = 1800;
+  const pass = (x, s = x * LOOK) => { t += s; sit += s; st.coins = Math.min(Math.max(CAP, st.coins), st.coins + s * REFILL); warm += s; };
+  const key = (n, k) => { st.keys += n; src[k] += n; };
+  const met = () => { const n = Object.keys(st.owned).length; while (MARKS[next] <= n) at[MARKS[next++]] = t / 3600; hour[Math.floor(t / 3600)] = n; };
+  const door = g => { const r = GA.pull(rnd, st, roster, g); pulls++; up('pulls'); if (g) up('diamonds'); if (r.stars === 5) up('five'); if (r.item) { if (r.item.kind === 'fizz') st.fizz += r.item.n; else st[r.item.kind] += r.item.n; pass(.8); } else { st.fizz += r.fizz; pass(r.isNew ? r.stars === 5 ? 15 : 8 : 3); } while (st.fizz >= GA.FIZZ_FULL) { st.fizz -= GA.FIZZ_FULL; st.gold++; } met(); };
+  const claim = () => { c.now = t * 1e3; AC.check(c, st); for (const a of AC.waiting(c, st)) { for (const h of AC.claim(c, st, a.id)) if (['coins', 'pearls', 'fizz', 'gold'].includes(h.kind)) st[h.kind] += h.n; pass(4); } };
+  while (next < MARKS.length && t < 3600 * 200) {
+    if (sit > SIT * 3600) { sit = 0; st.coins = Math.max(st.coins, CAP); up('days'); }
+    // slots until there is a handful of balls
+    const want = S.spins ? 40 : 12; let spins = 0;
+    while (st.pearls < want && spins < 120) {
+      let bet = BET || [...SL.BETS].reverse().find(b => b <= st.coins / 4) || 25; if (st.coins < bet) bet = [...SL.BETS].reverse().find(b => b <= st.coins) || 0;
+      if (!bet) { broke++; dry += 300; pass(300); continue; }                       // waits five minutes for the house
+      st.coins -= bet; const r = play(bet, st); st.coins += r.coins; st.pearls += r.pearls; key(r.keys, 'slots'); spins += r.spins; up('spins', r.spins); up('doors', r.dr); up('after', r.fs); if (r.offKind) up(rnd() < .5 ? 'holdWins' : 'nudgeWins'); pass(r.spins * 4.4 + (r.fs ? 8 : 0) + r.off * 6 + r.dr * 20);
     }
-    const cars = ACH ? st.items.car : 0; st.items.car = 0; for (let j = 0; j < JOBS + cars; j++) { c.now = Math.max(c.now, day * 864e5 + j * 36e5); const w = st.mis.won; job(c, st, give); if (st.mis.won > w && rnd() < .1) up('invites'); }
-    up('giftsGiven', Object.values(st.mis.gifts).reduce((a, n) => a + n, 0)); st.mis.gifts = {};
-    const got = Object.keys(st.owned).length;
-    if (day === 1) first = { min: t / 60, fv, pulls, got, five: roster.filter(c => c.stars === 5 && st.owned[c.id]).length };
-    if (!half && got >= 50) half = day;
-    if (got === 100) break;
+    // then pachinko until they are gone
+    while (st.pearls >= 1) {
+      st.pearls--; up('balls'); pass(BALL); const w = rnd(), kind = w < L.gold ? 'gold' : w < L.gold + L.plain ? 'plain' : null;
+      if (kind) { const d = PA.WHEELS[kind][PA.spinWheel(rnd, kind === 'gold', !spun)]; spun = true; if (kind === 'gold') { up('goldWheels'); pass(7); } if (d.kind === 'fever') st.heat = PA.HEAT_FULL; else if (d.kind === 'keys') key(d.n, 'wheel'); else st[d.kind] += d.n; }
+      st.heat += L.heat; if (st.heat >= PA.HEAT_FULL) { st.heat = 0; fv++; up('fevers'); key(fevers[Math.floor(rnd() * fevers.length)], 'fever'); pass(PA.GATE_TIME + 7); }
+      st.pearls += L.pearls; st.coins += L.coins;
+    }
+    claim(); pass(12);                                                              // walking between rooms and looking around
+    while (st.gold || st.keys >= 1) { if (st.gold) { st.gold--; door(true); } else { st.keys--; door(false); } }
+    if (t > jobAt && Object.keys(st.owned).length > 2) { jobAt = t + 2400; pass(45); key(rnd() < .62 ? 1 : 0, 'jobs'); }        // a mission now and then, at the average it pays
+    if (DATE && warm > 1500 && Object.keys(st.dates).length < Object.keys(st.owned).length) { warm = 0; st.dates[Object.keys(st.owned).find(i => !st.dates[i])] = 1; pass(DATE); }
   }
-  return { first, day, half, pulls };
+  const h = t / 3600; return { at, h, pulls, fv, broke, dry: dry / 3600, src, perHour: Object.values(src).reduce((a, b) => a + b) / h, hour, dates: Object.keys(st.dates).length, spins: S.spins, balls: S.balls };
 }
-const runs = Array.from({ length: +process.env.N || 60 }, () => run(250));
-const q = (f, p) => runs.map(f).sort((a, b) => a - b)[Math.floor(runs.length * p)];
-for (const [n, f] of [['first minutes', r => r.first.min], ['first pulls', r => r.first.pulls], ['first fevers', r => r.first.fv], ['first guests', r => r.first.got], ['first fives', r => r.first.five], ['days to 50', r => r.half], ['days to 100', r => r.day], ['pulls to 100', r => r.pulls]])
-  console.log(n.padEnd(16), [.1, .5, .9].map(p => q(f, p).toFixed(1)).join('  '));
-if (JOBS) console.log(`missions: ${(100 * tally.won / tally.sent).toFixed(0)}% won, ${(tally.keys / tally.sent).toFixed(2)} keys and ${(tally.invites / tally.sent * 100).toFixed(1)} invitations per 100 sent, ${(tally.sent / runs.reduce((a, r) => a + r.day, 0)).toFixed(1)} a day`);
-
-console.log('mean days', (runs.reduce((a, r) => a + r.day, 0) / runs.length).toFixed(1));
-if (ACH) console.log('achievements pay, per full set:', Object.entries(paidOut).map(([k, n]) => `${k} ${(n / runs.length).toFixed(1)}`).join('  '));
+const runs = Array.from({ length: +process.env.N || 60 }, run), q = (f, p) => runs.map(f).sort((a, b) => a - b)[Math.floor(runs.length * p)], mean = f => runs.reduce((a, r) => a + f(r), 0) / runs.length;
+console.log('hours to N guests   lucky  usual  unlucky'); for (const m of MARKS) console.log(String(m).padStart(6), [.1, .5, .9].map(p => q(r => r.at[m], p).toFixed(m < 10 ? 2 : 1).padStart(18 - 11)).join(''));
+console.log(`keys an hour ${mean(r => r.perHour).toFixed(0)} (${['fever', 'wheel', 'slots', 'jobs'].map(k => `${k} ${mean(r => r.src[k] / r.h).toFixed(0)}`).join(', ')})  doors ${mean(r => r.pulls).toFixed(0)}  a fever every ${(60 * mean(r => r.h / r.fv)).toFixed(0)} min  spins ${mean(r => r.spins).toFixed(0)}  balls ${mean(r => r.balls).toFixed(0)}  dates ${mean(r => r.dates).toFixed(0)}`);
+console.log(`out of coins ${mean(r => r.broke / 1).toFixed(1)} times, ${mean(r => r.dry).toFixed(1)} of ${mean(r => r.h).toFixed(1)} hours waiting`);
+console.log('guests after hour 1..8:', [0, 1, 2, 3, 4, 5, 6, 7].map(i => q(r => r.hour[i] ?? 100, .5)).join(' '));

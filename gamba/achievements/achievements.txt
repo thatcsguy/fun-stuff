@@ -1,5 +1,7 @@
 # id|group|name|what it takes|counter|target|reward|title|hide
 # reward = kind:amount, several separated by commas. hide = secret, a guest's id (hidden until met), or empty. See README.md.
+# --- a present for newcomers
+welcome|house|Welcome to Pleasure|Spin the slots 20 times and shoot 20 pachinko balls|warmup|40|gold:5||
 # --- slots
 spin1|slots|Just One Spin|Spin the slots 100 times|spins|100|coins:100||
 spin2|slots|Just One More Spin|Spin the slots 500 times|spins|500|pearls:10||

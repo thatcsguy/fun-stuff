@@ -25,9 +25,9 @@ const face = id => `<span class="face" style="--c:${byId[id].color}"><i style="b
 
 // --- one reward as a small tag
 const RIBBON = '<svg class="rb" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6h22l-4 6 4 6H1l4-6Z" fill="#efbd62"/><path d="M6 6h12v12H6Z" fill="#ffe3a0"/></svg>';
-const icon = r => r.kind === 'neon' ? `<i class="sw" style="background:${looks.swatch(C.neon.find(n => n.id === r.id))}"></i>` : r.kind === 'click' ? `<i class="sh">${looks.shape(r.id, clickColor(r.id))}</i>` : r.kind === 'title' ? RIBBON : `<img src="assets/ui/${A.ITEMS.includes(r.kind) ? 'item_' + r.kind : r.kind === 'gift' ? 'gift_' + (r.id || 'favorite') : 'ico_' + { coins: 'coin', pearls: 'pearl', fizz: 'fizz' }[r.kind]}.webp" alt="">`;
+const icon = r => r.kind === 'neon' ? `<i class="sw" style="background:${looks.swatch(C.neon.find(n => n.id === r.id))}"></i>` : r.kind === 'click' ? `<i class="sh">${looks.shape(r.id, clickColor(r.id))}</i>` : r.kind === 'title' ? RIBBON : `<img src="assets/ui/${A.ITEMS.includes(r.kind) ? 'item_' + r.kind : r.kind === 'gift' ? 'gift_' + (r.id || 'favorite') : 'ico_' + { coins: 'coin', pearls: 'pearl', fizz: 'fizz', gold: 'goldkey' }[r.kind]}.webp" alt="">`;
 const clickColor = id => { const c = C.click.find(x => x.id === id).color; return c === 'cycle' ? '#4ff5e2' : c; };
-const label = r => r.kind === 'neon' ? `Neon: ${C.neon.find(n => n.id === r.id).name}` : r.kind === 'click' ? `Clicks: ${C.click.find(n => n.id === r.id).name}` : r.kind === 'title' ? `“${r.id}”` : A.ITEMS.includes(r.kind) ? (r.n > 1 ? `${r.n} × ` : '') + C.items[r.kind].name : r.kind === 'gift' ? (r.id ? `${r.n > 1 ? r.n + ' × ' : ''}${MS.M.gifts[r.id].name}` : many(r.n, 'gift')) : r.kind === 'fizz' ? `${r.n} fizz` : many(r.n, r.kind.slice(0, -1));
+const label = r => r.kind === 'neon' ? `Neon: ${C.neon.find(n => n.id === r.id).name}` : r.kind === 'click' ? `Clicks: ${C.click.find(n => n.id === r.id).name}` : r.kind === 'title' ? `“${r.id}”` : A.ITEMS.includes(r.kind) ? (r.n > 1 ? `${r.n} × ` : '') + C.items[r.kind].name : r.kind === 'gift' ? (r.id ? `${r.n > 1 ? r.n + ' × ' : ''}${MS.M.gifts[r.id].name}` : many(r.n, 'gift')) : r.kind === 'fizz' ? `${r.n} fizz` : r.kind === 'gold' ? many(r.n, 'diamond key') : many(r.n, r.kind.slice(0, -1));
 const tag = r => `<span class="lot">${icon(r)}${label(r)}</span>`;
 const rewards = a => [...a.reward, ...(a.title ? [{ kind: 'title', id: a.title }] : [])];
 
@@ -40,8 +40,10 @@ export function notice() {
   if (!st.ach.begun) { st.ach.begun = true; commit(); if (news.length) { const n = A.waiting(c, st).length; queue.push({ old: n }); } }
   else if (news.length) { commit(); queue.push(...news); }
   if (foils.length) { commit(); queue.push(...foils.map(id => ({ foil: id }))); }
+  if (!st.ach.got.welcome && !st.tips.welcome && st.stats.spins && calm()) { st.tips.welcome = true; changed('tips'); ui.toast('A present for newcomers: spin 20 times and shoot 20 balls, and the house gives you five diamond keys.', null, null, 7000); }
   if (!queue.length || !calm()) return;
-  const Q = queue, old = Q.find(q => q.old), gold = Q.filter(q => q.foil), L = Q.filter(q => q.name); queue = [];
+  const Q = queue, old = Q.find(q => q.old), gold = Q.filter(q => q.foil), gift = Q.some(q => q.id === 'welcome'), L = Q.filter(q => q.name && q.id !== 'welcome'); queue = [];
+  if (gift) { play('win', 3); ui.toast('A present from the house: five diamond keys! Each one finds somebody new.', 'Open them', () => { if (A.waiting(ctx(), st).some(a => a.id === 'welcome')) collect(['welcome']); MS.close(true); ui.closeSheet(); ui.nav.home?.('door'); }, 20000); }
   if (old) ui.toast(`You’ve already earned ${many(old.old, 'achievement')}. Go and claim ${old.old > 1 ? 'them' : 'it'}.`, 'Show me', achievements);
   if (L.length) { play('star'); ui.toast(L.length === 1 ? `Achievement: ${L[0].name}` : `${L.length} achievements: ${L[0].name} and ${L.length - 1} more`, 'Claim', achievements); }
   for (const g of gold) { play('favour'); ui.toast(`${first(g.foil)}’s card turned to gold. There’s an Espresso in your pockets.`, 'Look', () => ui.nav.showcase(g.foil, 'hall')); }
@@ -54,7 +56,7 @@ export const fullCards = () => A.stamps(st).full;
 // ------------------------------------------------------------ achievements
 let tab = 'all';
 function collect(ids) {
-  const c = ctx(), got = []; for (const id of ids) got.push(...(A.claim(c, st, id) || [])); for (const r of got) if (['coins', 'pearls', 'fizz'].includes(r.kind)) give(r.kind, r.n);
+  const c = ctx(), got = []; for (const id of ids) got.push(...(A.claim(c, st, id) || [])); for (const r of got) if (['coins', 'pearls', 'fizz', 'gold'].includes(r.kind)) give(r.kind, r.n);
   const sum = {}; for (const r of got) { const k = r.kind + (r.id || ''); (sum[k] ||= { ...r, n: 0 }).n += r.n || 1; } commit(); return Object.values(sum);
 }
 export const achievements = () => open(() => {

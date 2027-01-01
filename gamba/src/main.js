@@ -20,7 +20,7 @@ const GR = await import('./rules/gacha.js');
 const MS = await import('./missions.js');
 const { isAway } = await import('./rules/missions.js');
 const PK = await import('./pockets.js'), LK = await import('./looks.js');
-const TB = await import('./topbar.js');
+const TB = await import('./topbar.js'), SY = await import('./sync.js');
 const { $ } = ui;
 
 let room = 'hall', busy = false, pan = 0, started = false;
@@ -39,7 +39,7 @@ function go(r, free) {
   if (free); else if (r === 'pachi' && !st.unlocked.pearls) { audio.play('deny'); ui.toast('Pachinko takes pearls. Win some on the slots first.', 'Go to slots', () => go('slot')); return; }
   if (r === 'door' && !st.unlocked.keys) { audio.play('deny'); ui.toast(st.unlocked.pearls ? 'The Velvet Floor takes keys. Win them at pachinko.' : 'The Velvet Floor takes keys. Start with the slots.', 'Go there', () => go(st.unlocked.pearls ? 'pachi' : 'slot')); return; }
   if (r !== 'hall') audio.play('click'); $('toasts').replaceChildren();
-  room = r; slot.active = r === 'slot'; pachi.active = r === 'pachi'; slot.auto = 0; pachi.firing = pachi.lock = false; velvet.resetDoor();
+  room = r; slot.active = r === 'slot'; pachi.active = r === 'pachi'; slot.auto = 0; pachi.stop(); velvet.resetDoor();
   aim(); hall.clearFor(r === 'hall' ? null : wantP, wantL, r === 'door' ? 2.6 : 1.9); ui.setRoom(r); audio.setRoom({ hall: 'hall', slot: 'slot', pachi: 'pachi', door: 'velvet' }[r]);
   if (r === 'pachi') pachi.run();
   if (r === 'pachi' && !st.tips.pachi2) setTimeout(() => room === 'pachi' && !ui.sheetOpen() && ui.pachiHelp(), 900);
@@ -83,7 +83,7 @@ const midGame = () => { if (!(slot.busy && !slot.offer || pachi.board.gate || pa
 async function date(id, from) {
   if (D.on || busy) return; if (midGame()) return;
   const gone = (id.startsWith('duo-') ? id.split('-').slice(1) : [id]).find(x => isAway(st, x)); if (gone) { audio.play('deny'); return ui.toast(`${ui.firstName(byId[gone])} isn’t here right now. ${MS.whereIs(gone)}`); }
-  if (viewing) viewing.close(true); const was = [slot.active, pachi.active]; slot.active = pachi.active = pachi.firing = pachi.lock = false; slot.auto = 0; busy = true; $('toasts').replaceChildren(); audio.setRoom('velvet');
+  if (viewing) viewing.close(true); const was = [slot.active, pachi.active]; slot.active = pachi.active = false; pachi.stop(); slot.auto = 0; busy = true; $('toasts').replaceChildren(); audio.setRoom('velvet');
   try { await D.date(id); } catch { ui.toast('That evening could not be loaded. Try again in a moment.'); }
   document.activeElement?.blur(); busy = false; [slot.active, pachi.active] = was; audio.setRoom({ hall: 'hall', slot: 'slot', pachi: 'pachi', door: 'velvet' }[room]); ui.syncMoney(); ui.side(); if (room === 'slot') ui.slotBar(); if (room === 'pachi') { ui.pachiBar(); pachi.run(); } if (from === 'book') ui.book();
 }
@@ -105,7 +105,7 @@ async function showcase(id, from) {
 }
 Object.assign(ui.nav, { go, pull, showcase, date, arrive,
   stuck: () => D.on || busy || !!viewing || velvet.isShowing() || midGame(),
-  quiet: on => { if (on) { slot.auto = 0; pachi.firing = pachi.lock = false; } document.activeElement?.blur(); document.body.classList.toggle('inmis', on); if (room === 'slot') ui.slotBar(); if (room === 'pachi') ui.pachiBar(); },
+  quiet: on => { if (on) { slot.auto = 0; pachi.stop(); } document.activeElement?.blur(); document.body.classList.toggle('inmis', on); if (room === 'slot') ui.slotBar(); if (room === 'pachi') ui.pachiBar(); },
   // not the moment for a message about achievements
   hush: () => D.on || busy || !!viewing || velvet.isShowing() || ui.sheetOpen() || MS.isShowing() || slot.busy && !slot.auto || !!slot.offer || !!slot.free || !!pachi.board.gate || pachi.wait || $('show').classList.contains('on'),
   home: r => { viewing?.close(true); go(r, true); }, redock: () => { if (room === 'slot') ui.slotBar(); if (room === 'pachi') ui.pachiBar(); },
@@ -152,11 +152,11 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (TB.closeMenu(true) || ui.closeSheet()) return; if (stepBack()) return; if (MS.close()) return; if (viewing) return viewing.close?.(); if (!busy) go('hall'); return; }
   if (ui.sheetOpen() || viewing || busy || MS.isShowing() || TB.menuOpen()) return;
   if (room === 'slot' && slot.offer && /^[1-5]$/.test(e.key)) return ui.pickReel(+e.key - 1);
-  if (e.key === ' ') { if (e.target.tagName === 'BUTTON' && !e.target.closest('#dock,#offer')) return; e.preventDefault(); if (e.repeat) return; if (room === 'slot') slot.spin(); if (room === 'pachi') pachi.firing = true; }
-  if (room === 'pachi' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.id !== 'pow') { st.power = clamp(st.power + (e.key === 'ArrowLeft' ? -.02 : .02), .15, 1); ui.pachiBar(); }
+  if (e.key === ' ') { if (e.target.tagName === 'BUTTON' && !e.target.closest('#dock,#offer')) return; e.preventDefault(); if (e.repeat) return; if (room === 'slot') slot.spin(); if (room === 'pachi') pachi.press(); }
+  if (room === 'pachi' && pachi.lock && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.id !== 'pow') { st.power = clamp(st.power + (e.key === 'ArrowLeft' ? -.02 : .02), .15, 1); ui.pachiBar(); }
 });
-addEventListener('keyup', e => { if (e.key === ' ') { if (room === 'slot' || room === 'pachi') e.preventDefault(); pachi.firing = false; } });
-addEventListener('blur', () => { pachi.firing = false; });
+addEventListener('keyup', e => { if (e.key === ' ') { if (room === 'slot' || room === 'pachi') e.preventDefault(); pachi.release(); } });
+addEventListener('blur', () => { pachi.firing = false; pachi.charge = null; });
 document.querySelectorAll('#pins button').forEach(b => b.onclick = () => go(b.dataset.go));
 
 // --- labels over the machines, and guests chatting
@@ -181,6 +181,7 @@ function moments() {
 }
 // --- the loop
 let prev = performance.now(), T = 0, slowTick = 0;
+let lean = 1;                                    // how much the view follows the mouse: not at all at the machines
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(.0005, (now - prev) / 1000)); prev = now; T += dt; step(dt);
 }
@@ -191,7 +192,7 @@ function step(dt) {
   if (covered()) { $('tag').classList.remove('on'); hall.setHover(null); chat = null; }
   if (D.on) { tickTweens(dt); tickPointer(dt); return; }      // the casino holds still during a date
   tickTweens(dt); tickPointer(dt); pachi.update(dt); velvet.update(dt, T);
-  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } const a = room === 'hall' ? 1 : .22; camera.position.set(P.x + pointer.sx * .75 * a, P.y + pointer.sy * .28 * a, P.z); camera.lookAt(L.x + pointer.sx * .35 * a, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
+  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } lean = damp(lean, { hall: 1, slot: 0, pachi: 0 }[room] ?? .22, k, dt); const a = lean < .002 ? 0 : lean; camera.position.set(P.x + pointer.sx * .75 * a, P.y + pointer.sy * .28 * a, P.z); camera.lookAt(L.x + pointer.sx * .35 * a, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
   if ((slowTick += dt) > .5) { if (!document.hidden) st.stats.playMs += slowTick * 1000; slowTick = 0; refill(); if (started) moments(); }
   if (!velvet.isShowing()) bloom.strength = damp(bloom.strength, room === 'hall' ? .42 : .3, 3, dt); ui.tick(dt); const f = fade.flash, still = TB.menuOpen() || !$('sheet').hidden; if (st.calm) fade.flash = Math.min(f, .3); render(dt, still); fade.flash = f; if (f > 0 && !velvet.driving && !velvet.isShowing()) fade.flash = Math.max(0, f - dt * 2.5);
 }
@@ -199,7 +200,8 @@ document.fonts?.load('40px Limelight').catch(() => {});
 st.met = st.met.filter(id => byId[id]); st.met.forEach((id, i) => hall.addGuest(id, i));
 setScene(hall.scene); resize(); aim(); ui.syncMoney(); requestAnimationFrame(frame);
 await Promise.race([Promise.all([SV.ready, document.fonts?.ready]), wait(8000)]);
+Object.assign(ui.nav, { entered: () => started, syncPanel: SY.panel, syncOn: SY.on }); await SY.begin();
 const en = $('enter'); en.disabled = false; en.textContent = st.stats.spins ? 'Welcome back' : 'Come in'; en.focus({ focusVisible: false });
 en.onclick = () => { audio.start(); audio.play('after'); started = true; MS.begin(); $('intro').classList.add('off'); setTimeout(() => $('intro').remove(), 900); $('hud').hidden = false; $('pins').hidden = false; changed('start'); if (away.away > 60) setTimeout(() => ui.toast(`${away.away.toLocaleString('en-US')} coins came in while you were away`), 1200); else if (!st.stats.spins) setTimeout(() => ui.toast('You have 10,000 coins on the house. Try the slots.'), 1500); };
-window.__pc = { st, MS, TB, PK, LK, date, D, fond, slot, pachi, hall, velvet, ui, go, pull, showcase, step, SV, PV, view, give, get room() { return room; }, get busy() { return busy; } };
+window.__pc = { st, SY, MS, TB, PK, LK, date, D, fond, slot, pachi, hall, velvet, ui, go, pull, showcase, step, SV, PV, view, give, get room() { return room; }, get busy() { return busy; } };
 admin?.panel(window.__pc);
