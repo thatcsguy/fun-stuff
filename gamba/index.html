@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pleasure Casino</title>
-<meta name="description" content="Slots pay for pachinko, pachinko pays for keys, and every key opens a door to one of 100 guests. Play money only.">
+<meta name="description" content="The slots and pachinko are free and pay keys, and every key opens a door to one of 100 guests. Play money only.">
 <meta name="theme-color" content="#1a0810">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%235c0a20'/><path d='M16 26C3 17 7 7 12 7c2 0 4 2 4 4 0-2 2-4 4-4 5 0 9 10-4 19z' fill='%23ffcf6b'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Limelight&display=swap">
-<link rel="stylesheet" href="style.css?v=43f4f1bd58">
-<link rel="stylesheet" href="looks/champagne/champagne.css?v=43f4f1bd58">
-<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","./src/audio.js":"./src/audio.js?v=43f4f1bd58","./src/clicks.js":"./src/clicks.js?v=43f4f1bd58","./src/date.js":"./src/date.js?v=43f4f1bd58","./src/fx.js":"./src/fx.js?v=43f4f1bd58","./src/games.js":"./src/games.js?v=43f4f1bd58","./src/hall.js":"./src/hall.js?v=43f4f1bd58","./src/looks.js":"./src/looks.js?v=43f4f1bd58","./src/love.js":"./src/love.js?v=43f4f1bd58","./src/main.js":"./src/main.js?v=43f4f1bd58","./src/missions.js":"./src/missions.js?v=43f4f1bd58","./src/pachiview.js":"./src/pachiview.js?v=43f4f1bd58","./src/pockets.js":"./src/pockets.js?v=43f4f1bd58","./src/roster.js":"./src/roster.js?v=43f4f1bd58","./src/rules/achievements.js":"./src/rules/achievements.js?v=43f4f1bd58","./src/rules/gacha.js":"./src/rules/gacha.js?v=43f4f1bd58","./src/rules/missions.js":"./src/rules/missions.js?v=43f4f1bd58","./src/rules/pachinko.js":"./src/rules/pachinko.js?v=43f4f1bd58","./src/rules/slot.js":"./src/rules/slot.js?v=43f4f1bd58","./src/slotview.js":"./src/slotview.js?v=43f4f1bd58","./src/stage.js":"./src/stage.js?v=43f4f1bd58","./src/state.js":"./src/state.js?v=43f4f1bd58","./src/sync.js":"./src/sync.js?v=43f4f1bd58","./src/topbar.js":"./src/topbar.js?v=43f4f1bd58","./src/ui.js":"./src/ui.js?v=43f4f1bd58","./src/velvet.js":"./src/velvet.js?v=43f4f1bd58"}}</script>
+<link rel="stylesheet" href="style.css?v=cae30802b4">
+<link rel="stylesheet" href="looks/champagne/champagne.css?v=cae30802b4">
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","./src/audio.js":"./src/audio.js?v=cae30802b4","./src/clicks.js":"./src/clicks.js?v=cae30802b4","./src/date.js":"./src/date.js?v=cae30802b4","./src/fx.js":"./src/fx.js?v=cae30802b4","./src/games.js":"./src/games.js?v=cae30802b4","./src/hall.js":"./src/hall.js?v=cae30802b4","./src/looks.js":"./src/looks.js?v=cae30802b4","./src/love.js":"./src/love.js?v=cae30802b4","./src/main.js":"./src/main.js?v=cae30802b4","./src/missions.js":"./src/missions.js?v=cae30802b4","./src/pachiview.js":"./src/pachiview.js?v=cae30802b4","./src/pockets.js":"./src/pockets.js?v=cae30802b4","./src/roster.js":"./src/roster.js?v=cae30802b4","./src/rules/achievements.js":"./src/rules/achievements.js?v=cae30802b4","./src/rules/gacha.js":"./src/rules/gacha.js?v=cae30802b4","./src/rules/missions.js":"./src/rules/missions.js?v=cae30802b4","./src/rules/pachinko.js":"./src/rules/pachinko.js?v=cae30802b4","./src/rules/slot.js":"./src/rules/slot.js?v=cae30802b4","./src/slotview.js":"./src/slotview.js?v=cae30802b4","./src/stage.js":"./src/stage.js?v=cae30802b4","./src/state.js":"./src/state.js?v=cae30802b4","./src/sync.js":"./src/sync.js?v=cae30802b4","./src/topbar.js":"./src/topbar.js?v=cae30802b4","./src/ui.js":"./src/ui.js?v=cae30802b4","./src/velvet.js":"./src/velvet.js?v=cae30802b4"}}</script>
 </head>
 <body>
 <canvas id="gl" aria-label="The casino hall"></canvas>
@@ -19,9 +19,8 @@
 <div id="top" hidden>
     <button id="step" class="ghost" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></button>
     <div class="chips">
-      <div class="chip" id="c-coins"><img src="assets/ui/ico_coin.webp" alt=""><div><b>0</b><small>Coins</small></div><i class="fill"></i></div>
-      <div class="chip" id="c-pearls"><img src="assets/ui/ico_pearl.webp" alt=""><div><b>0</b><small>Pearls</small></div></div>
-      <div class="chip" id="c-keys"><img src="assets/ui/ico_key.webp" alt=""><div><b>0</b><small>Keys</small></div></div>
+      <div class="chip" id="c-dust"><img src="assets/ui/ico_coin.webp" alt="Gold"><div><b>0</b><small>Gold</small></div><i class="fill"></i></div>
+      <div class="chip" id="c-keys"><img src="assets/ui/ico_key.webp" alt="Keys"><div><b>0</b><small>Keys</small></div></div>
     </div>
     <button id="corner" aria-expanded="false"></button>
 </div>
@@ -30,9 +29,9 @@
   <button id="tower" title="The champagne tower"><span class="glass"><i></i><em></em></span><b>0%</b><small>Champagne tower</small></button>
 </div>
 <div id="pins" hidden>
-  <button data-go="slot"><b>Slots</b><small>Play with coins</small></button>
+  <button data-go="slot"><b>Slots</b><small>Free, pays keys</small></button>
   <button data-go="door"><b>The Velvet Floor</b><small>Open doors with keys</small></button>
-  <button data-go="pachi"><b>Pachinko</b><small>Play with pearls</small></button>
+  <button data-go="pachi"><b>Pachinko</b><small>Free, pays keys</small></button>
 </div>
 <div id="tag"></div>
 <div id="host"><img alt=""><p></p></div>
@@ -51,6 +50,6 @@
 <div id="sheet" hidden><div class="scrim"></div><div class="paper" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="turn"><p><b>Turn your phone upright</b>The casino is built tall. Your game is right where you left it.</p></div>
 <div id="intro"><div class="in"><img src="assets/ui/sign_title.webp" alt="Pleasure Casino"><button id="enter" disabled>Opening the doors</button><p>Play money only. Your progress is saved in this browser.</p></div></div>
-<script type="module" src="src/main.js?v=43f4f1bd58"></script>
+<script type="module" src="src/main.js?v=cae30802b4"></script>
 </body>
 </html>

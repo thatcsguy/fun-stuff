@@ -24,11 +24,11 @@ const through = async (bytes, s) => new Uint8Array(await new Response(new Blob([
 const pack = async t => typeof CompressionStream === 'undefined' ? 'j:' + t : 'g:' + b64(await through(new TextEncoder().encode(t), new CompressionStream('gzip')));
 const unpack = async d => { const t = d.startsWith('j:') ? d.slice(2) : new TextDecoder().decode(await through(Uint8Array.from(atob(d.slice(2)), c => c.charCodeAt(0)), new DecompressionStream('gzip'))); if (!parse(t)) throw new Error('not a save'); return t; };
 
-// A print of everything the player did, without what moves by itself (coins trickling in, the clock, the board). Empty things count as absent, so a game update that adds some changes nothing.
+// A print of everything the player did, without what moves by itself (the clock, the board). Empty things count as absent, so a game update that adds some changes nothing.
 const QUIET = ['playMs', 'idleBest', 'brokeOnce', 'niceOnce'];
 const bare = v => { if (!v || v !== v) return undefined; if (typeof v !== 'object') return v; if (Array.isArray(v)) return v.length ? v.map(x => bare(x) ?? 0) : undefined; const o = {}; let n = 0; for (const k of Object.keys(v).sort()) { const x = bare(v[k]); if (x !== undefined) { o[k] = x; n++; } } return n ? o : undefined; };
 export const print = (s = st) => { const stats = { ...s.stats }; for (const k of QUIET) delete stats[k]; const m = s.mis || {};
-  const t = JSON.stringify(bare({ stats, a: [s.owned, s.love, s.dates, s.pearls, s.keys, s.gold, s.fizz, s.host, s.items, s.passOn, s.ach?.claimed, s.ach?.foil, s.looks?.on, s.stamps], m: [m.out, m.gifts, m.done, m.gave, m.favorites] }));
+  const t = JSON.stringify(bare({ stats, a: [s.owned, s.love, s.dates, s.dust, s.keys, s.gold, s.fizz, s.host, s.items, s.passOn, s.ach?.claimed, s.ach?.foil, s.looks?.on, s.stamps], m: [m.out, m.gifts, m.done, m.gave, m.favorites] }));
   let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 
 // --- what this browser remembers: code, rev (the online copy it last agreed with), print (of the save at that time), sent (uploads not yet answered)

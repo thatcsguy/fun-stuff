@@ -14,10 +14,10 @@ export const WCUP = { x: 5, y: 5.0, w: .64 };
 // The wheel cup sits on its own sign: sloped shoulders under the rim, then straight down to the wheel.
 export const SIGN = { w: 1.5, top: 4.74, foot: 4.0 };
 export const GATE = { x: 8.1, y: 3.2, w: 2.16, deep: 1.1 };
-// One row of cups along the bottom, side by side, so every ball lands in one. Most pay nothing.
+// Balls are free. One row of cups along the bottom, side by side, so every ball lands in one. Most pay nothing, some a little gold (see src/state.js).
 export const SLOT_TOP = .74, SLOT_IN = .46;
 export const POCKETS = (() => {
-  const no = null, heat = { heat: 1 }, c = n => ({ coins: n }), row = [no, heat, no, c(5), no, c(100), no, heat, no, c(10), no], w = (W - LANE.x) / row.length;   // the middle cup sits under the wheel, so it is the hard one
+  const no = null, heat = { heat: 1 }, c = n => ({ dust: n }), row = [no, heat, no, c(1), no, c(50), no, heat, no, c(5), no], w = (W - LANE.x) / row.length;   // the middle cup sits under the wheel, so it is the hard one
   return row.map((pay, i) => ({ id: `b${i}`, x: LANE.x + (i + .5) * w, y: SLOT_IN, w, pay }));
 })();
 // What a shot of each strength mostly reaches, for the strength meter and the slider.
@@ -28,9 +28,10 @@ export const LOW = .15, FILL = 1.5;
 export const meterAt = t => { const k = (t / FILL) % 2; return LOW + (1 - LOW) * (k < 1 ? k : 2 - k); };
 export const MILLS = [{ x: 3.55, y: 6.86, r: .5 }, { x: 6.55, y: 7.7, r: .5 }];
 export const GATE_KEYS = 1, GATE_TIME = 10, GATE_GRACE = 4, GATE_POWER = .95, FEVER_RATE = .17;
-export const HEAT_FULL = 65;                     // the red tube: full means fever
-export const LANTERN_HEAT = 2, LANTERN_PEARLS = 1;   // lighting a lantern warms the tube and gives the ball back
-// What a lantern that is already lit does with a ball: 'split' throws two back into play, 'pearl' pays one.
+export const AUTO_RATE = 1.2, HAND_RATE = .4;     // seconds between balls: auto keeps the pace of a hand on the meter, and no key can be hammered faster than this
+export const HEAT_FULL = 360;                    // the red tube: full means fever
+export const LANTERN_HEAT = 3;                   // lighting a lantern warms the tube
+// What a lantern that is already lit does with a ball: 'split' throws two back into play, anything else just takes it.
 export const LIT_LANTERN = 'split';
 
 // Cups are solid: a ball goes in over the rim or bounces off the outside. The view draws them from these same numbers.
@@ -219,31 +220,32 @@ export class Board {
 // The prize wheels. Each wedge is drawn exactly as wide as its chance, in percent.
 export const WHEELS = {
   plain: [
-    { w: 4, kind: 'keys', n: 1 },
-    { w: 19, kind: 'coins', n: 20 },
-    { w: 9, kind: 'pearls', n: 2 },
+    { w: 1.5, kind: 'keys', n: 1 },
+    { w: 20, kind: 'dust', n: 2 },
+    { w: 9, kind: 'dust', n: 5 },
     { w: 10, kind: 'heat', n: 2 },
-    { w: 14, kind: 'coins', n: 40 },
-    { w: 9, kind: 'pearls', n: 2 },
+    { w: 15, kind: 'dust', n: 3 },
+    { w: 9, kind: 'dust', n: 5 },
     { w: 10, kind: 'heat', n: 2 },
-    { w: 19, kind: 'coins', n: 20 },
-    { w: 6, kind: 'pearls', n: 6 },
+    { w: 20, kind: 'dust', n: 2 },
+    { w: 5.5, kind: 'dust', n: 10 },
   ],
   gold: [
-    { w: 2, kind: 'fever', n: 0 },
-    { w: 15, kind: 'keys', n: 1 },
-    { w: 10, kind: 'heat', n: 12 },
+    { w: 1.5, kind: 'fever', n: 0 },
+    { w: 7, kind: 'keys', n: 1 },
+    { w: 12, kind: 'heat', n: 15 },
+    { w: 12, kind: 'dust', n: 10 },
     { w: 8, kind: 'keys', n: 1 },
-    { w: 10, kind: 'pearls', n: 12 },
-    { w: 1.5, kind: 'keys', n: 10 },
-    { w: 11, kind: 'coins', n: 200 },
-    { w: 15, kind: 'keys', n: 1 },
-    { w: 10, kind: 'heat', n: 12 },
-    { w: 4, kind: 'keys', n: 3 },
-    { w: 2.5, kind: 'coins', n: 1000 },
-    { w: 11, kind: 'keys', n: 1 },
+    { w: 11, kind: 'dust', n: 20 },
+    { w: 1, kind: 'keys', n: 10 },
+    { w: 12, kind: 'dust', n: 10 },
+    { w: 8, kind: 'keys', n: 1 },
+    { w: 11, kind: 'heat', n: 15 },
+    { w: 2, kind: 'keys', n: 3 },
+    { w: 7, kind: 'keys', n: 1 },
+    { w: 7.5, kind: 'dust', n: 20 },
   ],
-};
+};;
 // A newcomer's first spin always lands on a key, so everyone gets to see behind a door early on.
 export function spinWheel(rnd, gold, first = false) {
   const WEDGES = WHEELS[gold ? 'gold' : 'plain'];

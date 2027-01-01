@@ -30,12 +30,12 @@ Files, one entry per line, fields separated by `|`, `#` starts a comment:
 
 - Show one crew member's line from `guests.txt`: a random crew member, success or failure line to match.
 - Rest starts at the claim: 2 hours, or 30 minutes while the player owns fewer than 15 guests. Resting guests can still be invited and go on dates.
-- On failure, one random crew member is caught for 8 hours, or 300 coins bails them out into normal rest. Nobody is caught while the player owns fewer than 15 guests.
+- On failure, one random crew member is caught for 8 hours, or one key bails them out into normal rest. Nobody is caught while the player owns fewer than 15 guests.
 - "Until tomorrow" always means 8 hours.
 
 ## Reward kinds
 
-- `coins`, `pearls`, `fizz`, `keys`: added as usual.
+- `keys`, `dust` (gold, 100 to a key), `fizz`: added as usual.
 - `gift:n`: n random gift types.
 - `crewlove:n`: each crew member gains n% of their affection bar. This doesn't count toward the gift limit.
 - `favorite:1`: the personal favorite of a random guest the player has met and hasn't given theirs to. If there is nobody left, give two ordinary gifts.

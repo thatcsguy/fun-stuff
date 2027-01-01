@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { poke, touch } from './clicks.js';
-import { load, st, refill, changed, give, save, count, peak, TEST } from './state.js';
-const away = load();
+import { load, st, changed, give, cast, save, count, peak, TEST } from './state.js';
+const began = load();
 // ?admin: test mode on its own save. Delete src/admin.js to leave it out of a public version.
 const admin = TEST ? await import('./admin.js').catch(() => null) : null; admin?.seed();
 const { camera, resize, render, setScene, view, fade, canvas, bloom } = await import('./stage.js');
@@ -36,8 +36,7 @@ function aim() {
 }
 function go(r, free) {
   if (busy || r === room) return;
-  if (free); else if (r === 'pachi' && !st.unlocked.pearls) { audio.play('deny'); ui.toast('Pachinko takes pearls. Win some on the slots first.', 'Go to slots', () => go('slot')); return; }
-  if (r === 'door' && !st.unlocked.keys) { audio.play('deny'); ui.toast(st.unlocked.pearls ? 'The Velvet Floor takes keys. Win them at pachinko.' : 'The Velvet Floor takes keys. Start with the slots.', 'Go there', () => go(st.unlocked.pearls ? 'pachi' : 'slot')); return; }
+  if (!free && r === 'door' && !st.unlocked.keys) { audio.play('deny'); ui.toast('The Velvet Floor takes keys. Win one on the slots or at pachinko, both are free.', 'Go to slots', () => go('slot')); return; }
   if (r !== 'hall') audio.play('click'); $('toasts').replaceChildren();
   room = r; slot.active = r === 'slot'; pachi.active = r === 'pachi'; slot.auto = 0; pachi.stop(); velvet.resetDoor();
   aim(); hall.clearFor(r === 'hall' ? null : wantP, wantL, r === 'door' ? 2.6 : 1.9); ui.setRoom(r); audio.setRoom({ hall: 'hall', slot: 'slot', pachi: 'pachi', door: 'velvet' }[r]);
@@ -51,7 +50,8 @@ async function pull(n, golden) {
   busy = true; if (golden) st.gold--; else st.keys -= n;
   // results are decided and saved before the show, so a closed tab loses nothing
   const list = []; for (let i = 0; i < n; i++) { const r = GR.pull(Math.random, st, roster, golden); st.stats.pulls++; if (golden) count('diamonds'); if (r.stars === 5) { st.stats.five++; if (!golden) { if (st.stats.lastFive && st.stats.pulls - st.stats.lastFive <= 5) count('quickFive'); st.stats.lastFive = st.stats.pulls; } } peak('pityBest', st.pity5); r.copies = st.owned[r.id]; if (r.id && !r.isNew) fond(FOND.again, r.id); meet(r); list.push(r); }
-  const fizz = list.reduce((a, r) => a + (r.fizz || 0) + (r.item?.kind === 'fizz' ? r.item.n : 0), 0); for (const r of list) if (r.item && r.item.kind !== 'fizz') st[r.item.kind] += r.item.n;
+  if (!golden && n === 10 && !st.keys) peak('brokeOnce', 1);
+  const fizz = list.reduce((a, r) => a + (r.fizz || 0) + (r.item?.kind === 'fizz' ? r.item.n : 0), 0); for (const r of list) if (r.item?.kind === 'keys') st.keys += r.item.n; else if (r.item?.kind === 'dust') cast(r.item.n);
   st.fizz += fizz; changed('pull'); save(); await arrivals(list, golden);
   audio.setRoom('velvet'); const more = await ui.results(list); busy = false; room = 'door'; ui.setRoom('door');
   if (Object.keys(st.owned).length === roster.length && !st.tips.all) { st.tips.all = true; changed('tips'); fullHouse(); } else if (more) pull(n); else { const h = list.find(r => r.id && (r.copies === 3 || r.copies === 5)); if (h) ui.toast(h.copies === 5 ? `${ui.firstName(byId[h.id])} has five hearts: better odds on every mission.` : `${ui.firstName(byId[h.id])} has three hearts, and now rests half as long after missions.`, null, null, 7000); const r = list.find(r => r.isNew && pairState(r.id) === 'ready'); if (r) ui.toast(`${ui.firstName(byId[r.id])} and ${ui.firstName(byId[partnerOf(r.id)])} want to see you. Together.`, 'Join them', () => date(pairId(r.id))); }
@@ -163,7 +163,7 @@ document.querySelectorAll('#pins button').forEach(b => b.onclick = () => go(b.da
 const pinAt = { slot: [hall.SLOT_AT[0], 1.0, 2.6], pachi: [hall.PACHI_AT[0], 1.0, 2.6], door: [0, .75, -1.4] }, v = new THREE.Vector3(); let chat = null, chatT = 5;
 function labels(dt) {
   if (room !== 'hall') return;
-  document.querySelectorAll('#pins button').forEach(b => { v.set(...pinAt[b.dataset.go]).project(camera); b.style.transform = `translate(${clamp((v.x + 1) / 2 * view.w, b.offsetWidth / 2 + 8, view.w - b.offsetWidth / 2 - 8)}px,${(1 - v.y) / 2 * view.h}px) translate(-50%,-50%)`; const k = b.dataset.go, lock = (k === 'pachi' && !st.unlocked.pearls) || (k === 'door' && !st.unlocked.keys); b.classList.toggle('locked', lock); b.classList.toggle('call', !lock && ((k === 'slot' && !st.stats.spins) || (k === 'pachi' && st.unlocked.pearls && !st.stats.balls) || (k === 'door' && (st.keys >= 10 || st.gold > 0 || (st.keys > 0 && !st.stats.pulls))))); });
+  document.querySelectorAll('#pins button').forEach(b => { v.set(...pinAt[b.dataset.go]).project(camera); b.style.transform = `translate(${clamp((v.x + 1) / 2 * view.w, b.offsetWidth / 2 + 8, view.w - b.offsetWidth / 2 - 8)}px,${(1 - v.y) / 2 * view.h}px) translate(-50%,-50%)`; const k = b.dataset.go, lock = k === 'door' && !st.unlocked.keys; b.classList.toggle('locked', lock); b.classList.toggle('call', !lock && ((k === 'slot' && !st.stats.spins) || (k === 'pachi' && st.stats.spins && !st.stats.balls) || (k === 'door' && (st.keys >= 10 || st.gold > 0 || (st.keys > 0 && !st.stats.pulls))))); });
   const tag = $('tag'), h = hall.hover; chatT -= dt; if (chatT < 0 && !h) { if (chat) { chat = null; chatT = 3 + Math.random() * 5; } else { const a = hall.guestList.filter(g => hall.screenOf(g).ok && g.show > .9); chat = a.length ? { g: a[Math.floor(Math.random() * a.length)] } : null; if (chat) { chat.g.hop = 1; const c = chat.g.c; chat.t = [c.greet, c.greet, c.win, `Likes: ${c.likes.toLowerCase()}`][Math.floor(Math.random() * 4)]; if (chat.t.startsWith('Likes')) chat.t = c.greet; } chatT = 4; } }
   const g = h || chat?.g; tag.classList.toggle('on', !!g && !covered()); if (!g || covered()) return; const s = hall.screenOf(g), html = h ? `<span>${g.c.name}<small>${g.c.title}</small></span>` : `<span>${chat.t}</span>`; if (tag.dataset.k !== html) { tag.dataset.k = html; tag.innerHTML = html; } tag.style.transform = `translate(${clamp(s.x, 130, view.w - 130)}px,${Math.max(90, s.y)}px) translate(-50%,-100%)`;
 }
@@ -172,7 +172,7 @@ let idle = 0;
 function moments() {
   PK.notice();
   const still = !pachi.board.balls.length && !slot.busy && !pachi.busy;
-  if (still && st.coins < 25 && st.pearls < 1 && st.keys < 1) peak('brokeOnce', 1); if (still && st.pearls === 69) peak('niceOnce', 1);
+  if (still && st.keys === 69) peak('niceOnce', 1);
   idle = covered() || document.hidden ? 0 : idle + .5; peak('idleBest', Math.floor(idle / 60));
   if (st.fizz > 0 && !st.tips.fizz && !busy && !viewing && !D.on && !ui.sheetOpen() && !MS.isShowing() && !TB.menuOpen() && !st.gold) {
     st.tips.fizz = true; changed('tips'); const t = $('tower'); t.classList.add('look'); setTimeout(() => t.classList.remove('look'), 9000);
@@ -192,7 +192,7 @@ function step(dt) {
   if (D.on) { tickTweens(dt); return; }      // the casino holds still during a date
   tickTweens(dt); pachi.update(dt); velvet.update(dt, T);
   if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } camera.position.set(P.x, P.y, P.z); camera.lookAt(L.x, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
-  if ((slowTick += dt) > .5) { if (!document.hidden) st.stats.playMs += slowTick * 1000; slowTick = 0; refill(); if (started) moments(); }
+  if ((slowTick += dt) > .5) { if (!document.hidden) st.stats.playMs += slowTick * 1000; slowTick = 0; if (started) moments(); }
   if (!velvet.isShowing()) bloom.strength = damp(bloom.strength, room === 'hall' ? .42 : .3, 3, dt); ui.tick(dt); const f = fade.flash, still = TB.menuOpen() || !$('sheet').hidden; if (st.calm) fade.flash = Math.min(f, .3); render(dt, still); fade.flash = f; if (f > 0 && !velvet.driving && !velvet.isShowing()) fade.flash = Math.max(0, f - dt * 2.5);
 }
 document.fonts?.load('40px Limelight').catch(() => {}); 
@@ -201,6 +201,6 @@ setScene(hall.scene); resize(); aim(); ui.syncMoney(); requestAnimationFrame(fra
 await Promise.race([Promise.all([SV.ready, document.fonts?.ready]), wait(8000)]);
 Object.assign(ui.nav, { entered: () => started, syncPanel: SY.panel, syncOn: SY.on }); await SY.begin();
 const en = $('enter'); en.disabled = false; en.textContent = st.stats.spins ? 'Welcome back' : 'Come in'; en.focus({ focusVisible: false });
-en.onclick = () => { audio.start(); audio.play('after'); started = true; MS.begin(); $('intro').classList.add('off'); setTimeout(() => $('intro').remove(), 900); $('hud').hidden = false; $('pins').hidden = false; changed('start'); if (away.away > 60) setTimeout(() => ui.toast(`${away.away.toLocaleString('en-US')} coins came in while you were away`), 1200); else if (!st.stats.spins) setTimeout(() => ui.toast('You have 10,000 coins on the house. Try the slots.'), 1500); };
+en.onclick = () => { audio.start(); audio.play('after'); started = true; MS.begin(); $('intro').classList.add('off'); setTimeout(() => $('intro').remove(), 900); $('hud').hidden = false; $('pins').hidden = false; changed('start'); if (began.traded || began.old) setTimeout(() => ui.toast(`The machines are free now, and they pay in keys.${began.traded ? ` The house bought your coins and pearls for ${began.traded} ${began.traded === 1 ? 'key' : 'keys'}.` : ''}`, 'Lovely', () => {}), 1200); else if (!st.stats.spins) setTimeout(() => ui.toast('Both machines are on the house. Win keys, and see who is behind the doors.'), 1500); };
 window.__pc = { st, SY, MS, TB, PK, LK, date, D, fond, slot, pachi, hall, velvet, ui, go, pull, showcase, step, SV, PV, view, give, get room() { return room; }, get busy() { return busy; } };
 admin?.panel(window.__pc);

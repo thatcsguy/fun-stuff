@@ -1,7 +1,7 @@
 // Missions: the board, the odds, the twenty five-star traits, and what a finished job does.
 // No drawing and no page here. Everything works on a plain state object, so the same code runs in the game and in tools/sim.mjs.
 // The written rules are in missions/README.md.
-export const CREW = 3, OPEN_AT = 3, GENTLE_BELOW = 15, MAX_CHANCE = 95, PER_SUIT = 15, BAIL = 300;
+export const CREW = 3, OPEN_AT = 3, GENTLE_BELOW = 15, MAX_CHANCE = 95, PER_SUIT = 15, BAIL = 1;
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export const AWAY = 30 * MIN, REST = 2 * HOUR, SHORT_REST = 30 * MIN, INVITE_KEYS = 3, CAUGHT = 8 * HOUR;
 export const SUITS = ['H', 'S', 'D', 'C'];
@@ -244,7 +244,7 @@ export const tabHaul = (c, t) => haul(c, t.id, factor({ pay: [...t.pay, ['Open T
 export function takeTab(c, st) { const t = st.mis.tab; if (!t) return []; st.mis.tab = null; return collect(c, st, tabHaul(c, t), t.crew); }
 
 export const canBail = (st, id) => caughtNow(st, id) && !st.mis.caught[id].firm;
-export function bail(c, st, id) { const m = st.mis; if (!canBail(st, id) || st.coins < BAIL) return false; st.coins -= BAIL; delete m.caught[id]; m.rest[id] = c.now + restOf(st, id, gentle(st)); return true; }
+export function bail(c, st, id) { const m = st.mis; if (!canBail(st, id) || st.keys < BAIL) return false; st.keys -= BAIL; delete m.caught[id]; m.rest[id] = c.now + restOf(st, id, gentle(st)); return true; }
 
 // --- giving presents
 // `what` is a gift type, or 'favorite' for the guest's own. Returns null if they can't take it now.

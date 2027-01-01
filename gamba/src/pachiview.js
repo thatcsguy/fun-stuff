@@ -59,8 +59,8 @@ const word = (g, s, x, y, size, col, edge) => { g.font = `700 ${size}px "Josefin
 {
   const row = P.POCKETS, w = row[0].w * K, h = P.SLOT_IN * K, top = P.SLOT_TOP * K;
   for (const p of row) {
-    const heat = p.pay?.heat, big = p.pay?.coins >= 100, look = !p.pay ? ['#1d2436', '#0c101c', '#75809c'] : heat ? ['#ff4a5c', '#a80018', '#fff'] : big ? ['#fff3b0', '#f0a81c', '#7a1034'] : ['#ffcf5e', '#c47a0c', '#3a1002'];
-    const map = paint(256, 136, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, look[0]); q.addColorStop(1, look[1]); g.fillStyle = q; g.fillRect(0, 0, W, H); word(g, !p.pay ? '0' : heat ? 'FEVER' : `+${p.pay.coins}`, W / 2, H / 2 + 7, heat ? 66 : 92, look[2]); });
+    const heat = p.pay?.heat, big = p.pay?.dust >= 50, look = !p.pay ? ['#1d2436', '#0c101c', '#75809c'] : heat ? ['#ff4a5c', '#a80018', '#fff'] : big ? ['#fff3b0', '#f0a81c', '#7a1034'] : ['#ffcf5e', '#c47a0c', '#3a1002'];
+    const map = paint(256, 136, (g, W, H) => { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, look[0]); q.addColorStop(1, look[1]); g.fillStyle = q; g.fillRect(0, 0, W, H); word(g, !p.pay ? '0' : heat ? 'FEVER' : `+${p.pay.dust}`, W / 2, H / 2 + 7, heat ? 66 : 92, look[2]); });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map })); face.position.set(X(p.x), Y(0) + h / 2, Z + .055); root.add(face);
     cups[p.id] = { face, hot: 0, lit: p.pay ? .95 : .8 };
   }
@@ -154,16 +154,16 @@ const tube = { lv: 0, hot: 0, splash: 0 }; export const tubeAt = () => world(TX,
 export const tubeSplash = () => { tube.splash = 1; };
 
 // --- the prize wheels
-const pics = {}; for (const [k, u] of Object.entries({ keys: 'ico_key', coins: 'ico_coin', pearls: 'ico_pearl' })) { const i = new Image(); i.src = `assets/ui/${u}.webp`; pics[k] = i; }
-const wedgeText = d => d.kind === 'fever' ? 'FEVER' : d.kind === 'heat' ? `+${d.n}` : d.n >= 1000 ? d.n.toLocaleString('en-US') : `${d.n}`;
+const pics = {}; for (const [k, u] of Object.entries({ keys: 'ico_key', dust: 'ico_coin' })) { const i = new Image(); i.src = `assets/ui/${u}.webp`; pics[k] = i; }
+const wedgeText = d => d.kind === 'fever' ? 'FEVER' : d.kind === 'heat' ? `+${d.n}` : `${d.n}`;
 function faceTex(kind) {
   const L = P.WHEELS[kind], c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), gold = kind === 'gold', t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const draw = () => { g.clearRect(0, 0, 1024, 1024); let a = -Math.PI / 2; const tot = L.reduce((x, d) => x + d.w, 0);
     L.forEach((d, i) => { const da = d.w / tot * Math.PI * 2, m = a + da / 2; const q = g.createRadialGradient(512, 512, 120, 512, 512, 505);
-      const col = d.kind === 'fever' ? ['#ff5a2e', '#e2002e'] : d.kind === 'heat' ? ['#8c0018', '#d10a2c'] : d.kind === 'keys' ? (d.n >= 10 ? ['#fff', '#ffe14a'] : gold ? (i % 4 < 2 ? ['#fff0a8', '#f3b21c'] : ['#ffe58a', '#e0980c']) : ['#ffe58a', '#f3b21c']) : d.n >= 1000 ? ['#c58bff', '#7a21d6'] : gold ? ['#7c2348', '#4c0f2c'] : i % 2 ? ['#1f6d78', '#0c3f4c'] : ['#2f3a86', '#1a1f55'];
+      const col = d.kind === 'fever' ? ['#ff5a2e', '#e2002e'] : d.kind === 'heat' ? ['#8c0018', '#d10a2c'] : d.kind === 'keys' ? (d.n >= 10 ? ['#fff', '#ffe14a'] : gold ? (i % 4 < 2 ? ['#fff0a8', '#f3b21c'] : ['#ffe58a', '#e0980c']) : ['#ffe58a', '#f3b21c']) : gold ? ['#7c2348', '#4c0f2c'] : i % 2 ? ['#1f6d78', '#0c3f4c'] : ['#2f3a86', '#1a1f55'];
       q.addColorStop(0, col[0]); q.addColorStop(1, col[1]); g.beginPath(); g.moveTo(512, 512); g.arc(512, 512, 505, a, a + da); g.closePath(); g.fillStyle = q; g.fill(); g.lineWidth = 7; g.strokeStyle = gold ? '#fff3c0' : '#f0b650'; g.stroke();
       g.save(); g.translate(512, 512); g.rotate(m); const key = d.kind === 'keys', wide = da * 400, ic = pics[d.kind], tx = wedgeText(d), dark = key;
-      const z = Math.min(96, wide * .78); if (ic?.complete && ic.naturalWidth) { g.save(); g.translate(d.n >= 1000 ? 285 : 330, 0); g.rotate(Math.PI / 2); const h = z * 1.15, w = h * ic.naturalWidth / ic.naturalHeight, k = Math.min(1, z * 1.25 / w); g.drawImage(ic, -w * k / 2, -h * k / 2, w * k, h * k); g.restore(); }
+      const z = Math.min(96, wide * .78); if (ic?.complete && ic.naturalWidth) { g.save(); g.translate(330, 0); g.rotate(Math.PI / 2); const h = z * 1.15, w = h * ic.naturalWidth / ic.naturalHeight, k = Math.min(1, z * 1.25 / w); g.drawImage(ic, -w * k / 2, -h * k / 2, w * k, h * k); g.restore(); }
       else if (d.kind === 'heat') { g.save(); g.translate(330, 0); g.rotate(Math.PI / 2); const r = z * .36; g.beginPath(); g.moveTo(0, -r * 1.7); g.bezierCurveTo(r * .3, -r * .8, r, -r * .3, r, r * .25); g.arc(0, r * .25, r, 0, Math.PI); g.bezierCurveTo(-r, -r * .3, -r * .3, -r * .8, 0, -r * 1.7); g.fillStyle = '#ff5a6c'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#ffd0d4'; g.stroke(); g.restore(); }
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const long = tx.length > 3; g.font = `700 ${long ? Math.min(74, wide * .8) : Math.min(104, wide * .86)}px "Josefin Sans", sans-serif`; g.translate(long ? 395 : 440, 0); if (!long) g.rotate(Math.PI / 2); g.lineWidth = 12; g.strokeStyle = dark ? 'rgba(255,250,220,.95)' : 'rgba(20,0,14,.85)'; g.strokeText(tx, 0, 5); g.fillStyle = dark ? '#7a1034' : '#fff'; g.fillText(tx, 0, 5); g.restore(); a += da; });
     t.needsUpdate = true; };
@@ -189,7 +189,7 @@ export async function runWheel(gold, i, fast) {
   wheel.busy = true; wheel.gold = gold; wheel.say = null; disc.material.map = faces[gold ? 'gold' : 'plain']; wBulbs.mode = 'spin'; if (gold) { bulbs.mode = 'party'; play('goldwheel'); await tween(.55, k => { wheel.zoom = k; }, ease.back); wheel.zoom = 1; }
   const from = disc.rotation.z % (Math.PI * 2), T = gold ? 5 : fast ? 1 : 2, to = Math.PI * 2 * (gold ? 7 : fast ? 2 : 3) + aim; let seen = -1;
   await tween(T, k => { disc.rotation.z = from + (to - from) * k; const u = ((disc.rotation.z / Math.PI / 2) % 1 + 1) % 1; let w = 0; while (w < L.length - 1 && edge[w + 1] <= u) w++; if (w !== seen) { seen = w; if (gold || pachiOn) play('wtick', gold); point.rotation.x = .5; } }, k => 1 - (1 - k) ** (gold ? 3.6 : 2.6));
-  const d = L[i]; wBulbs.mode = 'party'; wheel.say = d.kind === 'fever' ? ['FEVER', '', 'hot'] : d.kind === 'heat' ? [`+${d.n}`, 'fever', 'hot'] : [`+${d.n}`, d.kind === 'keys' && d.n === 1 ? 'key' : d.kind, 'gold'];
+  const d = L[i]; wBulbs.mode = 'party'; wheel.say = d.kind === 'fever' ? ['FEVER', '', 'hot'] : d.kind === 'heat' ? [`+${d.n}`, 'fever', 'hot'] : [`+${d.n}`, d.kind === 'dust' ? 'gold' : d.n === 1 ? 'key' : 'keys', 'gold'];
   return d;
 }
 export async function wheelHome(hold) { await wait(hold); if (wheel.zoom) await tween(.4, k => { wheel.zoom = 1 - k; }, ease.inOut); wheel.zoom = 0; wheel.busy = false; wheel.say = null; wBulbs.mode = 'chase'; }
