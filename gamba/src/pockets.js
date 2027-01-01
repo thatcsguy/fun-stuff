@@ -33,6 +33,7 @@ const rewards = a => [...a.reward, ...(a.title ? [{ kind: 'title', id: a.title }
 
 // ------------------------------------------------- noticing what is done
 let queue = [];
+const QUICK = 1800;                            // just a glance: the menu keeps a dot until the reward is claimed
 const calm = () => !ui.nav.hush?.();
 // called twice a second once the player is in
 export function notice() {
@@ -44,8 +45,8 @@ export function notice() {
   if (!queue.length || !calm()) return;
   const Q = queue, old = Q.find(q => q.old), gold = Q.filter(q => q.foil), gift = Q.some(q => q.id === 'welcome'), L = Q.filter(q => q.name && q.id !== 'welcome'); queue = [];
   if (gift) { play('win', 3); ui.toast('A present from the house: five diamond keys! Each one finds somebody new.', 'Open them', () => { if (A.waiting(ctx(), st).some(a => a.id === 'welcome')) collect(['welcome']); MS.close(true); ui.closeSheet(); ui.nav.home?.('door'); }, 20000); }
-  if (old) ui.toast(`You’ve already earned ${many(old.old, 'achievement')}. Go and claim ${old.old > 1 ? 'them' : 'it'}.`, 'Show me', achievements);
-  if (L.length) { play('star'); ui.toast(L.length === 1 ? `Achievement: ${L[0].name}` : `${L.length} achievements: ${L[0].name} and ${L.length - 1} more`, 'Claim', achievements); }
+  if (old) ui.toast(`${many(old.old, 'achievement')} to claim`, null, null, QUICK);
+  if (L.length) { play('star'); ui.toast(L.length === 1 ? L[0].name : `${L[0].name} and ${L.length - 1} more`, null, null, QUICK).classList.add('won'); }
   for (const g of gold) { play('favour'); ui.toast(`${first(g.foil)}’s card turned to gold. There’s an Espresso in your pockets.`, 'Look', () => ui.nav.showcase(g.foil, 'hall')); }
 }
 export const unclaimed = () => C ? A.waiting(ctx(), st).length : 0;

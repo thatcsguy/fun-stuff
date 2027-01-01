@@ -302,3 +302,4 @@ body #side,body[data-room=pachi] #side{width:62px;height:62px;left:8px;bottom:ca
 #meter u img{width:18px;height:18px;object-fit:contain}#meter u b{width:13px;height:17px;border-radius:6px/8px;background:#ff3b2e;box-shadow:0 0 0 1px #ffd67e,0 0 8px #ff7a3a}
 #meter .last{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 4px #000}#meter .last[hidden]{display:none}
 .vd.keys .prize{background:radial-gradient(circle at 50% 45%,#fff7cf,#f0b52c 60%,#7a4a08)}
+.toast.won::before{content:'★';color:#ffd67e;margin-right:8px}

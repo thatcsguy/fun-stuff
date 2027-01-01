@@ -45,7 +45,7 @@ chipEl.keys.onclick = () => toast('Keys come from pachinko, and from bonuses on 
 export function toast(text, btn, fn, ms = 3600) {
   const e = document.createElement('div'); e.className = 'toast'; e.textContent = text;
   if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { e.remove(); fn(); }; e.append(b); ms = Math.max(ms, 9000); }
-  $('toasts').append(e); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => e.remove(), ms);
+  $('toasts').append(e); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => e.remove(), ms); return e;
 }
 const v = new THREE.Vector3();
 const toScreen = p => { v.copy(p).project(camera); return [(v.x + 1) / 2 * view.w, (1 - v.y) / 2 * view.h]; };
@@ -96,7 +96,7 @@ let offerEls = [];
 function offerBar(o) {
   const nudge = o.kind === 'nudge', prize = q => [q.coins && `${fmt(q.coins)} coins`, q.pearls && `${q.pearls} pearls`, q.free && 'free spins', q.doors && 'velvet doors'].filter(Boolean).join(' and '), v = nudge ? prize(o.res) : '';
   $('dock').innerHTML = `<div class="plate ask"><b>${nudge ? `${o.n} ${o.n > 1 ? 'nudges' : 'nudge'}` : 'Hold'}</b><span>${nudge ? (v ? `Worth ${v} now` : 'Bump a reel up or down to make a win') : 'Pick reels to keep, the rest spin again free'}</span></div><button class="go rose" id="spin">${nudge ? (v ? 'Take it' : 'Pass') : 'Respin'}</button><div class="plate"><button class="tog" id="pays">Lines</button></div>`;
-  $('pays').onclick = paytable; $('spin').onclick = () => slot.spin(); const box = $('offer'); box.innerHTML = '';
+  $('pays').onclick = paytable; $('spin').onclick = () => slot.press(); const box = $('offer'); box.innerHTML = '';
   for (let r = 0; r < 5; r++) for (const d of nudge ? [-1, 1] : [0]) {
     const b = document.createElement('button'); b.className = nudge ? 'nudge' : 'hold';
     if (nudge) { const strip = SR.STRIPS[r], sym = strip[(o.stops[r] + (d < 0 ? -1 : 3) + strip.length) % strip.length]; b.innerHTML = d < 0 ? `<img src="assets/ui/sym_${SR.SYM[sym]}.webp" alt=""><i>▼</i>` : `<i>▲</i><img src="assets/ui/sym_${SR.SYM[sym]}.webp" alt="">`; b.setAttribute('aria-label', `Reel ${r + 1}: bring in ${SR.SYM[sym]} from ${d < 0 ? 'above' : 'below'}`); b.onclick = () => slot.offer?.go([r, d]);
@@ -115,9 +115,9 @@ export function badge(t) { const e = document.createElement('div'); e.className 
 export function slotBar() {
   $('offer').innerHTML = ''; offerEls = [];
   if (where !== 'slot') return; if (slot.offer) return offerBar(slot.offer); const i = SR.BETS.indexOf(st.bet), b = slot.busy;
-  $('dock').innerHTML = `<div class="plate"><button class="step" id="b-" aria-label="Lower bet" ${i <= 0 || b ? 'disabled' : ''}>−</button><div style="min-width:52px;text-align:center"><small>Bet</small><b>${st.bet}</b></div><button class="step" id="b+" aria-label="Raise bet" ${i >= SR.BETS.length - 1 || b ? 'disabled' : ''}>+</button></div><button class="go rose" id="spin">${slot.free ? `Free ${slot.free}` : b ? 'Stop' : 'Spin'}</button><div class="plate"><button class="tog ${slot.auto ? 'on' : ''}" id="auto">${slot.auto ? `Auto ${slot.auto}` : 'Auto'}</button><button class="tog ${slot.turbo ? 'on' : ''}" id="turbo">Fast</button><button class="tog" id="pays">Lines</button></div>${nav.itemButton('pass')}`; nav.itemWire();
+  $('dock').innerHTML = `<div class="plate"><button class="step" id="b-" aria-label="Lower bet" ${i <= 0 || b ? 'disabled' : ''}>−</button><div style="min-width:52px;text-align:center"><small>Bet</small><b>${st.bet}</b></div><button class="step" id="b+" aria-label="Raise bet" ${i >= SR.BETS.length - 1 || b ? 'disabled' : ''}>+</button></div><button class="go rose" id="spin">${slot.auto ? 'Stop auto' : slot.free ? `Free ${slot.free}` : b ? 'Stop' : 'Spin'}</button><div class="plate"><button class="tog ${slot.auto ? 'on' : ''}" id="auto">${slot.auto ? `Auto ${slot.auto}` : 'Auto'}</button><button class="tog ${slot.turbo ? 'on' : ''}" id="turbo">Fast</button><button class="tog" id="pays">Lines</button></div>${nav.itemButton('pass')}`; nav.itemWire();
   $('b-').onclick = () => { st.bet = SR.BETS[i - 1]; play('back'); changed('bet'); slotBar(); }; $('b+').onclick = () => { st.bet = SR.BETS[i + 1]; play('click'); changed('bet'); slotBar(); };
-  $('spin').onclick = () => slot.spin(); $('auto').onclick = () => { slot.auto = slot.auto ? 0 : 25; play('click'); slotBar(); if (slot.auto && !slot.busy) { slot.auto--; slot.spin(); } };
+  $('spin').onclick = () => slot.press(); $('auto').onclick = () => { slot.next = false; slot.auto = slot.auto ? 0 : 25; play('click'); slotBar(); if (slot.auto && !slot.busy) { slot.auto--; slot.spin(); } };
   $('turbo').onclick = () => { slot.turbo = !slot.turbo; play('click'); slotBar(); }; $('pays').onclick = paytable;
 }
 let barKey = '';

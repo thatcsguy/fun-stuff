@@ -15,6 +15,11 @@ import { fade } from './stage.js';
 // ---------------------------------------------------------------- slots
 export const slot = {
   busy: false, auto: 0, turbo: false, active: false, free: 0, offer: null,
+  // what the big button, the space bar and the lever do: on auto they stop it, and the reels that are turning come to rest
+  press() {
+    if (!this.auto && !this.next) return this.spin();
+    this.auto = 0; this.next = false; play('back'); if (this.busy && !this.offer) SV.skipSpin(); ui.slotBar();
+  },
   async spin() {
     if (this.busy) { if (this.offer) this.offer.go(); else SV.skipSpin(); return; }
     if (!this.active) return;
@@ -25,7 +30,7 @@ export const slot = {
     }
     this.busy = true; ui.slotBar();
     try { await this.round(); } finally { this.busy = false; ui.slotBar(); }
-    if (this.auto > 0 && this.active) { this.auto--; await wait(this.turbo ? 120 : 380); if (this.auto >= 0 && this.active) this.spin(); }
+    if (this.auto > 0 && this.active) { this.next = true; await wait(this.turbo ? 120 : 380); if (this.next && this.auto > 0 && this.active) { this.auto--; this.next = false; this.spin(); } this.next = false; }
   },
   async round() {
     const pass = st.passOn; pay('coins', st.bet); played(); st.pot += st.bet * SR.JACKPOT_CUT; st.stats.spins++;
