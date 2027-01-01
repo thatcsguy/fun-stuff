@@ -20,7 +20,7 @@ const GR = await import('./rules/gacha.js');
 const MS = await import('./missions.js');
 const { isAway } = await import('./rules/missions.js');
 const PK = await import('./pockets.js'), LK = await import('./looks.js');
-const TB = await import('./topbar.js');
+const TB = await import('./topbar.js'), SY = await import('./sync.js');
 const { $ } = ui;
 
 let room = 'hall', busy = false, pan = 0, started = false;
@@ -199,7 +199,8 @@ document.fonts?.load('40px Limelight').catch(() => {});
 st.met = st.met.filter(id => byId[id]); st.met.forEach((id, i) => hall.addGuest(id, i));
 setScene(hall.scene); resize(); aim(); ui.syncMoney(); requestAnimationFrame(frame);
 await Promise.race([Promise.all([SV.ready, document.fonts?.ready]), wait(8000)]);
+Object.assign(ui.nav, { entered: () => started, syncPanel: SY.panel, syncOn: SY.on }); await SY.begin();
 const en = $('enter'); en.disabled = false; en.textContent = st.stats.spins ? 'Welcome back' : 'Come in'; en.focus({ focusVisible: false });
 en.onclick = () => { audio.start(); audio.play('after'); started = true; MS.begin(); $('intro').classList.add('off'); setTimeout(() => $('intro').remove(), 900); $('hud').hidden = false; $('pins').hidden = false; changed('start'); if (away.away > 60) setTimeout(() => ui.toast(`${away.away.toLocaleString('en-US')} coins came in while you were away`), 1200); else if (!st.stats.spins) setTimeout(() => ui.toast('You have 10,000 coins on the house. Try the slots.'), 1500); };
-window.__pc = { st, MS, TB, PK, LK, date, D, fond, slot, pachi, hall, velvet, ui, go, pull, showcase, step, SV, PV, view, give, get room() { return room; }, get busy() { return busy; } };
+window.__pc = { st, SY, MS, TB, PK, LK, date, D, fond, slot, pachi, hall, velvet, ui, go, pull, showcase, step, SV, PV, view, give, get room() { return room; }, get busy() { return busy; } };
 admin?.panel(window.__pc);

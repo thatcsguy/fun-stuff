@@ -5,7 +5,7 @@ import { fresh as noAwards, merge as awards } from './rules/achievements.js';
 export const COIN_CAP = 10000, REFILL_SECONDS = 86400;
 // ?admin in the address opens a separate save, so testing never reads or writes the real one
 export const TEST = new URLSearchParams(globalThis.location?.search || '').has('admin');
-const KEY = TEST ? 'pleasure-casino-test' : 'pleasure-casino-v1', TAB = KEY + '-tab';
+export const KEY = TEST ? 'pleasure-casino-test' : 'pleasure-casino-v1', TAB = KEY + '-tab';
 const fresh = () => ({
   v: 1, started: Date.now(), seen: Date.now(),
   coins: COIN_CAP, pearls: 0, keys: 0, gold: 0, fizz: 0,
@@ -45,7 +45,11 @@ addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => document.hidden && save());
 // a newer tab has claimed the save, so this older one stops writing to it
 addEventListener('storage', e => { if (e.key === TAB && e.newValue && !frozen) { frozen = true; subs.forEach(f => f('othertab')); } });
-export function wipe() { frozen = true; localStorage.removeItem(KEY); location.reload(); }
+// for src/sync.js: another save takes this one's place, and nothing more is written until the page loads again
+export const parse = t => { try { const o = JSON.parse(t); return o && o.v === 1 && o.owned && o.stats ? o : null; } catch { return null; } };
+export const isFrozen = () => frozen;
+export function replace(t) { localStorage.setItem(KEY, t); frozen = true; }
+export function wipe() { frozen = true; if (!TEST) localStorage.removeItem('pleasure-casino-sync'); localStorage.removeItem(KEY); location.reload(); }
 
 // Coins trickle in at one steady rate, a full bank per day, and stop at the cap.
 export function refill() {

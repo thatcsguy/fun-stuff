@@ -2,7 +2,25 @@
 import { st } from './state.js';
 let ac, sfx, mus, verb, noiseBuf, room = 'hall', nextBar = 0, bar = 0, duck;
 const mtof = m => 440 * 2 ** ((m - 69) / 12);
+// The iPhone's silent mode mutes Web Audio, though not a song. So the game counts as a song: it asks for a playback session, and keeps a silent <audio> going for versions that do not know the question.
+// With music and sounds both off the session is given back.
+const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+let hush = null;
+function session() {
+  const loud = st.sound + st.music > 0; try { if (navigator.audioSession) navigator.audioSession.type = loud ? 'playback' : 'ambient'; } catch { /* not everywhere */ }
+  if (!ios) return; if (!loud || document.hidden) { hush?.pause(); return; }
+  if (!hush) {          // half a second of nothing, 44.1 kHz stereo: a poorer file would lower the quality of everything else
+    const n = 22050 * 4, d = new DataView(new ArrayBuffer(44 + n)), text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); d.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 2, true); d.setUint32(24, 44100, true); d.setUint32(28, 176400, true); d.setUint16(32, 4, true); d.setUint16(34, 16, true); text(36, 'data'); d.setUint32(40, n, true);
+    hush = document.createElement('audio'); hush.loop = true; hush.preload = 'auto'; hush.disableRemotePlayback = true; hush.setAttribute('playsinline', ''); hush.src = URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
+  }
+  if (hush.paused) hush.play()?.catch(() => {});
+}
+const wake = () => { if (!ac || document.hidden) return; session(); if (ac.state !== 'running' && ac.state !== 'closed') ac.resume()?.catch(() => {}); };
+for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true, capture: true });
+export const soundState = () => ({ ios, ctx: ac?.state, type: navigator.audioSession?.type, beside: hush ? (hush.paused ? 'stopped' : 'playing') : 'none' });
 export function start() {
+  session();          // before the context: it is made for the session of the moment
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)();
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ac.destination);
@@ -16,8 +34,8 @@ export function start() {
   const vg = ac.createGain(); vg.gain.value = .22; verb.connect(vg).connect(comp);
   volumes(); nextBar = ac.currentTime + .1; setInterval(schedule, 120);
 }
-export function volumes() { if (!ac) return; sfx.gain.setTargetAtTime(st.sound * .9, ac.currentTime, .05); mus.gain.setTargetAtTime(st.music * .42, ac.currentTime, .1); }
-document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+export function volumes() { if (!ac) return; session(); sfx.gain.setTargetAtTime(st.sound * .9, ac.currentTime, .05); mus.gain.setTargetAtTime(st.music * .42, ac.currentTime, .1); }
+document.addEventListener('visibilitychange', () => { if (!ac) return; session(); document.hidden ? ac.suspend() : wake(); });
 export function setRoom(r) { room = r; }
 export function duckMusic(sec = 2, to = .15) { if (!ac) return; const t = ac.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(to, t, .08); duck.gain.setTargetAtTime(1, t + sec, .6); }
 

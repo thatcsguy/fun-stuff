@@ -1,0 +1,26 @@
+name = "pleasure-casino-saves"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ORIGINS = "https://thatcsguy.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pleasure-casino-saves"
+database_id = "FILLED-IN-BY-wrangler-d1-create"
+
+# per visitor address and minute: every question, and new codes
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "81371"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "LIMIT_NEW"
+namespace_id = "81372"
+[ratelimits.simple]
+limit = 5
+period = 60

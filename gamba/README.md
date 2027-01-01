@@ -23,6 +23,7 @@ Play it: `node gamba/tools/serve.mjs`, then open http://localhost:8137. There is
 - `src/clicks.js`, `clicks/`: what happens when the guest at your side is clicked.
 - `src/admin.js`: test mode at `?admin`, with a save of its own. Kept out of the repo on purpose (`.gitignore`); the game runs without it.
 - `src/`: `main` (camera, rooms, input), `hall`, `slotview`, `pachiview`, `velvet` (doors and reveals), `games` (flow of each machine), `ui`, `audio` (all sound is synthesised), `state` (save).
+- `src/sync.js`, `sync/`: optional progress on more than one device. See `sync/README.md`.
 - `data/roster.txt`: the guests, one per line. `node tools/build-roster.mjs` turns it into `src/roster.js`.
 - `data/picks.json`, `data/ui-picks.json`: which generated image was chosen for what.
 
