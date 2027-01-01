@@ -143,7 +143,7 @@ addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!started || !d || d.moved || velvet.isShowing()) return;
   if ((room === 'slot' || room === 'pachi') && poke(e.clientX, e.clientY, ui.hostId(), ui.tell)) return;
-  if (room === 'slot') { SV.root.updateMatrixWorld(); const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), camera); if (r.intersectObject(SV.leverHit, true)[0]) slot.spin(); return; }
+  if (room === 'slot') { SV.root.updateMatrixWorld(); const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), camera); if (r.intersectObject(SV.leverHit, true)[0]) slot.press(); return; }
   if (room !== 'hall') return; const h = hall.pick(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2); if (h?.guest) showcase(h.guest.id, 'hall'); else if (h?.place) go(h.place);
 });
 addEventListener('keydown', e => {
@@ -152,7 +152,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (TB.closeMenu(true) || ui.closeSheet()) return; if (stepBack()) return; if (MS.close()) return; if (viewing) return viewing.close?.(); if (!busy) go('hall'); return; }
   if (ui.sheetOpen() || viewing || busy || MS.isShowing() || TB.menuOpen()) return;
   if (room === 'slot' && slot.offer && /^[1-5]$/.test(e.key)) return ui.pickReel(+e.key - 1);
-  if (e.key === ' ') { if (e.target.tagName === 'BUTTON' && !e.target.closest('#dock,#offer')) return; e.preventDefault(); if (e.repeat) return; if (room === 'slot') slot.spin(); if (room === 'pachi') pachi.press(); }
+  if (e.key === ' ') { if (e.target.tagName === 'BUTTON' && !e.target.closest('#dock,#offer')) return; e.preventDefault(); if (e.repeat) return; if (room === 'slot') slot.press(); if (room === 'pachi') pachi.press(); }
   if (room === 'pachi' && pachi.lock && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.id !== 'pow') { st.power = clamp(st.power + (e.key === 'ArrowLeft' ? -.02 : .02), .15, 1); ui.pachiBar(); }
 });
 addEventListener('keyup', e => { if (e.key === ' ') { if (room === 'slot' || room === 'pachi') e.preventDefault(); pachi.release(); } });
