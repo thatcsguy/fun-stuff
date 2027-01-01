@@ -10,6 +10,7 @@ import { wait, clamp, damp } from './fx.js';
 import { camera, view } from './stage.js';
 import { slot, pachi } from './games.js';
 import * as SV from './slotview.js';
+import * as PV from './pachiview.js';
 import { setBeside } from './hall.js';
 import * as THREE from 'three';
 
@@ -64,6 +65,15 @@ export function fly(kind, n, pos) {
     im.animate([{ transform: `translate(${x}px,${y}px) scale(.3)` }, { transform: `translate(${x + dx}px,${y + dy}px) scale(1.25)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${r.left + 26}px,${r.top + 26}px) scale(.6)` }], { duration: 800 + i * 60, easing: 'ease-out' }).onfinish = () => { im.remove(); bump(kind); }; }
 }
 export function pop(pos, text, kind) { const [x, y] = toScreen(pos), e = document.createElement('div'); e.className = 'popt'; e.textContent = text; e.style.cssText = `transform:translate(${x}px,${y}px) translate(-50%,-100%);color:${{ dust: '#ffd67e', split: '#ffc4d8', keys: '#fff2b0', heat: '#ff7a86' }[kind]};${kind === 'keys' ? 'font-size:34px' : ''}`; document.body.append(e); setTimeout(() => e.remove(), 950); }
+// The row under the gold wheel: one place for each spin, filled as it lands, and the sum at the end.
+const prizeIcon = d => d.kind === 'keys' || d.kind === 'dust' ? `<img src="assets/ui/ico_${ICON[d.kind]}.webp" alt="">` : '<i></i>', prizeWord = d => d.kind === 'fever' ? 'Fever' : d.kind === 'heat' ? `+${d.n}` : d.n;
+export function goldRow(n, done = []) {
+  goldRow.close(); const e = document.createElement('div'), [x, y] = toScreen(PV.underWheel()); e.id = 'goldrow'; e.style.left = `${x}px`; e.style.top = `${y}px`; e.innerHTML = `<div>${'<span></span>'.repeat(n)}</div><p></p>`; document.body.append(e);
+  const low = $('dock').firstElementChild?.getBoundingClientRect().top || view.h; e.style.top = `${Math.min(y, low - e.offsetHeight - 8)}px`; done.forEach((d, i) => goldRow.set(i, d));
+}
+goldRow.set = (i, d) => { const s = $('goldrow')?.querySelectorAll('span')[i]; if (s) { s.className = `got ${d.kind}`; s.innerHTML = `${prizeIcon(d)}<b>${prizeWord(d)}</b>`; } };
+goldRow.sum = list => { const p = $('goldrow')?.querySelector('p'), t = k => list.reduce((a, d) => a + (d.kind === k ? d.n : 0), 0), k = t('keys'), g = t('dust'), h = t('heat'); if (p) { p.textContent = [k && `${k} ${k > 1 ? 'keys' : 'key'}`, g && `${g} gold`, h && `+${h} fever`, list.some(d => d.kind === 'fever') && 'a full fever'].filter(Boolean).join(', '); p.parentNode.classList.add('sum'); } };
+goldRow.close = () => $('goldrow')?.remove();
 export function win(n, wins) { $('win').innerHTML = n ? `+${fmt(n)} gold<small>${wins?.length > 1 ? `${wins.length} lines` : ''}</small>` : ''; }
 export async function bigWin(name, res, tier) {
   const keys = res.jackpot, amount = keys || res.dust;
@@ -141,16 +151,16 @@ export function pachiBar() {
   const p = $('pow'); if (p) { const lab = () => { $('powt').textContent = zoneName(st.power); }; p.value = st.power; lab(); p.oninput = () => { st.power = +p.value; changed('power'); lab(); }; }
 }
 addEventListener('pointerup', () => pachi.release()); addEventListener('pointercancel', () => { pachi.charge = null; pachi.firing = false; });
-const zoneName = p => PR.zoneAt(p)?.name || (p >= .94 ? 'Fever gate' : p < .3 ? 'Too soft' : 'In between');
+const zoneName = p => PR.zoneAt(p)?.name || (p >= .98 ? 'Full power' : p < .34 ? 'Too soft' : 'In between');
 // called every frame: how full the strength meter is, or null while nobody holds the button
 let meterWas = '';
-export function meter(p, last, fever) {
-  const e = $('meter'); if (!e || where !== 'pachi') return; const k = p === null ? 0 : (p - PR.LOW) / (1 - PR.LOW), lit = pachi.board.lit, key = [k.toFixed(3), last, fever, lit.ll, lit.lc, lit.lr].join(); if (key === meterWas) return; meterWas = key;
+export function meter(p, last, fever, gold) {
+  const e = $('meter'); if (!e || where !== 'pachi') return; const k = p === null ? 0 : (p - PR.LOW) / (1 - PR.LOW), lit = pachi.board.lit, key = [k.toFixed(3), last, fever, gold, lit.ll, lit.lc, lit.lr].join(); if (key === meterWas) return; meterWas = key;
   const z = p === null || fever ? null : PR.zoneAt(p); e.style.setProperty('--k', Math.max(0, k)); e.classList.toggle('hot', fever); $('shoot').classList.toggle('down', p !== null && (!fever || p > 0));
   // the places worth hitting now: lanterns that are still dark, then the wheel
   for (const u of e.querySelectorAll('u')) { const id = u.dataset.z; u.classList.toggle('in', z?.id === id); u.classList.toggle('want', id === 'wheel' ? pachi.board.allLit : !lit[id]); }
   const m = e.querySelector('.last'); m.hidden = !last || fever; if (last) m.style.left = (last - PR.LOW) / (1 - PR.LOW) * 100 + '%';
-  $('powt').textContent = fever ? 'Hold to spray!' : p !== null ? zoneName(p) : last ? `Last: ${zoneName(last)}` : 'Hold, then let go'; const g = $('shoot'), s = fever ? 'Hold!' : p !== null ? 'Let go!' : 'Hold to shoot'; if (g.textContent !== s) g.textContent = s;
+  $('powt').textContent = gold ? 'Gold wheel' : fever ? 'Hold to spray!' : p !== null ? zoneName(p) : last ? `Last: ${zoneName(last)}` : 'Hold, then let go'; const g = $('shoot'), s = gold ? 'Faster' : fever ? 'Hold!' : p !== null ? 'Let go!' : 'Hold to shoot'; if (g.textContent !== s) g.textContent = s;
 }
 export function velvetBar() {
   if (where !== 'door') return; const k = st.keys, left5 = GR.HARD5 - st.pity5, left4 = GR.HARD4 - st.pity4;
@@ -207,7 +217,7 @@ const chance = (L, f) => L.filter(f).reduce((a, d) => a + d.w, 0);
 export function pachiHelp() {
   st.tips.pachi2 = true; changed('tips'); const { plain, gold } = PR.WHEELS, name = d => d.kind === 'fever' ? 'Instant fever' : d.kind === 'heat' ? `+${d.n} fever` : d.kind === 'keys' ? `${d.n} ${d.n > 1 ? 'keys' : 'key'}` : `${fmt(d.n)} gold`;
   const rows = L => wedges(L, () => true).map(d => `<tr><td>${name(d)}</td><td>${d.w}%</td></tr>`).join('');
-  sheet(`<h2>How pachinko works</h2><p>Every ball is free, and everything here leads to keys. Every ${DUST} gold is cast into one.</p><ol class="steps"><li><b>Light the three lanterns.</b> They hang left, middle and right, so each one needs its own strength: hold the button while the meter fills, and let go to shoot. Auto keeps shooting at the strength you set. A lantern stays lit until you spin.</li><li><b>Drop a ball in the wheel cup.</b> It spins the wheel under it. With all three lanterns lit it spins the gold wheel, where ${chance(gold, d => d.kind === 'keys')}% of spins pay keys. The normal wheel pays keys on ${chance(plain, d => d.kind === 'keys')}%.</li><li><b>Fill the red tube for a fever.</b> Red cups and red wheel spots add to it. In a fever balls are free for ${PR.GATE_TIME} seconds and every ball in the big gate is a key, with no limit.</li></ol><table><tr><th>Other places</th><th>What they do</th></tr><tr><td>Lit lantern</td><td>${PR.LIT_LANTERN === 'split' ? 'Splits your ball into two' : 'Nothing more'}</td></tr><tr><td>Red cups, bottom row</td><td>+${PR.POCKETS.find(p => p.pay?.heat).pay.heat} fever out of ${PR.HEAT_FULL}</td></tr><tr><td>Gold cups, bottom row</td><td>The gold on their label</td></tr><tr><td>Dark cups, bottom row</td><td>Nothing</td></tr></table><h3>Gold wheel</h3><table>${rows(gold)}</table><h3>Normal wheel</h3><table>${rows(plain)}</table>`);
+  sheet(`<h2>How pachinko works</h2><p>Every ball is free, and everything here leads to keys. Every ${DUST} gold is cast into one.</p><ol class="steps"><li><b>Light the three lanterns.</b> They hang left, middle and right, so each one needs its own strength: hold the button while the meter fills, and let go to shoot. Auto keeps shooting at the strength you set. A lantern stays lit until you spin.</li><li><b>Drop a ball in the wheel cup.</b> It spins the wheel under it. With all three lanterns lit it spins the gold wheel ${PR.GOLD_SPINS} times in a row, and you get all ${PR.GOLD_SPINS} prizes. ${chance(gold, d => d.kind === 'keys')}% of its spins pay keys. The normal wheel pays keys on ${chance(plain, d => d.kind === 'keys')}%.</li><li><b>Fill the red tube for a fever.</b> Red cups and red wheel spots add to it. In a fever balls are free for ${PR.GATE_TIME} seconds and every ball in the big gate is a key, with no limit.</li></ol><table><tr><th>Other places</th><th>What they do</th></tr><tr><td>Lit lantern</td><td>${PR.LIT_LANTERN === 'split' ? 'Splits your ball into two' : 'Nothing more'}</td></tr><tr><td>Red cups, bottom row</td><td>+${PR.POCKETS.find(p => p.pay?.heat).pay.heat} fever out of ${PR.HEAT_FULL}</td></tr><tr><td>Gold cups, bottom row</td><td>The gold on their label</td></tr><tr><td>Dark cups, bottom row</td><td>Nothing</td></tr></table><h3>Gold wheel, each of the ${PR.GOLD_SPINS} spins</h3><table>${rows(gold)}</table><h3>Normal wheel</h3><table>${rows(plain)}</table>`);
 }
 export function oddsSheet() {
   const n5 = roster.filter(c => c.stars === 5).length, n4 = roster.length - n5;

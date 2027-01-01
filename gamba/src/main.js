@@ -142,6 +142,7 @@ addEventListener('pointermove', e => {
 });
 canvas.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!started || !d || d.moved || velvet.isShowing()) return;
+  if (room === 'pachi' && PV.wheel.zoom) { PV.wheel.rush = true; return; }          // a tap hurries the gold wheel along
   if ((room === 'slot' || room === 'pachi') && poke(e.clientX, e.clientY, ui.hostId(), ui.tell)) return;
   if (room === 'slot') { SV.root.updateMatrixWorld(); const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), camera); if (r.intersectObject(SV.leverHit, true)[0]) slot.press(); return; }
   if (room !== 'hall') return; const h = hall.pick(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2); if (h?.guest) showcase(h.guest.id, 'hall'); else if (h?.place) go(h.place);
@@ -186,12 +187,14 @@ function frame(now) {
 }
 // the name bubble belongs to the open hall only: gone the moment anything covers it
 const covered = () => room !== 'hall' || busy || !!viewing || D.on || velvet.isShowing() || ui.sheetOpen() || MS.isShowing() || TB.menuOpen();
+// a close call at pachinko: the camera leans in on the ball
+function lean() { const k = PV.focus.k * (view.portrait ? .22 : .2), f = PV.at(PV.focus.x, PV.focus.y); camera.position.lerp(f, k); v.set(L.x, L.y, L.z).lerp(f, k); camera.lookAt(v.x, v.y, v.z); }
 function step(dt) {
   TB.sync(); LK.step(dt);
   if (covered()) { $('tag').classList.remove('on'); hall.setHover(null); chat = null; }
   if (D.on) { tickTweens(dt); return; }      // the casino holds still during a date
   tickTweens(dt); pachi.update(dt); velvet.update(dt, T);
-  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } camera.position.set(P.x, P.y, P.z); camera.lookAt(L.x, L.y, L.z); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
+  if (!velvet.isShowing()) { aim(); const k = room === 'hall' ? 2.6 : 3.4; if (!velvet.driving) { for (const c of 'xyz') { P[c] = damp(P[c], wantP[c], k, dt); L[c] = damp(L[c], wantL[c], k, dt); } camera.position.set(P.x, P.y, P.z); camera.lookAt(L.x, L.y, L.z); if (PV.focus.k > .002 && room === 'pachi') lean(); } hall.update(dt, T); SV.update(dt, T); PV.update(dt, T, pachi.board, room === 'pachi'); labels(dt); }
   if ((slowTick += dt) > .5) { if (!document.hidden) st.stats.playMs += slowTick * 1000; slowTick = 0; if (started) moments(); }
   if (!velvet.isShowing()) bloom.strength = damp(bloom.strength, room === 'hall' ? .42 : .3, 3, dt); ui.tick(dt); const f = fade.flash, still = TB.menuOpen() || !$('sheet').hidden; if (st.calm) fade.flash = Math.min(f, .3); render(dt, still); fade.flash = f; if (f > 0 && !velvet.driving && !velvet.isShowing()) fade.flash = Math.max(0, f - dt * 2.5);
 }

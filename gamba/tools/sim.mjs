@@ -40,6 +40,8 @@ const spinTime = r => (r.spins * T.spin + (r.fs ? 8 : 0) + r.off * T.offer + r.d
 }
 if (process.env.SLOT) process.exit();
 // --- pachinko: real balls on the real board. Which power reaches what, then whole strategies.
+const AUTO_AIM = .83;                         // the best single strength to leave Auto at
+const GOLD_TIME = 14;                         // how long the gold wheel takes, all five spins
 const HB = 1 / 300, GAP = Math.round(T.ball * 300);
 function strategy(aim, n) {
   const c = { plain: 0, gold: 0, dust: 0, heat: 0 };
@@ -48,7 +50,7 @@ function strategy(aim, n) {
   for (const k in c) c[k] /= n; return c;
 }
 const hits = {};
-for (let p = .25; p < .96; p += .05) {
+for (let p = .3; p < .99; p += .04) {
   const c = { ll: 0, lc: 0, lr: 0, wheel: 0 }, n = 700, B = new PA.Board(rnd, (e, b, x) => { if (b?.kid) return; if (e === 'lantern') c[x.id]++; if (e === 'wheel') c.wheel++; });
   for (let i = 0; i < n; i++) { B.lit = {}; B.launch(p); for (let k = 0; k < GAP; k++) B.tick(HB); } for (const k in c) c[k] /= n; hits[p.toFixed(2)] = c;
 }
@@ -59,16 +61,16 @@ const feverAvg = fevers.reduce((a, b) => a + b) / fevers.length;
 const EV = g => PA.WHEELS[g].reduce((a, d) => { const k = d.kind === 'fever' ? 'heat' : d.kind; a[k] = (a[k] || 0) + d.w / 100 * (d.kind === 'fever' ? PA.HEAT_FULL : d.n); return a; }, { keys: 0, heat: 0, dust: 0 });
 const E0 = EV('plain'), E1 = EV('gold');
 function report(name, c) {
-  const g = k => (c[k] || 0) + c.plain * E0[k] + c.gold * E1[k], keys = g('keys'), fk = g('heat') / PA.HEAT_FULL * feverAvg, dust = g('dust') / DUST, all = keys + fk + dust, sec = T.ball * T.look + c.gold * 7 + g('heat') / PA.HEAT_FULL * (PA.GATE_TIME + 7);
+  const g = k => (c[k] || 0) + c.plain * E0[k] + c.gold * PA.GOLD_SPINS * E1[k], keys = g('keys'), fk = g('heat') / PA.HEAT_FULL * feverAvg, dust = g('dust') / DUST, all = keys + fk + dust, sec = T.ball * T.look + c.gold * GOLD_TIME + g('heat') / PA.HEAT_FULL * (PA.GATE_TIME + 7);
   console.log(name.padEnd(12), `gold 1/${(1 / c.gold).toFixed(0)} plain 1/${(1 / c.plain).toFixed(0)} fever 1/${(PA.HEAT_FULL / g('heat')).toFixed(0)} balls  keys per 100 balls: wheel ${(100 * keys).toFixed(1)} + fever ${(100 * fk).toFixed(1)} + gold ${(100 * dust).toFixed(1)} = ${(100 * all).toFixed(1)}  alone: ${(all / sec * 3600).toFixed(0)} keys an hour, ${((all - fk) / sec * 3600).toFixed(0)} without fevers`);
 }
-const SLIP = +(process.env.SLIP ?? .03), L = strategy(!HAND ? () => .75 : B => Math.max(.2, Math.min(1, chase(B) + (rnd() + rnd() + rnd() - 1.5) * 2 * SLIP)), +process.env.BALLS || 12000);
+const SLIP = +(process.env.SLIP ?? .03), L = strategy(!HAND ? () => AUTO_AIM : B => Math.max(.2, Math.min(1, chase(B) + (rnd() + rnd() + rnd() - 1.5) * 2 * SLIP)), +process.env.BALLS || 12000);
 if (!process.env.Q) {
   for (const p in hits) console.log('power', p, Object.entries(hits[p]).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join('  '));
   console.log('aim', AIM, 'fever keys', feverAvg.toFixed(1), Math.min(...fevers), Math.max(...fevers));
   for (let p = .35; p < .91; p += .05) report('always ' + p.toFixed(2), strategy(() => p, 5000));
 }
-report(HAND ? 'chase' : 'auto .75', L);
+report(HAND ? 'chase' : 'auto ' + AUTO_AIM, L);
 // --- whole economy, by hours of play
 // HOURS is how long a sitting lasts, DATES=0 skips the dates, MIX is the share of time at the slots (1 = only slots, 0 = only pachinko).
 const SIT = +process.env.HOURS || 4, MIX = +(process.env.MIX ?? .5), DATE = process.env.DATES === '0' ? 0 : 170;
@@ -92,8 +94,8 @@ function run() {
     for (const end = t + turn * MIX; t < end;) { const r = play(st); key(r.keys, 'slots'); up('spins', r.spins); up('doors', r.dr); up('after', r.fs); if (r.best >= SL.MEGA) up('megaWins'); if (r.offKind) up(rnd() < .5 ? 'holdWins' : 'nudgeWins'); pass(spinTime(r), spinTime(r)); }
     for (const end = t + turn * (1 - MIX); t < end;) {
       up('balls'); pass(T.ball); const w = rnd(), kind = w < L.gold ? 'gold' : w < L.gold + L.plain ? 'plain' : null;
-      if (kind) { const d = PA.WHEELS[kind][PA.spinWheel(rnd, kind === 'gold', !spun)]; spun = true; if (kind === 'gold') { up('goldWheels'); pass(7); } if (d.kind === 'fever') st.heat = PA.HEAT_FULL; else if (d.kind === 'keys') key(d.n, 'wheel'); else if (d.kind === 'dust') key(d.n / DUST, 'wheel'); else st.heat += d.n; }
-      st.heat += L.heat; if (st.heat >= PA.HEAT_FULL) { st.heat = 0; fv++; up('fevers'); key(fevers[Math.floor(rnd() * fevers.length)], 'fever'); pass(PA.GATE_TIME + 7); }
+      if (kind) { if (kind === 'gold') { up('goldWheels'); pass(GOLD_TIME); } for (const i of PA.winSpins(rnd, kind === 'gold', !spun).list) { const d = PA.WHEELS[kind][i]; spun = true; if (d.kind === 'fever') st.heat += PA.HEAT_FULL; else if (d.kind === 'keys') key(d.n, 'wheel'); else if (d.kind === 'dust') key(d.n / DUST, 'wheel'); else st.heat += d.n; } }
+      st.heat += L.heat; if (st.heat >= PA.HEAT_FULL) { st.heat -= PA.HEAT_FULL; fv++; up('fevers'); key(fevers[Math.floor(rnd() * fevers.length)], 'fever'); pass(PA.GATE_TIME + 7); }
       key(L.dust / DUST, 'cups');
     }
     claim(); pass(12);                                                              // walking between rooms and looking around
