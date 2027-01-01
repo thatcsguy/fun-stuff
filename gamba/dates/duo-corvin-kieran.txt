@@ -1,0 +1,51 @@
+pair corvin kieran
+place study
+ask You are wanted for questioning. There'll be two of us. I shall be asking. He, regrettably, will be helping.
+after You wake at noon with a blanket over you and a man on either side. The notes from the interrogation cover eleven pages. The last eight are only the word "yes".
+keepsake Signed Confession | You confessed to everything. So did they. It's been countersigned twice, and filed under "Ongoing".
+
+~ One chair, one lamp, and the fire burning low. The detective's by the board, with his cane. The spy's sitting on the edge of the desk. He wasn't there a second ago.
+[a wide] Sit down. You're in a great deal of trouble. Vale, get off my evidence.
+[b] Sorry, sir. Hello, gorgeous. He's the good one, I'm the bad one. We did toss for it. I cheated.
+[a] You palmed the coin. I let you. I don't believe I'd make a very good "good one" tonight.
+> What am I supposed to have done?
+  [a near] You smiled at me on Tuesday, and at him on Wednesday. I've not slept since, and he's defected.
+  [b] Twice. I came back. You were still here.
+>* Shouldn't I be tied up?
+  [b near beat] Oh, they're KEEN! Ashgrave, they're keen! I've got silk, I've got velvet, and I've got a harness that I'm technically still wearing!
+  [a] Silk. Loosely. I want them able to leave at any time. I'm rather counting on them not wanting to.
+~ The lamp's turned gently aside, so that it's warm on your neck and not in your eyes. Cane taps go slowly round behind the chair. Somebody's breath is at your ear. It's on the other side from the cane.
+[a near] I'll begin. Your pulse is ninety-six. You've bitten your lower lip twice. You looked at my hands, then at his mouth, and then at the door, to see if it was locked.
+[b] It's locked. I did that on my way through the ceiling.
+[a] Conclusion: you've been thinking about this since at least Thursday.
+[b] Thursday LUNCHTIME. I've got the audio.
+> You can't prove any of it.
+  [a] I can. It may take hours. I go over a thing until I'm satisfied. Then I make certain that everyone else is.
+  [b] He means it. I've read his file. There's a whole appendix on "thorough".
+>* Since Tuesday, actually.
+  [a beat] ...Tuesday. I was out by two days. I'm never out. Vale, hold my cane.
+  [b] I'm holding quite a lot together already, sir, but go on.
+[b near] Now me. My turn. See, he looks at you, and he knows what you want. I like to hear it SAID. I've got a nice low voice, and I've got no manners, and I can wait.
+[a] It's a recognised technique. He murmurs, and I observe what it does to you, and I tell him. He adjusts accordingly.
+[b] Left a bit, he says. Slower, he says. That sigh was real, do that again. He's like having a MAP.
+> And if I don't crack?
+  [b near] Then we'd have to start all over again from the top. Oh, that'd be dreadful. That'd be dawn before we even got to your belt.
+  [a] I've ordered more firewood.
+>* Ask me nicely, then.
+  [b near beat] Please.
+  [a] Please.
+  ~ They've said it in the same breath, one in each ear. The back of the chair creaks. That was you.
+~ A black glove and a grey one come off, and are laid side by side across the arm of the chair. Next to them lands an earpiece. It's still warm. It's been switched off.
+[a near] I'd like it noted that I don't usually work with a partner. I find them distracting.
+[b] And I don't usually stay till morning. I've got a whole window routine. But you said that you'd make toast for three, so.
+?2 [b face] And LOOK at you. Two professionals, and you've got the pair of us saying please. Who's being interrogated here? I've lost track. I don't care. Ask me something. I'll tell you ANYTHING.
+!2 [b face] You've hardly said a word, sweetheart. That's fine. You don't have to say a thing. He reads faces, I read breathing, and yours is giving it all away.
+> What's the sentence?
+  [a face] Life, ordinarily. In view of the circumstances, I'd settle for the whole of tonight, and then we'll look at an appeal.
+  [b] There's going to be SO much appeal.
+>* Search me.
+  [a face beat] Yes. I'd been hoping it wouldn't come to th... no. That's a lie. I've been hoping since the soup.
+  [b] I'll start at the bottom, he'll start at the top, and we'll meet up and compare notes.
+[a face dim] Put out the lamp, Vale. I don't need it. I know precisely where everything is.
+[b face] And I work best in the dark. Last chance to call for your lawyer, gorgeous.
+[a face beat] No? Then let the record show that the witness was extremely cooperative.

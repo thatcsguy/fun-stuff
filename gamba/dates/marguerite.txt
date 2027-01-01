@@ -1,0 +1,31 @@
+place ballroom
+ask One waltz, darling. Wear something you can move in. Wear something that I can get you out of.
+after You wake to a tray, a fan, and a fifty-two-year-old woman humming over the crossword, in your shirt and her pearls. "Seven letters, 'exhausted'," she says. "I've put your name."
+keepsake Lace Fan | There's a code. Shut: "come here." Open: "stay there." Dropped: "pick that up, darling, and take your time about it."
+
+~ The chandeliers are lit, a quartet is playing in the gallery, and they've all been told to face the wall. She's waiting in the middle of the floor. She looks you over, and turns one finger in a circle.
+[wide] Stand up straight, darling. Better. Now round. ...Oh, yes. I haven't lost my eye. They broke the mould, and then I see they filled it twice.
+[mid] One hand here, on my waist. Now lower. Lower. I'm not a teapot.
+> Like that?
+  That's where the Duke put it. He had to be helped home.
+>* I know how to hold a woman.
+  [beat] Do you? Good heavens. They usually apologise first. I've just missed a step, and I INVENTED that step.
+~ You waltz. She leads, and lets you think you do. Her mouth is an inch from your ear, telling you, in perfect drawing-room tones, a thing about an ambassador, a ladder and a jar of marmalade.
+[near] ...and they never did get it out of the harpsichord. I'm fifty-two, darling. I've buried my blushes. I know precisely what I like, and I've got the knees of a much naughtier woman.
+> What do you like?
+  Good posture, bad intentions, and somebody that doesn't need telling twice. I've had it put on my cards.
+>* Show me what you did to the ambassador.
+  We'd need a ladder. ...I know where there's a ladder. I know where there's MARMALADE.
+[mid] One gets invited everywhere, at my age. To sit, and be told that one's marvellous. Nobody puts a hand in the small of one's back, and MEANS it.
+> I mean it.
+  Yes. I can feel that you do. Through both petticoats.
+>* They're fools. You're the best thing in the room.
+  [near beat] Oh, you dreadful flatterer. Don't stop. I'm going to fan myself, and it isn't going to do a THING.
+?2 [face] You've a tongue like a rake, and hands like a pianist. I taught my niece never to fold. I didn't mention that I myself go over like a deckchair.
+!2 [face] So polite. So well brought up. I'm going to enjoy this. It's like unwrapping something from a very good shop.
+> What did you tell Seraphine about tonight?
+  That I'd be giving a lesson. She said, in what? I said, darling, EVERYTHING. She's had her rooms moved to the other wing.
+>* Where did you learn to dance like that?
+  Lying down, mostly. It's all in the hips, you know. The feet are just for show.
+[face dim] The quartet may go home. Thank you, gentlemen. Leave the cello.
+[face beat] Now, then. Shoulders back, chin up, and do everything that you were ever told not to. From the top.

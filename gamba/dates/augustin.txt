@@ -1,0 +1,32 @@
+place study
+ask The light is perfect for about an hour. Will you sit for me? I only want to look. I mean to look properly.
+after You wake to the scratch of charcoal. He's been drawing since sunrise. "Don't move," he whispers. "No. Do. I'll draw that as well."
+keepsake Sketch, Unfinished | Just the line of your shoulder. "I got that far, and then I was happy, and I had to stop."
+
+~ An easel, a lamp and a chair with a shawl thrown over it. He takes the brush from between his teeth when you come in, and then can't think what to do with it.
+[wide] Stay there. Just there, in the doorway. ...Forgive me. Good evening. That ought to have come first.
+[mid] I paint villains. They pay well, and they weep beautifully. You're going to be difficult. You've a kind face. I've never learned how to do one.
+> What do I do?
+  Nothing. Be looked at. I know that it's a great deal to ask. Tell me if you want me to stop.
+>* Look as long as you like.
+  [beat] You shouldn't say that to me. I've no sense of proportion. I've been asked to leave museums.
+~ He works without speaking. His eyes go from you to the canvas, and then from you to you. After a time the brush isn't moving at all.
+[near] May I turn your face to the lamp? I always ask. People think it's manners. It's only that I'd be so sorry to get it wrong.
+> You may.
+  ~ Two fingers under your jaw, as light as smoke. He forgets to take them away again.
+>* Your hand's shaking.
+  Yes. It does that in front of masterpieces. It did it in Florence. I thought that I was hungry.
+[mid] I fall in love every week, you know. With an ear. With the way that somebody puts down a cup. It's gone when the paint dries.
+> And this week?
+  It has been drying for a month now. I go back every morning. It's still wet.
+>* Which bit of me was it?
+  [near beat] That's the trouble. I've made studies. I thought that if I found the part, I could be finished. There isn't a part. It's you.
+?2 [face] You meet my eyes. They never do. They look at the wall, and I get my picture, and nobody's in any danger.
+!2 [face] You've gone pink just here, under the eye. There's no name for that colour. I'll have to sit up all night, and try to mix it.
+> Can I see the painting?
+  ~ He turns the easel round. It's blank. There's one small dot of blue in the middle.
+  I got as far as deciding where to begin.
+>* Come out from behind the easel.
+  It's the only thing I've ever hidden behind. ...There. Oh. There's so much more of you from here.
+[face dim] The light's going. I don't need it. I think I could do you by heart.
+[face beat] I've only ever asked people if I might look. May I kiss you?

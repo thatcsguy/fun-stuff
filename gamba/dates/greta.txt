@@ -1,0 +1,32 @@
+place suite
+ask Bed's squeaking in the suite. Needs two people to test it. Bring nothing that catches in gears.
+after You wake up. The bed has been rebuilt. It reclines, it hums, and it's got a throttle.
+keepsake 10mm Spanner | The one that's always missing. She's trusting you with it. It's basically a ring.
+
+~ There are parts of the bed all over the carpet. She's lying underneath what's left of it, and the first thing she says to you is said by her boots.
+[wide] Pass us the big one! No, the BIG one. Oh, lovely. You've got a good grip. Most people go straight for the end.
+[mid] See, they all come to me saying it's broken. It's never broken. It's just nobody's bothered to find out what it likes.
+> How do you find out?
+  You go slow. You put your hand flat on it. You listen for the noise to change. Then you don't change ANYTHING.
+>* I might need a service.
+  [beat] Ha! Yeah? When were you last seen to? ...That long? You'll have built up a LOT of pressure.
+~ She wriggles out and wipes her hands. There's grease on her cheek, and a great deal of her is covered only by the apron. The mechanical hand gives a soft, eager little whirr.
+[near] Don't mind that. It's got a mind of its own. It does a thousand rpm. It's for polishing.
+> What does it polish?
+  Well, brass, up to now.
+>* Has it got a lower setting?
+  It's got nine, and a pulse. I put the pulse in on a Sunday. It was a very quiet Sunday.
+[mid] Machines are easy. They hum when they're happy. People, I never know. I said to the slots, I said, how do I tell? They said, oil yourself and see.
+> They talk about me?
+  All day. "Here's that one with the nice fingers. Push ME." I've had to have words. I've had to get in line.
+>* You can tell. Listen.
+  ~ She puts her ear to your chest. She stays there. Something in the metal arm starts, very quietly, to purr.
+  [near beat] Oh, that's running hot. That's running lovely.
+?2 [face] You keep pressing my buttons like that, and I'll blow a seal. And I'm well made. I've got GOOD seals.
+!2 [face] You're a bit stiff. That's all right. Bit of warmth, bit of oil, work it back and forth. It's what I do all day.
+> Is the bed safe?
+  It's rated for two people going like the clappers. I did the sums. I did them twice, and then I had to have a cold bath.
+>* Show me what the throttle does.
+  Ease it up. Ease it. Don't just yank it, love, this isn't a fruit machine. ...Oh, there. THERE. Leave it there.
+[face dim] If you hear a bang, that's good. If you hear two, that's better.
+[face beat] Right. Tools down. Hands on.

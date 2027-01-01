@@ -1,0 +1,45 @@
+place onsen
+ask I found us a tiny ocean! It's hot! There's nobody to shipwreck for miles!
+after You wake with sand in your shoes, though you were nowhere near a beach. She's asleep with your hand pressed to her ear, like a shell.
+keepsake A Pearl, Slightly Lopsided | "I only make them when I cry happy. They always come out a bit wonky. That one's you."
+
+~ She's up to her waist in the hot spring, elbows on the warm rocks, singing something to herself. Two deer and a tax inspector have gathered to listen.
+[wide] You're here! Shoo, everybody, shoo, my date's here! Not you, darling, you're the date!
+[mid] It's not the sea, I know. But it's got steam! And nobody can sail into it. I've thought of everything.
+> What about the tax inspector?
+  Poor lamb, he only came to read the meter. He'll be fine by Thursday. They're mostly fine by Thursday.
+>* Is there room for one more?
+  [beat] There is if you sit on my lap, sugar! It's mostly tail, but it's very supportive!
+> You didn't have to go to any trouble.
+  I LOVE trouble! I'm listed as one! "Dangerous curves, no safe entry." I had it framed!
+~ You sit on the edge with your feet in the water. She folds her arms on the rock beside your knee and puts her chin on them, and looks up at you as if you were the one on stage.
+[near] Can I ask you something awful? Did you come because you wanted to, or because I was humming on Tuesday?
+> Because I wanted to.
+  You'd say that either way, though. They all say it either way. That's the trouble with being lovely.
+>* I wear earplugs on Tuesdays.
+  ~ You take them out of your pocket and show her. She looks at them for a very long time.
+  [near beat] You had them in? You had them IN, and you still came over and laughed at my joke about the squid?
+[mid] You know, ships come to me. Whole ships! They hit the rocks looking so happy. And I always think, wouldn't it be nice if just one of them stopped first and knocked?
+> Knock knock.
+  Oh! OH. Who's there? I don't even care who's there! Come in! That's the best joke I've ever heard!
+>* I like the rocks. I'm staying on them.
+  Then budge up, I'm climbing on. Ooh, that's a hard one. The ROCK, darling! ...Oh, don't go red, I'm flattered either way.
+[eyes] I'm not singing now. Not one note. So whatever's going on with you right now, in there, or anywhere else, that's all your own work.
+> It's going rather fast.
+  Mine too! Both of them! Sirens get two hearts! And that's not the only thing I've got a spare of, but let's not rush the tour.
+>* And what's yours doing?
+  [beat] Karaoke. It's that one song with all the moaning in it, and it keeps skipping back to the good part.
+?2 [face] And here I thought I was the dangerous one! You've been luring me all night, you wicked thing, and here I am, soaked to the skin. I know I'm in a hot spring. I was like this before.
+!2 [face] You've got a shy sort of smile, like the sun coming down through deep water. I'd like to see if I can get it to go all wobbly. I can hold my breath for an hour, darling. Think it through. I'll wait.
+~ A warm little wave, which has no business in a pool this size, slips round your waist and tugs.
+> Was that you?
+  Might've been. It gets handsy when I'm happy. Tell it where it's allowed. Be specific. It's very thorough, and it's got no manners at all.
+>* I could slip in, you know.
+  You could slip in, and I'd say "ooh", and then we'd both pretend we were only talking about the pool.
+[near] Everyone's always afraid I'll drag them under. I only ever wanted someone to hold their breath with.
+> How long can you hold it?
+  Long enough that the last one wrote to the coastguard to say thank you. I'd come up if you needed me to. You won't want me to.
+>* Take me under.
+  [beat] Deep breath, darling. Deeper. Mm, that's what I like to hear myself say.
+[face dim] Close your eyes. Hold on to my shoulders. There now. Everybody goes down sooner or later. I like to go first.
+[face beat] Hold on tight, darling. It's about to get very, very wet out.

@@ -1,0 +1,33 @@
+place rooftop
+ask Get in. We're going up the mountain road. Slow, this time.
+after You wake to the crackle of a record that finished hours ago. He's late for work. He's never been late. He turns the record over.
+keepsake Cassette: "For the Long Way" | Side A is driving songs. Side B is you, singing along to side A, badly. He won't delete it.
+
+~ The car's on the top floor of the car park, with the doors open and the radio on low. He's sitting on the bonnet with two petrol-station sushi trays, and the whole city is spread out behind him.
+[wide] Hey. You made it. Got you the salmon one. It's good. It's from a garage, but like, a good garage.
+[mid] Everybody thinks I'm all about fast. I'm not. I just hate being anywhere else. When I get where I'm going, I'm pretty slow.
+> And where are you going?
+  I dunno. I was gonna drive round till I figured it out. Then I kept ending up outside your place.
+>* How slow?
+  [beat] ...Huh.
+  Sixty in a hundred zone. Windows down. Scenic route.
+~ You eat with your knees touching. He's picked out all the songs, you realise. He mouths every word without noticing.
+[near] You know that bend by the shrine? I've taken that thing a thousand times. Never lifted. Last week you were in the passenger seat, and I lifted.
+> Why?
+  You were mid-sentence. Seemed rude.
+>* You were scared for me.
+  Yeah. Kinda. I didn't know I had a brake like that. It's new.
+[mid] Racing's easy. There's one line, and you find it. I've been looking for the line with you for weeks, and I keep running wide.
+> You're doing all right.
+  I rehearsed this on the way up, and there was a bit about tyres. I can skip the bit about tyres.
+>* Maybe there isn't one.
+  [near beat] No line. Just open road. Man, that's... yeah. Okay. I'm gonna be thinking about that at every light.
+?2 [face] You say stuff like that so easy. My hands are at ten and two, and we're PARKED.
+!2 [face] You don't fill up the quiet. Most people can't help it. You just put your feet on the dash, and it's like you were always there.
+> Shall we go for a drive?
+  In a minute. I'm not in a hurry. First time in my life. It feels kind of amazing.
+>* You missed the turning.
+  What turning? ...Oh. OH. You mean this one.
+  ~ He leans in.
+[face dim] Radio's gone to static. I'm gonna leave it.
+[face beat] Seatbelt's off, by the way. That's how you know I'm serious.

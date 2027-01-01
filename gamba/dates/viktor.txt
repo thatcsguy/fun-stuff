@@ -1,0 +1,33 @@
+place study
+ask Chess. Eight o'clock. I have bought biscuits.
+after You wake with a cat on your chest. He's in the chair beside the bed, asleep, sitting up, guarding you both.
+keepsake Black King, Worn Smooth | He laid it down on its side for you, and wouldn't say a word about it.
+
+~ A board, two chairs, and a plate of biscuits arranged in ranks. A grey cat is asleep on his coat. He hasn't moved in some time, so as not to disturb it.
+[wide] You are on time. Good. Sit. Quietly. Tasha is sleeping.
+[mid] You play white. I have studied your slots. You play with no plan. It is very... cheerful.
+> Is that bad?
+  It is impossible to prepare for. I have a notebook. It is blank. It has your name on it.
+>* I've got one plan tonight.
+  [beat] ...Explain this plan. No. Do not. I would like to see it coming, for once.
+~ He plays fast, and then slower, and then he stops altogether. He's looking at your hand on the bishop. You've been holding it for a while.
+[near] I say "checkmate" before I throw the punch. Everyone laughs at this. I think a man should be told what is going to happen to him.
+> Tell me what's going to happen, then.
+  I am going to lose this game. And then I am going to ask you something. I am more worried about the second.
+>* Your move, Viktor.
+  Do not say my name over the board. I have just lost a rook.
+[mid] In the ring, I know where every hand is. I know before they do. You put yours on my arm on Friday. I did not see it. I still do not know how you did it.
+> You looked lonely.
+  ~ He moves a pawn. It isn't a legal move. Neither of you mentions it.
+  Yes. I suppose that I did.
+>* Shall I do it again?
+  [near beat] Please. ...Warn nobody. It is better like this.
+?2 [face] You attack from everywhere. No defence. No fear. I have been knocked down eleven times in my life, and I have never before wanted to stay there.
+!2 [face] You are careful with the cat. She bites everyone. She bit a mayor. I watch this, and I think, well. There is my answer.
+> What did you want to ask?
+  If you will come on Tuesdays. And also the other days. I made a list. It is all of the days.
+>* Check.
+  ~ He looks at the board. He looks at you. He lays his king gently on its side.
+  No. Mate.
+[face dim] Tasha has moved to the other chair. She has never done that. It is a comment.
+[face beat] I am going to kiss you now. I thought that you should be told.

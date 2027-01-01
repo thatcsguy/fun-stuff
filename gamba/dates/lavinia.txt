@@ -1,0 +1,32 @@
+place study
+ask I've read ahead. You say yes. You wear the blue. You are, for once, not late. Shh. Library.
+after You wake with a ribbon across your wrist, like a bookmark. "So I wouldn't lose my place," she murmurs.
+keepsake Library Card, Lifetime | Name: yours. Books borrowed: one (1) librarian. Due date: she's left that blank. She's never left it blank.
+
+~ The candles are low, and the shelves are whispering. They stop as you pass, and then start up again behind you. She closes a book on one finger and looks up, and her mouth, which hardly ever smiles, does.
+[wide] Shh. ...Oh, all right. Hello. They've been discussing your shoes.
+[mid] I've read you, you know. It was my job. It's a good long one. I don't normally get attached. I've read kings, and I skimmed them.
+> How does it start?
+  Slowly. A bit of a muddle. It gets so good round about the point where you walk into a casino, to get out of the rain.
+>* Am I a page-turner?
+  [beat] I had to put you down. I went and splashed my face. I came back, and you'd got BETTER.
+~ She shows you the forbidden shelf. A moth lands on her sleeve, and she lets it stay. You reach up for the same book that she does. It's the oldest scene in the library. Both of you know it. Neither of you moves.
+[near] I never could resist the last page. I always know. It takes the sting out, I find. And most of the joy.
+> Did you read my last page?
+  I had my thumb on it. I've had my thumb on it for a month. I keep going back to chapter nine.
+>* What happens in chapter nine?
+  Someone asks me that. In here. In a low voice. And I lose my place.
+[mid] I'd like to confess something. There was a margin. It was empty. I've never in my life written in a book. It's a hanging offence. I hanged a man.
+> What did you write?
+  Just a tiny "oh". In pencil. Next to where you laughed.
+>* Write me in properly.
+  [near beat] In INK? ...The shelves have all gone quiet. Do you hear that? They've never gone quiet. They want to see.
+?2 [face] You're not in the text. I know how you talk, and that line isn't there. You're making this up as you go along. Oh, it's thrilling. It's like being read TO.
+!2 [face] You turn pages by the corner. I watched you, that first night. I said to the grimoire, there. That one can touch whatever they like.
+> What happens next?
+  I don't know. I truly don't. It's gone blank from here. I ought to be horrified. I've got goosebumps.
+>* You could use a plot twist.
+  ~ You take the book out of her hands, and put it back on the shelf, unread.
+  ...Oh. That's very good. I did NOT see that coming.
+[face dim] Lights out, all of you. And no peeping through the spines.
+[face beat] This next part isn't in any catalogue. Come closer, and I'll whisper it.

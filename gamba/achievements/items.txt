@@ -1,0 +1,6 @@
+# id|name|what it does|flavor|where it's used
+comp|House Comp|Fills your coins back up to 10,000.|"On the house." You've never heard four more dangerous words.|Anywhere, or when you run out of coins
+espresso|Espresso|Wakes one resting guest, so they can go on a mission right away.|Strong enough to count as a guest.|Missions, or a guest's page
+car|Getaway Car|Brings the crew that's out home right now.|Engine running. Plates missing. No questions.|Missions, while a crew is out
+shot|Fever Shot|Fills the red tube and starts a fever.|It's cherry. It's definitely cherry.|Pachinko
+pass|Backstage Pass|Your next paid spin also opens the velvet doors.|Laminated, so you know it's serious.|Slots

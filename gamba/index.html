@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pleasure Casino</title>
+<meta name="description" content="Slots pay for pachinko, pachinko pays for keys, and every key opens a door to one of 100 guests. Play money only.">
+<meta name="theme-color" content="#1a0810">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%235c0a20'/><path d='M16 26C3 17 7 7 12 7c2 0 4 2 4 4 0-2 2-4 4-4 5 0 9 10-4 19z' fill='%23ffcf6b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Limelight&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="looks/champagne/champagne.css">
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="gl" aria-label="The casino hall"></canvas>
+<div id="rv" aria-live="polite"></div>
+<div id="top" hidden>
+    <button id="step" class="ghost" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></button>
+    <div class="chips">
+      <div class="chip" id="c-coins"><img src="assets/ui/ico_coin.webp" alt=""><div><b>0</b><small>Coins</small></div><i class="fill"></i></div>
+      <div class="chip" id="c-pearls"><img src="assets/ui/ico_pearl.webp" alt=""><div><b>0</b><small>Pearls</small></div></div>
+      <div class="chip" id="c-keys"><img src="assets/ui/ico_key.webp" alt=""><div><b>0</b><small>Keys</small></div></div>
+    </div>
+    <button id="corner" aria-expanded="false"></button>
+</div>
+<div id="menu" hidden><div class="scrim"></div><div class="list" role="menu" aria-label="Menu"></div></div>
+<div id="hud" hidden>
+  <button id="tower" title="The champagne tower"><span class="glass"><i></i><em></em></span><b>0%</b><small>Champagne tower</small></button>
+</div>
+<div id="pins" hidden>
+  <button data-go="slot"><b>Slots</b><small>Play with coins</small></button>
+  <button data-go="door"><b>The Velvet Floor</b><small>Open doors with keys</small></button>
+  <button data-go="pachi"><b>Pachinko</b><small>Play with pearls</small></button>
+</div>
+<div id="tag"></div>
+<div id="host"><img alt=""><p></p></div>
+<button id="side" hidden></button>
+<div id="feat" aria-hidden="true"><img class="l" alt=""><img class="r" alt=""></div>
+<div id="win" aria-live="polite"></div>
+<div id="dock"></div>
+<div id="offer"></div>
+<div id="show"></div>
+<div id="doors" role="dialog" aria-modal="true" aria-label="Velvet doors" hidden></div>
+<div id="favour"></div>
+<div id="date" role="dialog" aria-modal="true" aria-label="A date" hidden></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="toasts" role="status"></div>
+<div id="mis" role="dialog" aria-modal="true" aria-label="Missions" hidden></div>
+<div id="sheet" hidden><div class="scrim"></div><div class="paper" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="turn"><p><b>Turn your phone upright</b>The casino is built tall. Your game is right where you left it.</p></div>
+<div id="intro"><div class="in"><img src="assets/ui/sign_title.webp" alt="Pleasure Casino"><button id="enter" disabled>Opening the doors</button><p>Play money only. Your progress is saved in this browser.</p></div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

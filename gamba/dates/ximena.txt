@@ -1,0 +1,33 @@
+place stage
+ask MARIPOSA CHALLENGES YOU! One fall! No time limit! No TROUSERS!
+after You wake in the recovery position. She's raising your arm. "THE NEW CHAMPION!" she whispers. The mask is still on. Nothing else is.
+keepsake Championship Belt, Slightly Bent | "For outstanding performance underneath."
+
+~ There's a wrestling ring on the stage. There's a bed in the wrestling ring. The ring announcer is also her.
+[wide] IN THIS CORNER! From parts UNKNOWN! Weighing none of your BUSINESS! And in THAT corner... ay, mira, in that corner, something DELICIOUS!
+[mid] You know who I am?
+> Ximena?
+  SHHH! No! Who's that? She's very nice, she has a cat, she's NOT HERE! Tonight, you've got the BUTTERFLY!
+>* The one who's about to go down.
+  [beat] The crowd goes WILD! Oh, they're on their feet! Oh, they can't believe the MOUTH on this one!
+~ She circles you with her cape spread. She feints left. She smells of tamales and baby oil. Then your back is on the mattress, and she's sitting on you with her arms in the air.
+[near] ONE! ...TWO! ...Why aren't you kicking out?
+> I'm comfortable.
+  You can't be COMFORTABLE! I've got you in the Chrysalis! Men have WEPT in the Chrysalis! ...Should I squeeze harder?
+>* I like the view.
+  ~ She looks down at the view. She considers it from your side. She leans forward slightly to improve it.
+  The challenger shows great technique.
+[mid] Nobody's seen my face. Everybody asks. They buy me one drink, and they pull at the mask.
+> I won't ask.
+  ...No. You never did. You asked if the elbow hurts. It DOES hurt. It hurts a LOT.
+>* It's not your face I'm looking at.
+  [near beat] HA! OH! A LOW BLOW! The referee allows it! The referee is BEGGING for it!
+?2 [face] You talk big, for somebody who's between my thighs. I've cracked a watermelon there. It was on television.
+!2 [face] Don't be shy, little caterpillar. Everybody taps the first time. It's the second, third and fourth times that make you a champion.
+> What's the signature move?
+  The top rope! I climb up, I spread my wings, and I come down on you with EVERYTHING I have! Brace the pelvis!
+>* I want a rematch already.
+  But we haven't even...
+  You want to book the next one before this one? I'm in LOVE. I mean, MARIPOSA DOES NOT FEAR YOU!
+[face dim] Lights! Smoke! Entrance music!
+[face beat] And it's bell to bell, baby. Ding, ding, DING.

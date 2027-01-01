@@ -1,0 +1,33 @@
+place terrace
+ask I have foreseen a lovely evening with you! Oh. It starts in one minute. Hurry!
+after You wake, and she sits up and says, "You're going to spill the tea!" You look down. Ah.
+keepsake Small Cloudy Crystal | It shows last night, over and over, one minute late.
+
+~ The terrace is hung with silk and lanterns. She's watching the stairs, and looks astonished when you walk up them, and then immediately says:
+[wide] You're about to arrive! ...Ah. Yes. Hello. Good.
+[mid] I had such clear visions about tonight. There was a cup, and a laugh, and something about a goat. Mind the cup.
+> What cup?
+  ~ You turn to look for it, and your elbow finds it first.
+  Yes! THAT cup! I'm so sorry. I'm so very accurate.
+>* Did you see me kissing you?
+  [beat] No, I... Is that soon? Do tell me if it's soon. I always find out just after.
+~ A small goat wanders past and eats one of the cushions. Neither of you says anything for a while. Then she begins to laugh, and can't stop.
+[near] My grandmother saw things a week ahead. She was very grand. I see them a minute late. It's called "remembering", she said.
+> I think it's lovely.
+  Do you? I've thought so too, tonight. Everything nice happens, and then it happens to me again.
+>* Then you get every kiss twice.
+  Oh! Oh, I never thought of... I've been complaining about this gift for YEARS.
+[mid] You know, for weeks I've had the same vision. I look up, and there's your face, and my heart does something foolish.
+> What happens next?
+  Nothing. It's only ever that. I thought it was broken. I think perhaps it was just the part that matters.
+>* Look up, then.
+  ~ She looks up. Her heart does something foolish. You can see it happen.
+  [near beat] There it is. That's the one.
+?2 [face] You've surprised me five times tonight. I'm a fortune teller! Nobody surprises me until afterwards!
+!2 [face] You have kind eyes. I foresaw that. No. No, I just noticed it. How wonderful, to just notice it.
+> Tell my fortune.
+  You will be held for a very long time by someone who can't believe her luck. Give it one minute.
+>* Shall we make tomorrow's vision?
+  Yes. Something good, please. I'll be seeing it again at breakfast.
+[face dim] I feel that the lanterns are going to go out.
+[face beat] ...There. I knew it. Come here. I knew that, too.

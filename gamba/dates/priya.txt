@@ -1,0 +1,31 @@
+place terrace
+ask I've got forty rockets, nine fountains, and ONE of you! Guess which I'm setting off first!
+after You wake with your ears ringing. The sky's still pink. Three separate countries have telephoned to ask if everybody's all right.
+keepsake Spent Firework, Singed Ribbon | "The Big One. Went off four times. That's NOT supposed to happen!"
+
+~ The whole terrace is wired. She's hopping from foot to foot with a sparkler in each hand, and her bangles are making more noise than the wind.
+[wide] FINALLY! I've been standing here with a lit match! Do you know how hard it is for me to WAIT?
+[mid] So you've got two kinds. You've got your fountains, they go fssshhh, and they go on for ages. And you've got your rockets. Whoosh, BANG, and then somebody says sorry.
+> Which kind are you?
+  Both! I go fssshhh for an hour, and THEN I bang! And I've NEVER said sorry!
+>* Which kind do you like?
+  [beat] Ooh. OOH. The sort that you think is finished, so you go over and bend down, and it starts AGAIN.
+~ She puts a taper in your hand, and stands behind you to steady it. There's no need at all for her to stand so close. She smells of jasmine and gunpowder.
+[near] Right. Hold it by the base. Not so tight! You're not angry with it! Now touch the tip, just the very tip, and then you have to be READY.
+> And then run away?
+  Most people run! I like to stay and feel it in my ribs!
+>* You're trembling.
+  I'm EXCITED! I've got a really short fuse! You've been leaning on it since you got here!
+[mid] Everybody says calm down, Priya. Save some for later, Priya. But I don't WANT to be a candle! Who ever looked up at a CANDLE?
+> I'd look up at you.
+  From where? From underneath? Because that is the best view, actually. Professionally speaking.
+>* Don't calm down.
+  [near beat] ...Do you mean it? Because nobody's ever meant it. I'm going to go off like a WAREHOUSE.
+?2 [face] You've been holding a match to me all night. All over. I've got sparks in places that I don't think are even covered!
+!2 [face] You keep jumping at the bangs! It's so cute! I'm going to make you jump till you can't walk!
+> What does this big button do?
+  That's for when I'm really, really happy. I had it wired to the bed. Don't tell the other guests. They'll find out.
+>* Light me up, then.
+  Stand back! No, don't! Come closer! Come as close as you can! Oh, forget the safety distance!
+[face dim] Ten! Nine! Eight! Oh, who's got TIME?
+[face beat] Cover your ears. Then cover mine. I'm the loud one.

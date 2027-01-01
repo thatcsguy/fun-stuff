@@ -1,0 +1,32 @@
+place harbor
+ask Tonight: clear skies, warm breeze, and a one hundred percent chance of me, nervous!
+after You wake to rain hammering on the roof, and him at the window, beaming. "I said scattered showers! I got one RIGHT!"
+keepsake Umbrella, Inside Out | He proposed a toast with it. It was the thought that counted. You were both soaked.
+
+~ He's on the pier under an umbrella, on a perfect starry night. As you walk up, a single cloud appears above him, and only him, and begins to rain.
+[wide] Lovely evening! Don't mind this! This is just a bit of... local activity!
+[mid] I checked everything. I had the barometer, I had the charts. I said to myself, Hollis, tonight of all nights, get it right.
+> It's only raining on you.
+  Yes. It does that. It's always done that. I thought if I smiled enough, nobody would notice.
+>* Then make room under there.
+  [beat] You'll get wet! You really will! You... you're already here. Oh. There's a sudden warm front.
+~ You sit squashed together under his umbrella, in the only rain for forty miles. He has brought sandwiches. They've become soup. You eat them with great dignity.
+[near] They write in, you know. "Dear Hollis, you ruined my wedding." I answer every one. I say sorry, and I send a towel.
+> That's very kind.
+  I've spent a fortune on towels.
+>* You never ruined anything of mine.
+  I said it'd be sunny, the day that we met! It hailed! You ran in here to get out of it! ...Oh. Oh, I see. Huh.
+[mid] I keep smiling because that's the job. But I do get so tired of being wrong, out loud, in front of everyone.
+> What are you sure about?
+  One thing. I don't want to say it. Every time I'm sure, it goes the other way.
+>* Give me tomorrow's forecast.
+  [near beat] You, here, in the morning. Say... sixty percent? Fifty? I don't want to jinx it. I want it to be a HUNDRED.
+?2 [face] You do things to my pressure systems. I've got highs, I've got lows. I've got something coming up from the south that I can't even draw on the map.
+!2 [face] You didn't laugh. Everybody laughs at the cloud. You just got under it.
+~ Overhead, the little cloud hiccups, thins, and comes apart. There are stars behind it.
+> Look up!
+  It's... stopped. It's never just stopped. What did you DO?
+>* So now you've no excuse for the umbrella.
+  No. I could put it down. I could put my arm round you instead, if that's... if there's a favourable outlook?
+[face dim] And now, over to you. That's what I say at the end.
+[face beat] Over to you.

@@ -1,0 +1,40 @@
+place terrace
+ask My friend! Dine with me above the clouds. I have sent the thunder to bed early.
+after You wake at noon in a patch of sun. He's asleep beside you with one heavy arm over you, purring like distant weather.
+keepsake A Bottled Thunderclap | Very small, and very warm. The label says: "For when you miss me. Open near a window."
+
+~ The terrace floats on a sea of gold cloud. He has pulled out your chair, and his own, and then moved his own round to your side of the table.
+[wide] HA! There you are! The sun was about to go down, and I told it to wait its turn.
+[mid] Sit, eat! Did you travel well? How is your mother? Is she sleeping? I worry about that shoulder of hers.
+> You remembered her shoulder?
+  You mentioned it once, in passing, eleven days ago. I have thought of little else. Well. I've thought of one other thing.
+>* She says you're too good to be true.
+  [beat] Your mother has spoken of me! I must sit down. I am sitting. I must sit down FURTHER.
+> There's enough food here for forty people.
+  I didn't know what you liked, so I asked for what there was.
+~ He peels you an orange in one long ribbon with those enormous hands and gives you the sweetest piece without mentioning it.
+[near] They used to build temples to me. Great cold things. People would come in, leave a goat, and go away again. Nobody ever stayed for lunch.
+> That sounds lonely.
+  It was very well attended, and it was lonely. Both can be so. You're the first to say it out loud.
+>* I didn't bring a goat.
+  HA! You brought yourself! I'd have traded every goat in the world for it, and I was FOND of the goats.
+[mid] Listen. Do you hear that? Far off, low, there. That isn't the weather. That's me. It happens when you smile. It's very embarrassing. Sailors have complained.
+>* Let me see if I can make it louder.
+  ~ You lean in and smile at him. Three miles away, a mountain gets struck by lightning.
+  [near beat] ...I shall have to write to that mountain.
+> You could just tell me you're happy.
+  I am happy! There! Oh, that was easy. Four thousand years, and no one told me you could just say it.
+[eyes] I was a king of a great many things. I don't wish to be your king. I should like to be your favourite chair, your roof in the rain, and the last voice you hear at night.
+> That's the kindest thing anyone's said to me.
+  Then the world has been careless with you, and I shall have words with it.
+>* Start with tonight's last voice.
+  As you wish. I can be very quiet, you know. Nobody believes it. Come close and I'll prove it, right here, by your ear.
+?2 [face] You bold, bright creature. You have tugged my mane and teased my thunder, and I have never in my life been so well entertained.
+!2 [face] Lift your chin. There it is. You've been hiding that face behind a wine glass, and I've been jealous of the glass.
+~ The last edge of the sun goes under. The clouds turn violet, and every silk curtain on the terrace draws itself closed.
+> Was that you?
+  A small trick. A god ought to be good for something around the house.
+>* I thought you nap after lunch.
+  I do. I find I'm wide awake. I find I intend to remain so for a good long while.
+[face dim] Put your arms around my neck, little lightning. I've carried skies. I would much rather carry you.
+[face beat] And if there's a storm tonight, pay it no mind. That will only be me, being happy.

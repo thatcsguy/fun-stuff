@@ -1,0 +1,31 @@
+place suite
+ask I've baked you a thing. It's very big, it's covered in cream, and I can't eat it all alone.
+after You wake to butter, coffee, and crumbs in places you would not have thought possible. He's already got the oven on. "Round two," he says.
+keepsake Piping Bag, Star Nozzle | Washed. Mostly. He can't look at it without going red to the ears.
+
+~ The suite smells of warm sugar. He's standing behind something enormous and trembling, covered in whipped cream. It's a dessert. You do have to look twice.
+[wide] Ah, you're here! Quick, before she sinks! Sit, sit on the bed. We eat this with our hands. I've forgotten the spoons. I have forgotten them on purpose.
+[mid] So. You take a little on the finger. You put it on the tongue. You don't swallow right away. You let it tell you things.
+> Mmm.
+  Mm. Yes. That noise. I opened a bakery for that noise.
+>* On your finger or on mine?
+  [beat] Oh là. I had a whole lesson prepared. It had DIAGRAMS. Here. Here's the finger. Take the finger.
+~ There's cream on your chin. He notices it. He looks at it the way he once looked at a three-tonne door in Zurich.
+[near] Before this, I did safes. It's the same work, you know. You put your ear very close, you go very gently with the fingertips, and when she's ready, she gives a little sigh.
+> And then?
+  And then you are IN, and it's four in the morning, and you're so happy you want to cry.
+>* I've got a bit on my neck, too.
+  I saw it. I put it there. I've been working up to that neck since the éclairs.
+[mid] The secret is never to rush the dough. You press, you fold, you turn it over. You leave it somewhere warm until it's twice the size. Then you get your hands back in it.
+> Is that how you got those arms?
+  That, and the doors. Squeeze one. Ah, bon. You'd make good bread.
+>* I think I've risen enough.
+  [near beat] ...Mon Dieu. Don't say that to a man with flour on his hands. I'll leave prints. Everybody will KNOW.
+?2 [face] You've been licking that spoon at me for ten minutes. There IS no spoon. I told you, I hid them. That's my thumb.
+!2 [face] You're like a soufflé. So quiet, so delicate, and I daren't slam a door. But oh, when you're hot...
+> You've got cream on your chest.
+  Have I? How can that be, with the jacket done all the way up? Somebody should undo it and investigate.
+>* Is there any left?
+  There's a whole bowl. I whipped it by hand. I thought, either we'll need it, or I'll be very sad and very fat.
+[face dim] I've turned the oven down low. It'll keep till morning. We won't.
+[face beat] Shh. Come here. Let me listen for the click.

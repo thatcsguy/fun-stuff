@@ -1,0 +1,31 @@
+place stage
+ask I'm looking for a new assistant. You'd be tied to a wheel. There's dental.
+after You wake to a knife in the headboard. It's holding up a menu. She's circled the pancakes.
+keepsake Apple, Cored in One Throw | "You didn't even flinch. Do you know what that DID to me?"
+
+~ The big wheel's turning, slow and creaky, in the spotlight. She has a knife in each hand and a third one in her garter, and she's whistling.
+[wide] On time. Good nerves, good shoulders. Stand against that for me. Arms up. Wider. ...Oh, yes. That'll do very nicely.
+[mid] Straps or no straps? I let people choose. It tells me a great deal about them.
+> No straps.
+  You trust yourself not to squirm. We'll find out.
+>* Straps. Tighter.
+  [beat] ...I've just dropped a knife. I've not dropped one since I was nineteen. It's in the floor. It's gone through a PIPE.
+~ The first one lands a hair from your ear. The second, a hair from your hip. The third takes a button off. She tilts her head, and takes off the next one down.
+[near] I used to stand where you are. My ex did the throwing. Every night I'd hear it go past, and think, well, he's not trying very hard to miss.
+> So you swapped.
+  So I swapped. He's got a lovely parting now. Right down the middle.
+>* You missed a button.
+  I never miss. I'm pacing myself. There are five of them left, and I want each of them to know that it's coming.
+[mid] Nobody's ever enjoyed it, you know. They screw up their eyes. They pray. You're standing there smiling at me like I'm bringing you a sandwich.
+> You've got excellent aim.
+  I do. I've been aiming at you for a month. I can't have been more obvious. I hit your table.
+>* I like a woman who knows what she's doing with a shaft.
+  [near beat] HA! That's a HILT! Oh, you're dreadful. I'm going to spin you until you can't remember which way up you like it.
+?2 [face] You've got the nerve to tease me, tied up, with your shirt open, and me holding six inches of steel. I think I'm in love. Let me get a longer one.
+!2 [face] Look at you, holding so still for me. Every hair's standing on end. I'd like to check that. All of them. Individually.
+> Is the show over?
+  The show is. Now it's just technique. I thought I'd do the rest with my teeth.
+>* Blindfold on. Yours or mine?
+  Yours first. Then mine. Then I'll throw the scarf away, and we'll just see what we hit.
+[face dim] Wheel's still spinning. Leave it. I like the creak.
+[face beat] Now hold still. Or don't. I adore a moving target.

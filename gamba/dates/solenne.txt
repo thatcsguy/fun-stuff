@@ -1,0 +1,43 @@
+place stage
+ask Show's over, baby! Come backstage. This encore is just for you.
+after You wake up covered in gold sequins. So is the bed. So is the cat, and neither of you owns a cat.
+keepsake Last Night's Playbill | Every name on it has been crossed out in lipstick, and yours has been written in, top billing.
+
+~ The house is empty and one spotlight is still burning. She steps into it out of habit, sees you in the wings, and steps straight out again to come and get you.
+[wide] THERE'S my favourite face! Row one, seat nine, you laughed half a beat before everybody else! I did the whole second act at you!
+[mid] Come here, come here, sit on my trunk. Mango? I've got mango. I've got so much mango.
+> You noticed where I sat?
+  Baby, there were nine hundred people in that room, and I could've drawn you from memory.
+>* I couldn't look at anything else.
+  [beat] Mm! Say that again, baby, and say it lower down! The neck's got wonderful acoustics!
+> You must be exhausted.
+  My feet are! The rest of me saw you coming and hollered for an encore. And I do all my best work off my feet.
+~ She feeds you a slice of mango off the point of a tiny knife, and laughs when it runs down your wrist, and catches it with her mouth.
+[near] Want to know a secret? Everybody thinks I'm like this all the time.
+> Aren't you?
+  Mostly! But there's about ten minutes after the curtain when it goes quiet, and I don't know where to put my hands.
+>* I've got an idea where to put them.
+  Oh, have you now! Well, go on, direct me! I take notes beautifully, and I'll do it again and again till you're satisfied!
+> You can be quiet with me.
+  ...Nobody's ever said that to me. They always ask for one more song.
+~ For a while she doesn't say anything. She leans on your shoulder, warm as a stone that has been out in the sun all day.
+[mid] Nine years I've closed this show with a love song. I sing it to the exit sign. It's green, it never leaves, it's very reliable.
+> And tonight?
+  Tonight I missed the sign by twelve feet and hit row one.
+>* Sing it to me now.
+  ~ She sings it low, without the orchestra, close enough that you feel it more than hear it. She forgets the last line, and doesn't seem to mind.
+  [near beat] ...I have never forgotten that line.
+[eyes] You know what the sun does, baby? It warms everybody the same. I don't want to warm everybody the same tonight.
+> Just me, then.
+  Just you. One performer, one seat, and I'm planning to sit in it.
+>* Then let me warm you for once.
+  [beat] Oh. Ohh, sugar, keep your hand right there. Now THAT'S what I call working the room.
+?2 [face] You've had me blushing since the mango, and it goes all the way down. You're welcome to check how far. It's a long way, and there's a lot to see.
+!2 [face] You're sweet, looking at your shoes like that. Look up here. Well, not THAT far up, but you take your time, baby, they've earned their own billing.
+~ She reaches behind her without turning round and finds the big brass switch for the spotlight by touch.
+> Is this the encore?
+  This is the part they'd shut us down for. Nine years I've had a trapeze back here, and nobody to show it to.
+>* Help you out of the costume?
+  There are four hundred hooks, sugar, or there's one zip under the arm. I'll tell you which after you've suffered a little.
+[face dim] These walls are thin, and the cleaners start at six. Let's give them something to clap for.
+[face beat] Five, six, seven... oh, honey. We're skipping straight to eight.

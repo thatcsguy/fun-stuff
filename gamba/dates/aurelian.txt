@@ -1,0 +1,45 @@
+place garden
+ask You have carried a great deal this week. Come to the garden. Let me hold some of it.
+after You wake beneath something white and impossibly soft. It's a wing. He's been awake for hours, keeping very still so as not to disturb you.
+keepsake One Black Feather | It fell the night you met. "I thought I'd lost it. I believe it was only going on ahead, to find you."
+
+~ He has laid out a tea table with two cups and, for some reason, all of your lost umbrellas.
+[wide] Welcome. I found these. There were eleven. I didn't like to think of you in the rain.
+[mid] Please, sit. May I take your coat? May I take your worries? I've a cloakroom for both.
+> Have you got the glove I lost in March?
+  The left one. Yes. It was under a pew. It had been very brave.
+>* Take whatever you'd like.
+  [beat] That's... a generous offer. I ought to warn you that I've got a poor record with temptation. It's rather well documented.
+> You're always looking after everyone.
+  It's a good way not to be asked how one is.
+~ He pours the tea. A petal lands in your cup, and he lifts it out with such care that you would think it had a name.
+[near] You haven't asked me about the gates. Everybody asks. Why red? Why all of it on one spin?
+> Why red?
+  It was a beautiful colour. I'd been good for such a long time, and I wanted to find out if I was alive.
+>* I'd rather ask how you are.
+  ~ He sets the teapot down. It takes him two attempts.
+  Do you know, in six thousand years, you are the very first. I'm... I'm lonely, I think. How odd, to hear it out loud. And a little less so since Tuesday.
+[mid] I was made to love everyone exactly the same. It's very fair. It's like being a lamp.
+> And now?
+  And now there's one doorway I keep shining at. It isn't fair at all. I find I don't repent of it.
+>* Be unfair, then.
+  [beat] You say that so easily. I can feel the whole sky raising an eyebrow.
+[eyes] I fell for nine days. I remember thinking, all the way down, that there had better be something worth landing for.
+> Was there?
+  I didn't think so, for a while. Then you asked me for help with a suitcase that wasn't even heavy.
+>* It was empty. I just wanted to talk to you.
+  [beat] I know. I carried it very slowly.
+~ The wings open, all six, without a sound, and close around you both. The garden is gone. There's only warm light, and the quick, unpractised sound of his breathing.
+?2 [face] You have been leading me astray since the first cup. I'd like it noted that I've been keeping up.
+!2 [face] You needn't say anything. I used to answer prayers, you know. The quiet ones were always the truest.
+> Is this allowed?
+  Not remotely. They've already thrown me out. I can't think what else they could possibly do.
+>* Your halo's crooked.
+  It's been broken for years. Leave it. Or take it off. I'd rather you took it off.
+[near] I've performed a great many small miracles off the record. I have never once asked for one. I'd like to ask now. Would you stay?
+> Yes.
+  Then that's one. Thank you. I had forgotten what it's like from this side.
+>* Ask me again on your knees.
+  [beat] Gladly. I've had more practice at that than anyone living, and I've never meant it half so much.
+[face dim] Let the lanterns go. You won't need them. I give off a little light when I'm happy.
+[face beat] You may find it's quite bright tonight.

@@ -1,0 +1,33 @@
+place terrace
+ask Evenin'. I got a hammock, a bottle, and a real slow way of doin' things. No hurry on a reply.
+after You wake walking a little wide. "Yep," he says, from under his hat, without opening an eye. "That's the first day in the saddle. You did real fine."
+keepsake Red Bandana | There's teeth marks in it. They're yours. He was very polite about it, and so were the neighbours.
+
+~ The sunset's putting on a show, and he's leaning up against it with his thumbs in his belt. He takes so long to tip his hat that you could've had a sandwich.
+[wide] Well, now. Howdy. ...Turn round for me? ...Mm-hm. All the way. ...Obliged to you.
+[mid] I like to take my time. Folks get tired of it. I count to ten before I do just about anything.
+> Even this?
+  Especially this. I got to four, back when you were comin' up the steps. Then there was a breeze, and I had to start over.
+>* What happens at ten?
+  [beat] One. ...Two. ...You sit there and think about that. ...Three.
+~ He pours two whiskeys. He rolls up one sleeve. Then he considers the other sleeve for a while. You find that you have crossed and uncrossed your legs about six times.
+[near] They call me the fastest hand in the territory. That's for shootin'. It ain't for nothin' else. I want to be real clear on that, 'cause there was a misunderstandin' in Tulsa.
+> What happened in Tulsa?
+  She brought a book. She didn't get past the cover.
+>* Is that a pistol in your pocket?
+  No, ma'am. No, sir. No. Pistol's on the table. I took it off so there'd be no confusion.
+[mid] I ride in, I fix what's broke, and I ride on out. Always been a fella on a hill with his back to it all. It's a real good shape. It's cold as hell.
+> You could turn round.
+  ...Huh.
+  I been doin' this twenty years, and I never thought of that.
+>* Take your boots off and stay.
+  [near beat] They don't come off for just anybody. You'll have to straddle one and pull. I'll help out with the other foot. That's how it's done.
+?2 [face] You got a mouth on you that'd spook a horse, and I ain't spooked. I'm at about an eight, darlin'. I'm hangin' on to this table.
+!2 [face] You're a skittish little thing. That's all right. You don't ever rush up on that. You hold out your hand, and talk low, and let it come and eat right out of it.
+> How's the count?
+  Nine. I been at nine for a while. I like nine. You ought to see your own face at nine.
+>* Ten.
+  ~ The glass hits the floor. You didn't see him move. He's already got your belt.
+  Now THAT'S the other fast thing I do.
+[face dim] I'm gonna leave the hat on. I've had it put in writin' that I should leave the hat on.
+[face beat] You grip with your thighs, you move with me, and you holler when you need to. We got all night, and I ain't tired.

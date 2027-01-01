@@ -1,0 +1,32 @@
+place garden
+ask By pure coincidence I'll be under the wisteria at eight, with two cups of bubble tea, one of them safe.
+after You wake to a tray: tea, rice, a hydrangea in a glass. You add sugar to your tea. It's salt. Somewhere behind the screen, somebody very dignified is trying not to laugh.
+keepsake Treaty, One Page | Signed and sealed. "Article 1: He shall bring the umbrella. Article 2: You shall forget yours, always. Article 3: In perpetuity."
+
+~ It's raining lightly in the garden, and only in the garden. He's standing under a white umbrella that is, you notice, just slightly too small for two.
+[wide] What a remarkable coincidence. I happened to be passing. I happened to have been passing since half past six.
+[mid] You may have either cup. One's taro. The other contains something I've been working on. I'd never tell you which. It would spoil my whole week.
+> I'll have that one.
+  ~ You drink. It's delicious. He looks at his own cup, and sighs, and takes a sip, and doesn't move a muscle. His eyes water.
+  Well chosen.
+>* You first.
+  [beat] Ah. I've negotiated with nine governments, and not one of them ever thought of that.
+~ You walk. The path is narrow. He holds the umbrella so that it covers you completely, and his own left shoulder is soaked through. He doesn't mention it. You notice, and then he notices you noticing.
+[near] I arrange things. It's a habit. The seats, the weather, who happens to be sitting near whom. I find that people are so much happier, when they think that it was luck.
+> Was any of this luck?
+  One thing. You laughed at the salt. They usually shout. I'd planned for shouting. I had nothing ready at all for that.
+>* You moved my chair next to yours.
+  Eleven times. You kept moving it back. I thought, here's an opponent. And then I thought about it all the way home.
+[mid] I'm told I smile when I'm pleased, and I smile when I'm furious, and nobody can tell which. It's been very useful. It's also been rather quiet.
+> You're doing a different one now.
+  Am I? Where? ...Oh, dear. That one's private. I didn't know that it could get out.
+>* This one's real.
+  [near beat] You say it as if it were obvious. My own brother can't do it. Don't tell anyone. I've a summit on Monday.
+?2 [face] You've countered every move I've made tonight, and then you tugged my sleeve. I have a contingency for everything. I seem to have left it in my other coat.
+!2 [face] You've said very little. You only moved closer, out of the rain. It's the most persuasive argument that anyone's ever put to me.
+> What happens now? What's the plan?
+  There isn't one. I stopped at the bridge. Everything since the bridge has been entirely improvised. How do people bear it? It's marvellous.
+>* Put the umbrella down.
+  We'd get wet. We'd have to go in, and stand by a fire, and... oh, I see. Oh, that's very good. I wish I'd thought of that.
+[face dim] The rain will stop at midnight. I had a word with someone. I can have it go on.
+[face beat] This next part's no coincidence at all.

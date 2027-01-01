@@ -1,0 +1,42 @@
+place study
+ask I've found who's been stealing my sleep. Library. Midnight. Come alone.
+after You wake at noon. He is still asleep beside you, which, according to the housekeeper, has never once been documented.
+keepsake Case File No. 412 | One page. Suspect: you. Motive: unclear. Evidence: overwhelming. Status: he has written "open" and underlined it twice.
+
+~ The library is dark except for the fire. A board has been covered in pins and red string. Every string leads to one blank card.
+[wide] You're out of breath, so you ran. Your coat's buttoned wrong, so you dressed in a hurry. You've brushed your hair twice. Interesting.
+[mid] Sit down. You are a suspect in a very serious matter.
+> What am I accused of?
+  Four nights. That's how long I've been awake. I've eliminated coffee, guilt and the neighbour's violin.
+>* Are you going to search me?
+  [beat] I had planned to begin with questions. I see I'll need a longer night.
+> Is that burnt toast?
+  Supper. I made you a slice. It's black on both sides, which I'm told is a flaw. I'm told that by people without palates.
+~ He walks around your chair once, slowly, cane tapping. He stops behind it.
+[near] Tuesday. You smiled at me by the slot machines, at seven minutes past nine. Explain yourself.
+> I was happy to see you.
+  ...That's it? No accomplice? No blackmail? I had eleven theories. That wasn't on the list.
+>* I wanted you to come over.
+  I walked into a pillar. I'd like that struck from the record.
+> You wrote down the time?
+  I write down everything. You have your own notebook. You have, in fact, three.
+[mid] I don't care for mysteries I'm inside of. My hands aren't steady. I lost a game of chess to a raven. I know precisely what it is, and I've been refusing to sign the report.
+> Then what's the verdict?
+  Don't rush a man at his own scaffold.
+>* Show me your hands.
+  ~ He takes off the mismatched gloves, one black, one grey, and holds his hands out to you like evidence. They tremble until you take them.
+  There. Look at that. You've tampered with the scene.
+[eyes] Your pupils are wide. So are mine; I checked in the spoon. It's either poison or the other thing.
+> I vote for the other thing.
+  Agreed. I tested the toast.
+>* There's one way to be sure.
+  Yes. I had it pencilled in for half past. I can be flexible.
+~ He takes the blank card from the centre of the board, writes a single word on it, and hands it to you. It says "Caught." You can't tell which of you he means.
+?2 [face] You've been leading me by the nose since you walked in, and I followed every clue. Willingly. That's the part I can't get over.
+!2 [face] You've gone quiet. People go quiet when I'm right. I've never hoped for it before.
+> I confess.
+  So do I. Same crime. They'll have to hold us together.
+>* You'd better keep me in custody.
+  All night. I'm extremely thorough with a witness. I go back over things.
+[face dim] The door's locked from the inside. The key's in my waistcoat. It's a very simple puzzle.
+[face beat] Take your time solving it.

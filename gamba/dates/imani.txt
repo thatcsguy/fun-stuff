@@ -1,0 +1,31 @@
+place ballroom
+ask You are summoned. Eight o'clock. Formal dress. You won't be needing it for long.
+after You wake to the tap of a gavel. "Court is adjourned," she says, into your shoulder, "until I can feel my legs."
+keepsake The Gavel | Engraved: "Order." Underneath, scratched in with a hairpin: "Again."
+
+~ She's sitting at the head of an empty hall with the scales beside her. The echo of your footsteps takes a long time to die. She lets it.
+[wide] The defendant will approach. ...Closer. The court likes to see what it is dealing with.
+[mid] You are charged with distracting a judge during open session. You wore that. You leaned on my bench. How do you plead?
+> Not guilty?
+  Counsel, you were eating a PEACH.
+>* Guilty. I'd do it again.
+  [beat] No remorse at all. Oh, this is going to be a long sentence. I hand them down very firmly.
+~ She sets a feather on one side of the scales, and looks you over from the ankles up, as though deciding what to put on the other.
+[near] I'm considered fair. I hear both sides. I never raise my voice. It may interest you to know that the walls of my chambers are two feet thick.
+> Why would I need to know that?
+  Disclosure.
+>* Permission to approach the bench?
+  You may do more than approach it. It's solid oak. I had it reinforced on Monday. I rule on things in advance.
+[mid] Off the record. No one flirts with me. They confess. I've had four men propose, and three of them were hoping for bail.
+> That sounds tiring.
+  I go home, and I do a crossword. In ink. Hard. It hasn't been helping.
+>* I don't want bail.
+  [near beat] ...Let the record show that the judge has crossed her legs, and is going to need a moment.
+?2 [face] You've been in contempt since you walked in. I do love contempt. It means I get to keep you as long as I like.
+!2 [face] You are so very well behaved. Hands where I can see them, eyes front. I could get used to that. I could get quite, quite carried away with that.
+> What's the penalty?
+  Hard labour. Consecutive, not concurrent. You'll address me as "Your Honour" throughout, and you'll mean it by the end.
+>* I object.
+  On what grounds? ...No. That wasn't a ground, that was your hand. Sustained. SUSTAINED. Don't you dare withdraw.
+[face dim] The gallery is dismissed. The doors are sealed.
+[face beat] All rise.

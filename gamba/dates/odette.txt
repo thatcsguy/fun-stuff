@@ -1,0 +1,33 @@
+place stage
+ask Come before midnight, and I'll dance for you. Come after midnight, and I won't be responsible.
+after You wake to two notes on the pillow. One says, "Thank you, that was lovely." The other one says, "AGAIN." They're in the same handwriting.
+keepsake Two Feathers, Tied Together | One white, one black. "They've never agreed about anybody before."
+
+~ It's ten to twelve. She's alone on the stage in a pool of blue, one arm lifted, all in white. At least, the side of her that's facing you is.
+[wide] Good evening. I'm so glad it's you. I had hoped to dance first and speak after. I'm better without words.
+[mid] I ought to warn you. At midnight, I'm somebody else. She's very rude. She says that she likes you.
+> Do you like me?
+  ~ She goes up on her toes and turns, slowly, all the way round, so that she needn't answer. When she gets back to you, she's pink.
+  Yes.
+>* I'd like to meet you both.
+  [beat] Oh. People always pick. They come to the early show or they come to the late one. Nobody's ever bought two tickets.
+~ She dances. It's like watching somebody think of something sad, and then think better of it. She finishes an inch away from you, hardly out of breath.
+[near] I've stood in this light for years, and been looked at. It's a cold kind of thing, sometimes, being looked at. You don't do that.
+> What do I do?
+  You wait for me to come down off my toes, and then you ask me if my feet hurt.
+>* Do your feet hurt?
+  Terribly. It's the loveliest question in the world. ...Have you got any bread?
+[mid] She wants to know why I'm being so slow about it. She says that if it were up to her, you'd already be in the wings, minus your jacket.
+> Tell her to wait.
+  I did. She's sulking. She's pulling my hair.
+>* She has a point.
+  [near beat] Don't encourage her! ...She says thank you. She says you've got nice shoulders. That one was me. I said that.
+?2 [face] You've been flirting with the pair of us all night long, you know. We've had a talk. We've decided to share.
+!2 [face] You're so gentle. I want to fold up my wings and just be held for a minute. Even she's gone quiet.
+~ Somewhere, a clock begins to strike. The blue light shivers. On the twelfth stroke, she smiles, and it isn't quite the same smile.
+> Odette?
+  Mm. She's here as well. She says to be nice. I said I'd be nice. I never said that I'd be good.
+>* Good evening to you, too.
+  Hello, handsome thing. She's been so POLITE. Come here. We've got a great deal of catching up to do.
+[face dim] Curtain.
+[face beat] We'll take our bows in the morning.

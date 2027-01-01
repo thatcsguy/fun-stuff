@@ -1,0 +1,31 @@
+place ballroom
+ask Come and dance with me. Come and dance with me. Bring one of you. That's plenty.
+after You wake between two warm shapes. When you turn over, there's only one. "You kept up," she says. The mirror over the bed winks at you.
+keepsake Hand Mirror | You look very well in it. So does whoever's standing behind you.
+
+~ Mirrors, floor to ceiling, and she's in every one of them. In most of them she's wearing the gown. In one, over on the left, she's already got bored of it.
+[wide] Welcome. Welcome. You look delicious from this side. You ought to see the other.
+[mid] Do you have a favourite? People usually do. She's the polite one. She's the one that puts her feet up on your shoulders. We don't always remember which is which.
+> Which one are you?
+  I'm the one with my hand on your knee. ...No. Wait. This is mine. So whose is that?
+>* I don't see why I should have to choose.
+  [beat] Oh, listen to that. Listen to that. We like this one. We've been saying so, back and forth, for WEEKS.
+~ She turns you about to face the glass, and stands behind you with her chin on your shoulder. In the reflection, her hands are somewhere quite different from where you can feel them.
+[near] Watch. I do love to watch. You see that? She gets to do it first, and then a moment later, you'll feel it from me.
+> That's very... oh.
+  There it is. The left always gets there just before the right. She's impatient. I like to build.
+>* What's she doing now?
+  Something that I was saving until after dinner. Honestly. I can't take us anywhere.
+[mid] It's a strange thing, always having company, and never any. They look at her. They look at me. They go home with a headache.
+> I'm looking at you.
+  Yes. You are. She's gone awfully quiet. She's holding on to the frame.
+>* You finish each other's sentences.
+  [near beat] We finish each other's... everything. It takes half the time. We'd like you to make it take twice as long.
+?2 [face] You've flirted with both of us, and never once got the names wrong. That's worth a prize. We've got two. They match.
+!2 [face] You don't know where to look. Anywhere. That's what they're for. There's one on the ceiling. We had it put up this morning.
+> Is this a dream?
+  If it were, there'd be more of you. We did ask. They only had the one. We'll share you nicely, top and tail.
+>* Ladies first. Both of you.
+  Oh, manners. Oh, MANNERS. You take that side. I'll hold her hands.
+[face dim] Blow out the candle. Look. A thousand of them have gone out.
+[face beat] Closer. Closer. ...That was me, both times.

@@ -1,0 +1,32 @@
+place ballroom
+ask Brothers and sisters, I am WEAK. Come on down here tonight and help me fall.
+after You wake to bells. He's on his knees at the bedside. "Just giving thanks," he says. "I've been at it an hour. There was a great DEAL of it."
+keepsake Silver Dice, Blessed | They come up seven every time. "The Lord moves in mysterious ways. I've filed down one side."
+
+~ Lightning at the windows, a hundred candles, and him at the far end with his arms flung wide. His voice reaches you first, and gets its hands right on you.
+[wide] SINNER! Come on down the aisle! Don't you be shy! I have been in this room since sundown, WRESTLING with temptation, and friend, I let it WIN!
+[mid] Tell me now. Do you have a burden? A hot, heavy, AWKWARD burden, that you've been carrying around under your clothes?
+> ...Possibly?
+  Possibly! I've seen it! I've been praying on it! I said Lord, take this from me, and He said, son, have you LOOKED at it?
+>* Amen.
+  [beat] Oh, don't. Don't you say that to me low like that. I got a whole sermon here, and the blood's all gone out of my notes.
+~ He takes your hands, and his are warm and steady, and the thunder gets its amens in on time. A bead of sweat goes down beneath his collar. You both follow it.
+[near] They come to me to be saved. I lay my hands on 'em. I say, do you feel it? I say, is it MOVING in you? Mostly, it's wind.
+> Lay your hands on me, then.
+  Where does it trouble you? ...Oh. Well. That's a two-hand job. I'm going to have to get right down there with it.
+>* I'm beyond saving.
+  Praise BE! I was hoping! Saving you would've been such a terrible, terrible WASTE!
+[mid] I'll confess something. I've stood up there and promised folks paradise for fifteen years, and never been sure of the address.
+> And now?
+  I think it might be just there. Where your shirt's come untucked. I believe I see a LIGHT.
+>* I'll give you directions.
+  [near beat] Go slow. I want to take every turning. I want to get LOST and have to go back and do it again.
+?2 [face] You've the devil's own mouth on you, and I've been hoping all night that it'd get to work. I'd put a double on it.
+!2 [face] The meek! The meek shall inherit! Sweet, quiet thing, by midnight I'm going to have you testifying so loud that the choir sits down.
+> Should you take the collar off?
+  It's the only thing that's been holding me. Undo it. Go on. I want you to hear the click.
+>* On your knees, preacher.
+  ~ He goes down like a tree.
+  Now THIS, I've been training for. Hold on to the pew.
+[face dim] Let the candles gutter! Let the heavens OPEN!
+[face beat] Can I get an amen? I can, and I will. I'm going to get about nine.

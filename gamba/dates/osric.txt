@@ -1,0 +1,32 @@
+place ballroom
+ask I... hrm. I have slain a wyrm for less than it cost me to ask you this. Would you dine with me?
+after You wake to clanking. He's trying to bring you porridge without making a noise, in full plate armour.
+keepsake Torn Blue Ribbon | You tied it to his gauntlet for luck. He has asked to be buried with it. Not soon, he adds. Not any more.
+
+~ A long table, two chairs, and him standing to attention between them. He has polished the armour so hard that you can see your own face in it, looking pleased.
+[wide] You honour me! I've held this hall for three hours! No one came, in fairness. It's been lovely.
+[mid] I must confess that I am better at sieges. I've prepared some remarks. They're mostly about oats.
+> I like oats.
+  You... truly? I had been warned to keep it to one oat anecdote. I have seven!
+>* You could just tell me I look nice.
+  [beat] You look like the gates opening after a long siege, with the sun behind them. ...Was that too much? It was that, or oats.
+~ He pulls out your chair, and it comes apart in his gauntlets. He offers you his. He stands.
+[near] I've made eleven last stands. I've only ever been good at the end of things. I've never quite known how one begins.
+> Like this, I think.
+  With a broken chair? Then I've begun a great many things, and never knew.
+>* Take the gauntlet off and give me your hand.
+  ~ It takes him some time. There are buckles. His bare hand, when it arrives, is scarred, and very warm, and shaking.
+  There. I'm undefended. What a remarkable sensation.
+[mid] When they write of me, they'll say that he never yielded. I used to think it was a fine thing to have said.
+> And now?
+  Now I'd rather they said that he was home in time for supper.
+>* Yield to me, then.
+  [near beat] ...I do. Oh. I do, without terms. How light it is. Why did no one ever say how light it is?
+?2 [face] You have breached every wall I own, and you did it with a smile and no ladders. My old captain would be appalled.
+!2 [face] You speak so kindly to a man in a tin coat. I'd carry your colours into anything. I'd carry your shopping.
+> May I have a dance, sir knight?
+  I know only the one. It's a retreat, set to music. But you go backwards beautifully.
+>* How long does the armour take to come off?
+  With a squire, a quarter of an hour. Alone, rather longer. With you looking at me like that... I shall simply cut the straps.
+[face dim] The torches are low. This is the hour when I'd usually say something brave.
+[face beat] Stay. That's it. That's the bravest one I've got.

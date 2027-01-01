@@ -1,0 +1,31 @@
+place harbor
+ask Cards say you got a long night comin', cher. Cards say bring a change of sheets.
+after You wake to chicory coffee and a low laugh. She's reading the creases in the pillow. "Mm-hm," she says. "Twins. I'm playin'! Look at your FACE."
+keepsake The Lovers, Slightly Sticky | There's gumbo on it. Probably gumbo. She's just going to say gumbo.
+
+~ A little table on the dock, one fat candle, a pot of something wicked, and the cards turning over on their own in the air. She starts laughing before you've even sat down.
+[wide] Oh, they TOLD me! They said, whoever's comin' up that pier is gonna be wearin' somethin' easy to get off. Sit, baby. Sit close.
+[mid] First card. What you been thinkin' about. Ooh. OOH. Cher! In the CHOIR loft?
+> It doesn't say that!
+  No, it says The Hermit. You the one that went red.
+>* Was it accurate?
+  [beat] HA! Baby, the card had to go lie DOWN. I got a fan here someplace. Lord.
+~ She feeds you a spoonful. It starts at the lips, and it's honest about where it's going. She watches it get there.
+[near] That's my grandmama's recipe. She had eleven children. Folks thought it was the swamp air. It was the SAUSAGE.
+> It's very good.
+  It's better from the second helpin' on. Most things are. I take it slow, I stir from the bottom, and I don't mind gettin' it all over me.
+>* What's the next card say?
+  The Tower. That's a big ol' tall thing, and it comes down hard. I've always thought he sounded like FUN.
+[mid] I see everybody's business. I know who's cheatin', who's pinin', who's got a rash. Nobody ever asks what the cards say about me.
+> What do they say?
+  They say I been laughin' real loud, for somebody with one plate on the table.
+>* They say you've got company.
+  [near beat] ...Well, now. Look who's readin' who. Cher, you just went right through me and out the other side.
+?2 [face] That mouth of yours is gonna get you kissed, and then it's gonna get you a job. I got a whole list. I got it alphabetised.
+!2 [face] You so sweet I could spread you on a biscuit. I'm gonna. I got the biscuit. I got the PORCH.
+> Is this a love potion?
+  Honey, that's hot sauce. What you're feelin' is all you. And it's pokin' out at me clear as day, on your face, I mean. On your FACE.
+>* Turn over the last one.
+  The Star, upside down, legs in the air. I ain't even gonna interpret that. I'm just gonna show you.
+[face dim] Frogs gone quiet. They know. They nosy, but they got manners.
+[face beat] Come on in the house, baby. Let's make the cards blush.

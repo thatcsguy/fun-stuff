@@ -1,0 +1,32 @@
+place garden
+ask There's a garden, and there's no altar in it, I checked! Would you... would you like to go for a walk?
+after You wake, and he's still there. He seems as surprised as anyone. "I didn't even look for the window," he says.
+keepsake Crushed White Boutonniere | From the day he ran. "I think I was only running early. I hadn't met you yet."
+
+~ He's under the wisteria in the white tuxedo with his shoes in one hand. When he hears footsteps, he bolts behind a tree. Then he sees who it is, and comes back out with petals in his hair.
+[wide] Oh, thank goodness, it's you! I thought you were my aunt! You look so much nicer than my aunt!
+[mid] I should tell you that I'm a flight risk. I've had three jobs and a wedding. I see a door and my feet just go.
+> There aren't any doors here.
+  No. It's lovely. I've been here half an hour, and my feet haven't said a word.
+>* I'd chase you.
+  [beat] Would you? Nobody did, you know. They all just stood there. I stopped at the end of the road, and waited a bit.
+~ From somewhere indoors comes the sound of a waltz. He holds out a hand without thinking. He really is a wonderful dancer. He's so surprised by it every time.
+[near] Clara's on table six. My fiancée. We get on so well now! She said, "Raff, you never looked at me the way you look at that one by the slots."
+> Which one by the slots?
+  ~ He steps on your foot, for the first time all night.
+  Ha! Haha! Who can say! There are so many slots!
+>* How do you look at me?
+  Like this. I can't see it. I think it's the eyebrows. Clara does an impression.
+[mid] I practised the vows for a month, and I couldn't get them out. I said something to you last Tuesday, and it just fell out of me. Do you remember?
+> You said "I like your jumper."
+  I did! I MEANT it! I've never meant anything so much in my life!
+>* You said you'd miss me.
+  [near beat] You'd only gone to get a drink. And I did, though. I missed you the whole way to the bar and back.
+?2 [face] You make me feel like the good bit of a wedding. After the speeches. When they take their shoes off and somebody puts on the daft song.
+!2 [face] You're not rushing me. Everybody always had a date in mind, and a seating plan. You just dance.
+> Do you want to run?
+  Yes! That way! With you! Is that allowed? I didn't know that you could bring someone!
+>* Stay put and kiss me.
+  Right. Yes. Staying put. Look at that. Look at my feet! They're not doing ANYTHING!
+[face dim] The music's stopped. I don't think I have.
+[face beat] I do. I mean... I would. I mean, come here.

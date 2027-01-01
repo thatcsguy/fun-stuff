@@ -1,0 +1,34 @@
+place ballroom
+ask I have wrestled with my conscience. I had it pinned in four seconds. Come at once.
+after You wake to find the swear jar full. Overflowing. There are notes in it. "The orphanage," she says hoarsely, "is getting a swimming pool."
+keepsake Swear Jar | Brimming. Last night's entries were itemised. The last one just says "ALL OF THEM."
+
+~ She's in full plate at the end of a marble hall, kneeling, with her hammer planted before her and her head bowed. She's praying. As you get closer, you can hear that it's mostly for strength.
+[wide] You're here. Good. Stay back. I've taken vows. There are eleven. I've been through them this evening, and there's nothing in there about YOU.
+[mid] I don't swear. I don't drink. I gamble only on behalf of the children. I am as pure as the driven... what is it that you're WEARING?
+> This old thing?
+  It has a NECKLINE! Fff... FIDDLESTICKS! That's one. Put a coin in for me.
+>* I can take it off.
+  [beat] Sh... SUGAR! Oh, son of a... BISCUIT! Three! FOUR! Get the big jar!
+~ She stands, and the armour clanks. She seems to be very warm in there. She takes off one gauntlet to fan herself, and then the other, and then looks at the breastplate with real loathing.
+[near] It's the straps. I can't reach the ones at the back. I've a squire, as a rule. I sent him home. I told him I'd manage. I've started LYING.
+> Would you like some help?
+  Yes. Slowly. There are fourteen buckles, and under that there's the quilting, and under that there's only me and my good intentions.
+>* How long since somebody undid you?
+  Since I took up the hammer. Nine YEARS. I've been striking things. I thought it was ZEAL. It was not zeal.
+[mid] They say, she's so noble. She's so upright. I go home every night, and I lie there, upright. Flat on my back. Staring at the ceiling. NOBLY.
+> You're allowed to be off duty.
+  Am I?
+  ~ She looks up at the vaulted ceiling. Nothing strikes her down.
+  Well, I'll be d... DARNED.
+>* Say a real one. I won't tell.
+  [near beat] ~ She leans in close, and breathes one single word in your ear. It's an extremely old one. A stained-glass window cracks.
+  Oh, that felt WONDERFUL.
+?2 [face] You're temptation itself. I've smitten demons who were less forward. I didn't once want to sit on any of them.
+!2 [face] You look so innocent, and I've been thinking such things. I've had to buy a second jar. I keep it by the bath.
+> Is this a sin?
+  I looked it up. It's three, if we do it properly. I should like to do it properly.
+>* I want to hear you swear.
+  Then you'll have to EARN it. Start with the greaves. By the time you reach the belt, I expect I'll be at about a five.
+[face dim] Cover the statues. Turn that saint to the wall. He's seen me cry, he needn't see this.
+[face beat] Forgive me, for I'm about to. Repeatedly. At the top of my f... my FLIPPING lungs.

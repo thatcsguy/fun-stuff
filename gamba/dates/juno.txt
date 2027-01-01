@@ -1,0 +1,31 @@
+place stage
+ask Rink's closed, floor's waxed, mirror ball's turnin'! All I need is a pair of eights, and YOU, sunshine!
+after You wake up, try to stand, and roll gently out of the door. You've still got the skates on. She catches you on the second lap.
+keepsake Ticket, Hand Written | Offence: "Excessive Cuteness in a No Cuteness Lane." Fine: one slow dance, weekly.
+
+~ She's turned the whole stage into a rink. There are a thousand little squares of light going round and round, and she's going round with them backwards, arms out, singing the bassline.
+[wide] HEY, sunshine! Get on out here! Don't look at your feet! Your feet know! Your feet been WAITIN' on this!
+[mid] Uh-oh. Uh-oh! You wobblin'! Okay, hold on to me! That's what I'm here for! That's ALL I'm here for!
+> I'm terrible at this!
+  You're AWFUL! I love it! You're fallin' in time! You know how rare that is? You're fallin' on the BEAT!
+>* I may be falling on purpose.
+  [beat] Ooh! Ooh, you SLICK! Officer Juno's gonna need to see some ID! I'm gonna need your whole NUMBER!
+~ Round and round. She's got both your hands. She skates backwards, and never once looks behind her. She's only looking at you, and the lights slide over her face like confetti.
+[near] You know what I love? Everybody comes in here cool. Arms crossed. By the third song, they're grinnin' like fools. Joy's in there. You've just gotta get it ROLLIN'.
+> Where do you get yours?
+  Made it myself! Had to! Grew up over a launderette! You ever danced to a spin cycle? That thing's in four-four!
+>* You're good at this.
+  At skatin'? Oh, you meant the other thing. People. Huh. Oh, that got me right in the sequins.
+[mid] I don't do the slow songs. That's when I go fix the lights. Everybody pairs up, and somebody's gotta do the lights.
+> Who's doing them now?
+  Nobody. They're just goin'. Would you look at that. They don't even NEED me.
+>* Dance the slow one with me.
+  [near beat] I don't really know how you... is it just standin' there? And holdin' on? That's IT? Well, why's my heart doin' DISCO?
+?2 [face] You been flirtin' in the fast lane all night, and I'd write you up, baby, but I keep droppin' the pen!
+!2 [face] You got the sweetest little smile when you think you're goin' over. I keep lettin' go just so I can catch you.
+> I think I've got the hang of it!
+  You do! Look at you! You don't have to hold on no more! ...You can, though. You could still hold on.
+>* Oh no. I'm falling.
+  You are NOT, you're standin' perfectly... Ohhh. Haha. Yeah. Yeah, me too, sunshine.
+[face dim] I'm gonna let the record run out. Hear that? Little crackle. That's my favourite track.
+[face beat] Skate on over here and lay one on me. Lane's clear.

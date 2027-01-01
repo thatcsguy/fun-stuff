@@ -1,0 +1,33 @@
+place terrace
+ask She's picked a table. Up on the terrace, out of the wind. She says seven o'clock. So do I.
+after You wake to a hawk sitting on the end of the bed. She's brought you a mouse. He's mortified. "It's a big honour," he says. "Say thank you to her. Maybe don't look at it."
+keepsake Barred Feather | She dropped it in your lap. He says she's never dropped anything by accident.
+
+~ A long way up, and the clouds going gold. The hawk sees you first. She leaves his arm, goes round you once without a sound, and settles on the back of your chair.
+[wide] Huh. That's where she sits for me. Okay. ...Okay. Sit down before she changes her mind.
+[mid] She's called Duchess. She's picked all my flats. She's thrown out four people that I liked.
+> What was wrong with them?
+  One of them clapped. One wore a hat. She was right, is the thing. She's always been right.
+>* What does she say about me?
+  [beat] She's been watching you for a month. She sits by the window on the nights you're not in. ...That's her. That's not me. I'm only standing next to her.
+~ He shares out dried meat and bread with a pocket knife. He looks at the sky when he talks, mostly. He keeps coming back down, though, each time a bit sooner.
+[near] Thing with a hawk is, she's not tied on. People think she is. You open your hand, and she goes. Every single time, you don't know.
+> But she comes back.
+  Yeah. Never got used to it. My heart still goes, every time, like the first time.
+>* Is it going now?
+  ~ He glances at the hawk. She's busy looking somewhere else, on purpose.
+  ...Yeah. And she hasn't even gone anywhere.
+[mid] I'm good at waiting for her. I'm no use at asking for things. I figure if you're quiet and hold your arm out long enough, somebody'll land.
+> Like this?
+  ~ You put your hand on his arm. He looks at it as if it might fly off.
+  Yeah. Just like that.
+>* You could try calling.
+  [near beat] There's a whistle. I've only got the one. I do it for her. ...I did it for you once, in the corridor. You looked round.
+?2 [face] You come in straight, like a stoop. No circling about. Knocks the breath right out of me. I didn't know I'd like that.
+!2 [face] You move slow and keep your voice down. She noticed that. She nudged me. I'd noticed already.
+> It's getting dark.
+  She doesn't fly at night. So that's her, asleep, and nobody to tell me what to do. I'll have to pick something myself.
+>* What do YOU think of me, Ronan?
+  Me? I thought she was taking too long about it.
+[face dim] Wind's dropped. She's got her head under her wing. That's her being tactful.
+[face beat] I'm holding out my arm. That's... this is me, calling.

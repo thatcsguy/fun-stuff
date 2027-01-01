@@ -1,0 +1,31 @@
+place harbor
+ask Meet me at the docks, gorgeous. I've got something of yours. Few things, actually.
+after You wake without your watch, your belt or your socks. They're on the chair, folded, with a receipt for your heart. "Non-returnable."
+keepsake Your Own Left Sock | Gift wrapped. He says it's sentimental. It was only eight hours ago.
+
+~ He drops down off a stack of crates, catches his own cap, and bows with your handkerchief, which you hadn't noticed was missing.
+[wide] Evenin'! Looking sharp! Lovely watch! Well, it WAS on you. Suits me better, doesn't it?
+[mid] Right, game. I've nicked three things off you since you said hello. Name 'em, and you get 'em back.
+> My watch, my wallet and... my belt?
+  Took you long enough! I was starting to think the trousers'd tell you first.
+>* You can keep going, if you like.
+  [beat] Ha! Oh, I had patter and everything for that, and it's gone clean out my head. Say that again while I do your buttons.
+~ He hands it all back, item by item, and every time he does, his fingers find somewhere new to linger.
+[near] See, the trick's misdirection. You touch 'em here, nice and light... and they never notice what you're doing down there.
+> I noticed.
+  'Course you did. I wasn't being subtle, love. I had my whole hand in your back pocket for the length of a song.
+>* Find anything you liked?
+  Two things. Firm. Both priceless. I'd have needed a cart.
+[mid] I give it all back, you know. Always. That's the thing with me. Nothing's ever mine, I've just had a hold of it.
+> You could keep something.
+  ...Don't say that to a thief. I'll believe you, and then where'll I be?
+>* You've had a hold of me for weeks.
+  [near beat] Have I? Blimey. And nobody's reported it?
+?2 [face] You're trouble, you are. I came out tonight to get my hands in your pockets, and you've gone and had the shirt off my back.
+!2 [face] You keep going quiet when I'm near your belt. It's all right. I've got lovely warm hands. They're trained professionals.
+> What are you after now?
+  The big job. Inside work. I go in slow, I take my time, and I don't leave till everybody's set the alarm off at least twice.
+>* Bet you can't get my shirt off.
+  Love, it's been undone since the crates. I was only waiting for you to get cold.
+[face dim] There's a room over the chandler's. I picked the lock earlier. I'm an optimist.
+[face beat] Come on. Let's see how much I can take.

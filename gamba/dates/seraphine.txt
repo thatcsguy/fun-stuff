@@ -1,0 +1,48 @@
+place suite
+ask Come upstairs, darling. I've sent the staff home.
+after You wake to coffee, a view of the whole city, and a note in perfect handwriting: "Stay as long as you like. I've told the sun to wait."
+keepsake The Folded Ace | The ace of hearts she hid from you. On the back, in gold ink: "Our secret."
+
+~ Her private lift has no buttons. It knows better than to keep her waiting.
+[wide] There you are. I had you arriving at ninety-one percent.
+[mid] The other nine was you tripping on the way up. You walk very quickly when you're excited.
+> You were watching me walk?
+  From behind, mostly. I own every camera in this building, darling, and I've had that angle framed.
+>* Ninety-one? I'd have paid to come up here.
+  I know precisely what you'd have paid. Tonight you'll be working it off.
+> Is that champagne for me?
+  It has been waiting since 1959 for an occasion. I was beginning to sympathise.
+~ She hands you a glass and doesn't quite let go of it.
+[near] Do you know the trouble with owning everything? Nothing surprises me. I know how an evening ends before the coats are off.
+> So how does this one end?
+  That is what's so irritating. I keep running the numbers, and they keep ending up on my desk, with my good pens all over the floor.
+>* Then take my coat off and find out.
+  [beat] Oh, I intend to. I'm only deciding whether I need the buttons afterwards.
+> You must be lonely up here.
+  I was going to say "undefeated." But yes. It's the same view.
+[mid] Let's play for something. One card each. If mine is higher, you stay the night.
+And if yours is higher, you may ask me to let you stay the night.
+> That's the same bet twice.
+  Mm. It's called a house edge. I've got two of them, and you've been talking to both all evening.
+>* Deal. Quickly.
+  Patience. I like to take my time with my hands. You'll be begging me to deal, and then you'll be glad I made you beg.
+~ You turn over the four of clubs. She lifts the corner of her card, looks at it for a long moment, and slides it face down under her glass.
+[near] Well. It seems you win.
+> Show me your card.
+  No.
+  ~ You reach over and turn it anyway. The ace of hearts.
+>* You've never folded in your life.
+  ~ You turn her card over. The ace of hearts.
+  Not folded, no. I've been bent over a table or two. But in cards? Eleven years, eleven casinos, one very stubborn duke. Never once.
+[eyes beat] Nobody has ever seen me lose. If you tell a soul, I shall have to keep you here for good.
+?2 [near] Although I notice you didn't look frightened by that. You looked at the bedroom door, and then at the desk. Ambitious. I've always rewarded ambition.
+!2 [near] You're blushing. I hadn't even told you what I do to people who beat me. It takes all night, and they always ask for a rematch.
+~ She sets her glass down and takes off one long glove, a finger at a time, watching you watch.
+> What about the cameras?
+  Off. Since the moment you stepped into the lift. I'm going to make some very undignified noises later, and I'd rather not hear them played back at the board meeting.
+>* Need a hand with the other glove?
+  Use your teeth, darling. I'll want your hands for the zip.
+> I thought the house always wins.
+  Come here and look at my face, darling. I've been on top for twenty years. I'm rather looking forward to the change of view.
+[face dim] Now. You won me fair and square, and I always pay my debts in full. Slowly. With interest.
+[face beat] Collect.

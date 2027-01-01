@@ -1,0 +1,32 @@
+place terrace
+ask Picnic! I've got honey cake and lemonade, and the girls have promised to behave! Most of them!
+after You wake to sunlight and a low, contented hum. There are about two hundred bees on the windowsill. They've spelled out "GOOD MORNING". One has gone off to fix the apostrophe. There isn't one.
+keepsake Jar of Honey, Gold Lid | "The girls made it from everything that was flowering the week I met you. It tastes like grinning."
+
+~ She's spread a yellow blanket right out to the edge of the clouds. There are cushions, a cake, and a soft, moving cloud around her head that parts politely to let you through.
+[wide] You're here! Hold still, they're just saying hello! That's Brenda! That's the OTHER Brenda!
+[mid] They don't usually take to people. They stung a count. He'd been ever so rude about clover.
+> They seem very friendly.
+  They're doing the dance! Look! That's the one for "good thing, this way"! They did that the first night you came in!
+>* What did you do the first night?
+  [beat] Oh, I... the same one. In the cloakroom. It's mostly bottom. I'm glad that you didn't see.
+~ You eat honey cake with your fingers. She gets some on her nose, and goes cross-eyed looking for it, and laughs so hard that she has to lie down.
+[near] I'm happy most of the time! People think there's a trick to it! There isn't. I just look for what's flowering.
+> And on bad days?
+  On bad days I've got forty thousand friends and a hammer. It evens out.
+>* You've still got some on your nose.
+  Have I? Is it... are you going to...? Oh!
+  You GOT it. Well. I'm never washing that.
+[mid] I do get lonely, a bit. Isn't that silly? In all that buzzing! But they all go home at night, and it goes so quiet, and it's only me.
+> You could call me.
+  At night? What would I say? "Hello, it's quiet"? ...Could I, though?
+>* I could be there when it's quiet.
+  [near beat] Oh, don't. I'll cry, and they'll come and see who did it.
+?2 [face] You're such a flirt! You're like a foxglove! I want to climb in head first and come out all covered in you!
+!2 [face] You're lovely and gentle. That's what you need, with bees. Slow hands, and a good heart. I noticed straight off.
+> Are they watching us?
+  They've all turned round. Every single one. I didn't even ask them to.
+>* You taste like honey cake.
+  You haven't... you don't know that! You'd have to... oh. OH! Yes! Please! Check!
+[face dim] The sun's going in. That's their bedtime. Good NIGHT, Brendas.
+[face beat] And now it's gone quiet. Oh. It's the nice kind.

@@ -1,0 +1,32 @@
+place suite
+ask I'm outside your window. It's the ninth floor. My arms are tired. Do be a darling and invite me IN.
+after You wake with two small marks. They're not on your neck. She's hanging up her cape, looking insufferable. "You did say anywhere," she says.
+keepsake Black Rose, Bitten | "I had to put my teeth in SOMETHING when you answered the door in that."
+
+~ There's a tap on the glass. She's out there against the moon in full gown and high collar, with her hair blowing magnificently, and one of her heels wedged in the drainpipe.
+[wide] At last. I texted you four times. I said "u up". I'm a COUNTESS. Say it. Say the words.
+[mid] I can't come in without being asked. It's a rule. It's very old. I have to hear you say that you want me inside.
+> Come in, Carmilla.
+  Mmm. Just like that? I've had villages hold out for a month. Move the lamp, I'm going to make an entrance.
+>* Ask me nicely first.
+  [beat] ...Please. PLEASE? Oh, I hated that. Make me do it again, later, when I've got my knees on something soft.
+~ She stalks about the suite, touching things, disapproving of them. She ends up behind you without having crossed the room. Her breath's cool on the back of your neck. She's been keeping it specially.
+[near] I can hear it, you know. All that lovely blood, rushing about. It was all going round nicely, and now it seems to be heading off somewhere in particular.
+> You can hear that?
+  Darling, I can practically see it from here.
+>* Follow it.
+  Oh, you FILTHY little... I've been feared on three continents. I have just giggled. If you tell a soul, I'll drain you. I might do that anyway. Slowly.
+[mid] I don't get lonely. I have a castle, and eleven cats, and him upstairs, moping. I simply happened to check my phone four hundred times.
+> I was about to text you back.
+  I know. I saw the three little dots. I was clinging to a DRAINPIPE, screaming.
+>* You missed me.
+  [near beat] I did NOT. I was hungry. It's the same feeling. It's in the same place. It's a bit lower down, if I'm honest.
+?2 [face] You tease me like somebody who's never been eaten properly. I've had four hundred years of practice, and nobody's ever asked me to stop.
+!2 [face] You're trembling, and you've tipped your head to one side. Do you know that you did that? You've just OFFERED. Your manners are impeccable.
+> Will it hurt?
+  Just a pinch, at the start. Then it's rather like falling down a velvet staircase with your mouth open. They tend to shout "oh" on every step.
+>* Bite me somewhere that it won't show.
+  ~ The lamp explodes.
+  I'm going to need you to take off EVERYTHING, and hold on to the headboard.
+[face dim] I've drawn the curtains. I drew them an hour ago. I was an optimist on a drainpipe.
+[face beat] Lie still, my sweet. I do so hate to spill.

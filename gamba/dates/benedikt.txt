@@ -1,0 +1,32 @@
+place rooftop
+ask I have found you a spare hour. It was down behind the sofa. Shall we spend it together?
+after You wake at seven. You wake at seven again. "I wound it back a little," he says. "You looked so comfortable."
+keepsake Jar Containing One Hour | Last night, 11 to midnight. It ticks very softly. If you hold it near your ear, you can hear yourself laugh.
+
+~ The great clock on the tower opposite says nine. He checks it against six watches, smiles at you, and puts all of them away.
+[wide] You're eleven seconds early. I'd allowed for it. I came an hour ago, so as not to miss them.
+[mid] Honey cake? I baked it tomorrow. I mean that I've... no, it's best if I don't explain. It's very fresh.
+> Have we done this before?
+  Once or twice. You always take the corner piece. It's my favourite part.
+>* Do I kiss you at the end of it?
+  [beat] I never look ahead. It's the one rule I have. ...I have wanted to. I've sat on my hands.
+~ The clockwork eye ticks round and focuses on you, and then goes on focusing, as if there were always a bit further in to go.
+[near] You lost three hours here, the first week. Everyone does. I sweep them up. Mostly they're grey, and a bit sticky. Yours were warm. I kept them by the bed.
+> Did you listen to them?
+  Only the one where you were humming. I've worn it quite thin.
+>* You can have a few more.
+  Oh, be careful. I'm a collector. You'll turn round one day, and I'll have your whole spring.
+[mid] People ask me to stop time. I can, for a moment. I never knew why one would. It's going along so nicely. And then last Thursday you fell asleep on my shoulder, and I thought, ah.
+> So that's where Thursday went.
+  It was forty minutes long. I got it up to six hours. Nobody complained but the bakers.
+>* Stop it now.
+  ~ Across the street the great hands shiver, and stand still. So does the smoke, and so does the rain. His heart doesn't. You can hear it.
+  [near beat] There. No one's early. No one's late.
+?2 [face] You make me lose count. I've never lost count. I was BORN on the hour.
+!2 [face] You don't hurry me. Everyone looks at their wrist when I'm talking. You've taken your watch off. I saw.
+> How long do we have?
+  As long as I can hold my breath. Then it'll start again. But I've got a good deal of practice, and a very good reason.
+>* Don't waste it, then.
+  No. You're quite right. I've mended every clock in this city, and wasted such a lot of time.
+[face dim] When it strikes, we'll have to go back to being at the same time as everyone else.
+[face beat] It won't strike just yet.

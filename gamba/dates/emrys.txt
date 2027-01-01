@@ -1,0 +1,33 @@
+place garden
+ask The night jasmine opens this evening. It does so only once. It asked whether you were coming.
+after You wake under an arch that wasn't there yesterday. It's in flower. He says it simply couldn't help itself.
+keepsake Small Potted Cutting | Label: "Grows toward you. Water when smiling."
+
+~ The garden rearranges itself as you walk in, politely, like people on a train. He is standing in the middle with soil on his sleeves, and moss has come up all round his boots.
+[wide] There you are. The hedges have been straightening themselves since noon. I told them it wasn't a competition.
+[mid] Sit anywhere. Not there, that's Gerald. He was very rude to my marrows. He's a much better boxwood.
+> Hello, Gerald.
+  ~ The boxwood rustles.
+  Oh, he likes you. He's never liked anyone.
+>* What would I be, if you turned me?
+  [beat] I wouldn't change a leaf. I did think about it. I lay awake and thought about every leaf.
+~ He hands you a cup of honey tea. A daisy has opened in his hair, just behind one antler. He hasn't noticed. Then another one opens.
+[near] I'm slow, I'm afraid. I've courted a pear tree for eleven years. Trees don't mind.
+> How did it go?
+  Pears, mostly.
+>* You're flowering, Emrys.
+  ~ He reaches up, finds a daisy, and then eight more.
+  Oh, dear. That only happens in April. ...That only USED to happen in April.
+[mid] People hurry through here. They look for the middle of the maze, and then they look for the way out. You stopped to smell things.
+> I liked the smell.
+  Yes. I saw. I planted four hundred more of whatever it was.
+>* I found what I wanted in the middle.
+  [near beat] I... was in the middle. I was having a sandwich. Do you mean to say it was the sandwich?
+?2 [face] You say these things, and my roots go. There are violets coming up through the path. That's a stone path.
+!2 [face] You're quiet, like a seed is quiet. There's a great deal going on in there. I do know that much about seeds.
+> May I touch the antlers?
+  Please. Gently. They're a bit... oh. Oh, that's like the first warm day.
+>* Plant one on me.
+  Plant one...? Ah. AH. That's a pun. And an instruction. Gerald, don't look.
+[face dim] The jasmine's opening. Listen. You can hear it, if you're very close together.
+[face beat] Closer than that, I think.

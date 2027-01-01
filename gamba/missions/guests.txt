@@ -1,0 +1,102 @@
+# id|loves|likes, likes|personal favorite|how they saved the job|how they blew it
+# Gift types: sweets bottles flowers jewels books records blades oddities. See README.md.
+seraphine|bottles|jewels, flowers|A bottle of 1959 champagne|She walked in, sat down, and the guards started reporting to her.|She refused to run. Running creases the gown.
+idris|books|bottles, oddities|A sign that says "Do Not Disturb"|He had already read the guards' schedule. And their diaries.|It went to five o'clock. He clocked off and left.
+kirill|blades|bottles, oddities|A hand-carved ice fishing rod|He challenged all six guards at once and thanked them afterwards.|He let a guard get up again because it was "only fair."
+minase|oddities|books, flowers|A tin of very strange tea toppings|Every guard owed him a favor. He called in the small ones.|He stopped to offer the guards tea. They tasted it.
+corvin|books|oddities, blades|A very old lock with no key|He explained the crime so well that security forgot to stop it.|He solved the robbery. Out loud. To the police.
+solenne|records|flowers, sweets|A crate of ripe mangoes|She gave the lobby a free show. Nobody watched the back door.|They asked for an encore. She has never once said no.
+azrael|flowers|bottles, jewels|A length of red velvet|He gazed at the night guard until the night guard forgot the night.|Nobody had invited him in. He waited on the step until dawn.
+yuelan|oddities|jewels, sweets|A box of fried tofu, still warm|The guards chased nine of her. None of them was her.|She cheated at cards with the guards and was too proud to stop winning.
+leontine|bottles|blades, sweets|A rum cake the size of a hat|She swung in on a chandelier. There was a door. She did not care.|She had the map. That was the problem.
+thaddeus|sweets|bottles, oddities|A crayon drawing of a lion king|One clap of thunder and every alarm in the street went quiet.|He found a sunny windowsill. The crew found him four hours later.
+isolde|records|jewels, flowers|The key to an empty concert hall|One high note and every lock in the building froze and cracked.|She would not start until the guards stopped coughing.
+dante|flowers|records, bottles|A single rose and a train ticket|He got engaged to the head of security. It bought them nine minutes.|He got engaged to the head of security. She said yes.
+nyx|jewels|oddities, books|A photograph of a very small dog|She borrowed the moonlight for a moment. Nobody saw a thing.|She stopped to pet a guard dog. It was quite small. She is not sorry.
+haru|blades|books, bottles|A bowl of dangerously spicy noodles|One cut. The lock fell open, and then the door, and then the wall.|He bowed to the guard first. The guard had a whistle.
+marisol|records|jewels, sweets|A karaoke machine with one broken button|She hummed. Security walked into the fountain, smiling.|She sang to clear the hall. The hall filled up.
+silas|books|oddities, sweets|A contract with a blank last page|He summoned a demon to carry the bags. It was very polite.|He packed lunch for everyone. Nobody could stand up afterwards.
+valkyra|records|blades, sweets|A tub of protein powder with a bow on it|She benched the getaway car over the gate. With everyone in it.|A vending machine looked at her funny. They know where she is now.
+aurelian|oddities|books, flowers|A ring of keys nobody has claimed|He carried the loot out the front door and was tipped for it.|A guard asked if he had taken anything. He can't lie. It's a whole thing.
+ophelia|flowers|bottles, books|A potted nightshade with a ribbon|She sent flowers ahead. The guards slept beautifully.|The head guard turned out to be her fifth husband's brother.
+zephyr|records|sweets, flowers|A fan portrait with enormous eyes|He started a singalong. The guards knew every word.|A fan recognized him. Then four hundred fans did.
+bram|sweets|books, records|A ball of very soft wool|He picked up the safe, apologized to it, and carried it home.|He held the door open for everyone. Including the police.
+lulu|bottles|sweets, flowers|A box of tiny umbrellas|She mixed the guards a Regret Sunrise. They're still watching it rise.|She shook the getaway cocktail instead of stirring it. There's a crater.
+matteo|bottles|jewels, records|A perfect espresso|He dealt the guards in, and dealt the keys out.|He spilled espresso on a cuff. The job stopped while he grieved.
+noor|sweets|books, jewels|A box of honeyed dates|She warned them about the guard one minute late. The guard was later.|She foresaw the trapdoor beautifully. From inside it.
+jasper|jewels|oddities, bottles|Someone else's watch|He shook hands with security and left with the keys, the radio and a belt.|He gave everything back. He said it felt like stealing.
+freya|bottles|blades, books|A horn of mead and a blank page|She arm-wrestled the vault. Best of one.|She paused to compose a verse about sneaking. It had a loud bit.
+elliot|records|flowers, books|A single satin glove|He played one sad song and the whole night shift went home to call someone.|He thought he saw her in the crowd. It was a coat stand.
+kaori|blades|sweets, books|A frosty melon soda|She drew up a schedule. The guards followed it too.|She reorganized the vault. Alphabetically. It took all night.
+osric|blades|books, sweets|A lost cause in need of a knight|He made a heroic last stand at the door. It held for once.|He announced himself. Fully. With titles.
+pilar|records|flowers, blades|A pair of hand-painted castanets|She staged a fire drill. Everyone lined up outside beautifully.|She stopped the heist to report two blocked exits.
+dashiell|bottles|records, books|A pot of terrible black coffee|He leaned on a wall, looking sad. It was the secret door.|He narrated the whole break-in. There was an echo.
+mirabel|books|jewels, oddities|A tin of museum-grade varnish|She swapped the loot for copies. The owners say it looks better now.|She stole her own forgery. She knows. She's furious.
+tomas|oddities|records, sweets|A recipe card in his nana's handwriting|He jumped the gate, the moat and a bus nobody had mentioned.|There was a pigeon.
+vesper|flowers|records, jewels|A spotlight that only finds her|She walked through the wall and opened it from the other side.|She walked through the wall. Nobody else could. She forgets.
+hiroshi|bottles|records, sweets|A highball made exactly the usual way|He asked the lock how its day was. It opened right up.|He found a machine he liked and said he'd catch up. He did not.
+saffron|sweets|bottles, jewels|A pepper that should be illegal|She hid the loot in cinnamon. The sniffer dogs sneezed them through.|She haggled with the guard over the bribe. She won. He was insulted.
+lucien|flowers|bottles, sweets|A bottle of the first rain of autumn|He smelled the trap two rooms away. It had notes of copper.|His cologne was so memorable that eleven witnesses described it.
+greta|oddities|blades, sweets|A jar of pickles and a good wrench|She told the vault it was doing a great job. It opened up to her.|She stopped to fix the alarm. It works wonderfully now.
+caspian|books|bottles, oddities|A tin of sardines from home|He brought the fog with him. Nobody saw them come or go.|He saw a light left on and went to look after it.
+roxanne|records|sweets, bottles|A lemon with a bow on it|She played one note. The windows left, and so did the guards.|She smashed the wrong door. Then baked it a cake.
+emrys|flowers|sweets, books|A bag of prize-winning compost|The guards never noticed the two new hedges. Or that they were missing.|He stopped to prune the topiary. In the floodlights.
+celeste|sweets|jewels, flowers|A bag of sugared almonds|She dropped in through the skylight without touching the floor.|Flawless on the wire. Then she met the stairs.
+viktor|books|blades, sweets|A stray kitten named Pawn|He beat the guard in four moves. The fifth was a formality.|He found a kitten in the vent. The mission became the kitten.
+imani|books|oddities, records|A crossword with one wrong clue|She ruled that the loot was theirs. Nobody dared to appeal.|She found the crew guilty halfway through and gave them a talking-to.
+finnian|jewels|records, bottles|A pot with no gold in it, as a joke|He found a loophole in the "No Entry" sign.|He saw gold and shouted "MINE" before anyone could stop him.
+zhenya|jewels|oddities, bottles|A cup of white tea and a loud alarm|She took the real one and left a receipt. Five stars, would rob again.|She wouldn't take the loot. Cloudy, poor cut, frankly embarrassing.
+rafferty|flowers|sweets, records|A door that's always open|He knows every way out of a building. Professionally.|He saw someone in white and was three streets away before they blinked.
+odette|records|sweets, flowers|A new pair of pointe shoes|The white swan charmed the doorman. The black swan had his wallet.|It struck midnight and the other one wanted to keep the getaway car.
+kenji|records|sweets, oddities|Petrol-station sushi, still in date|He lost six cars without once using a straight road.|He took the scenic route. It was very scenic. They waited an hour.
+theodora|books|bottles, oddities|A fresh box of chalk|She calculated which guard would sneeze. They left on the sneeze.|She stopped to explain why it couldn't work. By then it couldn't.
+bastien|sweets|bottles, books|A pound of very good butter|He put his ear to the vault. Forty seconds. "She is done."|There was a soufflé in the staff kitchen. He could not leave it alone.
+ximena|sweets|records, oddities|A cape with somebody else's initials|MARIPOSA came off the top shelf. The guard tapped out.|She insisted on entrance music.
+soren|oddities|sweets, bottles|A small green light in a jar|He sat so still that the guards hung their coats on him.|He sat so still that the crew left without him.
+bianca|jewels|sweets, books|A cannoli with a receipt|She audited the guards. Two of them resigned.|She wouldn't leave until the takings balanced. They were short one coin.
+castor|oddities|sweets, books|A pouch of freeze-dried peaches|He said he was from space. They let him straight through.|He planted a flag in the lobby. It was very visible.
+jolie|books|sweets, bottles|A crossroads on a hand-drawn map|The cards said "left." The guards went right.|The cards were right. They were just about a different heist.
+ambrose|bottles|books, blades|A tin of silver polish|He announced the crew as expected guests. So they were shown in.|He could not leave the vault in that state. He dusted.
+sunniva|flowers|sweets, blades|A field of clover, by the square foot|Forty thousand friends asked security to step outside.|Someone swatted. Negotiations broke down.
+declan|flowers|blades, books|A terracotta pot made by hand|He cleared the building in ninety seconds and watered the ferns.|The roses out front had greenfly. He made a choice.
+priya|sweets|records, jewels|A box of mithai and a long fuse|She lit one small distraction. It was seen from orbit.|She was told "quietly." She heard "brightly."
+hollis|oddities|sweets, records|A bright yellow umbrella|He promised clear skies. The flood took out every camera.|"No chance of guards," he said, with a smile and a little map.
+akemi|blades|jewels, books|A cracked bowl and a pot of gold lacquer|They never heard her. She even mended the window on the way out.|A vase got chipped. She stayed until it was perfect.
+ignatius|bottles|sweets, records|A family-size box of antacids|He burped. The door is gone.|He burped. The plan is gone.
+wilhelmina|blades|jewels, bottles|A loaf of extra garlicky bread|She staked out the place all night. She has the stakes for it.|The head guard was a vampire. They got talking.
+malik|records|bottles, flowers|A silk scarf and a late slot|He played something slow. Security started slow-dancing.|He raised one eyebrow. Nine people followed them home.
+tatiana|blades|sweets, jewels|A very trusting apple|She hit the alarm button from sixty feet. The off one.|She asked the guard to stand still. He did not trust the process.
+leopold|jewels|flowers, bottles|A monogrammed silver spoon|He walked in like he owned the place. He used to.|He tried to buy the loot on credit.
+yasmin|records|blades, sweets|A goatskin drum with a deep voice|The guards clapped along until she flipped them on the beat.|She bowed after the last one fell. There was one more.
+orion|sweets|blades, flowers|A bottle of very good conditioner|He followed the scent straight to the loot. Tail barely moving.|Full moon. Also, someone threw a ball.
+coralie|jewels|sweets, flowers|A tiny hat for an octopus|She swam in through the plumbing and out with the goods.|She stopped to say hello to every pearl. By name.
+ezekiel|books|records, bottles|A pair of well-worn lucky dice|He preached for an hour. The guards gave him the keys and their sins.|He told the crew to have faith in the floorboard.
+momoka|sweets|records, flowers|A carton of strawberry milk|She signed autographs until the whole shift forgot what it guarded.|She unionized the guards. They're better paid and more alert now.
+gideon|oddities|books, blades|A heist film he hasn't seen|He designed that vault. He'd left a hint. He'd left several.|He got in, saw a flaw in the hinge, and locked it properly.
+delphine|jewels|books, records|A hand mirror with a second opinion|The guards arrested her. The other her opened the door.|Two of her argued about left and right. Both were correct.
+ronan|blades|sweets, oddities|A strip of jerky, for the hawk|The hawk stole the keys. He just looked calm about it.|The hawk saw a mouse. The hawk outranks him.
+safiya|books|jewels, oddities|A pressure plate that still clicks|She outran the boulder. There wasn't meant to be a boulder.|The sign said "Don't touch." You can guess.
+benedikt|oddities|sweets, books|A jar with three lost hours in it|He stopped every clock. As far as the guards know, it's still noon.|He arrived nine seconds early. The guard left after eight.
+electra|records|oddities, bottles|A tube of noble gas, slightly smug|She changed the sign to CLOSED. Everyone went home.|She was tired. She flickered. It spelled out THIEVES.
+cassius|blades|sweets, bottles|A bottle of peppery olive oil|The guards recognized him and asked him to sign their shields.|He waited for the crowd to decide. There was no crowd.
+hana|oddities|sweets, records|A steaming cup of ramen and some patch notes|She speedran the building. It's a category now.|She tried a glitch. It was a wall.
+augustin|jewels|flowers, books|A perfect stranger's cheekbones, in profile|He asked the guard to pose. The guard held very still for an hour.|He found his muse at the security desk and refused to leave.
+thorne|books|blades, sweets|A footnote that wins an argument|He read the manual. Then he lifted the door off.|They asked if he could open it. He said yes. Nobody asked him to.
+aleksei|blades|sweets, oddities|A perfect snowball, kept in a freezer|He started a snowball fight. In the lobby. In July.|The guard was a bear. He had to apologize to it first.
+kieran|bottles|sweets, oddities|A seafood platter and an alibi|He was already working there. He's working everywhere.|It was his week to work for the other side.
+shion|sweets|flowers, books|A blue hydrangea with a card tucked in it|He had invited the crew months ago, under the owner's signature.|He swapped the crew's map for a menu. It was very funny until it wasn't.
+percival|books|sweets, oddities|A spool of red string|He deduced the combination from the guard's socks.|He found a coffin in the back room. Well, he had to.
+balthazar|oddities|flowers, bottles|A brave volunteer with a spoon|The guards tried the soup. They've all gone to lie down.|The crew tried the soup.
+rhett|bottles|blades, records|A can of beans and a good sunset|He talked so slowly that the shift ended.|He counted to ten. The guard only counted to three.
+ingrid|jewels|blades, books|A ruler, perfectly straight|She froze the lock, tapped it twice, and criticized the door.|The vault was ugly. She wouldn't be seen inside it.
+carmilla|bottles|jewels, flowers|A handwritten invitation to come in|She turned into mist and drifted in. Gorgeously.|She texted from inside the vault. The phone wasn't on silent.
+tavi|sweets|records, oddities|A warm coconut bun|She waited for the seventh wave. It took the gate with it.|She found the vault by starlight and lost the car park again.
+nadira|jewels|books, blades|A warm, flat, sun-soaked rock|The guards signed something. They work for her now.|The snake found a problem in clause nine. They had to start over.
+beatrix|oddities|sweets, records|Forty feet of bubble wrap|She removed one brick. The right one.|She shouted "three, two," and everyone hid, including the getaway driver.
+marguerite|flowers|jewels, records|A dance card with one space left|She waltzed the head of security out of the building.|She began a story about a duke. Nobody could bear to leave.
+rosalind|blades|oddities, records|A green light that never changes|She drove through the front, out the back, and never spilled her tea.|Flat tire. Three minutes fifty. The guards were faster.
+amaya|blades|oddities, sweets|A book of truly awful puns|Her sword went through the lock. And the door. It said sorry.|She told a joke. Someone laughed. It was the guard.
+lavinia|books|oddities, bottles|An overdue book returned at last|She had read the ending, so she knew which corridor to skip.|She shushed the alarm. It did not respect her.
+juno|records|sweets, flowers|A pair of gloriously wide bell-bottoms|She skated out with the loot on one foot. Backwards.|She ticketed the getaway driver for moving without rhythm.
+sigrid|blades|books, records|A very full swear jar|She prayed for an open door, then kicked it.|She stubbed her toe. She held it in. She did not hold it in.
+emil|flowers|books, jewels|Three yards of excellent tweed|The uniforms fit so well that the crew got promoted.|He couldn't let a guard go around in that hem.

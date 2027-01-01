@@ -1,0 +1,33 @@
+place study
+ask I've done your portrait. It's lovely. I'd like to check it against the original. In better light.
+after You wake beside an easel. There are two of you in the painting now, and she's signed it. With her own name. She has never done that.
+keepsake Portrait, Signed "M. Quill" | Her first original. She's furious about it. She's insured it for a fortune.
+
+~ There are seven copies of you propped round the library. You in oils, you in chalk, you as a Dutch milkmaid. She's standing in the middle with a brush behind each ear, frowning.
+[wide] Don't move. ...No, you moved. Do that again. Oh, it's infuriating. I've copied Vermeers. I can't get your silly mouth.
+[mid] I do have a theory. I think that I've been working from memory. I need to study it up close. For accuracy.
+> How close?
+  Professionally speaking? About an inch.
+>* As long as you need.
+  [beat] I'm known for being painstaking. I once spent four months on a fruit bowl. That bowl has never recovered.
+~ She tips your chin to the lamp with one painty finger, and leaves a smudge of cobalt there. She looks at it. She doesn't wipe it off.
+[near] I can fake anything, you know. Brushwork, age, provenance. I can fake a signature so well that the man himself apologised to me.
+> Can you fake this?
+  ~ She has gone rather pink. She checks it in the back of a palette knife.
+  Apparently not. That's rose madder. I can never get hold of rose madder.
+>* You'd better not fake anything tonight.
+  [beat] Good HEAVENS. I walked into that. I shall be thinking about it in museums for the rest of my life.
+[mid] Half the museum's mine, and nobody's ever once asked what I'd paint if it were only me.
+> What would you paint?
+  I don't know! That's the horror of it! I picked up a brush last week to find out, and it was your left ear.
+>* Paint me as you see me.
+  [near beat] That'd be an original. I don't do originals. They're so... you can't check them against anything.
+?2 [face] You're a dreadful model. You won't hold still, you say outrageous things, and I want to start you again from the beginning every time I've finished.
+!2 [face] There. That look. You only do it when you think I'm mixing colours. I've never once been mixing colours.
+> Which is the best one?
+  The one that's breathing. It isn't even close. I'd hang the others in a cupboard.
+>* You've missed a bit.
+  ~ You point to your mouth. She drops both brushes.
+  So I have. How careless. That'll need several coats.
+[face dim] Hold that pose. No, not that one. The one where you're about to ask me to stay.
+[face beat] Perfect. Nobody could copy that.

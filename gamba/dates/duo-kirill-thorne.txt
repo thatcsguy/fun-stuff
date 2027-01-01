@@ -1,0 +1,53 @@
+pair kirill thorne
+place onsen
+ask Comrade! Hot spring! I've brought Hawkwood! He says it's "recovery". He's packed THREE towels!
+after You wake to an argument, in whispers, about which of them you were leaning on. "The data's unambiguous," says one. "You were DROOLING on me," says the other proudly. Breakfast arrives from both directions.
+keepsake Scoreboard, Waterproof | Two columns, in two hands. It starts very neatly. By the bottom, it's only your name, and a great many ticks.
+
+~ Steam, red leaves, and lanterns on the water. They've come straight from the gym. They were racing. You can tell, because they're both pretending that they weren't.
+[a wide] THERE you are! I won! By a whole lamp post!
+[b] You cut through a restaurant.
+[a] I ordered as I went! There'll be dumplings in twenty minutes! Who's winning NOW?
+[b] Good evening. I've kept you the warm side. He's been saving you the side next to him. They happen to be the same side. We've discussed it.
+> You're sharing?
+  [a near] We tried fighting over you! He just stands there! It's like punching a library!
+  [b] I proposed an alternative. There are two of us, and you've got two sides.
+>* I get both of you?
+  [b near beat] At once. Yes. I checked that it was feasible. I made a diagram.
+  [a] I've SEEN the diagram! I had to go and jump in the sea!
+~ Somebody takes your coat. Somebody else has already started on your shoulders. One pair of hands is quick, warm and everywhere. The other's slow, and hasn't missed a single thing.
+[b near] You carry it all here. Left side, below the blade. Breathe out.
+[a] He's good at that! I'm more of an all-over man. I say hello to everything, and then I go back for the favourites!
+[b] He has no method.
+[a] I've got ENTHUSIASM! Ask them which one they like!
+> They're both very nice.
+  [b] That isn't an answer. We'll have to go on until there's a clear result.
+  [a] Oh no. What a shame. That might take us ALL NIGHT.
+>* Lower. Both of you.
+  [a near beat] Ha! Yes, comrade! Race you, Hawkwood!
+  [b] No. It's not a race. That's precisely the mistake people make with it.
+[a mid] See, here's what we worked out on the rowing machines. I'm fast. I could go all night, but I get excited.
+[b] And I've excellent self-control. I can stop just before the end of a chapter. I can do that several times.
+[a] He's a MONSTER! He told me his plan, and I dropped a dumbbell! On HIS foot! He didn't even BLINK, he was still explaining!
+> What plan?
+  [b near] You'd be the subject. We ask you what you like. We do exactly that. And then he asks if you'd like it again, in that voice, and I watch what your face does.
+  [a] And then we SWAP!
+>* Do I get to give orders?
+  [a near] PLEASE! I'm great with orders! I was the worst soldier in the fleet, and it's only because nobody ever asked me NICELY!
+  [b beat] I don't take instruction. ...I'd take yours. I'd like that kept off the record.
+~ Steam curls up around the three of you. Kirill's chin drops onto one of your shoulders, and a moment later, as though he'd thought it over, Thorne's comes down on the other.
+[b near] I should mention that this isn't about him. He's tolerable. I'm here for you.
+[a] Same! He's furniture to me! Handsome, useful furniture! You could put your legs over him!
+[b] That's on page two.
+?2 [a face] You keep SAYING things like that, and you look so innocent! Thorne! They've got a filthy mouth and lovely manners! I'm in so much trouble! I hope I'm in trouble!
+!2 [a face] You've gone all quiet, and your ears are red! We'll be good to you! We'll be SO good! He'll be good slowly, and I'll be good loudly!
+> And what do you two get out of it?
+  [b face] I get to be right about you. I've had a theory since that first morning at the gym. It concerns the noise you'll make.
+  [a] And I get to WIN! You smile, that's a point! I've got a spot picked out for the TROPHY!
+>* Who do I start with?
+  [a beat] Him! No, me! No, HIM, he does the warm-up, and I want you all soft and cross and begging by the time you get to me!
+  [b face] An unusually sound proposal. I'll need my glasses on for the first part.
+[b face dim] I had a dinner booked for eight. I cancelled it. I find I'm perfectly happy to eat in.
+[a face] HAWKWOOD! That was a JOKE! That was a DIRTY one!
+[b face] It was a statement of intent. Come here. Lie back. Tell us if you need anything.
+[a face beat] And if you can still talk by sunrise, comrade, then we've BOTH lost!

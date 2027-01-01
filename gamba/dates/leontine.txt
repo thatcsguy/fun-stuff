@@ -1,0 +1,39 @@
+place harbor
+ask Oi! You! Crew's ashore, the rum's aboard, and I've got a cabin with a very big window!
+after You wake to a rocking bed and no land in any direction. She has made you breakfast, and first mate.
+keepsake The Two of Spades | One half of the pair that won her the flagship. "Now you've got the other one. So we're a pair. That's the joke. That's also not a joke."
+
+~ She is standing on a barrel at the end of the pier, hat on crooked, arguing with a seagull. When she sees you she loses the argument on purpose.
+[wide] THERE'S my treasure! Took you long enough! I had a map for you, but I drew it, so it's mostly a sea monster.
+[mid] Right. Welcome aboard. Rules of the ship. One: no whistling. Two: no navigators. Three: everybody takes a turn on top. Of the MAST! For lookout! ...Mostly for lookout.
+> What does the captain want?
+  Rum cake first. Then you, out of those trousers. I said I'd be subtle tonight! That was me being subtle!
+>* Aye aye, Captain.
+  [beat] Oh, blast. Say that again, slower, and say it from your knees. ...I'm only checking the deck's comfortable! It's sanded!
+> Why no navigators?
+  They always say "there." I like "where's that, then?" I like to find my way by hand, love. Bit of fumbling about in the dark, and then somebody yells "there!" Works every time.
+~ You share the rum cake out of her hat. It's mostly rum. The lanterns swing, and her shoulder keeps knocking into yours, a little more often than the waves do.
+[near] Ask me about the eye. Everyone asks about the eye. I've got nine stories. There's a good one with a swan.
+> Tell me the swan one.
+  He had a knife! Nobody believes me! You do? You DO. Oh, I'm keeping you.
+>* Tell me the true one.
+  ...Huh. Nobody asks for that one. I was nineteen, and I jumped in after someone. He never wrote. I'd do it again, mind. But I'd want paying first. In advance. I've thought about your mouth as a currency.
+[mid] I've had a mutiny, two hurricanes and a divorce from a country. Never once been seasick. Then you come down my pier in those shoes, and I've got to hold on to a rope.
+> Are you nervous, Captain?
+  Nervous? I've got a loaded cannon and nobody to fire it at! I'm in a STATE, is what I'm in!
+>* You could hold on to me instead.
+  ~ She takes your hand in both of hers, as if somebody had just passed her a lit fuse.
+  [near beat] Grip like that, and you said you'd never handled rigging! Oh, I'm going to have you up and down this ship till the ropes give out.
+[eyes] I don't do small. I don't do quiet. If I like you, the whole harbour's going to hear of it. Last chance to run, love.
+> I'm not running.
+  Good! I'd have chased you, though. I'd have caught you, too. I'd have been very fair about which bits I kept.
+>* Then tell the harbour.
+  OI! HARBOUR! IF THIS SHIP'S ROCKING, KEEP ROWING! ...There. Now it's official.
+?2 [face] And you, you saucy thing, you've been giving the orders since dinner. I've flogged men for less. Never once wanted to swap places before. Say "bend" and I'll ask which way, love.
+!2 [face] You've gone all shy on me. That's all right. I'm loud enough for two, and I can be gentle. I can take a knot out with my teeth and never mark the rope. Think about that. I have been, since Tuesday.
+> Where are we sailing to?
+  No idea! Isn't it wonderful? Who cares! I'll have you flat on a chart of the southern seas. We'll go wherever your backside's pointing.
+>* Show me the cabin with the big window.
+  Thought you'd never ask. It's got a grand view, and a bed I stole off an archbishop. He said it'd never creaked. He can't have been trying.
+[face dim] Mind the step. Mind the cannon. Mind the other cannon.
+[face beat] And mind the captain, love. She's about to board you, and she's not taking prisoners till breakfast.

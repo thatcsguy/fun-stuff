@@ -1,0 +1,13 @@
+# id|name|poster line|base chance|reward|board weight|departure line
+# base chance = no suits matched. Each matched suit adds 15 points.
+# reward = kind:amount, several separated by commas. Kinds are explained in README.md.
+# board weight 0 = placed by its own rule, never drawn at random.
+coatcheck|Coat-Check Sweep|Nobody checks their pockets. We will.|50|coins:250|20|Gloves on. Straight faces.
+fountain|Dive the Fountain|People throw in wishes. And jewelry.|35|pearls:15|20|Deep breath, everyone.
+truck|Hijack the Champagne Truck|It brakes for nobody. Except a good-looking hitchhiker.|30|fizz:20|15|Try not to shake it.
+giftshop|Gift Shop After Dark|Everything must go. Tonight. Quietly.|45|gift:2|20|Wrapping is extra.
+wedding|Crash a Wedding|Nobody knows both sides of the family.|40|gift:1,crewlove:10|15|Cry at the vows. Eat at the buffet.
+lostproperty|Raid the Lost Property|Somebody's favorite thing is in here. Somewhere.|25|favorite:1|12|If anyone asks, it's yours.
+nextdoor|Rob the Casino Next Door|Their carpet is ugly and they deserve it.|10|keys:3|12|Smile at the cameras.
+moon|Steal the Moon|It's just hanging there.|0|keys:10|0|Bring a big bag.
+invitation|The Invitation|Someone is standing in the dark, waiting to be asked.|15|guest:1|0|Be charming. First impressions count.

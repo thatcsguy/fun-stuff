@@ -1,0 +1,32 @@
+place onsen
+ask HA! Bring mead! Bring yourself! Leave your trousers, the water is HOT!
+after You wake to her reciting a saga at the ceiling. It has forty verses so far. You are in all of them. Most of them rhyme with "thunder".
+keepsake Broken Bed Slat, Engraved | It says: "HERE FELL A WORTHY FOE. Twice."
+
+~ She's sitting on a boulder in the steam with a barrel under one arm. There were two boulders before she sat down.
+[wide] SKAL! You came! I've fought a bear for this pool! He was very decent about it! Drink!
+[mid] In my homeland, we court with wrestling. Best of three, oiled, before witnesses. I've sent the witnesses home, because I'm shy.
+> You're shy?
+  TERRIBLY! Look at me! I can barely shout!
+>* And have you got oil?
+  [beat] HAVE I GOT... I have a BUCKET! Oh, I like you! I've been carrying that bucket around for a MONTH!
+~ She passes you the drinking horn. It holds a good deal more than it looks, and so, you're beginning to notice, does her bodice.
+[near] You are looking at my muscles.
+> They're very impressive.
+  Yes! This one's from rowing! This one's from axes! This one only comes out when somebody's underneath me!
+>* I was looking slightly to the left.
+  HA! Honest! Those are called Thunder and Little Thunder. They're named in the wrong order. You'll see why.
+[mid] I've bedded heroes, you know. Big loud ones. They beat their chests, they fall asleep. Nobody ever asked how my DAY was.
+> How was your day?
+  ~ Her lip wobbles. She drinks the entire horn to hide it.
+  It was GOOD. I found a nice STICK.
+>* I can go all night and ask you at breakfast.
+  [near beat] ...Marry me. No. Wrestle me. Then the other. I must do this in the RIGHT ORDER.
+?2 [face] You've a tongue like a skald! I've verses planned for it! I'll need it for most of the night, and then you may also talk!
+!2 [face] Don't look so worried, little warrior! I've never broken anybody who didn't ask me to!
+> What are the rules of the wrestling?
+  No biting! Unless it's good biting! Loser goes on the bottom. Also, the winner may. I've never really understood the rules.
+>* I surrender.
+  ALREADY? But I haven't even pinned... OH. Oh, you clever, filthy thing. VICTORY!
+[face dim] They'll hear us in the next valley. They'll think it's a war.
+[face beat] They'll write SONGS. Come HERE.

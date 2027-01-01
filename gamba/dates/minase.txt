@@ -1,0 +1,44 @@
+place garden
+ask A table for two has been arranged. So has the moon. Do come.
+after You wake in a room full of morning light. Your shoes have been polished, your letters answered, and three people who were rude to you last month have sent apologies.
+keepsake The Closed Fan | Painted inside, where no one else would see: two cups on a tea table, and only one cushion.
+
+~ The pavilion is quiet enough to hear petals land on the pond. He rises when he sees you. You understand that he does not do so for everyone.
+[wide] Good evening. You came by the east path. I'd hoped so; I had it lit.
+[mid] Please, sit. I've prepared something new. Plum tea with salted cream, and, I believe, one small squid.
+> You believe?
+  It was there when I last looked. It may have formed a plan of its own. One does become fond of an ambitious ingredient.
+>* I'd drink anything you handed me.
+  How dangerous. I've toppled ministers with less encouragement than that.
+> Is this a test?
+  Everything is, I'm afraid. You passed when you sat on my side of the table.
+~ You drink. It is appalling. He watches your face over the edge of his fan with open, unguarded joy.
+[near] There. That expression. I have thought about it since Thursday.
+> You planned all this to watch me suffer?
+  I planned it to watch you, full stop. The squid was an excuse.
+>* Your turn. Open.
+  [beat] ...Nobody has fed me since I was six. Oh, that is truly dreadful. Again, please.
+[mid] You should know how this evening goes. I am twelve moves ahead, as a rule. Compliments at nine. The boat at ten. At half past, you laugh, and I take your hand.
+> And at eleven?
+  At eleven it begins to rain, and there's only one umbrella. I was rather proud of the umbrella.
+>* Why wait for half past?
+  ~ You take his hand. He looks down at it for some time.
+  ...That was move nine. I hadn't finished preparing for move nine.
+> What if I don't follow the plan?
+  Then I'd have to improvise. I haven't done that in eleven years. I find I'm looking forward to it.
+~ The fan closes with a soft click. Without it, his face is younger, and much easier to read.
+[eyes] I have arranged three guilds and a government. I did not arrange this. I want you to know that I checked.
+> Does that frighten you?
+  Exceedingly. My pulse is quite undignified. You may verify it, if you wish to be cruel.
+>* Good. Stop arranging.
+  [beat] As you like. My hands are open. You'll have to tell me where to put them.
+?2 [face] You've taken four of my moves and both of my sleeves. I have never been so pleased to be losing.
+!2 [face] You're being very polite about all this. I do hope you'll stop.
+~ It begins to rain on the pavilion roof. He glances up, then at the clock across the water. It is not yet ten.
+[near] Ah. That's early. And I seem to have left the umbrella inside.
+> Did you really forget it?
+  No. I moved it this afternoon. Forgive me. I did say I was ahead.
+>* Then we'd better stay here.
+  Checkmate. I shall pretend I saw that coming.
+[face dim] The lamps burn down by themselves in a quarter of an hour. I timed them.
+[face beat] I can think of a great many things to do in the dark with someone so very badly behaved. Shall I begin with the collar?

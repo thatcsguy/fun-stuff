@@ -1,0 +1,31 @@
+place study
+ask I have audited you. There are irregularities. Come to my office and bend over the books with me.
+after You wake to the clack of an abacus. She's totting something up on her fingers, runs out, and looks across at you with open respect.
+keepsake Itemised Invoice | "Overtime. Damages, one desk. Gratuity (x4)." At the bottom, stamped: PAID IN FULL.
+
+~ One green lamp. Two ledgers. She doesn't look up. She holds out a hand for your coat, hangs it on a hook that's already labelled with your name, and writes down the time.
+[wide] Name, amount, alibi. ...I know your name. I've written it eleven times in the margin. That's going to be a nightmare at year end.
+[mid] I keep two sets of books. This one's for the taxman. This one... isn't. You've been moved to this one.
+> What does it say?
+  Assets, mostly. I've itemised them. I've put a little star by the ones I'd like to inspect in person.
+>* Is that a column for positions?
+  [beat] Those are FISCAL positions. ...They were. Give me that pen. No, leave it. Leave it as it is.
+~ She comes round the desk. Her pinstripes are so sharp that you could slice bread on them. She takes hold of your tie, or where a tie would be, and reels it in an inch at a time.
+[near] Nobody's ever bribed me. I want that understood. They've all tried. I looked up the going rate, and I was insulted.
+> What would it take?
+  In small, unmarked kisses? Start at the collar. I'll tell you when we're even.
+>* I thought I'd offer something in kind.
+  Oh? And is it liquid? Is it going to appreciate, if I handle it? I'd have to hold it for quite some time.
+[mid] I like things to balance. You put a little in here, you take a little out there. In, out. In, out. At the end, everybody's satisfied. I find that very, very relaxing.
+> You make it sound so dry.
+  It hasn't been dry in here since you took your jacket off.
+>* Sounds like double entry.
+  [near beat] ...I've waited my ENTIRE career for somebody to say that to me in a low voice.
+?2 [face] You're a liability. You're an unsecured, high-risk, high-yield disaster, and I want you on my desk by close of business.
+!2 [face] You're nervous. You should be. I go through everything line by line, and I never, ever skip to the total.
+> And if there's a discrepancy?
+  Then we go back to the beginning, and we do it all again, slowly, with the lights on, until it comes out right.
+>* I'd like to make a large deposit.
+  Madonna. Hold my calls. ...I don't have anyone to hold my calls. Throw the phone out of the window.
+[face dim] Clear the desk. No, not neatly. With your ARM.
+[face beat] I want everything on the floor in triplicate.

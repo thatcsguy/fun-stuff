@@ -1,0 +1,32 @@
+place suite
+ask I have finished your jacket. I'd like you to try it on. I'd also like to see your face when you do.
+after You wake to the small snip of scissors. He's taken in the curtains. He's taken in the sheets. "They didn't hang properly on you," he says.
+keepsake Silk Lining, Embroidered | Inside the jacket, over the heart, where nobody would ever see: "E.S. made this. He was very happy."
+
+~ The suite is full of mirrors, and a jacket is standing in the middle of the floor by itself. It bows to you. He shoos it off, and it goes and sulks by the minibar.
+[wide] Come in, come in. On to the little box, please. Shoulders down. You've had a day. I can see it in the left sleeve.
+[mid] I've measured you twice. I shall do it a third time. I told myself that it was for accuracy. It's a very roomy word, accuracy.
+> Take all the time you need.
+  Oh, I have been. It's been finished for a fortnight. I kept finding threads.
+>* Inside leg as well?
+  [beat] I... yes. One does. One looks at the ceiling. It's a lovely ceiling. I've dropped all of my pins.
+~ The tape goes around your shoulders, and for a moment his arms do too. The needles have stopped in mid-air. Nobody breathes, and that includes the jacket.
+[near] People come to me and they say, make me taller, make me slimmer, make me somebody. I do what I can. You came in and said, "something comfy, please". I had to go and sit among the tweeds.
+> Was that wrong?
+  It was the first time that anybody's ever asked me to make them more like themselves.
+>* You have very gentle hands.
+  They've had thirty years of silk. It remembers, if you're rough. So do people, I've found.
+[mid] I'm forty-two. I'm fussy. I iron my dressing gown. I had quite decided that I was a one-off, and wouldn't be needing a matching piece.
+> I like the dressing gown.
+  You haven't... ah. You've seen me getting the milk in. Oh, heavens. It was the PAISLEY.
+>* I think you'd go with me rather well.
+  [near beat] Do you? I'd thought so too. I held us up against one another, in my mind. I thought it was wishful draping.
+?2 [face] You keep on saying these things when my mouth's full of pins. I think you're doing it on purpose. Kindly carry on.
+!2 [face] You stand so nicely. You don't hold anything in. Do you know, I don't believe that I'd alter a stitch.
+> Well? How does it look?
+  ~ He turns you round to the mirror. He isn't looking at the jacket. He made it, it's perfect, and he's forgotten that it's there.
+  Beautiful.
+>* It's a little tight across the heart.
+  Is it? So's mine. I don't think that's the cut.
+[face dim] That's enough mirrors. All of you, face the wall. You too, jacket.
+[face beat] Let me take that for you. I'll hang it up. In a minute. In a good long while.

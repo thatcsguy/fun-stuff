@@ -1,0 +1,31 @@
+place rooftop
+ask Every sign on the strip's gonna say your name tonight. I've had some coffee. I've had a LOT of coffee.
+after You wake in the dark. The whole city's out. She's sitting up in bed, glowing faintly pink. "Worth it," she says.
+keepsake Neon Tube, Bent | It's the shape of your mouth when you... look, it's a very specific shape. It only lights up when she's near.
+
+~ The skyline flickers, buzzes, and then, building by building, spells out HEY HOT STUFF. One of the letters is out. It reads HEY HO STUFF. She swears, and hits something.
+[wide] Ignore that! It's the T! It's always the T! Hi! Do I look okay? I've turned myself up a bit. I'm at, like, a hundred and ten percent.
+[mid] You gotta be careful tonight. I'm carrying a charge. You touch the wrong thing, and your hair goes up.
+> What if I touch the right thing?
+  Then mine does. Then the block. Then there's a call from the power company, and it's Steve again, and Steve is NOT a romantic.
+>* Where's the on switch?
+  [beat] Wow. Okay. So. There's a main one, and then there's these two little dimmers... I've just lit up a CASINO. Did you SEE that?
+~ She shakes your hand. There's a crack and a blue spark, and every hair on your arm stands to attention. She holds on. It settles to a hum, and gets into your teeth, and then it goes south.
+[near] That's just my resting voltage. It's, like, a tingle. It's good for a stiff neck. It's good for a stiff anything.
+> It's very relaxing.
+  Wait till I put it on pulse. I had a girlfriend once who forgot her own postcode.
+>* Turn it up.
+  How far? 'Cause it goes to "mm", it goes to "oh my GOD", and then there's a red bit that I've never shown anyone.
+[mid] I do sarcasm, I do all-nighters, I go home at dawn when they switch everything off. I'm only good in the dark. Nobody ever stays to see what I look like with the plug out.
+> What do you look like?
+  Kinda beige? Just a person. Sorta tired. I've got a really old T-shirt with a frog on it.
+>* I want to see the frog.
+  [near beat] ...You're gonna blow my fuse with THAT? I had a whole laser thing planned, and what gets me is the FROG?
+?2 [face] You keep flicking me on and off with that mouth, and I'm gonna short right through the mattress. Do it again. Do it faster.
+!2 [face] You're staring. That's fine. Moths do that. You wanna come right up and bump against me a bunch? That's ALSO fine.
+> Is it safe in the shower?
+  Oh, definitely not. I've thought about it SO much, though.
+>* Plug me in.
+  HA! That's the worst line I ever... why did that WORK? Why's the BRIDGE flashing?
+[face dim] Okay, I'm gonna take the strip down. Whole thing. Watch.
+[face beat] There. Now it's just me that's on. Come and find out what the red bit does.

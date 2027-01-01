@@ -1,0 +1,45 @@
+place study
+ask I've cooked! Wait, come back! I've also hired somebody to cook!
+after You wake to the sound of washing up. It's a demon in a small apron. It gives you a thumbs up.
+keepsake Contract No. 73 | One line: "The undersigned owes you everything." He signed it properly, with his real name. You are the only person who has it.
+
+~ The library is full of floating candles. Something in a covered pot on the desk is knocking to be let out.
+[wide] You came! Don't look at the pot. The pot's sorry. We've had words.
+[mid] Dinner's over there, and it's perfectly safe. I've had oysters, figs and chocolate sent up. I'm told they put people in a mood. I've had eleven figs. I'm in a mood.
+> I'd like to try yours.
+  Nobody's ever asked to put anything of mine in their mouth. No! Sit! Not until I've got something better to offer!
+>* What did dinner cost you?
+  [beat] Just a favour. I've got seventy-two of them, and one of them has been outside ironing the sheets since noon. I told him it was for the curtains.
+> Something in there just said my name.
+  It does that. It means it's nearly done.
+~ He moves about the room as he talks, lighting this, straightening that, never quite answering and never quite sitting down.
+[near] You know, people ask me for all sorts of things. Gold. Thrones. An ex's hair falling out. What would you ask for, if I were offering? Hypothetically. It's terribly hypothetical.
+> Nothing. I've got a nice evening.
+  No? I do a very popular one where I'm summoned, and you're cross with me, and I have to do as I'm told. ...Hypothetically.
+>* For you to sit down and stop dodging.
+  ~ He opens his mouth, closes it, and sits. All the candles in the room lean in to listen.
+  Oh, I like that voice. Do that voice again later. I've got a circle upstairs that won't let me out until you say so.
+[mid] I'll tell you how I work. I'm charming, I'm vague, I leave by the window with my boots in my hand. I've never told anyone a true thing without a clause attached.
+> Tell me one now.
+  I learned to cook because I heard you say you were hungry. That's it. That's the whole awful secret. There's been a fire every night this week.
+>* What's the clause?
+  That you've got to put the blame somewhere, and I'd suggest across your knee. ...You're laughing! That was a serious offer!
+[eyes] I've made seventy-two bargains, and I read the small print on every one. And I'd sign anything you put in front of me. Blind. I thought I ought to mention it, as a professional matter.
+> That's very reckless of you.
+  Reckless! I've been bound by experts, darling. I know all the knots. I simply never met anyone I'd hand the rope to.
+>* Give me your hand, then.
+  [beat] Just my hand? It's a good one. It knows four dead languages and can undo a corset in any of them. But you could've had the lot.
+?2 [face] You've been out-dealing me since you walked in, and I've won arguments with the actual Devil. He cried. You just bite your lip, and I forget which way up a pentagram goes.
+!2 [face] You're very quiet. Either you're falling for me, or you've eaten from the pot. Or you've noticed what I keep in the third drawer. Blink twice for the drawer.
+~ The rings are coming off his fingers, one by one, and setting themselves down in a neat gold line across the desk.
+> What do the rings do?
+  They keep seventy-two very nosy demons from seeing what I'm up to. Also, they're cold, and I was brought up properly. Everybody OUT! You don't get to watch! Not after last time!
+>* Seal it properly.
+  In my line of work, there's a very old way to seal a pact. It isn't ink. It takes two people, most of the furniture, and a neighbour banging on the wall.
+[near] So. Terms. One night. No clauses, no windows. Renewable at dawn, at the sole discretion of whoever's pinching the blankets.
+> I accept.
+  You didn't even haggle! I was prepared to go down! I still am. I'd like it on record that I'm very much prepared to go down.
+>* I want it in perpetuity.
+  [beat] ...Oh. That's a very long word. Say it again, against my ear, so there's a witness.
+[face dim] Candles, if you please. Out. Yes, you as well. Don't sulk.
+[face beat] Now then, my darling. Let's go over the fine points. I'll take the top half, and then, if you ask me nicely, the small print.

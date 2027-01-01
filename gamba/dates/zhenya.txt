@@ -1,0 +1,31 @@
+place suite
+ask I've broken into your hotel room. It was very easy. I have left the window open for you.
+after You wake to find everything just as it was. Nothing's been taken. There's a receipt on the pillow: "One night. Flawless. Would handle again."
+keepsake Her Loupe | So you can look at yourself the way she does. "No inclusions," she's written. "I checked everywhere."
+
+~ She's stretched out on the end of the bed in white fur, holding your diary open at the good bit. The safe, the minibar and your top drawer are all ajar.
+[wide] You're late. I've been through everything. You own a surprising number of socks, and one very interesting item at the back.
+[mid] Don't be embarrassed. I appraise things. I thought it was a good size, and well cared for. I've put it on the bedside table.
+> That's... a torch.
+  Is it? How disappointing. We'll have to improvise.
+>* It comes with a demonstration.
+  [beat] ...I have hung upside down over a laser grid and not made a sound. I just made a sound.
+~ She gets up without any noise at all and walks around you once. Her gloved fingers go lightly along your collar, as if there might be a catch.
+[near] The trick to any lock is patience. One never forces it. One slides in, feels for the little give, and then goes on doing precisely that until everything opens.
+> How long does it take you?
+  My record's nine seconds. I don't intend to break it tonight. I intend to be a very long way over.
+>* I think you've found the catch.
+  So I have. Look at that. You click.
+[mid] I take the real one, and I leave a fake. That's how it goes. Lovers, too. I've always left them a very good fake. Never once been caught at it.
+> Will you leave me a fake?
+  I left one last week. You came and knocked, and brought it back to me. You said that it didn't laugh in the right places.
+>* You won't need to fake anything.
+  [near beat] That is either arrogance or a promise. I'm grading very, very strictly. I hope you've got stamina for the resit.
+?2 [face] You keep setting off my alarms. I'm supposed to be the one who makes it past yours.
+!2 [face] Shh. You're trembling. It's all right. I have the steadiest hands in Europe, and I've never dropped anything I wanted.
+> What are you here to steal?
+  The sheets. Then your breath. Then, if there's time, a shower.
+>* You'd better search me.
+  Arms up. Feet apart. This won't take long. No, I'm lying. This is going to take until it's light.
+[face dim] I've cut the power to the whole floor. I work best by feel.
+[face beat] If anyone hears you, we never met. Do try to make them hear you.

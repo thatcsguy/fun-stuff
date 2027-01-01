@@ -1,0 +1,34 @@
+place rooftop
+ask Engine's running. Get in. Don't ask where. Wear something with a zip.
+after You wake in the back seat, on top of a car park, with both windows steamed up. There's a footprint on the ceiling. It's yours. She's timed the whole thing. "Personal best," she says.
+keepsake Car Key, Teeth Marks | "Hands were full."
+
+~ A red car comes up six floors of ramp sideways, and stops with its bumper against your shins. The door opens by itself. There's a smell of hot leather, and some of it's the seats.
+[wide] You're four seconds late. In. Seat goes back. Seat goes ALL the way back, I had that looked at.
+[mid] There's rules. I don't stop, I don't slow down, and whatever you hear in the boot, you didn't.
+> What's in the boot?
+  Blankets. ...What? They're for LATER. I plan my routes.
+>* Do you ever let anyone else drive?
+  [beat] No. Never. I... how hard? 'Cause she's touchy. You gotta be firm with her. You can't be scared of the red line.
+~ She throws the car at a bend between two chimneys. You grab the nearest thing. It's her thigh. She changes up a gear and doesn't say a word about it. She takes the next bend harder.
+[near] Left hand drive, right hand free. That's just good ergonomics.
+> Shouldn't that be on the wheel?
+  I've got knees.
+>* Watch the road.
+  I know this road. I don't know YOU. I've got a lot of ground to cover, and I'm not wearing the right trousers for it. They don't bend. They come off, though.
+[mid] Everyone wants a quick ride, and then wants dropping off. I'm good at it. Door to door, nineteen minutes, no small talk. I've never once been asked to go round the block again.
+> Go round the block again.
+  ~ The tyres shriek. She's grinning like a maniac.
+  You just cost me a job in Lisbon!
+>* I like the long way.
+  [near beat] ...How long? 'Cause I've only ever done it flat out. You'd have to talk me down through the gears.
+?2 [face] You've had your hand on my stick for the last mile, and I've not stalled ONCE. I think you should appreciate how hard I'm working over here.
+!2 [face] You're gripping that door like it owes you money. Breathe. I've never crashed anything I wanted to keep.
+> Are we being followed?
+  Yeah. Two of 'em. I'll lose them in the tunnel. We'll have about forty minutes with the lights off. I don't know what we'll DO.
+>* Pull over.
+  Nobody tells me to pull...
+  ~ She's pulled over. She has the handbrake on, and her jacket unzipped to the waist, and she looks slightly stunned at herself.
+  Well, don't just SIT there.
+[face dim] Lights off. Keep low. I've got great suspension, and I've never had the chance to really test it.
+[face beat] Buckle up. Actually, no. Unbuckle. Unbuckle EVERYTHING.

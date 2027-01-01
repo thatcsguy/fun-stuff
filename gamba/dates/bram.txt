@@ -1,0 +1,32 @@
+place terrace
+ask I've got the night off. I asked for it specially. I was wondering if you'd sit with me.
+after You wake under a blanket that wasn't there last night. It's still attached to the needles. He's finishing the last corner around your feet.
+keepsake Scarf, Extremely Long | He started it the night you met and couldn't think of a reason to stop.
+
+~ He is holding the door open. There isn't a wall on either side of it. He has brought a door.
+[wide] Evening. Mind the step. Sorry. Habit. I feel a bit lost without one.
+[mid] I've never been on this side of the rope before. What do people do in here?
+> They sit down and relax.
+  Right. I can do that.
+  ~ He sits. The chair makes a small, brave noise.
+>* They hold hands, mostly.
+  [beat] Oh. Well. Mine are a bit big. You could start with a finger and see how you get on.
+~ His hand closes over yours with enormous care, the way you might hold a bird that had already had a difficult day.
+[near] I frighten people. I don't mean to. I come round a corner and they give me their wallets.
+> You've never frightened me.
+  I noticed. First night, you said "nice bow tie". I went in the cloakroom and stood there for a bit.
+>* I came round that corner on purpose.
+  Did you? Eleven times? I thought you had a very small bladder.
+[mid] I knitted you something. It's only a hat. It's got ears on it. You needn't wear it.
+> Put it on me?
+  ~ He sets it on your head and straightens one ear with his thumb, and forgets to take his hand away.
+>* I'll wear it if I get a kiss.
+  [near beat] That's... I'd have to bend down a fair way. I'd like to. I'll just need a moment to fold.
+?2 [face] You've been making me blush since the door. It goes right down into the beard. You can't see it. It's in there, though.
+!2 [face] You're gentle. People aren't, with me. They think I won't notice.
+> Would you walk me home?
+  I'd carry you home. I'd carry the home.
+>* Would you stay?
+  I'm very good at staying. It's the whole job. I've just never been asked nicely.
+[face dim] Nobody gets past me, you know. You can sleep as soundly as you like.
+[face beat] In a bit, though. Not just yet.

@@ -1,0 +1,44 @@
+place harbor
+ask Comrade! I stole us a boat. Borrowed! Borrowed us a boat.
+after You wake to gulls, frying fish, and him singing badly on deck. He has written to all six siblings about you already. Two have replied with questions.
+keepsake Red Gem Earring | "So you have to bring it back. Or so I have to come and get it. I win either way!"
+
+~ The pier is strung with lanterns. He is waiting on the rail of a little sailing boat, swinging his legs, with skinned knuckles and a delighted grin.
+[wide] There you are! Don't worry about the knuckles. You should see the boat's owner. He's fine! We're friends now!
+[mid] Hop on. I made dinner. I caught it, too, so I'm hoping you're impressed twice.
+> You fought someone for a boat?
+  For a boat with YOU on it. Completely different fight. Much better motivation.
+>* I'm impressed by more than dinner.
+  [beat] Oh ho! And I've still got ALL my clothes on. Imagine how impressed you'll be later.
+> Do they hurt?
+  Only when I make a fist, so I'd better find something softer to hold. Any ideas? I have one. I'm looking at it.
+~ You eat with your fingers, straight from the pan. He watches you take the last piece and looks as if he has won something.
+[near] Right. Best of three. I don't know how to sit with a pretty person and not compete about something.
+> What's the contest?
+  Staring. No blinking, no laughing, no looking at my mouth. You've lost already! Ha! Round one!
+>* What do I get if I win?
+  Me, flat on my back, admitting it. And if you lose? Same thing, but I'm smug about it, and you've got the better view.
+~ Round two lasts a long time. Water knocks against the hull. He is the one who looks away first, and he is pink to the ears.
+[mid] That's... huh. That's one all. Nobody gets one all with me.
+> You're blushing, Kirill.
+  It's the lanterns! And you licked that pan clean while looking right at me! I'm a sailor, not a saint!
+>* Come closer for the decider.
+  [near] You know what they say about me and riptides? You don't notice until you're a long way out, and nobody can hear you yelling my name.
+> Do your siblings know you cheat?
+  They taught me! Little Anya would have had your wallet by now. She'd like you. I've told her so. ...Forget I said that.
+[near] Can I say a thing with no joke in it? I've got about one a year.
+[eyes] I've been in a lot of fights so I could feel my heart go like this. And then you just walk down a pier.
+> Maybe save the next fight for me.
+  I'd lose. I'd lose so happily. You have no idea what that costs me to say.
+>* Put your hand here. Mine's doing it too.
+  [beat] ...Oh. Oh, that's fast. That's all mine? Nobody else has touched it? Good.
+~ He unwinds the long red scarf, loops it around the back of your neck, and holds both ends. He doesn't pull. He only raises his eyebrows.
+?2 [face] You've been winding me up since you stepped on board, and I've been SO well behaved. Ask anybody. Ask the fish.
+!2 [face] One tug and I'm all yours. I've never minded being tied up by an expert. I've never minded an amateur, either.
+> Is this round three?
+  Sudden death. First one to lose their shirt wins. No, wait, I've rigged that one. I've been undoing mine since the fish.
+>* Pull the scarf.
+  ~ You take both ends out of his hands and pull. He makes a small, startled, very happy sound.
+  Ha... yes, comrade. Harder, comrade. I mean the scarf! I don't ONLY mean the scarf.
+[face dim] There's one bunk. It's very narrow. I measured it, and then I was so happy that I told the boat's owner.
+[face beat] Best of three, yes? ...Best of seven. I've got stamina, and we've got till sunrise.

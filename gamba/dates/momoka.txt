@@ -1,0 +1,32 @@
+place rooftop
+ask Off the clock at eleven. No cameras, no glitter cannon. Two strawberry milks. You in?
+after You wake to her on the phone, in a dressing gown, being terrifying. "No. She's NOT available today. Because I SAID so. I'm her, Ken." She hangs up, and gets back in.
+keepsake Backstage Pass, Lifetime | "Access: all areas." She's added in pen: "incl. bad moods, no make-up, and Sundays."
+
+~ She's on the sofa in the full evening gown with her heels kicked off, reading a contract by candlelight and drinking strawberry milk through a straw. She sees you. Nothing sparkles. She just looks glad.
+[wide] Hey. There you are. Sit down, I'm nearly done. They tried to sneak in a clause about my hair. MY hair. Amateurs.
+[mid] You'll have to excuse my face. This is it just sitting there. Thirty-two years old, and it aches from smiling.
+> I like it just sitting there.
+  Do you? It doesn't sell many keyrings. ...Say that again in a minute, when I've put my glass down.
+>* What does your real smile look like?
+  [beat] It's crooked. It goes up on one... oh, for heaven's sake. It's doing it. I can feel it doing it.
+~ She tells you about the lighting crew's babies and the dental plan. She knows everybody's name. Her feet have ended up in your lap, and neither of you has mentioned it.
+[near] I say "I love you all" six nights a week. To thousands of people. I do mean it. But it's like ringing a doorbell and running away.
+> You never see who answers.
+  No. That's it exactly. ...You ought to write lyrics. Don't, though. They'd take forty percent.
+>* Try saying it to one person.
+  ~ She opens her mouth. The best-rehearsed woman in show business can't get out a single word.
+  That's... a completely different song.
+[mid] I've got rules. No fans, no colleagues, nobody who's seen me rehearse crying. I drafted it myself. It's airtight.
+> Which one am I?
+  None of them. That's what's so annoying. I went through it twice, looking for a reason to say no.
+>* Time to renegotiate.
+  [near beat] Ooh. Terms? I should warn you that I've never lost one of these. I've got a terrible feeling I'm about to enjoy it.
+?2 [face] You're a smooth operator. I've got a whole team whose job it is to write lines like that for me. I'm firing all of them on Monday.
+!2 [face] You've asked me twice if I'm warm enough. You haven't asked for one photo. I don't think you know how loud that is.
+> You must be tired.
+  I am. I'm properly tired. And I don't want to go home. It's been a while since I had both at once.
+>* May I have this dance, off the clock?
+  In bare feet, no count, nobody watching? I don't think I know how. ...Oh. Oh, it's just leaning.
+[face dim] No encore tonight. I want to be somewhere that it doesn't end with me waving.
+[face beat] Hey. I love you. There. Look at that. Didn't even run away.

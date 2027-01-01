@@ -1,0 +1,32 @@
+place rooftop
+ask Mira! I built a ramp on the roof! Nana said don't! You coming or what?
+after You wake with a helmet on. So has he. Neither of you can remember whose idea that was, but Nana's on the phone, and she's proud.
+keepsake Spare Helmet, Your Name On It | Painted in flames. Inside, in tiny letters: "Head: precious. Rest of you: also, wow."
+
+~ A motorbike, a ramp, and a gap between two buildings. He's leaning on the handlebars with his jacket open and no shirt on, in November, for safety.
+[wide] There's my good luck! You see that jump? Forty feet! You see these abs? Eight! Everything up here's been counted!
+[mid] So. I show you my stunts, you show me yours. What's the wildest thing you've ever ridden?
+> A donkey, once. On holiday.
+  Respect! No brakes on those! Okay, so you've got balance, you've got thighs, we can work with this.
+>* I'm hoping to find out tonight.
+  [beat] EY! EY! Did you hear that? I've just stalled, and I'm not even ON the bike!
+~ He puts you on the seat in front of him and reaches round for the handlebars. The engine turns over. It's an old engine. It has a great deal of vibration, and he knows precisely how much.
+[near] Feel that? You gotta relax into it. Lean when I lean. Grip with the knees. Everybody forgets the knees.
+> It's very... rumbly.
+  Yeah. I could've fixed that. I get more second dates this way.
+>* Give it more gas.
+  Ay, Dios. You don't even say please. Okay, okay, hold on to something. No, that's... okay, yeah. Hold on to that.
+[mid] You know I've broken thirty-one bones? Never been scared of a landing. Then you text me "hey", and I have to go sit down with Nana.
+> What does Nana say?
+  She says take off the cape, wear the nice cologne, and if you don't bring that one to dinner, don't come to dinner.
+>* Thirty-one? I'll be careful with you.
+  [near beat] Don't you dare. I've got a guy. I've got a whole HOSPITAL.
+?2 [face] You've got me revving so high I'm gonna blow a gasket, and I've been saving this gasket ALL WEEK.
+!2 [face] You nervous? It's just like a jump. Nice long run up, a lot of yelling, and then I always stick the landing.
+> So are you jumping or not?
+  The bike? Nah. I'm gonna jump something else. I just didn't wanna say it with the engine running.
+>* How long can you stay up?
+  In the air? Four seconds. Otherwise, mira, I've got sponsors. I've got an ENERGY DRINK.
+~ A pigeon lands on the ramp. He's behind you before it has folded its wings.
+[face dim] Okay. Okay. Inside. Now. Before it gets ideas.
+[face beat] I'll do the big trick in there. No hands.
