@@ -3,7 +3,7 @@
 import * as R from './missions.js';
 import { HEAT_FULL } from './pachinko.js';
 
-export const ITEMS = ['comp', 'espresso', 'car', 'shot', 'pass'], FULL_PURSE = 10000, PASS_BET = 100, CARD = 10, FOIL_WINS = 5;
+export const ITEMS = ['comp', 'espresso', 'car', 'shot', 'pass'], COMP_KEYS = 10, CARD = 10, FOIL_WINS = 5;
 // what a full stamp card can be swapped for. No House Comp: one a card would make a full set a whole day faster.
 export const STAMP_PICKS = { shot: 1, pass: 1, car: 2, espresso: 4 };
 export const GROUPS = { slots: 'Slots', pachinko: 'Pachinko', floor: 'Velvet Floor', guests: 'Guests', hearts: 'Dates and gifts', missions: 'Missions', house: 'The house', secret: 'Secrets' };
@@ -69,7 +69,7 @@ export function claim(c, st, id) {
     if (ITEMS.includes(r.kind)) { st.items[r.kind] += r.n; out.push(r); }
     else if (r.kind === 'gift') { const L = Object.keys(c.M.gifts); for (let i = 0; i < r.n; i++) { const g = L[Math.floor(c.rnd() * L.length)]; st.mis.gifts[g] = (st.mis.gifts[g] || 0) + 1; out.push({ kind: 'gift', id: g, n: 1 }); } }
     else if (r.kind === 'neon' || r.kind === 'click') { if (!st.looks[r.kind].includes(r.id)) st.looks[r.kind].push(r.id); out.push(r); }
-    else if (['coins', 'pearls', 'fizz', 'gold'].includes(r.kind)) out.push(r);
+    else if (['dust', 'keys', 'fizz', 'gold'].includes(r.kind)) out.push(r);
   }
   if (a.title) { if (!st.looks.title.includes(a.title)) st.looks.title.push(a.title); out.push({ kind: 'title', id: a.title }); }
   return out;
@@ -86,16 +86,16 @@ export function checkFoil(c, st) { const L = c.roster.filter(g => st.owned[g.id]
 // --- items. Says why one can't be used right now, or null when it can.
 export function cantUse(st, item, who, now = Date.now()) {
   if (!st.items[item]) return 'None left';
-  if (item === 'comp') return st.coins >= FULL_PURSE ? 'Your purse is full' : null;
+  if (item === 'comp') return null;
   if (item === 'espresso') return who ? (R.resting(st, who, now) && !R.isAway(st, who, now) ? null : 'Not resting') : Object.keys(st.mis.rest).some(id => !cantUse(st, 'espresso', id, now)) ? null : 'Nobody is resting';
   if (item === 'car') return !st.mis.out ? 'No crew is out' : R.back(st, now) ? 'They are already back' : null;
-  if (item === 'shot') return !st.unlocked.pearls ? 'Pachinko isn’t open yet' : st.fever || st.heat >= HEAT_FULL ? 'A fever is already on' : null;
+  if (item === 'shot') return st.fever || st.heat >= HEAT_FULL ? 'A fever is already on' : null;
   if (item === 'pass') return st.passOn ? 'One is already waiting' : null;
   return 'Not usable';
 }
 // The change to the save. Filling the tube and the velvet doors themselves happen in the machines.
 export function use(st, item, who, now = Date.now()) {
   if (cantUse(st, item, who, now) || (item === 'espresso' && !who)) return false; st.items[item]--; st.stats.itemsUsed = (st.stats.itemsUsed || 0) + 1;
-  if (item === 'comp') st.coins = FULL_PURSE; if (item === 'espresso') delete st.mis.rest[who]; if (item === 'car') st.mis.out.end = now; if (item === 'pass') st.passOn = true; if (item === 'shot') st.heat = HEAT_FULL;
+  if (item === 'espresso') delete st.mis.rest[who]; if (item === 'car') st.mis.out.end = now; if (item === 'pass') st.passOn = true; if (item === 'shot') st.heat = HEAT_FULL;
   return true;
 }

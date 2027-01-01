@@ -54,7 +54,7 @@ export const bulbs = new Bulbs(bulbPts, .036, undefined, ['b', 'a']); root.add(b
 const jc = document.createElement('canvas'); jc.width = 768; jc.height = 112; const jt = new THREE.CanvasTexture(jc); jt.colorSpace = THREE.SRGBColorSpace;
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .3), new THREE.MeshBasicMaterial({ map: jt, color: new THREE.Color(1.5, 1.5, 1.5) })); m.position.set(0, CY + .955, Z + .12); root.add(m); const f = new THREE.Mesh(new RoundedBoxGeometry(2.2, .38, .06, 3, .03), mats.goldDark); f.position.set(0, CY + .955, Z + .075); root.add(f); }
 let shown = -1;
-function drawPot(v, label = 'JACKPOT') { v = Math.floor(v); const k = label + v; if (k === shown) return; shown = k; const g = jc.getContext('2d'); g.fillStyle = '#16040b'; g.fillRect(0, 0, 768, 112); g.textBaseline = 'middle'; g.font = '46px Limelight, Georgia, serif'; g.fillStyle = '#ff7fa3'; g.textAlign = 'left'; g.fillText(label, 26, 60); g.textAlign = 'right'; g.font = '68px Limelight, Georgia, serif'; g.fillStyle = '#ffd67e'; g.fillText(v.toLocaleString('en-US'), 744, 62); jt.needsUpdate = true; }
+function drawPot(v, label = 'JACKPOT', unit = '') { v = Math.floor(v); const k = label + v; if (k === shown) return; shown = k; const g = jc.getContext('2d'); g.fillStyle = '#16040b'; g.fillRect(0, 0, 768, 112); g.textBaseline = 'middle'; g.font = '46px Limelight, Georgia, serif'; g.fillStyle = '#ff7fa3'; g.textAlign = 'left'; g.fillText(label, 26, 60); g.textAlign = 'right'; g.font = '68px Limelight, Georgia, serif'; g.fillStyle = '#ffd67e'; g.fillText(v.toLocaleString('en-US') + unit, 744, 62); jt.needsUpdate = true; }
 
 // --- reels
 const ANG = ROW / R;
@@ -113,7 +113,7 @@ export function showWins(wins, { extra = [], every = .9, light = true } = {}) {
   cycle = { i: 0, t: 0, every, many: wins.length > 1, show }; show();
 }
 // shells, moons and doors count anywhere, so they light up without a line
-export const extras = q => [...(q.pearls ? q.pearlCells : []), ...(q.free ? q.moonCells : []), ...(q.doors ? q.doorCells : [])];
+export const extras = q => [...(q.shells ? q.shellCells : []), ...(q.free ? q.moonCells : []), ...(q.doors ? q.doorCells : [])];
 export function clearWins() { cycle = null; clearLines(); hot([]); }
 export function hot(cells) { for (const r of reels) r.u.hot.value.set(0, 0, 0); for (const [r, k] of cells) reels[r].u.hot.value.setComponent(k, 1); const any = cells.length ? 1 : 0; for (const r of reels) r.u.dim.value = any; }
 export function setWild(r, k, s = 0) { reels[r].u.over.value.setComponent(k, s); }
@@ -148,11 +148,11 @@ const wp = new THREE.Vector3();
 export const world = (x, y, z) => root.localToWorld(wp.set(x, y, z)).clone();
 export function coins(n) { shower.spray(Math.min(150, n), world(0, .5, Z + .4), { up: 3.4, out: 1.3, z: 1.6 }); }
 export function rain(n) { shower.spray(n, world(0, 4.6, 1), { up: 0, out: .4, z: .4, rain: 5 }); }
-let pot = st.pot; export const potLabel = { text: 'JACKPOT', value: null };
+export const potLabel = { text: 'JACKPOT', value: null };
 let after = 0; export const mood = { after: 0 };
 export function update(dt, t) {
   bulbs.update(dt); shower.update(dt); after = damp(after, mood.after, 4, dt);
-  pot = Math.abs(st.pot - pot) > 2000 ? st.pot : damp(pot, st.pot, 2, dt); drawPot(potLabel.value ?? pot + .5, potLabel.text);
+  drawPot(potLabel.value ?? st.pot, potLabel.text, potLabel.value === null ? ' KEYS' : '');
   for (const r of reels) { r.u.time.value = t; r.u.after.value = after; if (r.spin) { if ((r.delay -= dt) > 0) continue; r.v = Math.min(26, r.v + dt * 120); r.u.pos.value -= r.v * dt; if (r.u.pos.value < 0) r.u.pos.value += r.strip.length; r.u.blur.value = r.v * .028; } }
   if (cycle?.many && (cycle.t += dt) > cycle.every) { cycle.t = 0; cycle.i++; cycle.show(); }
   for (const l of lines) l.material.opacity = .8 + .2 * Math.sin(t * 7);

@@ -27,8 +27,8 @@ Add to the save, and merge each one with its defaults in `load()` the way `stats
 - Rewards are **claimed by hand** on the achievements page, one at a time or with "Claim all". The menu dot shows while anything is waiting.
 - Finishing one shows a small toast with its name. Hold toasts during big wins, fevers, door scenes and dates, and show them afterwards. Several at once become one toast.
 - **First load with an older save:** credit everything below without toasts, then show one line: "You've already earned 23 achievements. Go and claim them."
-- Reward kinds: `coins`, `pearls`, `fizz`, `gold` (diamond keys); `gift:n` is n random gifts from the gift bag's types; `comp`, `espresso`, `car`, `shot`, `pass` are items; `neon:id` and `click:id` unlock looks. A filled `title` field also unlocks that title.
-- Claimed coins may go over 10,000, like winnings do. Pay fizz through `give('fizz', n)` so a full tower still pops.
+- Reward kinds: `keys`, `dust` (what the game calls gold, 100 to a key), `fizz`, `gold` (diamond keys); `gift:n` is n random gifts from the gift bag's types; `comp`, `espresso`, `car`, `shot`, `pass` are items; `neon:id` and `click:id` unlock looks. A filled `title` field also unlocks that title.
+- The slots and pachinko groups pay keys. Gifts come from the other groups, where dates need them. Pay fizz through `give('fizz', n)` so a full tower still pops.
 - Show tiers of the same thing together: one row per family, with the next target and a progress bar.
 
 ### Hidden ones
@@ -62,11 +62,11 @@ Add to the save, and merge each one with its defaults in `load()` the way `stats
 |---|---|
 | `holdWins` `nudgeWins` | the spin after a hold, or the finished nudges, paid anything |
 | `after` | After Hours starts |
-| `megaWins` | one spin pays 25 times the bet or more, jackpots and free spins included |
+| `megaWins` | one spin pays two keys' worth of gold or more (`MEGA` in `src/rules/slot.js`), free spins included |
 | `jackpots` | `res.jackpot` |
 | `doorsDeep` | best so far: doors opened in one velvet door bonus, not counting the bouncer who ends it (`picks - 1`) |
 | `bounced` | a bouncer ends a velvet door bonus |
-| `dryBest` | longest run of paid spins that gave nothing at all, after any hold or nudge. Keep the current run too |
+| `dryBest` | longest run of spins that gave nothing at all, after any hold or nudge. Keep the current run too |
 | `goldWheels` | the `wheel` event with gold true |
 | `tenWedge` | the gold wheel lands on 10 keys |
 | `splits` | the `lantern` event with `split` |
@@ -93,8 +93,8 @@ Add to the save, and merge each one with its defaults in `load()` the way `stats
 | `relived` | a date is watched again |
 | `itemsUsed` `neonChanged` | an item is used; a different neon color is picked |
 | `days` | see the stamp card |
-| `brokeOnce` | 1 when coins are under 25 with no pearls and no keys, no ball on the board and no spin running |
-| `niceOnce` | 1 when pearls stand at exactly 69 with no ball on the board |
+| `brokeOnce` | 1 when ten doors are opened with the last ten keys |
+| `niceOnce` | 1 when keys stand at exactly 69 with no ball on the board |
 | `idleBest` | longest time in minutes on the casino floor with no sheet open, tab visible and nothing played |
 
 ## Items
@@ -103,25 +103,25 @@ Used from the inventory page, and offered where they help. Always ask once befor
 
 | Item | Exactly what it does | Can't be used when | Also offered |
 |---|---|---|---|
-| House Comp | `coins` becomes 10,000 | coins are already 10,000 or more. Over 5,000, say how many coins it will add | on the "out of coins" sheet |
+| House Comp | gives 10 keys | never | nowhere else |
 | Espresso | removes one guest's `m.rest` entry | the guest is out or arrested. It doesn't replace bail | on resting guests when picking a crew |
 | Getaway Car | sets `m.out.end` to now. Odds and results were fixed when the crew left, so nothing else changes. The crew still rests afterwards | nobody is out, or they are already back | on the "crew is out" screen |
 | Fever Shot | fills the tube with `heat(HEAT_FULL)`, which starts the normal fever | a fever is running or about to start. It works best on an empty tube, so say that if the tube is over half full | beside the red tube |
-| Backstage Pass | sets `passOn`. The next paid spin also gives one velvet door bonus after its normal result, then `passOn` clears | one is already on | beside the slot buttons |
+| Backstage Pass | sets `passOn`. The next spin also gives one velvet door bonus after its normal result, then `passOn` clears | one is already on | beside the slot buttons |
 
-**Backstage Pass always pays as if the bet were 100.** Otherwise everyone would save passes for one 500 bet, worth about ten times more than at 50. `SR.doors` takes the bet already, but `ui.velvetDoors` and the slot's `doors()` read `st.bet` for their labels and effects, so pass the 100 in. Save `passOn` before the spin, and clear it when the bonus is paid, so a reload neither loses nor doubles it.
+Save `passOn` before the spin, and clear it when the bonus is paid, so a reload neither loses nor doubles it.
 
 ## The stamp card
 
 A steady source of items, so they don't run out when the achievements do.
 
-- The first paid spin or paid ball on a new calendar day gives one stamp and adds 1 to `days`. Only count a date later than `last`, so turning the clock back does nothing.
+- The first spin or ball on a new calendar day gives one stamp and adds 1 to `days`. Only count a date later than `last`, so turning the clock back does nothing.
 - Missed days don't reset anything.
 - At 10 stamps the card is full and the player picks **one**: 1 Fever Shot, 1 Backstage Pass, 2 Getaway Cars or 4 Espressos. Then a new card starts. Unpicked cards wait in `full`.
 
 ## Pace
 
-`node tools/sim.mjs` plays with all of this included (`ACH=0` leaves it out). A full set takes about 18 days on average either way. House Comps are what speeds it up, about a day each, so they are kept rare.
+`node tools/sim.mjs` plays with the achievements included. All of them together pay about 100 keys.
 
 ## Gold-foil cards
 
@@ -132,7 +132,7 @@ A steady source of items, so they don't run out when the achievements do.
 
 ## Looks
 
-- **Neon** recolors the casino's lights and signs. Keep text, coins, pearls, keys, suits and the red fever tube in their own colors, so nothing gets harder to read. `prism` cycles slowly, one full round a minute, and stands still when calm mode is on.
+- **Neon** recolors the casino's lights and signs. Keep text, gold, keys, suits and the red fever tube in their own colors, so nothing gets harder to read. `prism` cycles slowly, one full round a minute, and stands still when calm mode is on.
 - **Click effects** replace what bursts out when a guest is clicked. Keep the size and number of pieces as now. Draw the shapes in code. `guest` as a color means the guest's own color.
 - **Titles** show under the heading of the inventory page and on the guest book. The player can choose none.
 - Locked looks show as a dark swatch with the achievement that gives them. If that achievement is hidden, show only "???".
@@ -142,7 +142,7 @@ A steady source of items, so they don't run out when the achievements do.
 One page called **Your Pockets**, opened from the top-right menu. Achievements are their own page in the same menu. Sections in this order:
 
 1. **Top:** chosen title, stamp card, and a button to achievements.
-2. **Valuables:** coins with time until full, pearls, keys, diamond keys, and the champagne tower's level. Tapping one says what it does and has a button to where it's used.
+2. **Valuables:** keys, gold, diamond keys, and the champagne tower's level. Tapping one says what it does and has a button to where it's used.
 3. **Items:** the five items with amounts and a Use button. An item at zero is dimmed with "Comes from achievements and stamp cards." When one can't be used right now, say why on the button.
 4. **Gifts:** the gift bag that exists now, with favorites by guest. Giving still happens from here and from the guest's page.
 5. **Waiting for you:** Azriel's tab, an unused Invitation, and the crown. Show each only when it exists.

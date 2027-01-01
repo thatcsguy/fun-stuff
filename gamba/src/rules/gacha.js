@@ -12,10 +12,10 @@ const FILLER = [
   { w: 44, kind: 'fizz', n: 1, name: 'A splash of fizz' },
   { w: 18, kind: 'fizz', n: 3, name: 'A full flute' },
   { w: 4, kind: 'fizz', n: 10, name: 'A magnum' },
-  { w: 18, kind: 'coins', n: 100, name: 'Coat-check coins' },
-  { w: 4, kind: 'coins', n: 500, name: 'A forgotten wallet' },
-  { w: 9, kind: 'pearls', n: 10, name: 'Loose pearls' },
-  { w: 3, kind: 'pearls', n: 40, name: 'A broken necklace' },
+  { w: 18, kind: 'dust', n: 10, name: 'Loose change' },
+  { w: 9, kind: 'dust', n: 20, name: 'A lost earring' },
+  { w: 4, kind: 'dust', n: 50, name: 'A forgotten wallet' },
+  { w: 3, kind: 'keys', n: 1, name: 'A spare key' },
 ];
 
 // state: { pity5, pity4, owned: {id: copies} }
